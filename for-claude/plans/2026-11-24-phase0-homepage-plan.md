@@ -6,7 +6,7 @@
 
 **Architecture:** One `index.html`, CSS split by token tier and responsibility (`@layer reset, tokens, base, layout, components, utilities`), one small vanilla JS file (classic `<script defer>`, NOT an ES module, so the page works when opened by double-click) for the mobile menu, carousel arrows and the CTA preview switch. Checks are Node scripts in `for-claude/scripts/` plus Playwright MCP screenshots. Nothing in `for-claude/` ships.
 
-**Tech Stack:** HTML, CSS (custom properties, grid, flex, clamp, scroll-snap), vanilla JS (ES modules, no dependencies), Google Fonts (Kanit, Noto Sans Thai Looped, Mali), Node 18+ for check scripts (built-ins only), Playwright MCP for screenshots, git.
+**Tech Stack:** HTML, CSS (custom properties, grid, flex, clamp, scroll-snap), vanilla JS (classic script in an IIFE, no modules, no dependencies), Google Fonts (Kanit, Noto Sans Thai Looped, Mali), Node 18+ for check scripts (built-ins only), Playwright MCP for screenshots, git.
 
 **Spec:** `for-claude/specs/2026-11-24-phase0-homepage-design.md`
 **Source of truth:** `for-claude/reference/DENTE_CLINIC_MASTER_REFERENCE.md` (cited as MASTER §x), `for-claude/reference/dente-mockup-v1.png`, `for-claude/reference/confirmed-facts.md`

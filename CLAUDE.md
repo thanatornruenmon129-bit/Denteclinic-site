@@ -34,7 +34,6 @@ If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. D
 - `.gitignore` contains `.playwright-mcp/` and `.claude/` (tool logs and third-party skills are not part of the website).
 - Session end: append to `for-claude/progress.md` (done / next / open questions / skill conflicts noted), then commit.
 
-Note: the plan's Tech Stack line still says "vanilla JS (ES modules …)". The JS constraint above (classic `<script defer>` IIFE, Pao 2026-11-24) is the rule.
 
 ## 3. File rules
 
