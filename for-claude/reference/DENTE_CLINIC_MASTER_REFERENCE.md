@@ -1,0 +1,1761 @@
+# DENTE CLINIC — Master Reference Document
+
+> Single Source of Truth for design, layout, copy, and frontend development of the Dente Clinic website.
+
+---
+
+## 0. Document Control & Purpose
+
+| Field | Value |
+|---|---|
+| Document | `DENTE_CLINIC_MASTER_REFERENCE.md` |
+| Version | **1.1** (Foundation + Part II playbooks) |
+| Date | 2026-11-24 |
+| Current phase | **Phase 0 — Mockup** → then **Phase 1 — Foundation build** |
+| Visual reference | Client mockup v1 (peach/cream homepage, received 2026-11-24) — see §3.2 and §13 |
+| Owner (content facts) | `[TBD - Confirm with Owner]` |
+| Owner (this document) | `[TBD - Confirm with Owner]` |
+| Status | Approved as working reference; project facts still pending (§9) |
+
+### 0.1 Scope
+
+**In scope:** information architecture, page/section order, visual hierarchy, grid, breakpoints, color/type/spacing tokens, media and illustration standards, component anatomy and states (including promo cards, review cards, carousels), semantic HTML, accessibility baseline, performance and SEO baseline, compliance boundaries, booking handoff, QA.
+
+**Out of scope (for now):** animations, scroll effects, parallax, auto-playing carousels, micro-interactions beyond a plain color/outline state change, 3D, video backgrounds. These plug into the **Motion Extension Points** in §7.7. They are not designed here.
+
+### 0.2 Phases
+
+| Phase | Goal | Data rule |
+|---|---|---|
+| **0 — Mockup** | Lock layout, hierarchy, tokens, components visually | Placeholder data allowed **if marked** `[PH]` (see §0.4). Real-looking prices/reviews must carry a visible "ตัวอย่าง / Sample" marker in the design file. |
+| **1 — Foundation build** | Production HTML/CSS with tokens, accessibility, performance | Only confirmed facts from §9. Every `[PH]` and `[TBD]` removed before launch. |
+| **2 — Motion & polish** | Add motion via extension points | Must pass the Pre-Motion Gate (§10.5). |
+
+### 0.3 Phase Rules
+
+1. A component is "done" when it works, reads well, and meets accessibility with **zero motion**. Motion may only enhance, never carry meaning.
+2. No hard-coded colors, sizes, or spacing in components. Everything references a token (§2.2.1, §3.2, §4.2, §7.3).
+3. Placeholders are allowed in Phase 0 only. Nothing marked `[PH]` or `[TBD]` ships to production.
+4. Any public text promoting services, prices, promotions, reviews, or dentist expertise is **advertising** and passes the approval gate in §8.1 before going live. Mockups may show these sections; production may not publish them until approved.
+
+### 0.4 Evidence & Data Labels
+
+| Label | Meaning |
+|---|---|
+| **[V]** | Verified against the cited source while preparing this document (§11). |
+| **[S]** | Established published standard (WCAG 2.2, HTML, CSS specs). Cite the spec; confirm during implementation. |
+| **[G]** | Professional guidance. Reasoned best practice, not a standard. May be changed with a written reason. |
+| **[C]** | Computed here (contrast ratios via the WCAG relative-luminance formula; colors sampled from the client mockup). |
+| **[TBD]** | Missing project fact. Must be confirmed with the clinic owner. Never guess. |
+| **[PH]** | Placeholder accepted for the mockup phase only (e.g., `@dente`). Must be confirmed or replaced before launch. |
+
+### 0.5 How to Use This File
+
+- **Designers:** §1–§6 before any layout. Pick tokens; don't invent values. §13 lists what to change in the client mockup.
+- **Copywriters:** §4.3–§4.4 (micro-copy) and §8.1 (advertising limits) before writing.
+- **Developers:** §2.2, §3.2, §4.2, §7 before scaffolding. Token names here are the names used in code.
+- **Part II (§14–15):** conversion, trust, disclaimers, responsive behavior, edge cases, and content governance — read before building CTAs, CMS, or launch ops.
+- **Conflicts:** this file wins over memory or verbal agreement. If the file is wrong, change the file (bump version, add a changelog line), then change the work.
+
+### 0.6 Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-11-24 | Initial foundation draft. |
+| 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.0 | 2026-11-24 | Aligned to client mockup v1: peach/cream palette rebuilt with accessible variants; sitemap and section order follow mockup; added Z-pattern, hierarchy sequence, promo semantic color, rounded heading + accent script fonts, cleanliness micro-copy, illustration/mascot standard, circle crops, promo/review cards, stars, carousel rules, articles section, outdoor-viewing note, LINE button rules, Phase 0 mockup rules, mockup audit (§13). |
+
+---
+
+## 1. Information Architecture (IA) & User Flow
+
+### 1.1 Universal Standard & Rationale
+
+- **Information scent [G]:** users click based on how well a label predicts what's behind it. Labels must be literal ("โปรโมชัน", "ติดต่อเรา"), not abstract ("Discover", "Experience").
+- **Shallow hierarchy [G]:** every key task (find service → trust → contact/book) reachable within 1–2 clicks from home.
+- **Above-the-fold clarity [G]:** the first viewport answers *What is this? Is it for me? What do I do next?* without scrolling — a clear value proposition, one primary CTA, and an image that sets the emotional tone.
+- **Healthcare funnel [G]:** dental visitors decide on fear reduction and trust before price. Order: **Identify → Reassure → Prove → Inform → Act**, with the action always reachable (persistent CTA), not only at the bottom.
+- **Mobile-first [G]:** Thai local-service traffic is predominantly mobile and hands off to LINE or phone. Exact split for Dente `[TBD - analytics]`.
+
+### 1.2 Applied Rule for Dente Clinic
+
+#### 1.2.1 Sitemap (follows client mockup nav, plus recommended pages)
+
+```
+/                       หน้าแรก / Home
+/about/                 เกี่ยวกับเรา / About            ← mockup nav
+/services/              บริการของเรา / Services          ← mockup nav
+/services/[slug]/       หน้าบริการรายตัว (1 per service in §9.2)
+/promotions/            โปรโมชัน / Promotions             ← mockup nav; publish only approved items (§8.1)
+/reviews/               รีวิวจากผู้ใช้บริการ / Reviews     ← mockup nav; publish only per review policy (§8.1)
+/articles/              บทความน่ารู้ / Articles           ← mockup section
+/articles/[slug]/
+/contact/               ติดต่อเรา / Contact & Directions  ← mockup nav; booking handoff lives here
+/dentists/              ทีมทันตแพทย์ (recommended)        ← strong trust page; can live inside /about/
+/first-visit/           มาครั้งแรก (recommended)          ← anxiety-reduction page; can live inside /about/
+/faq/                   คำถามที่พบบ่อย (recommended)
+/privacy/               นโยบายความเป็นส่วนตัว (PDPA)      ← required
+/en/...                 English mirror — scope [TBD]
+```
+
+The mockup nav shows ~7 items; one label is not legible in the image `[TBD - confirm with designer]` (possibly a branches/locations page — add `/branches/` only if the clinic has more than one branch).
+
+Rules:
+1. **[G]** Desktop primary nav ≤ 7 items. Mobile: all items in the menu panel; LINE / call / book in the bottom action bar (§6.2.1).
+2. **[G]** "จองคิว / Book" is a persistent CTA button, not a nav link.
+3. **[G]** `/dentists/` and `/first-visit/` may be merged into `/about/` sections to keep the mockup nav, but the content must exist somewhere — they are the strongest anxiety reducers.
+4. **[G]** Promotions and reviews are separate pages so they can be switched off or updated without touching the home page if approval status changes.
+5. **[G]** Articles: launch only with at least 3 real, dentist-reviewed articles `[TBD]`. An empty or stale article section damages trust more than having none.
+
+#### 1.2.2 Home Page Section Order (Reading order = DOM order; follows mockup)
+
+| # | Section (mockup) | Job | Required content |
+|---|---|---|---|
+| 1 | Header | Orientation + always-available action | Logo (mascot lockup), nav, "จองคิว" button, LINE icon button |
+| 2 | Hero | Identify + first reassurance | Eyebrow "DENTE CLINIC", H1 (2 lines), sub-copy, primary CTA "จองคิวผ่าน LINE @dente" `[PH]`, secondary CTA "ดูบริการของเรา", 3 trust chips, hero photo, accent script line |
+| 3 | Services | "Is it for me?" | Section title + "ดูบริการทั้งหมด"; 7 circular service items `[TBD final list]` |
+| 4 | Why Dente Clinic | Prove + reassure | Real clinic photo, 6 reason tiles (icon + short text), quote + mascot |
+| 5 | Promotions | Inform (offer) | 3–4 promo cards in a carousel; "ดูโปรโมชันทั้งหมด" — **approval required** |
+| 6 | Reviews | Social proof | 3 review cards in a carousel; "ดูรีวิวทั้งหมด" — **review policy required** |
+| 7 | Articles + Contact | Educate + act | 3 article cards (left); contact block: address, hours, phone, LINE + map (right) |
+| 8 | Footer (not shown in mockup) | Compliance + utility | Legal name, facility license no., address, contact, privacy link, nav repeat, disclaimer |
+
+**Recommended addition [G]:** a short "มาครั้งแรก ทำอะไรบ้าง" 3-step strip between §4 and §5 (or in About). The mockup currently has no section that tells a nervous first-timer what will happen.
+
+#### 1.2.3 Service Detail Page Template
+
+1. H1: service name + plain-language subtitle ("ขูดหินปูน — ทำความสะอาดคราบแข็งบนผิวฟัน").
+2. "เหมาะกับใคร" — situations in plain words.
+3. "ขั้นตอน" — numbered steps, approximate duration `[TBD]`.
+4. "รู้สึกอย่างไร" — honest description of sensation (reduces fear better than "ไม่เจ็บ" and avoids exaggeration risk §8.1).
+5. "ความสะอาดและการฆ่าเชื้อ" — what the clinic actually does `[TBD - must be true]`.
+6. "การดูแลหลังทำ" — general guidance + disclaimer (§8.2).
+7. Fee display or "ประเมินราคาหลังตรวจ" `[TBD]`.
+8. Related dentist(s), FAQ, CTA block.
+
+#### 1.2.4 Conversion Paths
+
+```
+Path A (ready):    Any page → sticky "จองคิว" / LINE → Handoff (§8.3)
+Path B (anxious):  Home → Why Dente / About → Dentists → First visit → CTA
+Path C (specific): Google → Service detail → FAQ/Fees → CTA
+Path D (offer):    Ad/social → Promotion detail (with terms) → CTA
+Path E (local):    Google Maps / "ทำฟัน ใกล้ฉัน" → Home/Contact → Directions → Call
+```
+
+All paths end in the **same** handoff component so behavior and tracking are consistent.
+
+#### 1.2.5 Above-the-Fold Rule (mobile reference 360×640) [G]
+
+Visible without scrolling: logo, H1, one reassurance line, primary CTA. On mobile, the hero photo moves **below** the CTA or is cropped short (4:3 or shorter). If something must go, cut the image height, never the CTA. The 3 trust chips may fall just below the fold on mobile.
+
+### 1.3 Common Pitfalls to Avoid
+
+- A hero carousel of rotating slides (users see slide 1 only).
+- "ยินดีต้อนรับสู่ Dente Clinic" as the H1 — says nothing.
+- CTA only at the bottom of long pages.
+- Promotions, reviews, and articles all given equal weight to services → no hierarchy.
+- Thin service pages with three sentences each.
+- Nav labels that differ from page H1s (users lose their place).
+
+---
+
+## 2. Visual Hierarchy & Layout Principles
+
+### 2.1 Universal Standard & Rationale
+
+- **Hierarchy tools by strength [G]:** size → weight → color/contrast → position → whitespace. If everything is bold or orange, nothing stands out.
+- **Scanning patterns [G]:**
+  - **F-pattern** (NN/g eye-tracking research): on text-heavy blocks users scan the top line, then down the left edge. Response: front-load headings and first words; left-align body text.
+  - **Z-pattern** (layout heuristic, not research-grade): on sparse, visual sections (hero, CTA bands) the eye moves top-left → top-right → diagonal → bottom-left → bottom-right. Response: logo/eyebrow top-left, supporting visual top-right, CTA on the return path bottom-left/bottom-right.
+  - Practical rule: don't force either shape; design so **headings alone** tell the story (layer-cake scanning).
+- **Proximity [G]:** spacing between groups visibly larger than within a group (≥ 2× working ratio).
+- **Grid [G]:** 4 / 8 / 12 columns for mobile / tablet / desktop.
+- **Content-driven breakpoints [G]:** break where the layout breaks, not per device model.
+
+### 2.2 Applied Rule for Dente Clinic
+
+#### 2.2.1 Spacing Scale (4px base)
+
+| Token | Value | Typical use |
+|---|---|---|
+| `--space-1` | 4px | Icon ↔ label |
+| `--space-2` | 8px | Inside small components, chip padding |
+| `--space-3` | 12px | Label → input |
+| `--space-4` | 16px | Card padding (mobile), paragraph gap |
+| `--space-5` | 24px | Card padding (desktop), card gap |
+| `--space-6` | 32px | Between sub-blocks |
+| `--space-7` | 48px | Section padding (mobile) |
+| `--space-8` | 64px | Section padding (tablet) |
+| `--space-9` | 96px | Section padding (desktop) |
+
+Section vertical padding: `--space-7` mobile → `--space-9` desktop. The mockup is visually dense between sections; in build, keep at least `--space-8` on desktop (§13).
+
+#### 2.2.2 Grid & Container
+
+| Breakpoint token | Min width | Columns | Gutter | Side margin |
+|---|---|---|---|---|
+| `--bp-sm` (base) | 0 | 4 | 16px | 16px |
+| `--bp-md` | 768px | 8 | 24px | 32px |
+| `--bp-lg` | 1024px | 12 | 24px | 48px |
+| `--bp-xl` | 1280px | 12 | 32px | auto |
+
+- Container max width **1200px**; text column max **~68ch** (§4.2).
+- **[S]** CSS custom properties cannot be used in `@media` conditions. Breakpoint tokens are documented names; implement as literals or via a build tool.
+
+#### 2.2.3 Hierarchy Sequence (per view)
+
+Required reading order, applied to hero and every section:
+
+```
+1. Headline (H1/H2)          largest, brown-900 (accent line may be orange display)
+2. Sub-copy                  body-lg, muted
+3. Primary CTA               the only action-orange fill in the view
+4. Secondary CTA             outline / text link
+5. Trust cues                small chips with icons (license, dentists, cleanliness)
+6. Decoration                script accents, blobs, hearts, mascot — lowest priority
+```
+
+Rules [G]:
+1. One primary element and at most one primary CTA per section.
+2. Decoration (script text, hearts, sparkles) must never sit closer to the CTA than the sub-copy does, and never overlap text.
+3. Mark every wireframe block as P / S / T (primary / secondary / tertiary) before visual design.
+
+#### 2.2.4 Section Layout Patterns (mockup → responsive)
+
+| Section | Desktop (≥1024) | Tablet (768) | Mobile (<768) |
+|---|---|---|---|
+| Hero | 2 columns: text 6/12 left, photo 6/12 right (Z-pattern) | 2 columns 4/4 | 1 column: text → CTAs → chips → photo |
+| Services (7 items) | 7 in one row (or 4+3) | 4 per row | 4 per row (small circles) or horizontal scroll list with visible next-item peek |
+| Why Dente | photo 5/12 + 6 tiles in 3×2 | photo on top, tiles 3×2 | photo on top, tiles 2×3 |
+| Promotions | 4 cards visible, carousel controls | 2 visible | 1.15 visible (peek) |
+| Reviews | 3 cards visible | 2 visible | 1.15 visible (peek) |
+| Articles + Contact | 6/12 + 6/12 | stacked | stacked; contact before articles |
+
+Not allowed in this phase: masonry, overlapping layered compositions that change reading order.
+
+### 2.3 Common Pitfalls to Avoid
+
+- Uniform spacing everywhere → groups blur.
+- Centered body paragraphs longer than 2 lines.
+- Text on top of busy photos or decorative blobs.
+- More than one filled orange button per view.
+- Unequal card heights from unequal copy → enforce copy limits (§4.4.3) and pin card CTAs to the bottom.
+
+---
+
+## 3. Color Theory & Brand Color System
+
+### 3.1 Universal Standard & Rationale
+
+- **60-30-10 [G]:** ~60% dominant neutral, ~30% secondary/supporting, ~10% accent. The accent works because it is rare.
+- **Semantic roles [G]:** components use roles (`--color-action`), never hues (`--orange`).
+- **Contrast [S] (WCAG 2.2):**
+  - SC 1.4.3 (AA): text ≥ **4.5:1**; large text (≥ 24px regular or ≥ 18.66px bold) ≥ **3:1**. Logotypes are exempt.
+  - SC 1.4.11 (AA): meaningful UI boundaries, icons, and focus indicators ≥ **3:1** against adjacent colors.
+  - SC 1.4.1 (A): color is never the only signal.
+- **Outdoor / low-brightness viewing [G]:** parents and older patients often read on phones outdoors or at low brightness; pale-on-pale palettes lose contrast fastest there. Treat 4.5:1 as the floor, not the target, for body text — this palette's body text is ≥ 13:1.
+- **Color psychology [G]:** hue-emotion claims are not reliable science. Warmth here comes from cream/peach neutrals, photography, and illustration — not from claims about orange.
+
+### 3.2 Applied Rule for Dente Clinic
+
+#### 3.2.1 Source: Client Mockup v1 (sampled [C])
+
+| Mockup role | Sampled | Problem found |
+|---|---|---|
+| Page background | `#FCFBF6` | ✓ |
+| Hero background | `#FCF2E6` | ✓ |
+| Card/review background | `#FEF7ED` | ✓ |
+| Orange (CTA fill, accent text) | `#EC844F` | White text on it = **2.63:1** ✗; as text on cream = **2.54:1** ✗ (fails even large-text 3:1) |
+| Body text (gray) | ≈ `#959490` | **2.93:1** on cream ✗ |
+| Nav text (gray) | ≈ `#B0B0AE` | **2.17:1** on white ✗ |
+| Headline dark brown | ≈ `#311700`–`#3B2314` | ✓ ~14:1 |
+
+**Decision:** keep the client's hue family and mood; derive **accessible variants** for anything that carries text or meaning. The bright `#EC844F` stays as the brand orange for decoration and large illustration areas.
+
+#### 3.2.2 Primitive Palette
+
+| Primitive | Hex | Note |
+|---|---|---|
+| `--cream-50` | `#FCFBF6` | Page bg (from mockup) |
+| `--cream-100` | `#FEF7ED` | Card / review bg (from mockup) |
+| `--peach-50` | `#FCF2E6` | Hero / section tint (from mockup) |
+| `--peach-100` | `#FDE7D6` | Chips, badges, soft panels |
+| `--peach-200` | `#F9D2B6` | Decorative blobs, illustration fills |
+| `--orange-500` | `#EC844F` | **Brand orange** (from mockup) — decoration only |
+| `--orange-600` | `#D9692F` | Display text ≥ 24px only |
+| `--orange-750` | `#B04E1C` | Action fill (white text) |
+| `--orange-800` | `#9A4316` | Action hover; orange text at normal size |
+| `--brown-900` | `#3B2314` | Primary text |
+| `--brown-600` | `#6B4E3A` | Strong secondary text |
+| `--stone-600` | `#6E6259` | Muted text |
+| `--stone-500` | `#857264` | Input borders |
+| `--gold-700` | `#B07A00` | Star rating fill |
+| `--line-green` | `#06C755` | LINE brand only (§3.2.6) |
+
+#### 3.2.3 Semantic Tokens & Computed Contrast [C]
+
+Contrast measured against: cream `#FCFBF6` / hero `#FCF2E6` / card `#FEF7ED` / white / peach-100 `#FDE7D6`.
+
+| Role token | → Primitive | cream | hero | card | white | peach-100 | Allowed use |
+|---|---|---|---|---|---|---|---|
+| `--color-bg` | cream-50 | — | | | | | Page bg |
+| `--color-surface` | `#FFFFFF` | | | | | | Cards, forms, header |
+| `--color-surface-warm` | cream-100 | | | | | | Review cards, alt sections |
+| `--color-surface-tint` | peach-50 | | | | | | Hero, highlighted sections |
+| `--color-surface-soft` | peach-100 | | | | | | Chips, badges |
+| `--color-text` | brown-900 | 14.11 | 13.21 | 13.74 | 14.62 | 12.24 | All body & headings |
+| `--color-text-strong-2` | brown-600 | 7.30 | 6.84 | 7.11 | 7.56 | 6.33 | Sub-headings, labels |
+| `--color-text-muted` | stone-600 | 5.70 | 5.34 | 5.55 | 5.91 | 4.95 | Sub-copy, captions, nav |
+| `--color-text-accent` | orange-800 | 6.36 | 5.95 | 6.19 | 6.59 | 5.51 | Orange text at any size: prices, section titles, links |
+| `--color-display-accent` | orange-600 | 3.37 | 3.16 | 3.28 | 3.49 | **2.92 ✗** | Orange headline line ≥ 24px; **not** on peach-100 |
+| `--color-action` | orange-750 | — | | | | | Primary button fill |
+| `--color-on-action` | `#FFFFFF` | white on action = **5.31** ✓ | | | | | Button text |
+| `--color-action-hover` | orange-800 | white on hover = **6.59** ✓ | | | | | Hover/pressed |
+| `--color-brand-decor` | orange-500 | 2.54 | | | | | Illustrations, blobs, hearts, icon backgrounds — **never text, never sole meaning** |
+| `--color-border-strong` | stone-500 | 4.42 | 4.14 | 4.30 | 4.58 | 3.83 | Input borders, outline buttons (≥3:1 ✓) |
+| `--color-border-subtle` | peach-200 | 1.36 | | | | | Decorative dividers only |
+| `--color-focus` | brown-900 | 14.11 | 13.21 | | | | Focus ring (2px offset so it sits on background, not on the button) |
+| `--color-rating` | gold-700 | 3.60 | 3.37 | 3.51 | 3.73 | 3.12 | Star fill (non-text ≥3:1 ✓); always paired with text score |
+| `--color-success` | `#2E6B3F` | 6.16 | 5.77 | 6.00 | 6.38 | 5.34 | Confirmations |
+| `--color-warning` | `#8A5A00` | — | | | | | Notices (≥5:1 on light surfaces) |
+| `--color-error` | `#B3261E` | 6.31 | 5.91 | 6.14 | 6.54 | 5.47 | Errors (always + icon + text) |
+| `--color-info` | `#1F5A85` | 7.09 | 6.64 | 6.90 | 7.34 | 6.15 | Info notes |
+| `--color-promo` | orange-800 on peach-100 | — | | | | 5.51 | Promo badge ("โปรโมชัน", "ถึง 31 ธ.ค." `[PH]`) + gift icon |
+
+**Computed rules [C]:**
+1. `--color-display-accent` is for large headline text on cream/hero/white only. On peach-100 it fails.
+2. `--color-brand-decor` (the client's bright orange) never carries text or the only meaning of an icon.
+3. Outline buttons use `--color-border-strong` or `--color-text-accent` for the border; a pale orange border (as in the mockup) fails 3:1.
+4. Error (red) and action (orange) are close in hue → errors always carry an icon + text (also SC 1.4.1).
+
+#### 3.2.4 CTA Color — Two Approved Options
+
+The client's bright orange with white text fails contrast. Pick one `[TBD - confirm with client]`:
+
+| Option | Button fill | Text | Contrast [C] | Looks like the mockup? |
+|---|---|---|---|---|
+| **B (default in tokens)** | `#B04E1C` (deeper orange) | White | 5.31 ✓ | Same layout and white text; orange is deeper/terracotta |
+| **A** | `#EC844F` (client's exact orange) | Brown-900 `#3B2314` | 5.56 ✓ | Exact orange; text becomes dark brown |
+
+Both pass. Option B keeps white text; Option A keeps the exact hue. Switching between them is a token change only.
+
+#### 3.2.5 Proportion (60-30-10 applied)
+
+- **60%** — cream-50, white, cream-100 (backgrounds, cards).
+- **30%** — peach-50 / peach-100 / peach-200 tints (hero, section bands, chips, blobs) + brown text mass.
+- **10%** — action orange: "จองคิว" buttons and the single most important action per view. Brand-decor orange in illustrations counts toward this 10%; if a section has lots of orange decoration, reduce it so the CTA still stands out.
+
+#### 3.2.6 LINE Button Color [V]
+
+- LINE's official brand color is LINE green `#06C755` [V]. For the LINE Login button, LINE's guideline allows only that base color with white font/logo, and defined hover/press overlays [V]. Treat LINE colors as **LINE's brand, not ours**: don't recolor the LINE logo to match the peach palette.
+- White on `#06C755` is 2.26:1 [C]. The LINE logo itself is a logotype (exempt from SC 1.4.3 [S]), but any **text label** we add (e.g., "เพิ่มเพื่อน LINE") must not be white-on-green. Rule: LINE icon button with an accessible name (`aria-label="แชท LINE @dente"` `[PH]`) and, where space allows, a visible text label in `--color-text` next to it — or use the primary orange CTA with a LINE icon (as in the mockup hero).
+- Use the official Add Friend button/link from LINE Official Account Manager where applicable, and follow LINE's usage guidelines.
+
+#### 3.2.7 Dark Mode
+
+Not in scope. Tokens are structured so `[data-theme="dark"]` can be added later without editing components.
+
+### 3.3 Common Pitfalls to Avoid
+
+- Pale-on-pale: light gray or light orange text on cream (the mockup's main accessibility gap).
+- Using orange for headings, badges, icons, prices, *and* buttons → the CTA disappears.
+- Gradient or photo-backed buttons where text contrast fails at one end.
+- Stars or red/green as the only signal.
+- Recoloring third-party logos (LINE, Google, Facebook) to fit the palette.
+
+---
+
+## 4. Typography & Micro-Copy
+
+### 4.1 Universal Standard & Rationale
+
+- **Type scale [G]:** modular ratio ~1.25; fluid sizes with `clamp()` [S].
+- **Measure [G]:** ~45–75 characters per line for Latin; ~60–70ch target. Thai has no spaces, so `ch` is approximate; check visually.
+- **Line height [G]:** Latin body ~1.5. **Thai needs more** (stacked vowels and tone marks): ~1.6–1.8 for body. Headings must not clip tone marks.
+- **Resize & spacing [S]:** SC 1.4.4 Resize Text (200% zoom usable); SC 1.4.12 Text Spacing (layout survives user overrides). Use relative units; no fixed-height text boxes.
+- **Language [S]:** `<html lang="th">`; `lang="en"` on English fragments (SC 3.1.1/3.1.2) — affects line breaking, font fallback, and screen-reader voice.
+
+### 4.2 Applied Rule for Dente Clinic
+
+#### 4.2.1 Font Roles (3 roles, max 3 families)
+
+The mockup uses a heavy, soft/rounded Thai headline, a clean body, and handwritten accents ("Your Smile Our Care", "รอยยิ้มเล็กๆ ของคุณ…"). The system keeps all three, with strict limits.
+
+| Role | Purpose | Candidates (Thai + Latin, distributed under SIL OFL per Google Fonts — confirm at implementation) | Rule |
+|---|---|---|---|
+| `--font-heading` | H1–H3, nav, buttons | **Mitr** (soft, rounded terminals) · **Prompt** (geometric, friendly) · **Kanit** (strong, closest to mockup weight) | Loopless OK at ≥ 18px; weights 500–600 |
+| `--font-body` | Paragraphs, labels, forms | **Noto Sans Thai Looped** · **IBM Plex Sans Thai Looped** · **Sarabun** | **Looped** Thai for body (easier for older readers and children's parents reading fast); weights 400/500 |
+| `--font-accent` | Decorative script phrases only | **Mali** · **Itim** · **Sriracha** (handwritten, Thai + Latin in one family) | See accent rules below |
+
+Final picks `[TBD - designer/client]`. Requirement: heading and body families must have harmonized x-height; test with "ฟั่น ญี่ปุ่น ปุ๋ย" for tone-mark clipping.
+
+**Accent-font rules [G]:**
+1. Max **one** accent phrase per viewport.
+2. Size ≥ 20px; color `--color-text-accent` (≥ 4.5:1) or `--color-display-accent` only if ≥ 24px.
+3. Never for essential information, prices, CTAs, nav, or form labels.
+4. Rotated text ≤ 6°; must not overlap photos' faces or other text.
+5. If the phrase duplicates nearby content, it may be marked `aria-hidden="true"`; otherwise it stays as normal readable text.
+
+#### 4.2.2 Type Scale Tokens (ratio ≈ 1.25, fluid)
+
+| Token | Mobile → Desktop | Line-height (TH) | Weight | Family | Use |
+|---|---|---|---|---|---|
+| `--text-display` | 34px → 52px | 1.25 | 600 | heading | Hero H1 |
+| `--text-h2` | 26px → 34px | 1.3 | 600 | heading | Section titles |
+| `--text-h3` | 20px → 22px | 1.4 | 600 | heading | Card titles |
+| `--text-body-lg` | 18px → 19px | 1.75 | 400 | body | Hero sub-copy, intros |
+| `--text-body` | 17px → 18px | 1.7 | 400 | body | Default body |
+| `--text-sm` | 15px | 1.6 | 400 | body | Captions, meta, card descriptions |
+| `--text-label` | 16px | 1.4 | 500 | heading | Buttons, chips, nav |
+| `--text-accent` | 20px → 26px | 1.4 | 400 | accent | Script phrases |
+| `--text-price` | 24px → 28px | 1.2 | 600 | heading | Promo prices (tabular numerals if available) |
+
+- **[G]** Thai body minimum **17px**; nothing readable below **15px** (the mockup's card and review text appears ~11–12px — too small; §13).
+- Sizes in `rem`; `max-inline-size: 68ch` on text blocks.
+- Section title + subtitle pattern (from mockup): H2 in `--color-text-accent` or `--color-text` + one-line subtitle in `--text-sm` `--color-text-muted`.
+
+#### 4.2.3 Thai Line Breaking [S/G]
+
+- Browsers use dictionary breaking for Thai when `lang="th"` is set. **Never** `word-break: break-all` on Thai.
+- Keep brand names, prices, phone numbers, and LINE IDs unbroken: `<span class="nowrap">`.
+- Use `<wbr>` for unnatural breaks in long headings; QA on iOS Safari and Android Chrome.
+
+#### 4.2.4 Numbers, Dates, Currency, Spelling [G]
+
+- Arabic numerals for prices, times, phones.
+- Price format: `39,999 บาท` (as in mockup) or `฿39,999` — pick one site-wide `[TBD]`.
+- Times: 24-hour `09:00–19:00`.
+- Year system (พ.ศ. vs ค.ศ.) in Thai copy `[TBD]`; be consistent.
+- **Spelling:** use the Royal Institute spelling **"โปรโมชัน"** (no tone mark), not "โปรโมชั่น" as in the mockup. Keep a project glossary (§4.4.5).
+
+### 4.3 Micro-Copy Governance — Universal Standard & Rationale
+
+- **Plain language [G]:** short sentences, common words; every medical term paired with a plain explanation.
+- **Specific over soothing [G]:** a checkable behavior ("อธิบายทุกขั้นตอนก่อนเริ่ม") reassures more than an instruction to feel calm ("ไม่ต้องกังวล") and avoids exaggeration claims (§8.1).
+- **CTA = verb + outcome [G].**
+- **Errors identify + suggest [S]:** SC 3.3.1 / 3.3.3.
+- **Link purpose [S]:** SC 2.4.4 — "ดูทั้งหมด" alone is ambiguous when several exist on a page; give context (visible or via accessible name).
+
+### 4.4 Applied Micro-Copy Rules for Dente Clinic
+
+#### 4.4.1 Voice
+
+| We are | We are not |
+|---|---|
+| Warm, calm, clear, polite | Salesy, hype, slang |
+| Specific about what happens | Vague ("ประสบการณ์ที่ดีที่สุด") |
+| Honest about sensation and cost | Promising outcomes ("หายขาด", "ไม่เจ็บแน่นอน") |
+
+Politeness particle (ค่ะ / ครับ / neutral) `[TBD]`. Recommendation [G]: neutral UI labels; polite particle in conversational copy (FAQ, first visit, reviews intro).
+
+#### 4.4.2 CTA Lexicon
+
+| Context | Thai | English | Note |
+|---|---|---|---|
+| Primary (hero, mockup) | จองคิวผ่าน LINE @dente `[PH]` | Book via LINE | If staff confirm manually, consider "นัดหมายผ่าน LINE" (honest about request vs. booking) |
+| Header button | จองคิว | Book | Same destination as primary |
+| Call | โทรหาคลินิก | Call the clinic | Show number as text |
+| Directions | ดูเส้นทาง | Get directions | Opens maps |
+| Secondary | ดูบริการของเรา | See our services | Outline style |
+| Section "see all" | ดูบริการทั้งหมด / ดูโปรโมชันทั้งหมด / ดูรีวิวทั้งหมด / ดูบทความทั้งหมด | — | Always include the object |
+| Promo card | ดูรายละเอียดโปรโมชัน | Promotion details | Card button "ดูรายละเอียด" needs accessible name with promo title |
+| First visit | มาครั้งแรก ทำอะไรบ้าง | Your first visit | Anxiety path |
+
+Banned [G]: "คลิกที่นี่", "Submit", "ส่ง" alone, "อ่านเพิ่มเติม"/"Learn more" without object.
+
+#### 4.4.3 Length Limits [G]
+
+| Element | Limit |
+|---|---|
+| H1 | ≤ 2 lines mobile (mockup: "รอยยิ้มที่ดี / เริ่มต้นจากความใส่ใจ" ✓) |
+| Hero sub-copy | ≤ 3 lines desktop, ≤ 4 mobile |
+| Trust chip | ≤ 18 Thai characters |
+| Service item label | 1 line title + ≤ 2 lines description (~40 chars) |
+| Why-Dente tile | ≤ 2 lines (~30 chars) |
+| Promo card | Title 1 line; condition 1 line; price 1 line; terms link |
+| Review quote | ≤ 3 lines on card (full text on /reviews/) |
+| Article card title | ≤ 2 lines |
+| Button | ≤ 20 Thai characters |
+
+#### 4.4.4 Reassurance Copy Library (anxiety topics)
+
+Write only what is true for Dente `[TBD - confirm each practice]`. Patterns:
+
+| Concern | Pattern (fill with real practice) | Avoid |
+|---|---|---|
+| Pain | "ทันตแพทย์จะอธิบายและถามความรู้สึกเป็นระยะ ยกมือได้ทุกเมื่อถ้าต้องการพัก" | "ไม่เจ็บเลย", "ไม่เจ็บ 100%" |
+| Cleanliness | "ฆ่าเชื้ออุปกรณ์ด้วย {วิธี [TBD]} และใช้อุปกรณ์แบบใช้ครั้งเดียวสำหรับ {รายการ [TBD]}" | "สะอาดที่สุด", "ปลอดเชื้อ 100%" |
+| Cost | "แจ้งค่าใช้จ่ายโดยประมาณก่อนเริ่มรักษาทุกครั้ง" | "ถูกที่สุด" |
+| Children | "ให้เวลาเด็กทำความคุ้นเคยกับห้องและอุปกรณ์ก่อนเริ่ม" `[TBD]` | "เด็กไม่ร้องแน่นอน" |
+| Time | "การตรวจครั้งแรกใช้เวลาประมาณ {X [TBD]} นาที" | — |
+| Starting price | "เริ่มต้น {ราคา} บาท — ราคาจริงขึ้นอยู่กับผลตรวจ" (only if approved, §8.1) | Price without condition |
+
+#### 4.4.5 Glossary (consistent terms)
+
+| Use | Don't use |
+|---|---|
+| โปรโมชัน | โปรโมชั่น, โปรฯ |
+| ทันตแพทย์ / ทพ. / ทพญ. | หมอฟัน (OK only in casual FAQ) |
+| จัดฟัน | ดัดฟัน |
+| รากฟันเทียม | ฝังรากฟัน (pick one; confirm with dentists `[TBD]`) |
+| จัดฟันใส | (brand names of aligners only if the clinic uses them `[TBD]`) |
+| ขูดหินปูน | — |
+| ผู้ใช้บริการ / คนไข้ | ลูกค้า (avoid in clinical context) — `[TBD owner preference]` |
+
+#### 4.4.6 State Messages
+
+| State | Thai | English |
+|---|---|---|
+| Required field | กรุณากรอก{ชื่อช่อง} | Please enter your {field} |
+| Invalid phone | เบอร์โทรควรมี 9–10 หลัก เช่น 08X-XXX-XXXX | Phone number should have 9–10 digits |
+| Sending | กำลังส่งข้อมูล… | Sending… |
+| Success | ได้รับข้อมูลแล้ว ทางคลินิกจะติดต่อกลับภายใน {เวลา [TBD]} | We'll contact you within {time} |
+| Failure | ส่งไม่สำเร็จ กรุณาลองใหม่ หรือทัก LINE @dente `[PH]` / โทร {เบอร์ [TBD]} | Couldn't send. Try again, LINE, or call |
+| Empty list | ยังไม่มีข้อมูลในส่วนนี้ | Nothing here yet |
+| Expired promo | โปรโมชันนี้สิ้นสุดแล้ว ดูโปรโมชันอื่น | This promotion has ended |
+
+Failure messages always give a fallback channel.
+
+### 4.5 Common Pitfalls to Avoid
+
+- Thai body at 12–14px or line-height < 1.5 → clipped marks, tiring text.
+- Script font used for anything the user must read to act.
+- More than 3 font families.
+- ALL-CAPS English next to Thai at the same size (weight imbalance); the "DENTE CLINIC" eyebrow is fine if letter-spaced and small.
+- Machine-translated English.
+- Placeholder text as the only form label (SC 3.3.2).
+
+---
+
+## 5. Art Direction & Media Standards
+
+### 5.1 Universal Standard & Rationale
+
+- **Mood consistency [G]:** one lighting temperature, one color grade, one illustration style. Mixed styles read as untrustworthy.
+- **Authenticity in healthcare [G]:** real rooms and real staff build more trust than stock or AI models — and images of equipment or staff the clinic doesn't have conflict with Thai advertising rules (§8.1).
+- **Image performance [S/V]:** the hero image is usually the LCP element (good ≤ 2.5s, §7.5). Use AVIF/WebP via `<picture>`, explicit `width`/`height` or `aspect-ratio` to prevent CLS.
+- **Text alternatives [S]:** SC 1.1.1 — informative images get purposeful `alt`; decorative images `alt=""`.
+
+### 5.2 Applied Rule for Dente Clinic
+
+#### 5.2.1 Photography Mood Brief (matches mockup)
+
+| Attribute | Direction |
+|---|---|
+| Light | Soft, warm daylight; slightly overexposed whites; no blue clinical cast |
+| Grade | Warm, low contrast, lifted shadows, peach-cream highlights to sit on `--peach-50` |
+| Subjects | Families, children, adults — relaxed; dentist explaining; real Dente interior |
+| Expression | Natural smiles, not exaggerated "perfect teeth" closeups |
+| Avoid | Needles, drill closeups, instruments in open mouths, blood, extreme macro teeth |
+| Hero | Single subject, face in upper-right area, clean background that fades into peach (as mockup) |
+
+**Mockup-phase imagery:** AI-generated or stock images are acceptable as `[PH]` in Phase 0. Before launch, replace with real clinic photography `[TBD - photoshoot]`, or use stock only for generic lifestyle shots that don't imply Dente's staff, patients, or equipment.
+
+**Children in photos [G]:** use only images with documented model release from a parent/guardian. Never present a model child as a Dente patient.
+
+#### 5.2.2 Illustration & Mascot Standard
+
+The mockup uses a tooth mascot with a crown (logo + "Why Dente" section), hearts, sparkles, and blob shapes.
+
+| Element | Rule |
+|---|---|
+| Mascot (tooth + crown) | Brand asset; supplied as SVG `[TBD - logo files]`. Use max once per section, max twice per page outside the logo. Never alters expression to show pain/fear. Fixed poses library `[TBD]`. |
+| Line style | One stroke weight family (e.g., 2px at 24px icon scale), rounded caps/joins, matching the mascot outline |
+| Fill palette | `--peach-200`, `--orange-500`, `--cream-50`, `--brown-900` outlines only |
+| Hearts / sparkles | Decorative only, `aria-hidden="true"`, max 3 per viewport, never on top of text or faces |
+| Blobs | Background shapes behind photos; don't cut through text blocks |
+| Section icons (title icons) | Same set and style for all section titles; size 32px; `aria-hidden` (title text carries meaning) |
+| Feature icons (Why Dente tiles) | Outline icons from **one** family, 24–32px, color `--color-text-accent` (passes 3:1 as non-text) |
+
+#### 5.2.3 Aspect Ratio, Cropping & Safe Areas
+
+| Token | Ratio / Shape | Use | Safe-area rule |
+|---|---|---|---|
+| `--ratio-hero` | 4:3 desktop panel / 4:3 or 1:1 mobile | Hero photo | Face inside center-right 60%; nothing important in outer 12% (blob mask may cut edges) |
+| `--ratio-circle` | 1:1 + `border-radius: 50%` | Service items | Subject centered within inner **70%** circle; source image square, padded |
+| `--ratio-promo` | 4:5 image within horizontal card (image left ~40% of card) | Promo cards | Subject centered; no text in image |
+| `--ratio-feature` | 4:3 with large radius | Why Dente clinic photo | Logo wall/reception centered |
+| `--ratio-article` | 4:3 | Article cards | Subject centered |
+| `--ratio-avatar` | 1:1 circle, 48px | Review avatars | Face centered; illustrated/initial avatar if no consent for real photo |
+| `--ratio-portrait` | 4:5 | Dentist portraits | Eyes on upper third; same background & headroom for all |
+| OG image | 1200×630 px | Social sharing | Logo + name inside central area |
+
+Implementation: `aspect-ratio` + `object-fit: cover` + per-image `object-position`; art-directed crops via `<picture>` `<source media>` [S].
+
+#### 5.2.4 Export & Optimization Spec [G]
+
+| Item | Spec |
+|---|---|
+| Formats | AVIF primary, WebP fallback, JPEG last |
+| Widths | Hero 480/768/1024/1440; cards 320/640; circles 160/320; avatars 96 |
+| Weight targets (guidance) | Hero ≤ ~200 KB @1440 AVIF; cards ≤ ~60 KB; circles ≤ ~25 KB |
+| Color profile | sRGB |
+| Metadata | Strip EXIF incl. GPS |
+| Naming | `dente-[section]-[subject]-[width].[ext]` |
+| Hero | `fetchpriority="high"`, **not** lazy |
+| Below fold | `loading="lazy"`, `decoding="async"` |
+| Illustrations/icons | SVG (optimized), `currentColor` for single-color icons |
+| Text in images | Not allowed (promo prices, titles are live text) |
+
+#### 5.2.5 Video (when added)
+
+1. No autoplay background video.
+2. Facade embed (poster + play button) that loads the player on click.
+3. Captions for speech (SC 1.2.2 [S]); Thai at minimum.
+4. Reserve `aspect-ratio` to avoid CLS.
+5. Promotional video = advertising → §8.1.
+
+#### 5.2.6 Alt Text Rules
+
+- Service circle: `alt=""` when the service name is the adjacent visible label (avoid double reading).
+- Hero photo: describe mood briefly or `alt=""` if purely decorative — `[TBD per final image]`.
+- Clinic interior: describe the reassuring detail ("เคาน์เตอร์ต้อนรับ บรรยากาศโทนอบอุ่น").
+- Dentist: name only (role is visible text).
+- Mascot/decor: `alt=""`.
+
+### 5.3 Common Pitfalls to Avoid
+
+- Mixing AI, stock, and real photos with different grades on one page.
+- Mascot and decorations on every block → childish, cluttered.
+- Circle crops that cut off the subject because the source wasn't padded.
+- Prices or text baked into promo images.
+- Before/after images without approval (§8.1).
+
+---
+
+## 6. UI Components & States
+
+### 6.1 Universal Standard & Rationale
+
+- **Consistency [G]:** same action → same look and behavior everywhere.
+- **Complete states [G/S]:** default, hover, focus-visible, active, disabled, plus loading/error/success/empty where relevant. Focus visible: SC 2.4.7 (AA) [S].
+- **Target size [V]:** WCAG 2.2 SC 2.5.8 (AA) — targets ≥ **24×24 CSS px** or sufficient spacing; SC 2.5.5 (AAA) is 44×44.
+- **Focus not obscured [V]:** SC 2.4.11 (AA) — focused element not entirely hidden by author content (sticky header/bars, banners).
+- **Consistent help [V]:** SC 3.2.6 (A) — help/contact mechanisms in the same relative place across pages.
+- **Carousels [S]:** auto-moving content lasting > 5 s needs pause/stop/hide (SC 2.2.2); controls must be keyboard-operable with accessible names (W3C WAI carousel tutorial / ARIA APG carousel pattern).
+
+### 6.2 Applied Rule for Dente Clinic
+
+**Project target size [G]: 44×44px** for all touch targets (above the AA floor; better for older users). 24px is the floor only for dense inline links.
+
+#### 6.2.1 Header & Persistent CTA
+
+| Viewport | Layout |
+|---|---|
+| ≥ `--bp-lg` | Logo (mascot lockup) · inline nav · "จองคิว" primary button · LINE icon button (as mockup) |
+| < `--bp-lg` | Logo · menu button; **bottom action bar**: [โทร] [LINE] [จองคิว] |
+
+Rules:
+1. Sticky header, height ≤ 72px desktop / 60px mobile. Mockup logo badge overlaps the hero — allowed on desktop if it doesn't cover hero text at any width.
+2. `scroll-padding-top` / `scroll-padding-bottom` = sticky heights, so focus and anchors are never hidden (SC 2.4.11).
+3. Bottom bar: 3 actions max, icon + text label, `env(safe-area-inset-bottom)` padding.
+4. Mobile menu: `<button aria-expanded aria-controls>`; Escape closes; focus moves in and returns. Instant show/hide (motion later).
+5. Current page: `aria-current="page"` + underline (mockup shows orange underline ✓; underline must be ≥ 2px and use `--color-text-accent`).
+6. Nav text color `--color-text` or `--color-text-muted` (mockup gray fails; §13).
+7. Phone and LINE in the same place on every page (SC 3.2.6).
+
+#### 6.2.2 Buttons
+
+| Variant | Use | Style |
+|---|---|---|
+| Primary | One per view: booking/LINE | Fill `--color-action`, text `--color-on-action`, pill radius (`--radius-pill`), optional leading icon |
+| Secondary | Alternate action ("ดูบริการของเรา") | 2px border `--color-text-accent`, text `--color-text-accent`, white fill |
+| Small pill link | Section "ดู…ทั้งหมด →" (top-right of sections, as mockup) | 1.5px border `--color-border-strong` or `--color-text-accent`, text `--color-text-accent`, min height 44px hit area |
+| Icon button | LINE, carousel arrows, menu | 44×44 hit area, accessible name |
+
+States:
+
+| State | Visual | Code |
+|---|---|---|
+| Default | As above | `<button>` for actions, `<a>` for navigation |
+| Hover | `--color-action-hover` / tinted bg for secondary | Only in `@media (hover: hover)` |
+| Focus-visible | 3px ring `--color-focus`, 2px offset | `:focus-visible`; never remove without replacement |
+| Active | Hover color; no transform yet | — |
+| Disabled | Avoid on submit; if used: 40% opacity + visible reason | `disabled` / `aria-disabled` |
+| Loading | Label "กำลังส่ง…" + static icon | `aria-busy` on form; block double submit |
+
+Min height 48px (primary), 44px (others); padding `--space-5` horizontal.
+
+#### 6.2.3 Trust Chips (hero, under CTAs)
+
+Icon (24px, `--color-text-accent`) + short label `--text-sm` `--color-text`. Max 3. Content must be verifiable `[TBD]` — e.g., "ใบอนุญาตเลขที่ …", "ทันตแพทย์ {n} ท่าน", "ฆ่าเชื้ออุปกรณ์ทุกครั้ง". Expertise wording ("ทันตแพทย์ผู้เชี่ยวชาญ" in mockup) only if supported by credentials and approved (§8.1).
+
+#### 6.2.4 Service Item (circle)
+
+- Circle image 96px mobile / 120–140px desktop on `--peach-100` ring.
+- Name `--text-label` 600 + description `--text-sm` ≤ 2 lines.
+- Whole item is one link to `/services/[slug]/` (single tab stop; link wraps image + name, description outside or included — no nested links).
+- Grid per §2.2.4. Items in a `<ul>`.
+
+#### 6.2.5 Feature Tile (Why Dente)
+
+Icon + 1–2 line text, `--color-surface` bg, `--radius-md`, padding `--space-4`. Not clickable (no hover state — avoid hover effects that imply a link). 6 tiles in `<ul>`.
+
+#### 6.2.6 Promo Card
+
+Anatomy (horizontal, as mockup):
+
+```
+┌──────────────────────────────────────────┐
+│ [image 40%] │ Promo badge (optional)     │
+│             │ Title (H3, 1 line)         │
+│             │ Condition ("เริ่มต้น")      │
+│             │ Price  39,999 บาท [PH]     │
+│             │ Validity "ถึง {date}"      │
+│             │ [ดูรายละเอียด] (button)    │
+└──────────────────────────────────────────┘
+```
+
+Rules:
+1. All cards identical structure; missing fields keep the slot (no jumping layouts).
+2. Price in `--text-price`, `--color-text-accent`; condition text always visible next to price.
+3. Validity date and a link to full terms are **required** in production (§8.1).
+4. Badge: `--color-promo` style (text + gift icon), never color only.
+5. Card is an `<article>`; the button's accessible name includes the promo title.
+6. Mockup state: `[PH]` prices must show "ตัวอย่าง" in design files.
+
+#### 6.2.7 Review Card & Star Rating
+
+Anatomy: quote mark (decor) · stars · quote (≤ 3 lines) · avatar · name (or initials) · label (e.g., service used).
+
+Rules:
+1. Stars: SVG, `--color-rating` fill, plus text "5 จาก 5" (visually hidden or visible). Star group `role="img" aria-label="คะแนน 5 จาก 5"`.
+2. Only real reviews with the reviewer's consent; show source (e.g., Google) and date `[TBD policy]`. **No invented reviews**, even in production "for layout" — mockup reviews are `[PH]` only.
+3. Name display: first name + initial, or as the reviewer chose `[TBD]`.
+4. Avatar: real photo only with consent; otherwise initials avatar on `--peach-100`.
+5. Same card height; "อ่านต่อ" link to /reviews/ for long text.
+6. Review content is high-risk advertising content (§8.1).
+
+#### 6.2.8 Carousel (Promotions, Reviews)
+
+1. **No autoplay** (also keeps motion out of this phase).
+2. Native horizontal scroll container with `scroll-snap-type: x mandatory` [S] as the base; arrow buttons as enhancement.
+3. Arrows: 44×44, accessible names "เลื่อนไปก่อนหน้า" / "เลื่อนไปถัดไป", disabled state at ends (visual + `aria-disabled`).
+4. Visible "peek" of the next card on mobile (~15%) so users know there is more.
+5. Every slide reachable by keyboard (Tab into cards) and by the "ดูทั้งหมด" link — the carousel is never the only path.
+6. Region: `<section aria-roledescription="carousel" aria-label="โปรโมชัน">`; slides `<article>` in a list.
+7. No dots-only navigation; if dots are used, they are buttons with names ("โปรโมชันที่ 2 จาก 4").
+8. Mockup arrows are small and sit outside cards — enlarge to 44px and keep them inside the container on mobile (or hide arrows on touch and rely on swipe + "ดูทั้งหมด").
+
+#### 6.2.9 Article Card
+
+Image 4:3 · title H3 ≤ 2 lines · optional date and reviewer (dentist) · whole card one link. Same structure as service cards' linking pattern.
+
+#### 6.2.10 Contact Block & Map
+
+- List of rows: icon + label + value (address, hours, phone, LINE) using `<address>` and `<dl>` or a list.
+- Phone `<a href="tel:+66…">` `[TBD]`; LINE link `https://line.me/R/ti/p/@dente` pattern `[PH - confirm real link from LINE OA Manager]`.
+- Map: static image + "ดูเส้นทางใน Google Maps" link by default (performance); interactive embed only on /contact/ and loaded on click.
+- Hours rendered as text table, not image.
+
+#### 6.2.11 Forms
+
+- Visible labels; required marked with text "(จำเป็น)".
+- `type="tel"`, `inputmode="tel"`, `autocomplete="name"`, `autocomplete="tel"` [S].
+- Inline errors via `aria-describedby` + error summary on submit, focus moves to it.
+- Border `--color-border-strong` (≥ 3.8:1 on all surfaces [C]).
+- No redundant entry (SC 3.3.7 [V]).
+
+#### 6.2.12 Empty, Loading, Expired
+
+- Empty list: hide the section on the public site; show the empty message only in CMS preview.
+- Loading: reserved space (fixed `aspect-ratio`) + `--color-surface-warm` placeholder; skeleton animation is a motion-phase item.
+- Expired promotion: automatically hidden by end date; direct URL shows the "สิ้นสุดแล้ว" message + link to current promotions.
+
+#### 6.2.13 Removable Banner Slot
+
+One dismissible top banner for time-bound notices (holiday hours, approved campaign). End date mandatory; space reserved or server-rendered (no CLS); close button `aria-label="ปิดประกาศ"`.
+
+### 6.3 Common Pitfalls to Avoid
+
+- Icon-only buttons with no accessible name.
+- Sticky header + bottom bar + cookie banner + chat bubble covering ~40% of a phone screen.
+- Third-party chat widgets overlapping the bottom bar.
+- `<div onclick>` buttons.
+- Carousel as the only way to reach promotions/reviews.
+- Hover-only information.
+- Cards in the same row with different structures.
+
+---
+
+## 7. Frontend Architecture & Core Web Standards
+
+### 7.1 Universal Standard & Rationale
+
+- **Semantic HTML first [S]:** landmarks, headings, lists, buttons, links give accessibility and SEO for free. ARIA only fills gaps.
+- **Design tokens [G]:** primitive → semantic → component tiers.
+- **Progressive enhancement [G]:** content and booking handoff work if JS fails.
+
+### 7.2 HTML Skeleton
+
+```html
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{Page} | Dente Clinic {ย่าน [TBD]}</title>
+  <meta name="description" content="{≈150 chars, page-specific}">
+  <link rel="canonical" href="https://{domain [TBD]}/{path}">
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
+  <header class="site-header">
+    <a href="/" class="logo"><img src="/img/dente-logo.svg" alt="Dente Clinic" width="…" height="…"></a>
+    <nav aria-label="เมนูหลัก">…</nav>
+    <a class="btn btn-primary" href="{LINE link [PH]}">จองคิว</a>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow" lang="en">DENTE CLINIC</p>
+      <h1 id="hero-title">รอยยิ้มที่ดี <span class="display-accent">เริ่มต้นจากความใส่ใจ</span></h1>
+      …
+    </section>
+    <section aria-labelledby="services-title">
+      <h2 id="services-title">บริการทันตกรรมของเรา</h2>
+      <ul class="service-list">…</ul>
+    </section>
+    …
+  </main>
+  <footer class="site-footer">…</footer>
+  <nav class="action-bar" aria-label="ติดต่อด่วน">…</nav>
+</body>
+</html>
+```
+
+Rules [S/G]:
+1. Exactly one `<h1>` per page; no skipped levels.
+2. One `<main>`; each `<nav>` has a distinct `aria-label`.
+3. Lists for services, features, cards; `<article>` for promo, review, article cards.
+4. `<address>` for clinic address; `tel:` links with visible numbers.
+5. Fee tables: `<table>` + `<caption>` + `<th scope>`.
+
+### 7.3 CSS Token Architecture
+
+```css
+/* 1. tokens/primitives.css — raw values (only file allowed to contain hex) */
+:root {
+  --cream-50:#FCFBF6; --cream-100:#FEF7ED;
+  --peach-50:#FCF2E6; --peach-100:#FDE7D6; --peach-200:#F9D2B6;
+  --orange-500:#EC844F; --orange-600:#D9692F; --orange-750:#B04E1C; --orange-800:#9A4316;
+  --brown-900:#3B2314; --brown-600:#6B4E3A;
+  --stone-600:#6E6259; --stone-500:#857264;
+  --gold-700:#B07A00;
+  --line-green:#06C755;
+}
+
+/* 2. tokens/semantic.css — components use ONLY these */
+:root {
+  --color-bg: var(--cream-50);
+  --color-surface: #FFFFFF;
+  --color-surface-warm: var(--cream-100);
+  --color-surface-tint: var(--peach-50);
+  --color-surface-soft: var(--peach-100);
+  --color-text: var(--brown-900);
+  --color-text-strong-2: var(--brown-600);
+  --color-text-muted: var(--stone-600);
+  --color-text-accent: var(--orange-800);
+  --color-display-accent: var(--orange-600);   /* ≥24px only */
+  --color-brand-decor: var(--orange-500);      /* never text */
+  --color-action: var(--orange-750);           /* Option B; Option A = orange-500 + on-action brown-900 */
+  --color-action-hover: var(--orange-800);
+  --color-on-action: #FFFFFF;
+  --color-border-strong: var(--stone-500);
+  --color-border-subtle: var(--peach-200);
+  --color-focus: var(--brown-900);
+  --color-rating: var(--gold-700);
+  --color-success:#2E6B3F; --color-warning:#8A5A00; --color-error:#B3261E; --color-info:#1F5A85;
+
+  --font-heading: "Kanit", "Prompt", system-ui, sans-serif;            /* [TBD final] */
+  --font-body: "Noto Sans Thai Looped", "Sarabun", system-ui, sans-serif; /* [TBD final] */
+  --font-accent: "Mali", "Itim", cursive;                               /* [TBD final] */
+
+  --text-display: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem);  /* 34→52px */
+  --text-h2: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);      /* 26→34px */
+  --text-h3: clamp(1.25rem, 1.15rem + 0.3vw, 1.375rem);      /* 20→22px */
+  --text-body: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);    /* 17→18px */
+  --text-sm: 0.9375rem;                                      /* 15px */
+  --leading-body: 1.7;
+
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 24px; --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgb(59 35 20 / .05), 0 6px 18px rgb(59 35 20 / .06);
+
+  --target-min: 44px;
+  --header-h: 72px;
+  --action-bar-h: 64px;
+}
+
+/* 3. Motion tokens — defined, zeroed until motion phase (§7.7) */
+:root {
+  --motion-duration-fast: 0ms;
+  --motion-duration-base: 0ms;
+  --motion-easing-standard: linear;
+}
+
+/* 4. Component aliases (optional) */
+.btn-primary { --btn-bg: var(--color-action); --btn-fg: var(--color-on-action); --btn-bg-hover: var(--color-action-hover); }
+```
+
+Rules [G]:
+1. Lint: no hex values outside `primitives.css`; components reference semantic/component tokens only.
+2. `rem` for type and spacing.
+3. Grid for page/section layout, Flexbox for component internals; `gap` over margins.
+4. Intrinsic responsiveness (`minmax()`, `auto-fit`, `clamp()`); container queries allowed for cards per browser matrix `[TBD]`.
+5. Logical properties (`margin-inline`, `padding-block`).
+6. `@layer reset, tokens, base, layout, components, utilities;`
+
+### 7.4 Accessibility Baseline (target: WCAG 2.2 AA)
+
+| Area | Requirement | Ref |
+|---|---|---|
+| Keyboard | All operable; tab order = DOM order | SC 2.1.1, 2.4.3 [S] |
+| Skip link | First focusable element | SC 2.4.1 [S] |
+| Focus | Visible, ≥ 3:1, not obscured by sticky UI | SC 2.4.7, 1.4.11 [S]; 2.4.11 [V] |
+| Targets | ≥ 24px floor; project 44px | SC 2.5.8 [V] |
+| Contrast | 4.5:1 text, 3:1 large/UI | SC 1.4.3, 1.4.11 [S] |
+| Reflow | No horizontal scroll at 320px (carousels excepted as intended 2D content) | SC 1.4.10 [S] |
+| Language | `lang` attributes | SC 3.1.1/3.1.2 [S] |
+| Forms | Labels, text errors, suggestions, autocomplete | SC 3.3.1–3.3.3, 1.3.5 [S] |
+| Help | Contact in consistent location | SC 3.2.6 [V] |
+| Moving content | No autoplay; if added later, pause control | SC 2.2.2 [S] |
+| Media | Captions | SC 1.2.2 [S] |
+| Reduced motion | Respect `prefers-reduced-motion` (project rule) | SC 2.3.3 AAA [S] |
+
+Note [V]: WCAG 2.2 became a W3C Recommendation on 5 October 2023 with 9 new success criteria; 4.1.1 Parsing was removed.
+
+### 7.5 Performance Baseline (Core Web Vitals)
+
+| Metric | "Good" (75th percentile) | Ref |
+|---|---|---|
+| LCP | ≤ 2.5 s | [V] |
+| INP | ≤ 200 ms | [V] |
+| CLS | ≤ 0.1 | [V] |
+
+Applied rules [G]:
+1. Hero image = expected LCP → `fetchpriority="high"`, right-sized, AVIF/WebP.
+2. Fonts: 3 roles, but load lean — body regular + heading semibold preloaded; accent font subset to used glyphs and `font-display: optional` or `swap` (it's decorative); Thai + Basic Latin subsets; fallback metric overrides to limit shift.
+3. Third-party (LINE widgets, analytics, maps, chat) after interaction/idle. Static map by default.
+4. Carousels: CSS scroll-snap base; minimal JS for arrows only.
+5. Server-rendered/static HTML; no client-side-only rendering of content. Stack `[TBD]`.
+6. Budget: ≤ ~150 KB compressed JS on content pages; measure with Lighthouse (lab) + Search Console CWV (field).
+
+### 7.6 SEO & Semantic Structure
+
+1. Unique `<title>` and meta description per page.
+2. H1 matches intent; H2s are section titles (services, why, promotions, reviews, articles, contact).
+3. English slugs (`/services/braces/`), Thai visible titles.
+4. JSON-LD `Dentist` (schema.org) with confirmed name, address, phone, hours, geo, url, image `[TBD]`. Don't add `aggregateRating`/review markup from self-collected reviews without checking Google's current review-snippet policy (self-serving reviews are restricted for LocalBusiness).
+5. NAP identical to Google Business Profile `[TBD]`.
+6. `hreflang` if English exists.
+7. `sitemap.xml`, `robots.txt`, canonicals, helpful 404.
+8. Health content: author/reviewer (dentist + license) and last-reviewed date on service and article pages `[TBD]`.
+
+### 7.7 Motion Extension Points (defined now, built later)
+
+| Hook | Location | Later intent (not designed here) |
+|---|---|---|
+| `--motion-*` tokens | `semantic.css` (0ms/linear now) | Global timing scale |
+| `@media (prefers-reduced-motion: no-preference)` | `motion.css` (empty, loaded last) | All motion lives only here |
+| `data-reveal` | Section wrappers | Entrance effects |
+| `data-state="open|closed"` | Menu, FAQ, banner | State transitions |
+| `.is-loading` | Forms, buttons, image slots | Spinner/skeleton |
+| `[data-carousel]` | Promo/review carousels | Smooth scroll, optional autoplay with pause |
+| Mascot SVG groups (`#mascot-eyes`, `#mascot-arm`) `[TBD asset]` | Illustration | Idle/wave micro-animation |
+
+Rule: removing `motion.css` must never break anything.
+
+### 7.8 Common Pitfalls to Avoid
+
+- Page-builder `div` soup, multiple H1s, megabytes of unused CSS.
+- Color-named tokens (`--orange-btn`).
+- Lazy-loading the hero image.
+- Maps + social plugins + chat widget on every page.
+- `user-scalable=no`.
+
+---
+
+## 8. Essential Additions for a Production Dental Website (Thailand)
+
+> **Not legal advice.** These are known boundaries to design around. Final compliance must be confirmed with the clinic's licensee/operator (ผู้ดำเนินการสถานพยาบาล) and, as needed, กรมสนับสนุนบริการสุขภาพ (สบส.) or the provincial health office (สสจ.).
+
+### 8.1 Advertising & Claims Boundary (พ.ร.บ.สถานพยาบาล พ.ศ. 2541)
+
+**Standard [V]:**
+- Advertising or commercial announcements by a medical facility must be approved by the licensing authority — submitted to สบส. or the provincial health office where the facility is located — **before each publication**.
+- Per the สบส. legal division (reported March 2025): showing only the facility's name and location needs no approval; once services, prices, promotions, or doctors' expertise are shown, it is advertising.
+- MOPH Notification No. 11 (B.E. 2546) under section 38 prohibits false or exaggerated advertising, including (among 18 listed prohibitions) misleading statements and implying personnel, equipment, or tools the facility does not provide.
+- สบส. updated its advertising manual in 2026; unsubstantiated comparative/praising phrases such as "ดีที่สุดในย่าน" and "นวัตกรรมใหม่ล่าสุด" cannot be used.
+
+**Applied rules [G based on V]:**
+1. Treat the whole website as advertising for planning. Build a content inventory and route it through approval before launch `[TBD - approval process/status]`.
+2. CMS field per page/card: approval reference + expiry. Public display of approval number if required `[TBD]`.
+3. **High-risk — mockup OK as `[PH]`, production only with approval:** prices and "starting from" prices; promotions/discounts; reviews/testimonials and star ratings; before/after images; superlatives/comparatives; guarantees; technology/equipment claims; "expert/specialist" claims (incl. mockup chip "ทันตแพทย์ผู้เชี่ยวชาญ").
+4. **Banned copy:** "ดีที่สุด", "อันดับ 1", "ที่เดียวในไทย", "หายขาด", "ไม่เจ็บแน่นอน", "ไม่เจ็บ 100%", "ราคาถูกที่สุด", "ล้ำสมัยที่สุด", "นวัตกรรมใหม่ล่าสุด", "สะอาดที่สุด" and English equivalents.
+5. Images show only staff, rooms, equipment Dente actually has; model images never presented as Dente patients.
+6. Re-check the current สบส. manual before launch and yearly.
+
+**Low-risk, high-value trust signals [G/V]:** facility license number (11 digits, as on the physical sign) `[TBD]`; dentists' names + license numbers, verifiable via the Thai Dental Council website `[TBD]`; real address and photos; hours.
+
+> Note [V]: a dental clinic's physical sign must use purple lettering on white with the 11-digit license number. This doesn't dictate the web palette, but the web should show the same license number so patients can match site and storefront.
+
+### 8.2 Medical Disclaimer [G]
+
+- TH: "ข้อมูลในเว็บไซต์นี้เป็นความรู้ทั่วไป ไม่ใช่การวินิจฉัยหรือการรักษา ผลการรักษาขึ้นอยู่กับแต่ละบุคคล กรุณาปรึกษาทันตแพทย์เพื่อรับการตรวจและคำแนะนำที่เหมาะสม"
+- EN: "Information on this website is general and is not a diagnosis or treatment. Results vary by individual. Please consult a dentist for examination and advice."
+- Placement: footer (all pages) + end of each service and article page. Wording `[TBD - owner/legal review]`.
+- After-hours emergency guidance `[TBD - clinic policy]`; no online triage or symptom checkers.
+
+### 8.3 Booking / Contact Handoff Flow
+
+Channels `[TBD - confirm]`: LINE OA (`@dente` `[PH]`) · phone · web request form · online booking system · walk-in.
+
+**Handoff component (all CTA paths):**
+```
+[นัดหมายผ่าน LINE @dente]  → LINE OA link [PH]; helper: "ตอบกลับในเวลาทำการ {TBD}"
+[โทร {เบอร์ TBD}]           → tel: link + hours
+[กรอกแบบฟอร์ม]              → /contact/#form
+```
+
+**Form (minimum):**
+| Field | Required | Notes |
+|---|---|---|
+| ชื่อ | Yes | `autocomplete="name"` |
+| เบอร์โทร | Yes | `type="tel"` |
+| ช่องทางให้ติดต่อกลับ | Yes | โทร / LINE |
+| บริการที่สนใจ | Optional | Select list — **no free-text symptoms** |
+| วัน/ช่วงเวลาที่สะดวก | Optional | Labelled "ยังไม่ใช่การยืนยันนัด" unless real-time booking exists |
+| ความยินยอม (PDPA) | Yes | **Unticked** checkbox + privacy notice link |
+
+**PDPA [V/G]:**
+- Health data is sensitive personal data under Thailand's PDPA; explicit consent is required to collect/use/disclose it (outside specific legal bases). → **Rule:** the web form collects contact data + service interest only; health history is taken at the clinic. Legal confirmation `[TBD]`.
+- Consent cannot be implied; consent boxes unticked by default [V].
+- Consent requested before/at collection, in clear plain language, not deceptive [V].
+- Non-essential cookies (analytics, ad pixels) only after consent; banner must not hide focused elements or the action bar. Tool `[TBD]`.
+- Privacy notice: controller identity, purposes, retention, rights, contact `[TBD - legal]`.
+- HTTPS only; no personal data in URLs; defined recipient and retention `[TBD]`.
+
+**After submit:** message with response time + alternate channel; no auto-redirect; no dead end.
+
+### 8.4 Analytics (minimal) [G]
+
+Events after consent: `cta_click` {channel: line/phone/form, location: header/hero/bar/section/promo}, `form_submit_success`, `form_submit_error`, `directions_click`, `promo_view_details`. No personal data in events.
+
+### 8.5 Content Operations [G]
+
+- Each page/card: owner + last-reviewed date.
+- Promotions: mandatory start/end dates; auto-unpublish.
+- Reviews: source, date, consent record.
+- Articles: dentist reviewer + review date.
+- Dentist roster changes → update within the same week.
+
+### 8.6 Common Pitfalls to Avoid
+
+- Launching mockup prices/reviews as if real.
+- Unmoderated review widgets.
+- Free-text symptoms field without explicit consent.
+- Pre-ticked consent.
+- Form submissions to a personal inbox with no retention policy.
+
+---
+
+## 9. Dente Clinic Project Fact Sheet (fill — do not guess)
+
+> Format: value · confirmed by · date. `[PH]` = mockup placeholder accepted.
+
+### 9.1 Clinic Identity
+
+| Field | Value |
+|---|---|
+| Clinic name (TH / EN) | Dente Clinic (EN, from mockup) · TH `[TBD - Confirm with Owner]` |
+| Legal entity name | [TBD - Confirm with Owner] |
+| Facility license no. (11 digits) | [TBD - Confirm with Owner] |
+| Licensee / operator | [TBD - Confirm with Owner] |
+| Branches | [TBD - Confirm with Owner] |
+| Address (TH / EN) | [TBD - Confirm with Owner] |
+| Map link / coordinates | [TBD - Confirm with Owner] |
+| Parking / transit | [TBD - Confirm with Owner] |
+| Opening hours | [TBD - Confirm with Owner] (mockup text unreadable) |
+| Holiday policy | [TBD - Confirm with Owner] |
+| Domain | [TBD - Confirm with Owner] |
+| Logo files (SVG, mascot lockup) | [TBD - Confirm with Owner] |
+| Brand colors | Mockup v1 hues (§3.2) — CTA option A/B `[TBD]` |
+| Fonts | `[TBD]` from §4.2.1 candidates |
+| Tagline | "Your Smile, Our Care" (mockup) `[TBD - confirm wording]` |
+| Voice: ค่ะ / ครับ / neutral | [TBD - Confirm with Owner] |
+
+### 9.2 Services
+
+Mockup shows 7: ทันตกรรมทั่วไป, ทันตกรรมเด็ก, จัดฟัน, รากฟันเทียม, จัดฟันใส, ฟอกสีฟัน, ทันตกรรมความงาม — `[PH - confirm list, names, and order]`.
+
+| Service (TH) | EN | Slug | Description approved | Fee policy | Duration | Reviewed by |
+|---|---|---|---|---|---|---|
+| ทันตกรรมทั่วไป `[PH]` | General dentistry | `general` | [TBD] | [TBD] | [TBD] | [TBD] |
+| ทันตกรรมเด็ก `[PH]` | Pediatric dentistry | `kids` | [TBD] | [TBD] | [TBD] | [TBD] |
+| จัดฟัน `[PH]` | Braces | `braces` | [TBD] | [TBD] | [TBD] | [TBD] |
+| รากฟันเทียม `[PH]` | Dental implants | `implants` | [TBD] | [TBD] | [TBD] | [TBD] |
+| จัดฟันใส `[PH]` | Clear aligners | `clear-aligners` | [TBD] | [TBD] | [TBD] | [TBD] |
+| ฟอกสีฟัน `[PH]` | Teeth whitening | `whitening` | [TBD] | [TBD] | [TBD] | [TBD] |
+| ทันตกรรมความงาม `[PH]` | Cosmetic dentistry | `cosmetic` | [TBD] | [TBD] | [TBD] | [TBD] |
+
+### 9.3 Dentists & Staff
+
+| Name | Title | Dental Council license no. | Certified specialty | Photo | Consent to publish |
+|---|---|---|---|---|---|
+| [TBD] | [TBD] | [TBD] | [TBD] | [TBD] | [TBD] |
+
+### 9.4 Fees & Payment
+
+| Field | Value |
+|---|---|
+| Publish prices? | [TBD - Confirm with Owner] |
+| Price list | [TBD] (mockup "39,999 บาท" is `[PH]`) |
+| Payment methods | [TBD] |
+| Social security / insurance accepted | [TBD] |
+| Installments | [TBD] |
+
+### 9.5 Promotions
+
+| Promotion | Price / terms | Start | End | Approval ref. |
+|---|---|---|---|---|
+| รากฟันเทียม `[PH]` | 39,999 บาท `[PH]` | [TBD] | [TBD] | [TBD] |
+| โปรแกรมฟันเด็ก `[PH]` | [TBD] | [TBD] | [TBD] | [TBD] |
+| จัดฟัน `[PH]` | X,XXX บาท `[PH]` | [TBD] | [TBD] | [TBD] |
+| ฟอกสีฟัน `[PH]` | [TBD] | [TBD] | [TBD] | [TBD] |
+
+### 9.6 Social Proof
+
+| Item | Value | Source | Approved |
+|---|---|---|---|
+| Review policy (source, consent, display name) | [TBD] | | |
+| Reviews for launch | [TBD] (mockup reviews are `[PH]`) | | |
+| Years in operation | [TBD] | | |
+| Awards/certifications | [TBD] | | |
+
+### 9.7 Contact & Booking Channels
+
+| Channel | Value | Hours / response | Handler |
+|---|---|---|---|
+| LINE OA | `@dente` `[PH]` | [TBD] | [TBD] |
+| LINE add-friend URL | [TBD - from LINE OA Manager] | | |
+| Phone | [TBD] | [TBD] | [TBD] |
+| Facebook / IG / TikTok | [TBD] | | |
+| Email | [TBD] | | |
+| Form recipient | [TBD] | [TBD] | [TBD] |
+| Online booking system | [TBD] | | |
+| After-hours guidance | [TBD] | | |
+
+### 9.8 Compliance & Legal
+
+| Field | Value |
+|---|---|
+| Advertising approval status | [TBD - Confirm with Owner] |
+| Approval number display requirement | [TBD] |
+| PDPA controller / DPO contact | [TBD] |
+| Privacy notice | [TBD - legal] |
+| Cookie consent tool | [TBD] |
+| Disclaimer wording approved | [TBD] |
+| Photo/model releases (incl. minors) | [TBD] |
+
+### 9.9 Technical
+
+| Field | Value |
+|---|---|
+| Stack / CMS | [TBD] |
+| Hosting | [TBD] |
+| Browser support matrix | [TBD] |
+| Languages at launch | [TBD] |
+| Analytics | [TBD] |
+
+---
+
+## 10. Pre-Build Foundation Checklist (Go / No-Go)
+
+### 10.0 Mockup Gate (Phase 0 → 1)
+- [ ] CTA color option A or B chosen (§3.2.4)
+- [ ] All text/background pairs in mockup re-colored to semantic tokens (gray body/nav text fixed)
+- [ ] Font trio chosen; Thai tone-mark test passed
+- [ ] Mobile mockups for Home, Service detail, Promotions, Reviews, Contact
+- [ ] Every component drawn in all states (§6.2.2)
+- [ ] Every `[PH]` price/review visibly marked "ตัวอย่าง" in design files
+- [ ] Mockup issues in §13 resolved or accepted with reason
+
+### 10.1 Content & Facts — Gate
+- [ ] §9.1 identity, address, hours, license no. confirmed
+- [ ] §9.2 service list confirmed (drives sitemap)
+- [ ] §9.7 channels confirmed; real LINE link replaces `@dente` `[PH]` if different
+- [ ] Price publishing decision
+- [ ] TH-only or TH+EN decision
+- [ ] Advertising approval path confirmed (§8.1)
+- [ ] Review policy confirmed
+
+### 10.2 Design Foundation — Gate
+- [ ] All pairs ≥ 4.5:1 (3:1 large/UI) — verified with a checker on final colors
+- [ ] Spacing, type, radius, ratio tokens locked
+- [ ] Above-the-fold rule met at 360×640
+- [ ] Photography plan (real shoot or interim policy) agreed
+- [ ] Mascot/illustration asset set delivered as SVG
+
+### 10.3 Engineering Foundation — Gate
+- [ ] Token files scaffolded; lint blocks hex outside primitives
+- [ ] HTML skeleton: landmarks, skip link, `lang`
+- [ ] `scroll-padding` for sticky header/bar
+- [ ] Image pipeline (AVIF/WebP, widths, dimensions)
+- [ ] Font subsetting + preload
+- [ ] Carousel: scroll-snap base, 44px named controls, no autoplay
+- [ ] Form: labels, autocomplete, errors, unticked PDPA consent, HTTPS, no PII in URL
+
+### 10.4 QA Before Launch
+- [ ] Keyboard walkthrough of all pages + full booking path
+- [ ] Screen reader smoke test (VoiceOver iOS, TalkBack Android, Thai voice)
+- [ ] 200% zoom and 320px reflow
+- [ ] Text-spacing override test (SC 1.4.12)
+- [ ] Outdoor/brightness check on a real phone at 50% brightness
+- [ ] Lighthouse lab check; field monitoring set up (Search Console CWV)
+- [ ] Real devices: mid/low Android on 4G + iPhone Safari
+- [ ] grep: no `[TBD]`, `[PH]`, "ตัวอย่าง", "X,XXX" in production build
+- [ ] Banned-phrase scan (§8.1) + spelling glossary scan (§4.4.5)
+- [ ] tel:, LINE, maps, privacy links work
+- [ ] Structured data validated; unique titles/descriptions
+- [ ] 404, favicon, OG image present
+- [ ] Expired promotions auto-hide (test with past end date)
+
+### 10.5 Pre-Motion Gate
+- [ ] Site fully usable with `motion.css` removed
+- [ ] `prefers-reduced-motion` strategy documented
+- [ ] Field CWV baseline recorded
+
+---
+
+## 11. Sources
+
+Verified while preparing this document **[V]**:
+
+1. web.dev — *How the Core Web Vitals metrics thresholds were defined*. https://web.dev/articles/defining-core-web-vitals-thresholds
+2. Google Search Central — *Understanding Core Web Vitals and Google search results*. https://developers.google.com/search/docs/appearance/core-web-vitals
+3. W3C WAI — *What's New in WCAG 2.2*. https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/
+4. กรมสนับสนุนบริการสุขภาพ — *คู่มือการจัดการโฆษณาสถานพยาบาล* (PDF). https://hss.moph.go.th/webs/law/fileupload_doc/2023-03-22-7-21-3471541.pdf
+5. กรุงเทพธุรกิจ — approval required before each publication. https://www.bangkokbiznews.com/social/971857
+6. กรุงเทพธุรกิจ — MOPH Notification No. 11 (2546), 18 prohibitions. https://www.bangkokbiznews.com/social/688936
+7. ข่าวสด — สบส. updated manual; banned phrase examples (2026). https://www.khaosod.co.th/special-stories/news_10201411
+8. HDmall — summary of สบส. guidance on what needs approval (secondary; confirm with สบส.). https://hdmall.co.th/work-with-us/resources/hospital-advertising-rules/index.md
+9. ฐานเศรษฐกิจ — dental clinic legitimacy markers. https://www.thansettakij.com/business/110444
+10. DLA Piper — *Data Protection in Thailand*. https://www.dlapiperdataprotection.com/index.html?c=TH
+11. Securiti — PDPA consent requirements. https://securiti.ai/pt-br/blog/consent-requirements-under-thailands-data-protection-framework
+12. Tilleke & Gibbins — *Operationalising PDPA*. https://www.tilleke.com/insights/thailand-operationalising-pdpa-lawful-basis-sensitive-personal-data-and-data-processing-safeguards/
+13. LINE Developers — *LINE Login button design guidelines* (#06C755, white text/logo, hover/press). https://developers.line.biz/en/docs/line-login/login-button/
+14. LINE Creative — *LINE Wordmark* (brand color LINE Forest green #06C755). https://creative.line.me/guide/brand-guideline/logo-en
+15. LINE Developers — *Gain friends of your LINE Official Account* (Add Friend button/link). https://developers.line.biz/en/docs/messaging-api/sharing-bot/
+16. LINE Developers — *Use LINE features with the LINE URL scheme* (`oaMessage`, `ti/p`, percent-encoding, no-LINE behavior). https://developers.line.biz/en/docs/messaging-api/using-line-url-scheme
+17. LINE Developers — *Using LINE features with the LINE URL scheme* (LINE Login docs; supported schemes, no-install fallback, PC behavior). https://developers.line.biz/en/docs/line-login/using-line-url-scheme/
+18. Google Search Central — *Temporarily pause or disable a website* (503, Retry-After, robots.txt). https://developers.google.com/search/docs/crawling-indexing/pause-online-business
+
+Standards referenced, not re-fetched **[S]** — confirm during implementation:
+- WCAG 2.2: https://www.w3.org/TR/WCAG22/
+- W3C WAI Carousels tutorial: https://www.w3.org/WAI/tutorials/carousels/
+- WAI-ARIA Authoring Practices: https://www.w3.org/WAI/ARIA/apg/
+- HTML Living Standard: https://html.spec.whatwg.org/
+- MDN Web Docs: https://developer.mozilla.org/
+- schema.org `Dentist`: https://schema.org/Dentist
+- Nielsen Norman Group: https://www.nngroup.com/
+- Google Fonts (license info per family): https://fonts.google.com/
+
+---
+
+## 12. Open Questions
+
+1. **Booking reality:** real-time booking or staff-confirmed request via LINE? (CTA wording "จองคิว" vs "นัดหมาย".)
+2. **CTA color:** Option A (exact orange + brown text) or B (deeper orange + white text)?
+3. **Advertising approval:** who submits, and are promotions/reviews/prices approved for launch?
+4. **Unreadable mockup nav item** — what is it (branches/locations?).
+5. **Language scope:** Thai only or Thai + English?
+6. **Primary audience emphasis:** the mockup leads with children/families — confirm that pediatric/family is the positioning.
+7. **Stack/CMS and content maintainer.**
+
+---
+
+## 13. Client Mockup v1 — Audit Against This Reference
+
+What to keep and what to change when turning the mockup into the build. ✓ = keep, △ = adjust.
+
+| # | Area | Mockup | Action |
+|---|---|---|---|
+| 1 | Overall mood | Cream/peach, warm, friendly, mascot | ✓ Keep; matches brand direction |
+| 2 | Section order | Hero → Services → Why → Promotions → Reviews → Articles+Contact | ✓ Keep; △ add "first visit" steps (§1.2.2) and footer with license/disclaimer |
+| 3 | Hero headline | Dark brown + orange second line | ✓ Keep; △ orange line → `--color-display-accent` (current orange 2.54:1 fails) |
+| 4 | Body & nav text | Light gray | △ → `--color-text-muted` / `--color-text` (current ~2.2–2.9:1 fails) |
+| 5 | Primary CTA | Bright orange, white text | △ Option A or B (§3.2.4); current 2.63:1 fails |
+| 6 | Outline buttons | Pale orange border/text | △ Border/text `--color-text-accent` |
+| 7 | Small text (services, tiles, reviews, contact) | ~11–13px | △ Minimum 15px; descriptions 15px, body 17px |
+| 8 | Trust chips | 3 chips incl. "ทันตแพทย์ผู้เชี่ยวชาญ" | ✓ Pattern; △ wording must be verifiable/approved (§8.1) |
+| 9 | Script accents | 3–4 handwritten phrases across hero/why | △ Max one per viewport; not overlapping photo or text |
+| 10 | Hero photo | Model child, AI/stock look | ✓ OK as `[PH]`; △ production: real or properly released image, not implied patient |
+| 11 | Services | 7 circles in one row | ✓ Desktop; △ mobile grid/scroll per §2.2.4; padded circle crops |
+| 12 | Why Dente | Clinic photo + 6 tiles + quote + mascot | ✓ Keep; △ tiles not styled like clickable cards |
+| 13 | Promotions | Horizontal cards, prices, carousel arrows | ✓ Structure; △ add validity + terms link, uniform card structure, 44px arrows, no autoplay, "ตัวอย่าง" on `[PH]` prices, approval before launch |
+| 14 | Reviews | Stars + quotes + avatars, carousel | ✓ Structure; △ stars need text score; real reviews only with policy; approval before launch |
+| 15 | Articles | 3 cards | ✓ Keep if ≥ 3 real dentist-reviewed articles at launch |
+| 16 | Contact + map | Icon list + map image | ✓ Keep; △ static map + directions link; text hours |
+| 17 | LINE button | Green icon in header | ✓ Keep official colors; △ accessible name; no white text labels on LINE green |
+| 18 | Spelling | "โปรโมชั่น" | △ "โปรโมชัน" (§4.4.5) |
+| 19 | Section spacing | Tight between bands | △ ≥ `--space-8` desktop |
+| 20 | Footer | Not shown | △ Design footer: legal name, license no., address, contact, privacy, disclaimer |
+
+---
+
+# PART II — Conversion & Operations Playbooks
+
+> Part II builds on Part I. It does not repeat token, component, or legal basics; it references them (§x.x). Same evidence labels (§0.4).
+
+---
+
+## 14. Conversion, Booking & Trust Architecture
+
+### 14.1 CTA Placement & Friction Reduction
+
+#### 14.1.1 Universal Standard & Rationale
+
+- **Every step costs people [G]:** each extra field, screen, or app switch loses some visitors. In healthcare, a vague next step ("what happens after I tap?") adds anxiety friction on top of effort friction. Reduce both: fewer steps *and* clear expectations.
+- **Reachability [G]:** on phones, actions in the lower part of the screen are easier to reach one-handed. A persistent bottom bar puts the main actions there without covering content if it reserves its own space.
+- **Help in a consistent place [V]:** WCAG 2.2 SC 3.2.6 — contact mechanisms keep the same relative position across pages.
+- **Focus not obscured [V]:** SC 2.4.11 — sticky CTAs must never fully hide a focused element.
+- **LINE deep links [V]:** LINE documents an `oaMessage` URL that opens a chat with the Official Account, optionally with a pre-filled text message, and a `ti/p` URL that opens the account's profile, or the 1-on-1 chat if the user is already a friend. The LINE ID must be percent-encoded in UTF-8 (e.g., `@` becomes `%40`). If LINE isn't installed, `https://line.me/R/` links open a browser page asking the user to download LINE. On a PC, the `ti/p` link shows a web profile or a QR code depending on the account's settings. The old `line://` scheme is deprecated; use `https://line.me/R/`.
+
+#### 14.1.2 Applied Rule for Dente Clinic
+
+**A. CTA Hierarchy (site-wide)**
+
+| Level | Action | Where | Style |
+|---|---|---|---|
+| 1 — Primary | นัดหมาย/จองคิวผ่าน LINE | Hero, header, bottom bar, end of every service/promo page | Primary button (§6.2.2) |
+| 2 — Alternate | โทรหาคลินิก | Bottom bar, contact block, footer | Secondary / icon + label |
+| 3 — Low-commitment | ดูบริการ / มาครั้งแรกทำอะไรบ้าง / ดูเส้นทาง | Hero secondary, section links | Secondary / text link |
+| 4 — Fallback | Web request form | /contact/ only (+ link from failure states) | Form (§8.3) |
+
+Rule: max **one Level-1 button per viewport** (the sticky bar counts as the persistent one; don't also put a primary button in the same viewport's footer area on mobile).
+
+**B. CTA Placement Map**
+
+| Page | Placement |
+|---|---|
+| Home | Header button · hero primary + secondary · after "Why Dente" (inline, one line + button) · end of Promotions · final contact block · mobile bottom bar |
+| Service detail | Under H1 intro (after "เหมาะกับใคร") · end of page · bottom bar. **Not** between every sub-section |
+| Promotion detail | After price + conditions (never before conditions) · end |
+| Article | End only (+ bottom bar). Articles inform; aggressive CTAs mid-article reduce credibility |
+| Contact | Channels list at top, form below, map last |
+
+**C. Friction Rules**
+
+1. **Pre-filled LINE message [V/G]:** the CTA opens `https://line.me/R/oaMessage/%40dente/?{encoded text}` `[PH: real ID]`, with context-aware text so the user doesn't have to compose:
+   - Generic: `สวัสดีค่ะ/ครับ ต้องการนัดหมาย`
+   - From a service page: `สนใจนัดหมาย: {ชื่อบริการ}`
+   - From a promo: `สนใจโปรโมชัน: {ชื่อโปรโมชัน}`
+   - **Never** pre-fill symptoms or health details (PDPA, §8.3). Confirm with the clinic that the OA account accepts `oaMessage` links and that staff see these messages `[TBD]`.
+2. **Desktop LINE path [V/G]:** on desktop, the same link shows a web profile or a QR code. Additionally show the LINE ID as text and a QR image in the contact block, with copy "สแกนด้วยมือถือเพื่อแชทกับคลินิก".
+3. **No LINE installed [V/G]:** the `https://line.me/R/` link falls back to a LINE download page — so phone and form must always be visible next to LINE, never hidden behind it.
+4. **Expectation microcopy under every Level-1 CTA [G]:** one line answering "what happens next", e.g., "แอดมินตอบกลับในเวลาทำการ {TBD}" or "ยังไม่เสียค่าใช้จ่ายจนกว่าจะยืนยันนัด" `[TBD - only if true]`.
+5. **Form length [G]:** 3 required fields max (name, phone, contact preference) + consent (§8.3). No account creation, no email required, no CAPTCHA puzzles (use honeypot + server rate-limit, §15.2).
+6. **Phone [S]:** `tel:` with E.164 number; show the number as text (users copy it, desktop users dial manually).
+7. **Opening hours beside contact actions [G]:** reduces "calls at 22:00 then gives up". Show hours as static text; avoid a live "เปิดอยู่ตอนนี้" badge unless it is computed server-side with Thai time zone + holiday calendar (§15.2 — a wrong "open" badge is worse than none).
+8. **No interstitials [G]:** no popup offering promotions on entry; no exit-intent modals. They block content and conflict with the calm direction.
+
+**D. Bottom Action Bar Spec (mobile)**
+
+```
+┌─────────────┬─────────────┬───────────────────┐
+│ ☎ โทร       │ LINE icon   │  นัดหมายผ่าน LINE  │  ← primary fill, widest
+└─────────────┴─────────────┴───────────────────┘
+height --action-bar-h (64px) + safe-area inset
+```
+
+- Appears on all pages < `--bp-lg`; hidden while the mobile menu is open and while the on-screen keyboard is open on form pages (avoid covering inputs).
+- Body gets `padding-bottom` = bar height so the footer is never covered.
+- If the LINE ID is not confirmed for launch, the bar degrades to [โทร] [ดูเส้นทาง].
+
+**E. Measurement [G]**
+
+Funnel events (after consent, §8.4): `cta_click{channel,location,page_type}` → `line_open` (proxy: click) → booking confirmed (offline, from clinic records `[TBD]`). Compare CTA locations monthly; remove placements with near-zero use rather than adding more buttons.
+
+#### 14.1.3 Common Pitfalls to Avoid
+
+- Floating LINE bubble + chat widget + bottom bar + back-to-top button all at once.
+- "จองคิว" that leads to a page with another "จองคิว" button (double hop).
+- A CTA before the price conditions on promo pages.
+- LINE-only contact (fails for desktop and non-LINE users).
+- Pre-filled messages that include personal/health data.
+
+---
+
+### 14.2 Social Proof & Trust Signals
+
+#### 14.2.1 Universal Standard & Rationale
+
+- **Credibility gradient [G]:** proof is stronger the more a visitor can verify it independently. Rank: *verifiable facts* (license numbers, named dentists, real address/photos) > *process evidence* (how sterilization is done, shown) > *third-party reviews with source* > *self-hosted testimonials* > *unsupported claims*.
+- **Specificity beats superlatives [G]:** "ทันตแพทย์ 3 ท่าน ตรวจสอบใบอนุญาตได้ที่ทันตแพทยสภา" is stronger than "ทีมแพทย์มืออาชีพ" — and superlatives are restricted for clinics anyway (§8.1).
+- **Authentic review patterns [G]:** real review sets show variation (length, tone, some 4-star), dates, and a source. Uniform 5-star, same-length, same-style quotes with stock avatars read as fake — the exact "รีวิวปั่น" impression to avoid.
+- **Regulation [V]:** advertising that implies personnel, equipment, or tools the facility doesn't provide is prohibited (MOPH Notification No. 11); reviews, expertise, and promotions are advertising content requiring approval (§8.1).
+
+#### 14.2.2 Applied Rule for Dente Clinic
+
+**A. Trust Signal Inventory & Placement**
+
+| Signal | Evidence required | Placement |
+|---|---|---|
+| Facility license no. | License document `[TBD]` | Footer (every page), contact page, hero chip (optional) |
+| Dentist names + license nos. | Dental Council records `[TBD]` | Dentist cards, service pages ("ดูแลโดย"), article reviewer line |
+| Real clinic photos | Photoshoot `[TBD]` | Why Dente, About, Contact |
+| Sterilization / cleanliness process | Real SOP + photos of the actual sterilization area `[TBD]` | About ("ความสะอาด"), service pages (short line), FAQ |
+| Equipment | Only equipment the clinic owns; named generically unless approved | Service pages; no brand-name tech boasts without approval |
+| Third-party reviews | Source (e.g., Google), date, consent | Reviews section/page |
+| Years in operation / patient count | Documented `[TBD]` | Only if verifiable; otherwise omit |
+| Memberships / certifications | Certificates `[TBD]` | About |
+
+**B. Cleanliness Communication Pattern**
+
+Show the process, not the adjective:
+```
+ความสะอาดที่คุณตรวจสอบได้
+1. {ขั้นตอนฆ่าเชื้อจริง [TBD]}         [photo of real sterilization room]
+2. {อุปกรณ์ใช้ครั้งเดียว: รายการ [TBD]}
+3. {การทำความสะอาดยูนิตทำฟันระหว่างคนไข้ [TBD]}
+```
+Banned: "สะอาดที่สุด", "ปลอดเชื้อ 100%", "มาตรฐานระดับโลก" (unless a named, verifiable certification).
+
+**C. Dentist Profile Fields (required set)**
+
+Photo (consistent style, §5.2.3) · title + full name · Dental Council license no. · degree(s) and institution · certified specialty (only as certified) · services they perform · languages spoken `[TBD]` · one-sentence approach in their own words (approved). No "อันดับ 1 / มือหนึ่ง" phrasing.
+
+**D. Review Rules (authenticity)**
+
+1. Source of truth: Google Business Profile reviews (recommended) or a documented clinic process `[TBD policy]`.
+2. Each displayed review shows: text (unedited except typo-level fixes, noted), star score in text, date (month/year), source label, display name as consented.
+3. Selection: show a representative mix, not only the highest; include reviews mentioning practical topics (waiting time, explanation, kids). Do not hide all < 5-star reviews `[G]`.
+4. No incentivized reviews unless clearly disclosed `[G]`; no staff/family reviews.
+5. Link "ดูรีวิวทั้งหมดบน Google" to the real profile — lets visitors verify.
+6. No invented or AI-written reviews in production, ever. Mockup reviews are `[PH]` and marked "ตัวอย่าง".
+7. No before/after or outcome claims inside quotes without approval (§8.1); edit-out is not allowed, so choose another review instead.
+8. Reviews are high-risk advertising content → approval gate (§8.1).
+
+**E. Visual Anti-"Fake" Checklist**
+
+- [ ] Varied quote lengths (cards clamp to 3 lines, full text on /reviews/)
+- [ ] Real or initials avatars — no stock faces
+- [ ] Dates visible
+- [ ] Source visible
+- [ ] Star score as text
+- [ ] No "1,000+ รีวิว 5 ดาว" banner unless verifiable live from source
+
+#### 14.2.3 Common Pitfalls to Avoid
+
+- Stock-photo avatars on reviews.
+- Every review exactly 5 stars and 2 lines.
+- "ทีมแพทย์ผู้เชี่ยวชาญ" without names.
+- Trust badges/icons that look like certifications but aren't.
+- Equipment photos from a supplier catalog.
+
+---
+
+### 14.3 Healthcare / Service Disclaimer Boundaries
+
+#### 14.3.1 Universal Standard & Rationale
+
+- **Information ≠ diagnosis [G]:** a website can educate and describe services; it must not tell an individual what they have or what treatment they need.
+- **Disclaimers work near the claim [G]:** a footer-only disclaimer doesn't qualify a price shown three screens up. Conditions belong next to the thing they condition.
+- **Prices and promotions are advertising [V]:** showing services, prices, promotions, or doctors' expertise makes content advertising that needs approval (§8.1).
+
+#### 14.3.2 Applied Rule for Dente Clinic
+
+**A. Content Classification Matrix**
+
+Every content block is tagged with one class in the CMS; the class determines required qualifiers.
+
+| Class | Examples | Required qualifier (placed adjacent) | Approval |
+|---|---|---|---|
+| C1 Facility info | Name, address, hours, map | — | Not required for name/location only [V]; confirm hours/closure notices `[TBD]` |
+| C2 General education | Articles, "how to brush" | Education disclaimer (short) + reviewer + date | `[TBD]` — treat as advertising if it promotes a service |
+| C3 Service description | Service pages | "ผลการรักษาขึ้นอยู่กับแต่ละบุคคล" + "ต้องตรวจประเมินโดยทันตแพทย์ก่อน" | Required |
+| C4 Price | Fee list, "เริ่มต้น" | Price condition line (see B) | Required |
+| C5 Promotion | Promo cards/pages | Full terms block (see C) | Required |
+| C6 Testimonial | Reviews | Source + date + "ประสบการณ์เฉพาะบุคคล" | Required |
+| C7 Practitioner | Dentist profiles | License no. | Required if it states expertise |
+
+**B. Price Language Templates**
+
+| Situation | Template |
+|---|---|
+| Fixed price | `{ราคา} บาท / {หน่วย เช่น ต่อซี่}` + `ราคานี้รวม: {รายการ}` `[TBD]` |
+| Starting price | `เริ่มต้น {ราคา} บาท` + adjacent: `ราคาจริงขึ้นอยู่กับสภาพช่องปากและแผนการรักษา ทันตแพทย์จะแจ้งค่าใช้จ่ายก่อนเริ่มทุกครั้ง` |
+| Range | `{ต่ำสุด}–{สูงสุด} บาท` + same condition line |
+| No price | `ประเมินค่าใช้จ่ายหลังตรวจ` + CTA to consult |
+
+Rules: price and its condition line are one component (can't be separated by layout or truncation, §15.2); "เริ่มต้น" only if a real patient can get that price `[G]`; prices include/exclude VAT stated `[TBD]`.
+
+**C. Promotion Terms Block (required fields)**
+
+```
+{ชื่อโปรโมชัน}
+ราคา/ส่วนลด: …
+ระยะเวลา: {วันเริ่ม} – {วันสิ้นสุด}
+เงื่อนไข: ต้องผ่านการตรวจประเมินโดยทันตแพทย์ / สำหรับ {กลุ่ม} / {จำนวนจำกัด ถ้ามี}
+ไม่ร่วมกับ: {โปรโมชันอื่น/สิทธิ์อื่น}
+ราคานี้รวม/ไม่รวม: …
+เลขที่อนุมัติโฆษณา: {ถ้ากำหนดให้แสดง [TBD]}
+```
+On cards: price + 1-line condition + validity + "ดูเงื่อนไข" link. Full block on the promo detail page. A promo without an end date cannot be published (CMS validation, §15.3).
+
+**D. Disclaimer Placement**
+
+| Location | Text (short form, final wording `[TBD - legal]`) |
+|---|---|
+| Footer (all pages) | Full disclaimer (§8.2) |
+| Service page, after "รู้สึกอย่างไร"/aftercare | "ข้อมูลนี้เป็นความรู้ทั่วไป ไม่ใช่การวินิจฉัย ผลการรักษาขึ้นอยู่กับแต่ละบุคคล" |
+| Article end | Same + "ตรวจทานโดย {ทพ./ทพญ.} เมื่อ {วันที่}" |
+| Price/promo | Condition line (B/C) |
+| Reviews section | "รีวิวเป็นประสบการณ์เฉพาะบุคคล" |
+| LINE auto-greeting `[TBD]` | "แอดมินช่วยนัดหมายและตอบข้อมูลทั่วไป การประเมินอาการต้องตรวจโดยทันตแพทย์ที่คลินิก" |
+
+**E. Chat Boundary [G]**
+
+The website funnels people into LINE, so the chat is part of the experience. Recommend the clinic define a staff script: admins book and answer logistics; symptom questions → "ทันตแพทย์ต้องตรวจก่อนจึงจะแนะนำได้" + offer a slot; urgent pain/swelling/bleeding → call / after-hours guidance `[TBD]`. Photos of teeth sent via chat are health data → handling policy `[TBD - PDPA]`.
+
+#### 14.3.3 Common Pitfalls to Avoid
+
+- "เริ่มต้น 999 บาท" in large type with conditions only in the footer.
+- Promotions with no end date that stay live for a year.
+- Articles that end with "ถ้ามีอาการนี้ แสดงว่าคุณเป็น…" (diagnostic phrasing).
+- Disclaimers in 11px light-gray text (fails contrast and reads as hiding something).
+- Admin diagnosing via LINE.
+
+---
+
+## 15. Responsive Behavior, Edge Cases & Content Governance
+
+### 15.1 Mobile-First & Touch Ergonomics
+
+#### 15.1.1 Universal Standard & Rationale
+
+- **Mobile-first CSS [G]:** base styles target the smallest screen; `min-width` media queries add layout. This forces content priority decisions early.
+- **Targets & spacing [V/S]:** SC 2.5.8 AA — 24×24 px minimum or spacing; project standard 44×44 (§6.2).
+- **Reflow [S]:** SC 1.4.10 — content works at 320 CSS px wide without two-dimensional scrolling.
+- **Orientation [S]:** SC 1.3.4 — don't lock to portrait/landscape.
+- **Text resize & spacing [S]:** SC 1.4.4, 1.4.12; users with OS-level large text must not get clipped layouts.
+
+#### 15.1.2 Applied Rule for Dente Clinic
+
+**A. Test Viewport Matrix**
+
+| Width (CSS px) | Represents | Must pass |
+|---|---|---|
+| 320 | Small/old phones, 200%+ zoom | Reflow, no overflow |
+| 360 | Common Android | Above-the-fold rule (§1.2.5) |
+| 390–430 | Common iPhone / large Android | Primary design target |
+| 768 | Tablet portrait | 2-column switches |
+| 1024 | Tablet landscape / small laptop | Desktop nav appears |
+| 1280–1440 | Desktop | Primary desktop target |
+| 1920 | Large desktop | Container max, no stretched lines |
+| Landscape phone (~740×360) | Rotated phone | Sticky header + bar must leave ≥ 50% of height for content; hide bar if not |
+
+**B. Touch Rules**
+
+1. Targets 44×44 min; ≥ 8px gap between adjacent targets (cards' links, carousel arrows, chips).
+2. Thumb-reach: primary actions in bottom bar; destructive or rare actions never in the bottom corner.
+3. No hover-dependent content; `@media (hover: hover)` for hover styles only.
+4. Tap feedback: visible `:active` color state (no animation needed).
+5. Inputs ≥ 16px font size to avoid iOS auto-zoom on focus [G].
+6. Correct keyboards: `type="tel"`, `inputmode`, `autocomplete` (§6.2.11).
+
+**C. Text on Small Screens**
+
+1. Paragraphs ≤ ~4 lines on 360px; break long copy with subheads, lists, or "ขั้นตอน" steps.
+2. Hero sub-copy may be shortened on mobile only via CMS "mobile summary" field — not by CSS hiding important text (hidden text is still read by screen readers and creates mismatch).
+3. Thai lines must not overflow: long unbroken strings (URLs, LINE IDs, emails) get `overflow-wrap: anywhere` in their containers only.
+4. Measure stays ≤ 68ch even on tablets in landscape.
+
+**D. Layout Reflow Rules**
+
+| Component | < 768 | ≥ 768 | ≥ 1024 |
+|---|---|---|---|
+| Hero | Stacked: text → CTA → chips → image (short) | Split 50/50 | Split |
+| Image + text pairs | Image above text, always same order site-wide | Side by side, alternating allowed | Side by side |
+| Service circles | 4-col grid (smaller circles) or scroll list with peek | 4-col | 7 in row |
+| Feature tiles | 2-col | 3-col | 3-col |
+| Card carousels | 1 + peek | 2 visible | 3–4 visible |
+| Contact + map | Contact first, map below | Side by side | Side by side |
+| Tables (fees) | Stacked "card rows" or horizontal scroll with visible cue + `<caption>` | Table | Table |
+
+**E. Mobile Viewport Mechanics [S/G]**
+
+- Full-height sections use `min-height: 100svh` (small viewport unit) instead of `100vh`, so mobile browser bars don't cut the CTA.
+- Respect `env(safe-area-inset-*)` with `viewport-fit=cover` only if edge-to-edge design is used.
+- Never set `user-scalable=no` or `maximum-scale=1`.
+
+#### 15.1.3 Common Pitfalls to Avoid
+
+- Designing desktop first, then "squeezing" (7 service circles at 40px).
+- Carousel arrows 24px and overlapping card edges.
+- `100vh` heroes where the CTA sits under the browser toolbar.
+- Hidden mobile content that still affects SEO/screen readers in confusing ways.
+- Form inputs with 14px text (iOS zooms the page on focus).
+
+---
+
+### 15.2 Edge Cases & Content States
+
+#### 15.2.1 Universal Standard & Rationale
+
+- **Design for content variance [G]:** real content is longer, shorter, missing, or late. Components define behavior for min/typical/max content, not just the mockup's perfect text.
+- **Layout stability [V/S]:** CLS ≤ 0.1 (§7.5) — reserve space for images, fonts, banners.
+- **Temporary unavailability [V]:** Google recommends that if a site must be disabled urgently for 1–2 days, it should return an informative error page with a 503 status instead of the normal content; for longer periods, keep an indexable home page with a 200 status as a placeholder. Don't return 503 for robots.txt, as that blocks all crawling. Use a `Retry-After` header with the best estimate, and static HTML. A long stretch of 503s lowers crawl rate.
+
+#### 15.2.2 Applied Rule for Dente Clinic — Component State Matrix
+
+| Component | Missing data | Too long | Too few / too many | Slow / failed load |
+|---|---|---|---|---|
+| Hero | No photo → tinted panel + mascot illustration; layout unchanged | H1 > 2 lines → CMS warning (limit §4.4.3) | — | Reserved aspect-ratio + `--color-surface-tint` |
+| Service item | No image → initials/icon on `--peach-100` circle | Title clamp 1 line in grid, full on detail page | < 4 → center row; > 8 → "ดูบริการทั้งหมด" after 8 | Placeholder circle |
+| Dentist card | No photo → neutral illustrated silhouette, **not** stock face; no license no. → card not published | Long names (Thai full name + title) wrap to 2 lines; never truncate names | 1 dentist → single card, centered | — |
+| Promo card | No price → "สอบถามราคา"; no end date → **not publishable** | Title 1 line + ellipsis on card, full on detail; **never truncate price, condition, or dates** | 0 → hide section + nav item shows "ไม่มีโปรโมชันในขณะนี้" page; 1 → no carousel controls; > 6 → card grid on /promotions/ | Image placeholder; price is live text so still visible |
+| Review card | No avatar → initials; no date/source → not publishable | Clamp 3 lines + "อ่านต่อ"; full text on /reviews/ | 0 → hide section; 1–2 → static row, no carousel | — |
+| Article card | No image → brand pattern tile | Title clamp 2 lines | < 3 at launch → hide section on home | Placeholder |
+| Contact block | Missing field → omit row (no empty labels) | Address wraps; LINE ID `overflow-wrap: anywhere` | — | Map image fails → link "ดูเส้นทางใน Google Maps" remains |
+| Opening hours | Unknown day → "กรุณาโทรสอบถาม" | — | — | Static text (no JS dependency) |
+| Fonts | — | — | — | Fallback stack with metric overrides; text visible immediately |
+| JS disabled/failed | Menu works via `<details>` or no-JS fallback; carousel = scroll list; forms submit normally | | | |
+
+**Truncation rule [G]:** visual line-clamp is allowed only for titles, descriptions, and review text, and the full text must exist on the destination page. Legal/commercial text (prices, conditions, dates, disclaimers) is never clamped.
+
+#### 15.2.3 Time-Based States
+
+| Situation | Behavior |
+|---|---|
+| Public holiday / special closure | CMS "Notice" entry with start/end → renders top banner (§6.2.13) + replaces hours block note "{วันที่} ปิดทำการ" automatically; expires itself |
+| Temporary clinic closure (days–weeks) | Site stays up (200); banner + updated hours; CTAs switch to "ฝากข้อความทาง LINE" with expectation copy; promotions paused |
+| Website maintenance (urgent, ≤ 1–2 days) | Static maintenance page with 503 + `Retry-After`; robots.txt still 200; page shows phone + LINE in text [V/G] |
+| Promotion expired | Auto-unpublished at end date (server time, Asia/Bangkok); direct URL shows "สิ้นสุดแล้ว" state (§4.4.6) with 200 + link to current promotions — or 410/redirect after 30 days `[G]` |
+| Dentist leaves | Profile unpublished; references on service pages removed in same update; URL redirects to /dentists/ |
+| Service discontinued | Page redirects (301) to /services/ or closest service; removed from nav/home |
+| "Open now" badge | Off by default. If enabled: server-computed in Asia/Bangkok, reads holiday notices, fails safe to hiding the badge |
+
+#### 15.2.4 Error & Abuse Cases
+
+| Case | Handling |
+|---|---|
+| Form submit fails | Keep user input; error summary; offer LINE/phone (§4.4.6) |
+| Duplicate submit | Button `aria-disabled` while sending; server idempotency `[G]` |
+| Spam | Honeypot field + server rate limit + basic content filters; avoid puzzle CAPTCHAs (accessibility cost) — if one becomes necessary, choose a non-puzzle/invisible option and keep phone/LINE as alternatives `[G]` |
+| 404 | Friendly page: search-free; links to services, contact; primary CTA |
+| Broken external link (LINE/Maps) | Monthly link check (§15.3) |
+| Network very slow | Text and CTAs render first (server HTML); images lazy below fold |
+| `[TBD]` / `[PH]` leaks | Build fails if these strings exist in production (CI grep) |
+
+#### 15.2.5 Common Pitfalls to Avoid
+
+- Carousel arrows shown with a single card.
+- Empty sections with a heading and nothing under it.
+- A stock face as the "missing dentist photo".
+- Truncated promo terms ("…ไม่ร่วมกับโปรโม…").
+- Maintenance page returning 200 "ปิดปรับปรุง" (gets indexed as the page content).
+- A banner announcing a holiday that ended last month.
+
+---
+
+### 15.3 Content Update & Maintenance Rules
+
+#### 15.3.1 Universal Standard & Rationale
+
+- **Separate content from layout [G]:** editors change fields, not structure. Structured content types with validation protect the design better than a free-form page builder.
+- **Least privilege [G]:** each role gets only the permissions it needs; accounts use strong authentication (2FA) because a compromised CMS can publish unapproved medical advertising under the clinic's name.
+- **Healthcare content needs a reviewer and a date [G]** (§7.6).
+
+#### 15.3.2 Applied Rule for Dente Clinic
+
+**A. Roles (RACI)** — names `[TBD - Confirm with Owner]`
+
+| Task | Clinic owner / licensee | Clinic admin | Dentist reviewer | Web maintainer |
+|---|---|---|---|---|
+| Opening hours, holiday notices | A | R | — | C (support) |
+| Promotions (create/edit) | A (approves + advertising submission) | R (drafts) | C (clinical accuracy) | C (layout check) |
+| Prices | A | R | C | — |
+| Service pages | A | C | R (content accuracy) | R (publishing) |
+| Articles | A | C | R (writes/reviews) | R (publishing) |
+| Reviews selection | A | R | — | C |
+| Dentist profiles | A | R | R (own profile) | C |
+| Design/layout/code changes | A | — | — | R |
+| Advertising approval submissions | **R/A** | C | C | C (exports content) |
+| Privacy notice / consent text | A (with legal) | — | — | R (implement) |
+
+R = does it · A = final sign-off · C = consulted
+
+**B. Content Types & Field Constraints (CMS schema)**
+
+| Type | Required fields | Constraints (enforced) |
+|---|---|---|
+| Notice | text, start, end | text ≤ 120 chars; end required; max 1 active |
+| Promotion | title, image (4:5), price or "สอบถาม", condition line, start, end, terms, approval ref | title ≤ 40 chars; condition ≤ 80; end required; image ratio enforced by cropper; can't publish without approval ref `[TBD if required]` |
+| Service | name TH/EN, slug, summary, who-for, steps, feeling, aftercare, fee policy, reviewer, reviewed date | summary ≤ 90 chars; reviewer required |
+| Dentist | name, title, license no., photo (4:5), degrees, specialty (as certified), services | license no. required; photo style checklist |
+| Review | text, score, date, source, display name, consent flag | consent must be true; source required |
+| Article | title, image (4:3), body, reviewer, reviewed date | title ≤ 70 chars; reviewer required |
+| Clinic info | address, phone, LINE ID/URL, hours per day, license no. | single source: header, footer, contact, structured data all read from this one entry |
+
+Editors never get: raw HTML blocks, color pickers, font controls, free positioning. Rich text is limited to paragraphs, H3/H4, lists, bold, links.
+
+**C. Publishing Workflow**
+
+```
+Draft (admin) → Clinical review (dentist: C2–C3, C7) → Owner approval
+  → Advertising approval (สบส./สสจ.) for C3–C7 [V: before each publication]
+  → Scheduled publish (start date) → Auto-expire (end date, where applicable)
+```
+Hours/holiday notices (C1) use a fast path: admin → owner → publish `[TBD - confirm C1 needs no approval]`.
+
+**D. Cadence**
+
+| Frequency | Task | Owner |
+|---|---|---|
+| On change | Hours, closures, dentist roster | Admin |
+| Weekly | Check active promotions/notices end dates | Admin |
+| Monthly | Link check (LINE, Maps, tel), form test submission, CWV glance in Search Console | Web maintainer |
+| Quarterly | Review selection refresh; service page accuracy review | Dentist reviewer + admin |
+| Yearly | Re-read current สบส. advertising manual and banned-phrase list; update §8.1; PDPA notice review; full accessibility re-test | Owner + web maintainer |
+
+**E. Guardrails That Protect the Layout**
+
+1. Character limits from §4.4.3 enforced in CMS with live counters (warning at 90%, block at 100%).
+2. Image upload: minimum resolution, auto-crop to the token ratio with focal-point picker, auto-convert AVIF/WebP, EXIF stripped.
+3. Preview at 360px and 1280px required before publish (CMS preview panel).
+4. Banned-phrase linter on save (§8.1 list + glossary §4.4.5); flags, doesn't silently fix.
+5. Version history + one-click revert; every publish logged with user and time.
+6. Single source for clinic facts (Clinic info entry) — no retyping phone/hours in page bodies.
+
+**F. Access & Security [G]**
+
+- Named accounts only (no shared admin login); 2FA on CMS and hosting.
+- Remove access the same day a staff member leaves.
+- Form submissions stored with defined retention `[TBD]`; access limited to admin + owner (PDPA, §8.3).
+- Backups: automated daily, restore tested quarterly `[TBD hosting]`.
+
+#### 15.3.3 Common Pitfalls to Avoid
+
+- Clinic phone number typed in 9 places, changed in 7.
+- Editors pasting text from LINE/Word with hidden formatting into a free HTML block.
+- Promotions edited after approval (approved version ≠ published version).
+- One shared "admin" account everyone uses.
+- No one assigned to remove expired banners.
+
+---
+
+### 15.4 Part II Go/No-Go Additions
+
+- [ ] CTA hierarchy and placement map implemented (§14.1.2 A–B)
+- [ ] LINE `oaMessage` links tested on iOS, Android, desktop (QR fallback), and device without LINE
+- [ ] Expectation microcopy under every Level-1 CTA
+- [ ] Trust signal inventory filled with evidence (§14.2.2 A)
+- [ ] Review policy written; no `[PH]` reviews in production
+- [ ] Every content block tagged C1–C7 with its qualifier (§14.3.2 A)
+- [ ] Price + condition and promo terms built as inseparable components
+- [ ] Viewport matrix passed (§15.1.2 A), including landscape phone
+- [ ] Component state matrix verified with min/max/missing test content (§15.2.2)
+- [ ] Holiday notice, closure, maintenance (503), expired promo flows tested
+- [ ] CMS schema constraints, roles, 2FA, and banned-phrase linter in place
+- [ ] RACI names filled in

@@ -1,0 +1,31 @@
+# Dente Clinic — Confirmed Facts (outside the MASTER reference)
+
+Source: the clinic's real Facebook page (https://www.facebook.com/denteclinic.khon), read 2026-10-27.
+These facts are real. The MASTER reference still marks them [TBD] because it was written before they were merged.
+Rule: where this file and MASTER disagree on a FACT, this file wins. On design rules, MASTER wins.
+
+## Confirmed
+- Clinic name: Dente Clinic
+- Phone: 091 824 2256 → `tel:+66918242256`
+- Address: 175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช
+  (Pao to re-confirm before launch: the Facebook URL says "khon")
+- Logo: white tooth, gold crown, winking smile, pink cheeks (file not yet in this folder)
+
+## Services — CONFLICT, not yet resolved
+| Facebook page (real) | Client mockup v1 |
+|---|---|
+| ทันตกรรมทั่วไป | ทันตกรรมทั่วไป |
+| ทันตกรรมเด็ก | ทันตกรรมเด็ก |
+| จัดฟัน | จัดฟัน |
+| รากฟันเทียม | รากฟันเทียม |
+| ฟันปลอม | จัดฟันใส |
+| ครอบฟัน | ฟอกสีฟัน |
+| รักษารากฟัน | ทันตกรรมความงาม |
+
+Phase 0 uses the MOCKUP list (Pao's decision 2026-11-24). Mark the service section `[PH - confirm list]`; resolve with the clinic before Phase 1.
+
+## Still unknown — never invent
+Opening hours, LINE OA link, exact map pin, prices, promotions, approved reviews, dentist names and licenses.
+
+## Do not confuse
+"หมอแพรว", "แม่เมย์", "พริม" are fictional characters from the clinic's video ads. Never use them as dentists or patients on the website.
