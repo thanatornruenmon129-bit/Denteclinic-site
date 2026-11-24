@@ -297,3 +297,61 @@ Tightest contrast pair: `--color-rating` on `--color-surface-soft` = **3.12** (m
 
 ### Next
 - Task 5 (articles, contact, footer) — waiting for Pao's go.
+
+## 2026-11-24 — Task 5: Articles, Contact, Footer — DONE
+
+### Method change (Pao)
+Every width below 768 now runs in **mobile emulation** (`isMobile` + `hasTouch`, overlay scrollbars); `for-claude/scripts/layout-check.playwright.js` was rewritten that way and also checks: footer last line/link above the bar, article titles ≤ 2 lines, containers ≤ 1200px and centred. **H1 re-measured in mobile emulation: 2 lines at 320 (34px), 360 (34px), 390 (34.2px).** The H1 was not shrunk below MASTER's 34px.
+
+### 1. Files created / changed
+| File | Change |
+|---|---|
+| `for-claude/scripts/check-html.mjs` | + Task 5 checks: 3 `<article class="article-card">` each with exactly one link wrapping image + H3; `.contact-block` with `<address>` (confirmed address), `tel:+66918242256` showing "091 824 2256", `.hours` as text inside `data-ph="sample"`, Google Maps link with `data-ph`; contact before `#articles` in the DOM; footer: verbatim §8.2 TH disclaimer, privacy link `data-ph="page-todo"`, 7-link nav, tel link, `<address>`, legal-name + licence placeholders `data-ph="sample"`; distinct `<nav>` labels; no `<iframe>`, no external `<script>`; fictional names (หมอแพรว, แม่เมย์, พริม) banned; `.ph-img` inside a link must be `aria-hidden` |
+| `for-claude/scripts/layout-check.playwright.js` | Mobile emulation for < 768; new footer, article-title and container assertions; centring measured against `clientWidth` |
+| `index.html` | `.info` band: `#contact` (address, hours table, phone, LINE + desktop QR slot, static map + directions link) then `#articles` (3 cards); full footer |
+| `assets/css/layout.css` | `.info__grid` (stacked; 6/12 + 6/12 at ≥ 1024 with articles left), `.site-footer__grid` |
+| `assets/css/components.css` | `.article-*`, `.contact-*`, `.hours`, `.contact-qr`, `.contact-map`, `.site-footer*` |
+| `for-claude/screenshots/task5-{320,360,1440,1920}.png`, `task5-360-nojs.png` | Phones in mobile emulation, desktops in desktop Chromium |
+
+### 2. `node for-claude/scripts/check.mjs`
+```
+  7 CSS file(s) scanned
+check-tokens: PASS
+  42 pairs checked; tightest: [B] --color-rating on --color-surface-soft = 3.12 (min 3)
+check-contrast: PASS
+  602 elements parsed
+check-html: PASS
+---
+RESULT: PASS (3 of 3 checks passed)
+```
+Before building: check-html FAIL (10). The later `.ph-img`-in-link check failed (3) before its fix.
+**Contrast:** tightest pair `--color-rating` on `--color-surface-soft` = 3.12 (min 3.0). Footer (background `--color-surface-tint` peach-50): text 13.21, legal/licence `--color-text-strong-2` 6.84, disclaimer/bottom `--color-text-muted` 5.34, links `--color-text-accent` 5.95 — all ≥ 4.5 (these pairs are in check-contrast's list).
+
+### Verification results
+- **layout-check: RESULT: PASS** — 320/360/390 mobile + 768/820/1024/1440/1920 desktop: no horizontal scroll, header ≤ 60/72px, bar 64px, all 7 section titles 1 line, article titles ≤ 2 lines, containers ≤ 1200px and centred (1200px at 1440 and 1920).
+- **Footer vs bar** (mobile 320/360/390): last footer line ends at y ≈ 644 with the bar top at 676; the last footer link ("นโยบายความเป็นส่วนตัว") is focusable and not covered.
+- **Keyboard** (mobile emulation 390 + 320; 48 Tab + 30 Shift+Tab stops): 0 problems. Order: … → contact (tel, @dente, map link) → articles (pill + 3 cards) → footer (tel, @dente, 7 nav links, privacy). Nothing hidden by the header or bar.
+- **JS disabled** (360 mobile): 4 contact rows, tel link, 3 article links, 10 footer links, disclaimer all visible; no horizontal scroll.
+- **Tone marks** (crops at 360 and 1440): contact heading, labels, address, hours, article titles, footer text and disclaimer — none clipped.
+
+### 4. Decisions this prompt did not cover
+- **Article titles:** (1) "แปรงฟันอย่างไร ให้สะอาดทุกซี่" — from mockup v1 (read from an enlarged crop). (2) "ฟอกสีฟัน ควรรู้อะไรก่อนทำ" [PH] — the mockup's "ฟันขาวได้ อย่างปลอดภัย" promises safety (MASTER §8.1). (3) "ดูแลฟันน้ำนมของลูกอย่างไร" [PH] — mockup text not legible. Section head copy from the mockup: "บทความน่ารู้" / "เพื่อสุขภาพช่องปากที่ดีของคุณ" / "ดูบทความทั้งหมด" (MASTER §4.4.2 spelling). No reviewer or date slot.
+- **Articles carry a visible ตัวอย่าง badge** (`data-ph="sample"` on the list wrapper): plan Global Constraints list "article" among invented content.
+- **Article card layout:** mobile = compact row (4:3 image 7.5rem left, title right) so three cards don't stack three full-width images; ≥ 768 = image on top, 3 across.
+- **Image placeholders inside article links are `aria-hidden`**, so link names are the titles, not "ภาพตัวอย่าง …" (found in the keyboard test; now enforced by check-html).
+- **Hours:** `<table>` with `<th scope="row">` (MASTER §6.2.10 "text table") and literal `{เวลา}` values; the holiday line is a note under the table using MASTER §15.2.2's "กรุณาโทรสอบถาม". The mockup's hours (11:30–20:00 etc.) are invented, so they're not used.
+- **Thai line breaks fixed:** the hours day labels are `nowrap`; the QR caption is split into two `nowrap` phrases with `<wbr>`, because Chrome broke the loanword "แชท" mid-word ("แช / ท"), MASTER §4.2.3.
+- **Contact layout:** list then map below (mobile and 1024–1279); list + map side by side at 768–1023 and ≥ 1280. QR slot (`.ph-img` "QR ตัวอย่าง", no fake code) + caption "สแกนด้วยมือถือเพื่อแชทกับคลินิก" (MASTER §14.1.2 C2) only at ≥ 1024.
+- **Contact title icon** = heart (as in the mockup); **articles** = open book.
+- **LINE links** use the `ti/p` profile pattern from MASTER §6.2.10, all `data-ph="line-id"` with ตัวอย่าง badges.
+- **Footer:** background `--color-surface-tint`; brand column (name, "ดำเนินการโดย {ชื่อผู้ประกอบกิจการ}", "ใบอนุญาตประกอบกิจการสถานพยาบาล เลขที่ XXXXXXXXXXX" — 11 placeholder digits per §8.1, both with badges), `<address>` column (address, tel, LINE), nav `aria-label="เมนูท้ายเว็บไซต์"` (7 links, 44px targets), verbatim §8.2 disclaimer, privacy link + "© Dente Clinic" (no year: พ.ศ./ค.ศ. still TBD).
+- **Map link** stays `href="#"` with `data-ph="map-link"`: the map pin is unknown, so no address-search URL either.
+
+### 5. Conflicts and findings
+- **Accepted minor deviation — tab order at ≥ 1024:** the DOM has contact first (mobile reads contact before articles, MASTER §2.2.4) while the grid shows articles left / contact right like the mockup. Keyboard users on desktop reach contact before the visually-earlier articles.
+- **Mockup deviations:** article 2 title rewritten (safety promise); article 3 title invented (illegible); mockup hours not used (unknown fact); the mockup map is a real-looking street map — replaced by a labelled placeholder; no QR in the mockup — added on desktop per MASTER §14.1.2 C2; footer added (not in mockup, MASTER §1.2.2 row 8).
+- **Address re-confirmation:** HTML comments in the contact block and footer flag that the address must be re-confirmed before launch (the Facebook URL says "khon").
+- **Test-method notes:** my first container-centring assertion compared against `innerWidth`, which includes desktop Chromium's scrollbar, and reported false failures at ≥ 768; fixed to use `clientWidth`.
+
+### Next
+- Task 6 (QA pass against the mockup and MASTER gates) — waiting for Pao's go.
