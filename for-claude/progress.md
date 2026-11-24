@@ -170,3 +170,66 @@ Before building: check-html FAIL (9). The H1 and script checks already passed fr
 
 ### Next
 - Task 3 (services, why Dente, first-visit strip) — waiting for Pao's go.
+
+## 2026-11-24 — Task 2 decisions recorded (Pao)
+1. Header "จองคิว" stays primary (mockup + MASTER §14.1.2 B).
+   **Open question for the client:** MASTER §2.2.2/§6.2.2 say "one primary button per view", but §14.1.2 B places header button + hero primary + mobile bar on Home, so two primaries share the first viewport (desktop: header + hero; mobile: hero + bar).
+2. Action bar labels stay as §14.1.2 D ("นัดหมายผ่าน LINE").
+3. Option A softness (fill vs hero bg 2.38:1): no change. **Client demo note:** show A and B side by side.
+
+## 2026-11-24 — Fix + Task 3: Services, Why Dente, First-visit strip — DONE
+
+Fix commit `7556a98 fix: hero chips wording and sample badge`: chip 3 → "ฆ่าเชื้ออุปกรณ์"; the "ตัวอย่าง" badge now sits above the three chips (`.trust` stacks vertically), so it reads as applying to all of them.
+
+### 1. Files created / changed
+| File | Change |
+|---|---|
+| `for-claude/scripts/check-html.mjs` | + Task 3 checks: `#services` with `data-ph="list"`; one `<ul class="service-list">` of `<li>` with 7 `.service-item` links, no nested links, each description ≤ 40 chars; "ดูบริการทั้งหมด" link; 6 `.feature-tile` as direct `<ul>` children, not links/buttons, ≤ 30 chars; one `<ol class="steps">` with 3 `<li>`; every `#id` link has a target. Sample-badge rule now covers `data-ph="list"` as well as `"sample"`. Banned list + "ครอบคลุมทุก" |
+| `index.html` | `#services` (section head + badge + pill link, 7 icon circles), Why Dente (4:3 `.ph-img`, 6 tiles + badge, quote, `[PH mascot asset]` comment), first-visit `<ol>` (3 steps + badge) |
+| `assets/css/components.css` | `.section-head__title-row`, `.service-list`/`.service-item` (scroll-snap < 768, 4 + 3 centred 768–1023, 7 in a row ≥ 1024), `.feature-list`/`.feature-tile`, `.why__quote`, `.steps`/`.step`; action-bar fixes (see below) |
+| `for-claude/screenshots/task3-{320,360,768,1440}.png`, `task3-360-nojs.png` | Full-page screenshots |
+
+### 2. `node for-claude/scripts/check.mjs`
+```
+  7 CSS file(s) scanned
+check-tokens: PASS
+  42 pairs checked; tightest: [B] --color-rating on --color-surface-soft = 3.12 (min 3)
+check-contrast: PASS
+  249 elements parsed
+check-html: PASS
+---
+RESULT: PASS (3 of 3 checks passed)
+```
+Before building: check-html FAIL (5) — no #services, no .service-list, 0 tiles, no .steps, and the hero's `#services` link had no target.
+
+### Verification results
+- **No horizontal scroll:** 320 (321 ≤ 321; the window reports 321 because of display scaling), 360, 768, 1440.
+- **Service circles:** 96px at 320/360, 120px at 768, 140px at 1440. Rows: 1 scroll row < 768, 2 rows (4 + 3 centred) at 768, 1 row ≥ 1024. Peek: third item 18% visible at 320/360. "ดูบริการทั้งหมด" visible at every size.
+- **Copy length:** service descriptions ≤ 2 lines and tiles ≤ 2 lines at every tested width; step titles 1 line at every width.
+- **Tone marks:** close-up crops at 360 of the H1, H2s and service names inside the scroll list (ั่ ั้ ิ่ ้ ๊): none clipped. My first automated "clipped heading" test was wrong (Thai marks always overflow the line box; overflow is visible), so I judged from the crops.
+- **Section spacing:** padding-top 48 / 64 / 96px at mobile / 768 / desktop (≥ `--space-8` on desktop ✓).
+- **Accent phrases:** distance between the hero's "Your Smile, Our Care" and the Why-Dente quote: 1,641px (360), 2,101px (768), 1,417px (1024), 1,441px (1280), 1,458px (1440/1920). That is more than any tested viewport height, so the two are never on screen together and the quote may use the accent font. The quote overlaps nothing.
+- **Keyboard** (390×844, 390×600, 320×640; 26 stops, Tab and Shift+Tab): nothing hidden or clipped by the header or the bar, and every service link is fully inside the scroll list when focused.
+- **JS disabled** (360): list scrolls (scrollLeft 0 → 429), 7 items, no page-level horizontal scroll, nav shows 7 links.
+- **ui-ux-pro-max** `search.py "dental healthcare icon" --domain icons` → **0 results ("no database match")**. Per Pao's "one lookup" I did not retry; I fell back to the existing icon style (24px grid, 2px stroke, round caps/joins), drawn by hand.
+
+### 4. Decisions this prompt did not cover
+- **Focused peeking services must scroll fully into view (CSS only).** By default Chrome does not scroll a focused item that is ~18% visible ("visible enough"): forward Tab left items 3/5/7 as slivers, and Shift+Tab left one with its name hidden. Fix: `scroll-padding-inline: 5.25rem 30%` on the list plus `scroll-margin-inline-start: -5rem` on each `<li>`. The wide padding makes edge slivers count as "out of view"; the negative margin cancels the start padding for snapping, so items still snap 0.25rem from the edge (measured). No JS. Verified at 320/360/390/767 in both directions. I tried `scroll-margin` on the links instead, and it was worse.
+- **Action bar height bug from Task 2, found here:** at 320px "นัดหมายผ่าน LINE" wrapped to 2 lines and the bar grew to 68.7px, so focused content was clipped ~5px despite the 64px scroll-padding. Also, the 1px top border made the bar 64.8px at every width. Fixed: button padding `--space-2` + `nowrap` (126px room for a 120px label), hairline drawn as a shadow. The bar is now 64.0px at 320/360/390. (Task 2 tested 360, not 320.)
+- **First-visit steps:** stacked below 1024 (number left), 3 across from 1024. At 768, 3 columns forced titles onto 2 lines.
+- **Services markup:** the `<a class="service-item">` is the whole item (circle + name + description = one tab stop, §6.2.4). Names are spans, not headings (items, not cards). Each link carries `data-slug` from MASTER §9.2; the slug list is also in an HTML comment.
+- **Service copy** (≤ 40 chars, plain): ตรวจฟัน ขูดหินปูน อุดฟัน ถอนฟัน / ดูแลฟันน้ำนมและฟันแท้ของเด็ก / จัดเรียงฟันด้วยเครื่องมือติดแน่น / ทดแทนฟันที่สูญเสียไป / จัดฟันด้วยอุปกรณ์ใสแบบถอดได้ / ปรับสีฟัน ผลขึ้นกับแต่ละบุคคล (whitening: no promised result) / ตกแต่งรูปร่างและสีของฟัน. Subtitle: "เลือกดูบริการที่คุณสนใจ".
+- **Why-Dente tiles** (mockup meaning → checkable behaviour, ≤ 30 chars): อธิบายก่อนเริ่มรักษาทุกครั้ง · ยกมือขอพักได้ทุกเมื่อ · ฆ่าเชื้ออุปกรณ์ทุกครั้ง · แจ้งค่าใช้จ่ายก่อนเริ่มรักษา · ดูแลทั้งเด็กและผู้ใหญ่ · นัดหมายผ่าน LINE หรือโทร. Dropped the mockup's "modern equipment" tile (a technology claim, high-risk under §8.1) and its "experienced dentists" tile (expertise claim); replaced them with the cost and appointment behaviours.
+- **First-visit copy:** เลือกวันและเวลาที่สะดวก ผ่าน LINE หรือโทรหาคลินิก / ทันตแพทย์ตรวจช่องปาก แล้วอธิบายทางเลือกการรักษาให้เข้าใจก่อน / แจ้งค่าใช้จ่ายโดยประมาณก่อนเริ่มรักษาทุกครั้ง (MASTER §4.4.4 pattern). Subtitle: "สิ่งที่จะเกิดขึ้นเมื่อมาพบทันตแพทย์ครั้งแรก".
+- **Icons:** the 7 service glyphs are drawn at 40/48px, the 6 tile icons at 32px; `vector-effect: non-scaling-stroke` keeps every stroke at 2px, matching the 24px icons. Tile icons reuse the chip/CTA glyphs where the meaning matches (shield, people, calendar).
+- **Section backgrounds:** services `--color-bg`, Why Dente `--color-surface-warm`, first visit `--color-bg` with white step cards.
+- **Steps:** `<ol role="list">` keeps list semantics with `list-style: none`; the visible number is `aria-hidden` (the `<ol>` already announces position).
+- **Not added:** the mockup's section-title icons (MASTER §5.2.2 "title icons") are not in the plan, so I left them for Pao to decide.
+
+### 5. Conflicts / findings (none blocking)
+- **Plan vs. Pao's instructions** (Pao's override followed): the plan says "Circle `.ph-img` 1:1" and "4 per row below 1024"; Pao specified icon circles (MASTER §15.2.2) and a scroll list < 768.
+- **Hero H1 wraps to 3 lines at 768px** ("เริ่มต้นจากความ / ใส่ใจ") in the 2-column tablet hero (MASTER §2.2.4 tablet = 2 columns 4/4). MASTER §4.4.3's "≤ 2 lines" is stated for mobile only, so this isn't a strict breach, but it reads poorly. This is Task 2 code, so I didn't change it. Options: 1-column hero until 1024, or a smaller tablet H1. Pao to choose (or leave for Task 6 QA).
+- **Why Dente photo at 768** is full width (≈ 700 × 525px) because MASTER §2.2.4 says "photo on top" for tablet. It's correct but large; could be capped in Task 6 if the client finds it heavy.
+
+### Next
+- Task 4 (promotions + reviews carousels) — waiting for Pao's go.
