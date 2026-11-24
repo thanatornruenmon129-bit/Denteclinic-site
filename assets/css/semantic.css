@@ -19,6 +19,7 @@
   --color-border-subtle: var(--peach-200);
   --color-focus: var(--brown-900);
   --color-rating: var(--gold-700);
+  --color-line-brand: var(--line-green);       /* LINE brand only, never text (MASTER §3.2.6) */
   --color-success: var(--green-700); --color-warning: var(--amber-800); --color-error: var(--red-700); --color-info: var(--blue-700); /* MASTER: hex (Decision 2) */
 
   --font-heading: "Kanit", "Prompt", system-ui, sans-serif;            /* [TBD final] */

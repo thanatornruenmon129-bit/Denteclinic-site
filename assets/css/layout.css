@@ -1,5 +1,6 @@
-/* Page layout: container and section rhythm (MASTER §2.2.1, §2.2.2).
-   Breakpoints are literals: custom properties cannot be used in @media (MASTER §2.2.2). */
+/* Page layout: container, section rhythm, header row, hero grid, action-bar spacing
+   (MASTER §2.2.1, §2.2.2, §2.2.4, §6.2.1, §14.1.2 D).
+   Mobile-first; breakpoints are literals because custom properties cannot be used in @media (MASTER §2.2.2). */
 
 .container {
   --container-pad: var(--space-4);               /* side margin 16px */
@@ -11,12 +12,58 @@
   padding-block: var(--space-7);                 /* mobile 48px */
 }
 
+/* ---------- Space reserved for the mobile action bar (MASTER §6.2.1 rule 2, §14.1.2 D) ---------- */
+html {
+  scroll-padding-block-end: calc(var(--action-bar-h) + env(safe-area-inset-bottom, 0px));
+}
+body {
+  padding-block-end: calc(var(--action-bar-h) + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Header row ---------- */
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;                               /* no-JS: nav wraps under the logo row */
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-block-size: 60px;                          /* MASTER §6.2.1: mobile header ≤ 60px */
+  padding-block: var(--space-1);
+}
+.site-nav { flex-basis: 100%; }                  /* no-JS mobile: full row */
+.js .site-nav { flex-basis: auto; }
+
+/* ---------- Hero grid: text → CTAs → chips → photo on mobile ---------- */
+.hero__inner {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+
 @media (min-width: 768px) {                      /* --bp-md */
   .container { --container-pad: var(--space-6); } /* 32px */
   .section { padding-block: var(--space-8); }     /* 64px */
+  .hero__inner {
+    grid-template-columns: 1fr 1fr;              /* 4/4 of 8 columns */
+    gap: var(--space-5);
+  }
 }
 
 @media (min-width: 1024px) {                     /* --bp-lg */
   .container { --container-pad: var(--space-7); } /* 48px */
   .section { padding-block: var(--space-9); }     /* 96px */
+
+  html { scroll-padding-block-end: 0; }
+  body { padding-block-end: 0; }                 /* action bar hidden from here up */
+
+  .site-header__inner {
+    flex-wrap: nowrap;
+    min-block-size: var(--header-h);             /* 72px */
+  }
+  .site-nav { flex-basis: auto; }
+
+  .hero__inner {
+    grid-template-columns: 1fr 1fr;              /* 6/12 + 6/12 */
+    gap: var(--space-6);
+  }
 }

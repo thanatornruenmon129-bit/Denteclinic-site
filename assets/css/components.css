@@ -1,1 +1,366 @@
-/* Components — semantic tokens only. Filled from plan Task 2 onward. */
+/* Components — semantic tokens only (MASTER §6.2). No transitions or animation (zero motion). */
+
+/* ---------- Icons ---------- */
+.icon {
+  inline-size: 1.5rem;                           /* 24px (MASTER §6.2.3) */
+  block-size: 1.5rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* [PH] stand-in for the official LINE asset (data-ph="official-line-asset") */
+.icon-line {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  flex: none;
+}
+.icon-line__bubble { fill: var(--color-line-brand); }
+.icon-line__dot { fill: var(--color-surface); }
+
+/* ---------- Buttons (MASTER §6.2.2) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--target-min);             /* 44px */
+  padding-inline: var(--space-5);
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: var(--leading-label);
+  text-align: center;
+  text-decoration: none;
+}
+
+.btn-primary {
+  --btn-bg: var(--color-action);
+  --btn-fg: var(--color-on-action);
+  --btn-bg-hover: var(--color-action-hover);
+  min-block-size: 3rem;                          /* 48px (MASTER §6.2.2) */
+  background-color: var(--btn-bg);
+  color: var(--btn-fg);
+}
+
+.btn-secondary {
+  background-color: var(--color-surface);
+  color: var(--color-text-accent);
+  border-color: var(--color-text-accent);
+}
+
+.btn-pill-link {
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-4);
+  background-color: var(--color-surface);
+  color: var(--color-text-accent);
+  border-width: 1.5px;
+  border-color: var(--color-text-accent);
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-2);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: var(--leading-label);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .btn-primary:hover { background-color: var(--btn-bg-hover); }
+  .btn-secondary:hover,
+  .btn-pill-link:hover,
+  .btn-icon:hover { background-color: var(--color-surface-soft); }
+}
+/* Option A: hover keeps the orange-500 fill (darker fills fail with brown text) → non-color cue */
+:root[data-cta="a"] .btn-primary:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+/* ---------- Placeholder marker (plan: every invented value shows "ตัวอย่าง") ---------- */
+.sample-badge {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--space-2);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  color: var(--color-text-strong-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-sm);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* ---------- Image placeholder panel ---------- */
+.ph-img {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: var(--ph-ratio, 4 / 3);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-soft);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-align: center;
+}
+
+/* ---------- Chips (MASTER §6.2.3) ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.chip .icon { color: var(--color-text-accent); }
+
+/* ---------- Section head (used from Task 3): title + subtitle + "ดู…ทั้งหมด" link ---------- */
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-block-end: var(--space-6);
+}
+.section-head__title { color: var(--color-text); }
+.section-head__sub {
+  margin-block-start: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+/* ---------- Header (MASTER §6.2.1) ---------- */
+.site-header {
+  position: relative;                            /* no-JS mobile: nav is inline, so don't stick */
+  z-index: 50;
+  background-color: var(--color-bg);
+  box-shadow: 0 1px 0 var(--color-border-subtle);   /* hairline that adds no height (header ≤ 60/72px) */
+}
+.js .site-header { position: sticky; inset-block-start: 0; }
+
+.site-logo {
+  display: inline-flex;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.site-logo img {
+  inline-size: 2.5rem;                           /* 40px wide → 41px tall; header total ≤ 60px */
+  block-size: auto;
+}
+
+.menu-toggle { display: none; }
+.js .menu-toggle { display: inline-flex; padding-inline: var(--space-3); }
+
+.site-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-1);
+}
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-2);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: var(--leading-label);
+  text-decoration: none;
+}
+.site-nav a:hover { color: var(--color-text-accent); text-decoration: underline; }
+.site-nav a[aria-current="page"] {
+  color: var(--color-text-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;               /* MASTER §6.2.1 rule 5: ≥ 2px, text-accent */
+  text-underline-offset: 0.45em;
+}
+
+/* JS mobile menu: closed = hidden; open = panel under the sticky header */
+.js .site-nav { display: none; }
+:root.js[data-menu="open"] .site-nav {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  max-block-size: calc(100dvh - 60px);
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  background-color: var(--color-surface);
+  border-block-end: 1px solid var(--color-border-subtle);
+  box-shadow: var(--shadow-card);
+}
+:root.js[data-menu="open"] .site-nav__list { flex-direction: column; }
+:root.js[data-menu="open"] .site-nav a { display: flex; }
+
+.site-header__actions { display: none; }         /* < 1024: actions live in the bottom bar */
+
+@media (min-width: 1024px) {
+  .site-header { position: sticky; inset-block-start: 0; }
+  .site-logo img { inline-size: 3.25rem; }       /* 52px wide → 54px tall; header total ≤ 72px */
+  .js .menu-toggle,
+  .menu-toggle { display: none; }
+  .js .site-nav,
+  :root.js[data-menu="open"] .site-nav {
+    display: block;
+    position: static;
+    max-block-size: none;
+    overflow: visible;
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  :root.js[data-menu="open"] .site-nav__list { flex-direction: row; }
+  .site-nav__list { flex-wrap: nowrap; }
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex: none;
+  }
+}
+
+/* ---------- Hero (MASTER §1.2.2 row 2, §2.2.3) ---------- */
+.hero {
+  padding-block: var(--space-6) var(--space-7);
+  background-color: var(--color-surface-tint);
+}
+.eyebrow {
+  color: var(--color-text-accent);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-sm);
+  letter-spacing: 0.2em;
+}
+.hero__title { margin-block-start: var(--space-2); }
+.hero__line { display: block; }
+.display-accent { color: var(--color-display-accent); }   /* ≥ 24px only; H1 is ≥ 34px */
+.hero__lead {
+  margin-block-start: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+}
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-block-start: var(--space-5);
+}
+.hero__primary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.cta-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
+.trust__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+.hero__media {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);                           /* room for the ≤6° rotated accent phrase */
+}
+/* Accent script (MASTER §4.2.1): in normal flow above the photo → can never overlap text or the subject */
+.accent-phrase {
+  align-self: flex-end;
+  color: var(--color-text-accent);
+  font-family: var(--font-accent);
+  font-size: var(--text-accent);
+  line-height: var(--leading-accent);
+  transform: rotate(-4deg);                      /* ≤ 6° */
+}
+
+/* ---------- Mobile action bar (MASTER §14.1.2 D) ---------- */
+.action-bar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 40;
+  padding: var(--space-2) var(--space-4) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  background-color: var(--color-surface);
+  border-block-start: 1px solid var(--color-border-subtle);
+  box-shadow: var(--shadow-card);
+}
+.action-bar__list {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+.action-bar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 3.5rem;
+  min-block-size: 3rem;                          /* 48px: bar = 8 + 48 + 8 = 64px (--action-bar-h) */
+  padding-inline: var(--space-2);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-label);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+.action-bar__item .icon { color: var(--color-text-accent); }
+.action-bar__item .icon,
+.action-bar__item .icon-line { inline-size: 1.5rem; block-size: 1.5rem; }
+.action-bar__book {
+  inline-size: 100%;
+  padding-inline: var(--space-3);
+}
+:root[data-menu="open"] .action-bar { display: none; }   /* hidden while the mobile menu is open */
+
+@media (min-width: 1024px) {
+  .action-bar { display: none; }
+}
