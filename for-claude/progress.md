@@ -240,3 +240,60 @@ Before building: check-html FAIL (5) — no #services, no .service-list, 0 tiles
   - New measured assertion: `for-claude/scripts/layout-check.playwright.js` (run via Playwright MCP `browser_run_code_unsafe` with `filename`) checks H1 = 2 lines, no horizontal scroll, header ≤ 60/72px, bar ≤ 64px, section titles 1 line, Why photo ratio — at 320/360/390 (mobile emulation + desktop) and 768/820/1024/1440. Result: PASS.
 - **A2 Section-title icons:** one set, 32px, `--color-text-accent`, 2px non-scaling stroke, aria-hidden, in the H2 before the text: services = tooth + sparkle, why = crown, first visit = calendar (promotions = gift and reviews = heart come with Part B). **Decision (Pao):** icons are hidden below 360px, because at 320 the 32px icon pushed "บริการทันตกรรมของเรา" (298 vs 289px) and "ทำไมต้อง Dente Clinic?" (302 vs 289px) onto 2 lines. Titles are 1 line at every tested width.
 - **A3 Why photo:** `aspect-ratio: 16 / 9` at 768–1023 only (measured 1.78); mobile and desktop stay 4:3 (1.33).
+
+## 2026-11-24 — Task 4 Part B: Promotions and Reviews carousels — DONE
+
+### 1. Files created / changed
+| File | Change |
+|---|---|
+| `for-claude/scripts/check-html.mjs` | + Task 4 checks: 2 `[data-carousel]` with `role="region"`, `aria-roledescription="carousel"`, `aria-label`, `<ul class="carousel__track">`; prev/next `<button type="button">` with the plan's labels, `hidden` in markup; 4 `.promo-card` + 3 `.review-card`, all `<article data-ph="sample">` inside track `<li>`s; promo anatomy (h3 title, `.promo-card__condition` directly after `.promo-card__price` in one `.promo-card__price-block`, validity "ถึง …", "ดูเงื่อนไข" link, gift badge with text, CTA accessible name includes the title, visible ตัวอย่าง); review anatomy (`.stars` role=img + "คะแนน N จาก 5", quote, avatar, name, meta); reviews note; pill links; every H2 starts with an aria-hidden `.section-icon`; no smooth scrolling in main.js |
+| `index.html` | `#promotions` (4 promo cards) + `#reviews` (3 review cards + note), section icons gift/heart, `[PH]` comments |
+| `assets/css/components.css` | `.carousel` / `.carousel__track` / `.carousel__controls`, `.promo-card*`, `.promo-badge`, `.review-card*`, `.stars`/`.star`, `.reviews__note` |
+| `assets/css/base.css` | `[hidden] { display: none !important }` in the reset layer (`.btn-icon`'s `display` would otherwise unhide the arrows) |
+| `assets/js/main.js` | `initCarousels()` in the IIFE |
+| `for-claude/screenshots/task4-{320,360,768,1440}.png`, `task4-360-nojs.png` | Full-page screenshots |
+
+### 2. `node for-claude/scripts/check.mjs`
+```
+  7 CSS file(s) scanned
+check-tokens: PASS
+  42 pairs checked; tightest: [B] --color-rating on --color-surface-soft = 3.12 (min 3)
+check-contrast: PASS
+  464 elements parsed
+check-html: PASS
+---
+RESULT: PASS (3 of 3 checks passed)
+```
+Before building: check-html FAIL (6) — no carousels, no cards, no note, no #promotions/#reviews.
+Tightest contrast pair: `--color-rating` on `--color-surface-soft` = **3.12** (min 3.0), unchanged. All new text sits on white or cream-100: price `--color-text-accent` on white 6.59; badge orange-800 on peach-100 5.51; condition/meta `--color-text-muted` on white 5.91 / on cream-100 5.55; stars `--color-rating` on cream-100 3.51.
+
+### Verification results
+- **layout-check.playwright.js:** RESULT: PASS (H1 2 lines; no horizontal scroll at 320/360/390/768/820/1024/1440; header ≤ 60/72px; bar 64px; all 5 section titles 1 line).
+- **Cards per view (measured):** promotions 1.15 / 2 / 4 and reviews 1.15 / 2 / 3 (320–360 / 768 / ≥ 1024). Equal card heights in each carousel at every width. Price 24 → 28px, condition directly under the price.
+- **Review quotes:** clamped to 3 lines (shown/total at 320: 3/3, 3/5, 3/8).
+- **Keyboard** (Tab + Shift+Tab through both carousels; 18 carousel stops at each width): 320, 390, 768, 1440 → 0 problems. Every focused link's card is fully inside the track, and nothing is covered by the header or bar.
+- **Arrows** (390): 44×44px; promotions p=disabled → … → n=disabled at the end, back to p=disabled at the start; pressing a disabled arrow does not scroll. Arrows are hidden when the track doesn't overflow (≥ 1024 here).
+- **JS disabled** (360): both tracks scroll (scrollLeft 0 → 300); arrows `display: none`; no page-level horizontal scroll.
+- **Reduced motion:** with `reduce` and with `no-preference`, an arrow press scrolls instantly (scrollLeft 294 in the same task); CSS `scroll-behavior` is `auto`.
+- **Tone marks** (360 crops): H1, all 5 H2s, both price blocks: none clipped.
+
+### 4. Decisions this prompt did not cover
+- **"ดูโปรโมชันทั้งหมด" spelling:** the prompt wrote "ดูโปรโมชั่นทั้งหมด" (tone mark); the plan's Global Constraints and MASTER §4.2.4 require "โปรโมชัน". I used "ดูโปรโมชันทั้งหมด" (also enforced by check-html).
+- **Smooth scrolling is never used,** with or without reduced motion. MASTER §7.7 lists smooth carousel scrolling as a Phase 2 motion hook, and the plan says "Motion: none". check-html now fails on `behavior: 'smooth'`.
+- **Promo cards are stacked (image on top, 16:9), not the horizontal anatomy drawn in MASTER §6.2.6.** At ≥ 15px text (MASTER §4.2.2, §13 #7) a 40% image column leaves ~130px for text in a ~260px card, so the 1-line condition and title rules (§4.4.3) could not hold. Same fields, same order.
+- **Cards without a price** (โปรแกรมฟันเด็ก, ฟอกสีฟัน — no price legible in the mockup) keep the price slot: "สอบถามราคา" + condition "ประเมินค่าใช้จ่ายหลังตรวจ" (MASTER §15.2.2 "No price → สอบถามราคา"; §14.3.2 B "No price"). Priced cards: "เริ่มต้น" + price + "ราคาจริงขึ้นอยู่กับผลตรวจ" (§4.4.4 starting-price pattern, shortened to fit 1 line).
+- **ตัวอย่าง badge sits on the price line** of each promo card, so the price itself is visibly marked and never reads as a confirmed offer. Validity is the literal "ถึง {วันที่}".
+- **Promo CTA** is `.btn-secondary` "ดูรายละเอียด", not filled orange, because the page already has a primary in view (MASTER §6.2.2 one primary per view). Accessible names: "ดูรายละเอียด {title}" and "ดูเงื่อนไข {title}" (both start with the visible label, SC 2.5.3).
+- **Arrows** sit in a row under each track, right-aligned (inside the container, MASTER §6.2.8 #8). They start `hidden` in the markup; JS shows them only when the track overflows.
+- **Review samples:** names "คุณ ก./ส./ป.", initials avatars, source "Google", months ต.ค./ก.ย./ส.ค. 2569. The year system (พ.ศ./ค.ศ.) is still [TBD] per MASTER §4.2.4. Scores 5/4/5 (a representative mix, §14.2.2 D3). Quotes describe process only (explaining, kids getting familiar, cost told first, a mild wait-time complaint), with no outcome claims. Every card has a ตัวอย่าง badge + a [PH] comment "fabricated layout sample — never publish".
+- **"อ่านต่อ"** appears only on the long quote (MASTER §6.2.7 #5); the other cards keep an empty 44px slot so all footers align.
+- **Section backgrounds:** promotions `--color-surface-warm` with white cards; reviews `--color-bg` with cream-100 cards (mockup review colour) + hairline border.
+- **Subtitles** are invented and marked [PH] (mockup text not legible): "ดูเงื่อนไขของแต่ละรายการก่อนนัดหมาย", "ประสบการณ์จากผู้ที่เคยมาใช้บริการ".
+
+### 5. Conflicts and findings
+- **Quote clamp:** no conflict found. MASTER §6.2.7 ("≤ 3 lines"), §14.2.2 E ("clamp to 3 lines") and §4.4.3 ("≤ 3 lines") all agree with the plan's 3 lines.
+- **Plan vs MASTER layout:** MASTER §6.2.6 draws a horizontal promo card; MASTER's own text-size floors make that unworkable at these card widths (see decisions). Not blocking.
+- **Part A A2 (resolved with Pao mid-task):** icons are hidden below 360px.
+
+### Next
+- Task 5 (articles, contact, footer) — waiting for Pao's go.
