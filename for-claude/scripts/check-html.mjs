@@ -271,5 +271,89 @@ for (const a of all((e) => e.tag === 'a' && /^#.+/.test(e.attrs.href ?? ''))) {
   if (!all((e) => e.attrs.id === id).length) r.fail(`link "${text(a).trim()}" → #${id} has no target`);
 }
 
+// ---------- Task 4 checks (promotions + reviews carousels) ----------
+const carousels = all((e) => 'data-carousel' in e.attrs);
+if (carousels.length !== 2) r.fail(`expected 2 [data-carousel] (promotions, reviews), found ${carousels.length}`);
+for (const c of carousels) {
+  const name = c.attrs['aria-label'] ?? '(no label)';
+  if (c.attrs['aria-roledescription'] !== 'carousel') r.fail(`[data-carousel] "${name}" lacks aria-roledescription="carousel"`);
+  if (!c.attrs['aria-label']) r.fail('[data-carousel] lacks aria-label');
+  if (c.attrs.role !== 'region') r.fail(`[data-carousel] "${name}" needs role="region" (aria-roledescription needs a role)`);
+  const track = byClass(c, 'carousel__track')[0];
+  if (!track || track.tag !== 'ul') r.fail(`[data-carousel] "${name}" has no <ul class="carousel__track">`);
+  for (const [cls, label] of [['carousel__prev', 'เลื่อนไปก่อนหน้า'], ['carousel__next', 'เลื่อนไปถัดไป']]) {
+    const b = byClass(c, cls)[0];
+    if (!b || b.tag !== 'button') { r.fail(`[data-carousel] "${name}" has no <button class="${cls}">`); continue; }
+    if (b.attrs['aria-label'] !== label) r.fail(`${cls} in "${name}" needs aria-label="${label}"`);
+    if (!('hidden' in b.attrs)) r.fail(`${cls} in "${name}" must be hidden in the markup (arrows appear only with JS)`);
+    if (b.attrs.type !== 'button') r.fail(`${cls} in "${name}" needs type="button"`);
+  }
+}
+
+const promos = all((e) => hasClass(e, 'promo-card'));
+const reviews = all((e) => hasClass(e, 'review-card'));
+if (promos.length !== 4) r.fail(`expected 4 .promo-card, found ${promos.length}`);
+if (reviews.length !== 3) r.fail(`expected 3 .review-card, found ${reviews.length}`);
+for (const card of [...promos, ...reviews]) {
+  const kind = hasClass(card, 'promo-card') ? 'promo' : 'review';
+  if (card.tag !== 'article') r.fail(`.${kind}-card must be an <article>`);
+  if (card.attrs['data-ph'] !== 'sample') r.fail(`.${kind}-card must carry data-ph="sample"`);
+  if (card.parent?.tag !== 'li' || !hasClass(card.parent.parent ?? { attrs: {} }, 'carousel__track')) r.fail(`.${kind}-card must sit in an <li> of a .carousel__track`);
+}
+
+// Promo card anatomy (MASTER §6.2.6, §14.3.2 B/C) — identical structure on every card.
+for (const card of promos) {
+  const title = byClass(card, 'promo-card__title')[0];
+  const t = title ? text(title).trim() : '(no title)';
+  if (!title || title.tag !== 'h3') r.fail(`promo "${t}": title must be an <h3 class="promo-card__title">`);
+  const block = byClass(card, 'promo-card__price-block')[0];
+  const kids = block ? block.children.filter((k) => k.tag) : [];
+  const pi = kids.findIndex((k) => hasClass(k, 'promo-card__price'));
+  if (pi === -1) r.fail(`promo "${t}": no .promo-card__price inside .promo-card__price-block`);
+  else if (!kids[pi + 1] || !hasClass(kids[pi + 1], 'promo-card__condition')) r.fail(`promo "${t}": .promo-card__condition must directly follow the price`);
+  const validity = byClass(card, 'promo-card__validity')[0];
+  if (!validity || !text(validity).includes('ถึง')) r.fail(`promo "${t}": no validity line "ถึง …"`);
+  if (!within(card, (e) => e.tag === 'a' && text(e).includes('ดูเงื่อนไข')).length) r.fail(`promo "${t}": no "ดูเงื่อนไข" link`);
+  const badge = byClass(card, 'promo-badge')[0];
+  if (!badge || !text(badge).trim() || !within(badge, (e) => e.tag === 'svg').length) r.fail(`promo "${t}": badge needs a gift icon + text`);
+  const btn = byClass(card, 'promo-card__cta')[0];
+  const accName = btn ? (btn.attrs['aria-label'] ?? text(btn)) : '';
+  if (!btn) r.fail(`promo "${t}": no .promo-card__cta button/link`);
+  else if (!accName.includes(t)) r.fail(`promo "${t}": CTA accessible name "${accName.trim()}" must include the title`);
+  if (!byClass(card, 'sample-badge').length) r.fail(`promo "${t}": no visible ตัวอย่าง badge`);
+}
+
+// Review card anatomy (MASTER §6.2.7, §14.2.2 D).
+for (const card of reviews) {
+  const stars = byClass(card, 'stars')[0];
+  if (!stars) r.fail('review card has no .stars');
+  else {
+    if (stars.attrs.role !== 'img') r.fail('.stars needs role="img"');
+    if (!/^คะแนน \d จาก 5$/.test(stars.attrs['aria-label'] ?? '')) r.fail(`.stars aria-label "${stars.attrs['aria-label']}" must match "คะแนน N จาก 5"`);
+  }
+  for (const cls of ['review-card__quote', 'review-card__avatar', 'review-card__name', 'review-card__meta']) {
+    if (!byClass(card, cls).length) r.fail(`review card has no .${cls}`);
+  }
+}
+const allStars = all((e) => hasClass(e, 'stars'));
+for (const s of allStars) {
+  if (s.attrs.role !== 'img' || !/^คะแนน \d จาก 5$/.test(s.attrs['aria-label'] ?? '')) r.fail('every .stars needs role="img" + aria-label "คะแนน N จาก 5"');
+}
+if (!visible.includes('รีวิวเป็นประสบการณ์เฉพาะบุคคล')) r.fail('reviews section note "รีวิวเป็นประสบการณ์เฉพาะบุคคล" missing');
+for (const [id, label] of [['promotions', 'ดูโปรโมชันทั้งหมด'], ['reviews', 'ดูรีวิวทั้งหมด']]) {
+  const sec = all((e) => e.attrs.id === id)[0];
+  if (!sec) r.fail(`no section#${id}`);
+  else if (!within(sec, (e) => e.tag === 'a' && text(e).includes(label)).length) r.fail(`#${id} has no "${label}" link`);
+}
+
+// Section-title icons (Task 4 A2): every section H2 starts with one aria-hidden .section-icon.
+for (const h2 of all((e) => e.tag === 'h2')) {
+  const first = h2.children.find((k) => k.tag);
+  if (!first || !hasClass(first, 'section-icon') || first.attrs['aria-hidden'] !== 'true') r.fail(`<h2> "${text(h2).trim()}" must start with an aria-hidden .section-icon`);
+}
+
+// Zero motion in JS too: no smooth scrolling (MASTER §7.7 defers it to Phase 2).
+if (js !== null && /behavior\s*:\s*['"]smooth['"]/.test(js)) r.fail('main.js uses smooth scrolling (motion is Phase 2)');
+
 r.note(`${all(() => true).length} elements parsed`);
 r.done();
