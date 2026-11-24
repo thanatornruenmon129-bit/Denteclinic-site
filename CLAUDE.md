@@ -12,17 +12,14 @@ Before any work, read in this order:
 
 If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. Do not guess.
 
-## 2. Global Constraints (copied from the plan; amended by Pao's decisions 2026-11-24)
+## 2. Global Constraints (copied verbatim from the plan — the plan wins if they ever differ)
 
 - Priority: MASTER + mockup override every skill's design opinion. If a skill conflicts, follow MASTER and note it in `progress.md`.
-- Colors: hex values ONLY in `assets/css/primitives.css`. Components use semantic tokens only (MASTER §3.2.3, §7.3). Copy primitives and semantic tokens verbatim from MASTER §7.3.
-  - *Decision 2:* the six hex literals MASTER §7.3 puts in the semantic layer live in `primitives.css` with the same hex values: `--white:#FFFFFF`, `--green-700:#2E6B3F`, `--amber-800:#8A5A00`, `--red-700:#B3261E`, `--blue-700:#1F5A85`. Semantic token names are unchanged (`--color-surface: var(--white)`, etc.). Only exception: the `--shadow-card` line in `semantic.css` (rgb literals verbatim from §7.3).
-- CTA: default Option B (`--color-action: var(--orange-750)` + white). `?cta=a` sets `data-cta="a"` on `<html>` → `--color-action: var(--orange-500)`, `--color-on-action: var(--brown-900)`. Without JS the page shows Option B.
-  - *Decision 1:* Option A hover keeps the `--orange-500` fill (`--color-action-hover: var(--orange-500)`, 5.56:1) and shows hover with a non-color cue (underline / inset outline). `--orange-600` + brown-900 is 4.19:1 and fails.
+- Colors: hex values ONLY in `assets/css/primitives.css` (MASTER §7.3's semantic-layer hex values move there as `--white`, `--green-700`, `--amber-800`, `--red-700`, `--blue-700`; semantic token names unchanged). Components use semantic tokens only (MASTER §3.2.3, §7.3). Copy primitives and semantic tokens verbatim from MASTER §7.3.
+- CTA: default Option B (`--color-action: var(--orange-750)` + white). `?cta=a` sets `data-cta="a"` on `<html>` → `--color-action: var(--orange-500)`, `--color-on-action: var(--brown-900)`, hover keeps `--orange-500` fill and adds a non-color cue (underline or inset outline) — `--orange-600` hover fails at 4.19:1 (decision 2026-11-24). Without JS the page shows Option B.
 - Contrast: text ≥ 4.5:1, large text (≥24px, or ≥18.66px bold) and UI/icons/focus ≥ 3:1. `--color-display-accent` never on `--peach-100`. `--color-brand-decor` never as text.
+- Units: spacing and type in `rem` (px value in a comment). Fluid sizes missing from MASTER §7.3 (`--text-body-lg`, `--text-accent`, `--text-price`) use clamp() over a 360→1200px viewport, endpoints exactly as MASTER §4.2.2.
 - Type: Thai body ≥ 17px, nothing readable < 15px, body line-height 1.7, `rem` units, `max-inline-size: 68ch` on text blocks (MASTER §4.2.2). Fonts: `--font-heading` Kanit 500/600, `--font-body` Noto Sans Thai Looped 400/500, `--font-accent` Mali 400; `font-display: swap`.
-  - *Decision 4:* tokens MASTER gives only as px endpoints (`--text-body-lg`, `--text-accent`, `--text-price`) use those endpoints verbatim; the `clamp()` middle term is derived for a 360px → 1200px viewport range (comment in `semantic.css`).
-  - *Decision 5:* spacing tokens (MASTER §2.2.1) are written in rem equivalents (4px → 0.25rem), px value in a comment.
 - Accent script phrases: max one per viewport, ≥ 20px, never overlapping text or faces (MASTER §4.2.1).
 - Targets: 44×44px minimum; primary button min-height 48px (MASTER §6.2).
 - Motion: none. `--motion-*` tokens = 0ms/linear. `assets/css/motion.css` exists, is linked last, and is empty. Never `transition: all`. No autoplay.
@@ -30,7 +27,14 @@ If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. D
 - Placeholders: every invented price, review, promotion, article, hour, LINE ID shows a visible badge `ตัวอย่าง` (class `sample-badge`) and carries `data-ph` in markup. Images are placeholder panels (`.ph-img`) with correct aspect ratio and a short label; no images cropped from the mockup.
 - Services (Pao's decision): ทันตกรรมทั่วไป, ทันตกรรมเด็ก, จัดฟัน, รากฟันเทียม, จัดฟันใส, ฟอกสีฟัน, ทันตกรรมความงาม — section marked `[PH - confirm list]`.
 - Real facts to use: phone `091 824 2256` (`tel:+66918242256`), address `175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช`.
-- *Decision 3:* the HTML skeleton contains the hero `<section>` + H1 from MASTER §7.2 so the page always has exactly one `<h1>`.
+- JS: classic script in an IIFE, loaded with `<script defer src="assets/js/main.js">`; no `type="module"`, no import/export (Chrome blocks modules on file://). Preview with a local server for Playwright (it refuses file URLs).
+- Class names follow MASTER: `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-pill-link`, `.btn-icon` (single hyphen, not BEM `--`).
+- Files: website files only at root and `assets/`. All notes, plans, scratch, screenshots, scripts go in `for-claude/`. Never create files elsewhere. Never delete files outside `for-claude/scratch/`.
+- Skills: `ui-ux-pro-max` for lookups and review; `hallmark` only for `sloplint` (its design rules are overridden where they conflict with MASTER — e.g. the "DENTE CLINIC" eyebrow and multi-section density are intentional). `taste-skill` is disabled; do not use it.
+- `.gitignore` contains `.playwright-mcp/` and `.claude/` (tool logs and third-party skills are not part of the website).
+- Session end: append to `for-claude/progress.md` (done / next / open questions / skill conflicts noted), then commit.
+
+Note: the plan's Tech Stack line still says "vanilla JS (ES modules …)". The JS constraint above (classic `<script defer>` IIFE, Pao 2026-11-24) is the rule.
 
 ## 3. File rules
 
@@ -48,6 +52,7 @@ If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. D
 - `taste-skill`: disabled. Do not use it.
 - `superpowers:verification-before-completion`: a step passes only after its check command ran in this session and printed PASS.
 - One plan task per session prompt, then stop and report.
+- Pao's session rules win over any skill's process rules: do not create `.superpowers/` (or any other folder); `for-claude/progress.md` is the only progress ledger; on conflicts STOP and ask instead of ruling alone.
 
 ## 5. Session-end routine
 

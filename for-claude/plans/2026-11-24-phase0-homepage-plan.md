@@ -4,7 +4,7 @@
 
 **Goal:** A responsive, accessible, zero-motion homepage in static HTML/CSS that reproduces client mockup v1 under every rule of the MASTER reference, with all placeholders visibly marked.
 
-**Architecture:** One `index.html`, CSS split by token tier and responsibility (`@layer reset, tokens, base, layout, components, utilities`), one small vanilla JS file for the mobile menu, carousel arrows and the CTA preview switch. Checks are Node scripts in `for-claude/scripts/` plus Playwright MCP screenshots. Nothing in `for-claude/` ships.
+**Architecture:** One `index.html`, CSS split by token tier and responsibility (`@layer reset, tokens, base, layout, components, utilities`), one small vanilla JS file (classic `<script defer>`, NOT an ES module, so the page works when opened by double-click) for the mobile menu, carousel arrows and the CTA preview switch. Checks are Node scripts in `for-claude/scripts/` plus Playwright MCP screenshots. Nothing in `for-claude/` ships.
 
 **Tech Stack:** HTML, CSS (custom properties, grid, flex, clamp, scroll-snap), vanilla JS (ES modules, no dependencies), Google Fonts (Kanit, Noto Sans Thai Looped, Mali), Node 18+ for check scripts (built-ins only), Playwright MCP for screenshots, git.
 
@@ -14,9 +14,10 @@
 ## Global Constraints
 
 - Priority: MASTER + mockup override every skill's design opinion. If a skill conflicts, follow MASTER and note it in `progress.md`.
-- Colors: hex values ONLY in `assets/css/primitives.css`. Components use semantic tokens only (MASTER §3.2.3, §7.3). Copy primitives and semantic tokens verbatim from MASTER §7.3.
-- CTA: default Option B (`--color-action: var(--orange-750)` + white). `?cta=a` sets `data-cta="a"` on `<html>` → `--color-action: var(--orange-500)`, `--color-on-action: var(--brown-900)`, hover `--orange-600`. Without JS the page shows Option B.
+- Colors: hex values ONLY in `assets/css/primitives.css` (MASTER §7.3's semantic-layer hex values move there as `--white`, `--green-700`, `--amber-800`, `--red-700`, `--blue-700`; semantic token names unchanged). Components use semantic tokens only (MASTER §3.2.3, §7.3). Copy primitives and semantic tokens verbatim from MASTER §7.3.
+- CTA: default Option B (`--color-action: var(--orange-750)` + white). `?cta=a` sets `data-cta="a"` on `<html>` → `--color-action: var(--orange-500)`, `--color-on-action: var(--brown-900)`, hover keeps `--orange-500` fill and adds a non-color cue (underline or inset outline) — `--orange-600` hover fails at 4.19:1 (decision 2026-11-24). Without JS the page shows Option B.
 - Contrast: text ≥ 4.5:1, large text (≥24px, or ≥18.66px bold) and UI/icons/focus ≥ 3:1. `--color-display-accent` never on `--peach-100`. `--color-brand-decor` never as text.
+- Units: spacing and type in `rem` (px value in a comment). Fluid sizes missing from MASTER §7.3 (`--text-body-lg`, `--text-accent`, `--text-price`) use clamp() over a 360→1200px viewport, endpoints exactly as MASTER §4.2.2.
 - Type: Thai body ≥ 17px, nothing readable < 15px, body line-height 1.7, `rem` units, `max-inline-size: 68ch` on text blocks (MASTER §4.2.2). Fonts: `--font-heading` Kanit 500/600, `--font-body` Noto Sans Thai Looped 400/500, `--font-accent` Mali 400; `font-display: swap`.
 - Accent script phrases: max one per viewport, ≥ 20px, never overlapping text or faces (MASTER §4.2.1).
 - Targets: 44×44px minimum; primary button min-height 48px (MASTER §6.2).
@@ -25,8 +26,11 @@
 - Placeholders: every invented price, review, promotion, article, hour, LINE ID shows a visible badge `ตัวอย่าง` (class `sample-badge`) and carries `data-ph` in markup. Images are placeholder panels (`.ph-img`) with correct aspect ratio and a short label; no images cropped from the mockup.
 - Services (Pao's decision): ทันตกรรมทั่วไป, ทันตกรรมเด็ก, จัดฟัน, รากฟันเทียม, จัดฟันใส, ฟอกสีฟัน, ทันตกรรมความงาม — section marked `[PH - confirm list]`.
 - Real facts to use: phone `091 824 2256` (`tel:+66918242256`), address `175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช`.
+- JS: classic script in an IIFE, loaded with `<script defer src="assets/js/main.js">`; no `type="module"`, no import/export (Chrome blocks modules on file://). Preview with a local server for Playwright (it refuses file URLs).
+- Class names follow MASTER: `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-pill-link`, `.btn-icon` (single hyphen, not BEM `--`).
 - Files: website files only at root and `assets/`. All notes, plans, scratch, screenshots, scripts go in `for-claude/`. Never create files elsewhere. Never delete files outside `for-claude/scratch/`.
 - Skills: `ui-ux-pro-max` for lookups and review; `hallmark` only for `sloplint` (its design rules are overridden where they conflict with MASTER — e.g. the "DENTE CLINIC" eyebrow and multi-section density are intentional). `taste-skill` is disabled; do not use it.
+- `.gitignore` contains `.playwright-mcp/` and `.claude/` (tool logs and third-party skills are not part of the website).
 - Session end: append to `for-claude/progress.md` (done / next / open questions / skill conflicts noted), then commit.
 
 ## Review Focus
@@ -84,7 +88,7 @@ dente web/
   - `check-html.mjs`: on `index.html` FAIL if: not exactly one `<h1>`; `<html lang="th">` missing; first focusable element is not `.skip-link`; any `<img>` lacks `alt` or `width`/`height`; any `<button>`/`<a>` with no text and no `aria-label`; heading levels skip; the string `โปรโมชั่น` or any MASTER §8.1 banned phrase appears; an element with `data-ph` lacks a descendant `.sample-badge` (only for elements with `data-ph="sample"`).
   - `check.mjs`: runs the three, prints PASS/FAIL per check, exit 1 on any FAIL.
 - [ ] **Step 4: Run `node for-claude/scripts/check.mjs`** — Expected: FAIL (CSS and HTML not created yet).
-- [ ] **Step 5: Create the CSS token files, base, layout, empty motion.css, and the HTML skeleton** from MASTER §7.2 (head, skip link, empty header/main/footer landmarks, fonts link with `preconnect`). Add the `[data-cta="a"]` override block in `semantic.css`.
+- [ ] **Step 5: Create the CSS token files, base, layout, empty motion.css, and the HTML skeleton** from MASTER §7.2 (head, skip link, header/main/footer landmarks, the hero `<section>` with its `<h1>` as in MASTER §7.2, fonts link with `preconnect`). Add the `[data-cta="a"]` override block in `semantic.css`.
 - [ ] **Step 6: Run checks** — Expected: all PASS.
 - [ ] **Step 7: Commit** — `git commit -m "feat: tokens, base styles, html skeleton, checks"`
 
@@ -96,9 +100,9 @@ dente web/
 
 **Interfaces:**
 - Consumes: tokens and utilities from Task 1.
-- Produces: `.btn`, `.btn--primary`, `.btn--secondary`, `.btn--pill-link`, `.btn--icon`; `.chip`; `.ph-img` (props: `--ph-ratio`, label text inside); `.sample-badge`; `.section-head` (title + subtitle + "ดู…ทั้งหมด" link); JS function `initCtaPreview()` and `initMenu()` exported from `main.js`.
+- Produces: `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-pill-link`, `.btn-icon`; `.chip`; `.ph-img` (props: `--ph-ratio`, label text inside); `.sample-badge`; `.section-head` (title + subtitle + "ดู…ทั้งหมด" link); JS functions `initCtaPreview()` and `initMenu()` defined inside the IIFE in `main.js` and called on DOMContentLoaded (no exports).
 
-- [ ] **Step 1: Add checks** to `check-html.mjs`: header contains a link/button with text `จองคิว`; hero H1 contains `รอยยิ้มที่ดี` and `เริ่มต้นจากความใส่ใจ`; exactly one `.btn--primary` inside `.hero`; `.action-bar` exists with 3 items. Run — Expected: FAIL.
+- [ ] **Step 1: Add checks** to `check-html.mjs`: header contains a link/button with text `จองคิว`; hero H1 contains `รอยยิ้มที่ดี` and `เริ่มต้นจากความใส่ใจ`; exactly one `.btn-primary` inside `.hero`; `.action-bar` exists with 3 items. Run — Expected: FAIL.
 - [ ] **Step 2: Build header** per MASTER §6.2.1: logo: copy the pre-resized `for-claude/reference/dente-logo-120.png` and `dente-logo-240.png` (white background, 120×124 / 240×248) to `assets/img/`, use `srcset` 1x/2x (never the 1932px original) and show it inside a white rounded badge as in the mockup, `alt="Dente Clinic"`, explicit width/height; request a transparent SVG/PNG for Phase 1 in progress.md, nav 7 items (หน้าแรก, เกี่ยวกับเรา, บริการของเรา, โปรโมชัน, บทความ, รีวิวจากผู้ใช้บริการ, ติดต่อเรา; current page `aria-current="page"`), `จองคิว` primary button, LINE icon button `aria-label="แชท LINE @dente"` with official green (`--line-green`) logo, `data-ph`. Below 1024px: menu button (`aria-expanded`, `aria-controls`, Escape closes, focus returns).
 - [ ] **Step 3: Build hero** per MASTER §1.2.2 row 2 and §2.2.4: eyebrow `DENTE CLINIC` (`lang="en"`), H1 two lines (second line in `--color-display-accent`), sub-copy (≤3 lines desktop, no "ผู้เชี่ยวชาญ" claim), primary CTA `จองคิวผ่าน LINE @dente` + expectation line `แอดมินตอบกลับในเวลาทำการ` with `sample-badge`, secondary `ดูบริการของเรา`, 3 trust chips with verifiable-style placeholder text marked `data-ph="sample"`, `.ph-img` 4:3 on the right, one accent phrase `Your Smile, Our Care` (`aria-hidden="true"`).
 - [ ] **Step 4: Build mobile action bar** per MASTER §14.1.2 D: [โทร] [LINE] [นัดหมายผ่าน LINE], hidden ≥1024px, body `padding-bottom` and `scroll-padding-bottom` = bar height + safe-area; `scroll-padding-top` = header height.
@@ -113,7 +117,7 @@ dente web/
 **Files:** Modify `index.html`, `assets/css/components.css`
 
 **Interfaces:**
-- Consumes: `.section-head`, `.ph-img`, `.btn--pill-link` from Task 2.
+- Consumes: `.section-head`, `.ph-img`, `.btn-pill-link` from Task 2.
 - Produces: `.service-list`/`.service-item`, `.feature-tile`, `.steps`.
 
 - [ ] **Step 1: Add checks**: `.service-list` is a `<ul>` with exactly 7 `.service-item` links; `.feature-tile` count = 6 and none is an `<a>`/`<button>`; a `.steps` list with 3 items exists. Run — Expected: FAIL.
@@ -131,7 +135,7 @@ dente web/
 
 **Interfaces:**
 - Consumes: `.section-head`, `.ph-img`, `.sample-badge`.
-- Produces: `.carousel` (`[data-carousel]`, `.carousel__track`, `.carousel__prev`, `.carousel__next`), `.promo-card`, `.review-card`, `.stars`; JS `initCarousels()`.
+- Produces: `.carousel` (`[data-carousel]`, `.carousel__track`, `.carousel__prev`, `.carousel__next`), `.promo-card`, `.review-card`, `.stars`; JS `initCarousels()` (inside the same IIFE).
 
 - [ ] **Step 1: Add checks**: each `[data-carousel]` has `aria-roledescription="carousel"` and `aria-label`; arrow buttons have `aria-label` `เลื่อนไปก่อนหน้า` / `เลื่อนไปถัดไป`; 4 `.promo-card` and 3 `.review-card`, all `<article>`; each `.stars` has `role="img"` and an `aria-label` matching `คะแนน \d จาก 5`; every promo and review card has `data-ph="sample"`. Run — Expected: FAIL.
 - [ ] **Step 2: Carousel base** per MASTER §6.2.8: native horizontal scroll + `scroll-snap-type: x mandatory`, mobile peek ~15%, no autoplay, no dots. `initCarousels()` scrolls by one card width and sets `aria-disabled` at the ends; arrows hidden when JS is off.
@@ -160,7 +164,7 @@ dente web/
 
 ### Task 6: QA pass against the mockup and MASTER gates
 
-**Files:** Modify only what the QA finds. Create `for-claude/screenshots/qa-*.png`, update `for-claude/progress.md`.
+**Files:** Modify only what the QA finds. Also add a favicon (from `dente-logo-120.png`, linked in `<head>`) — MASTER §10.4 requires one. Create `for-claude/screenshots/qa-*.png`, update `for-claude/progress.md`.
 
 - [ ] **Step 1: Full-page screenshots** at 320, 360, 390, 768, 1024, 1440, 1920 and landscape 740×360. Compare 1440 side by side with `dente-mockup-v1.png`; list every intentional difference (MASTER §13 fixes) and every unintentional one.
 - [ ] **Step 2: Review Focus checks** (top of this plan), each with result in `progress.md`: 320px `document.documentElement.scrollWidth <= innerWidth`; keyboard tab-through at 390 with the action bar; JS disabled; 200% zoom at 1280; accent/decoration overlap at 768 and 1024. Also the Thai tone-mark test string `ฟั่น ญี่ปุ่น ปุ๋ย` in H1/H2/body sizes.

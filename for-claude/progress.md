@@ -81,3 +81,17 @@ f369118 chore: project rules and references
 
 ### Next
 - Task 2: header, hero, mobile action bar. Resolve the module/double-click question and the `.btn--primary` naming first.
+
+## 2026-11-24 — Task 1 follow-up: gitignore, classic script, CLAUDE.md aligned with plan — DONE
+- Pao accepted Task 1 and re-saved the plan with all decisions (I did not edit it). The re-saved plan is included in this commit so the repo matches what is on disk.
+- `CLAUDE.md` §2 is now plan lines 16–34 copied verbatim (checked with `diff`: identical). §4 adds: Pao's session rules win over skills; no `.superpowers/`; `progress.md` is the only ledger.
+- `.gitignore`: `.playwright-mcp/` and `.claude/`. Neither folder was deleted.
+- `assets/js/main.js` is now a classic script in an IIFE; `index.html` loads it with `<script defer src="assets/js/main.js">`. `node --check` parses it as a classic script. No check assumed a module, so no check changed.
+- Button classes follow MASTER (`.btn`, `.btn-primary`, `.btn-secondary`, `.btn-pill-link`, `.btn-icon`); they are first used in Task 2.
+- Checks: `RESULT: PASS (3 of 3 checks passed)`.
+
+### Open question
+- The plan's **Tech Stack** line (line 9) still says "vanilla JS (ES modules, no dependencies)". This contradicts its Architecture line and the JS Global Constraint. I followed the constraint, noted it in CLAUDE.md §2, and left the plan untouched for Pao to fix.
+
+### Next
+- Task 2 (header, hero, mobile action bar) — waiting for Pao's go.
