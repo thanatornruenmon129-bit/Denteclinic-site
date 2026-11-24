@@ -355,5 +355,84 @@ for (const h2 of all((e) => e.tag === 'h2')) {
 // Zero motion in JS too: no smooth scrolling (MASTER §7.7 defers it to Phase 2).
 if (js !== null && /behavior\s*:\s*['"]smooth['"]/.test(js)) r.fail('main.js uses smooth scrolling (motion is Phase 2)');
 
+// ---------- Task 5 checks (articles, contact, footer) ----------
+const DISCLAIMER_TH = 'ข้อมูลในเว็บไซต์นี้เป็นความรู้ทั่วไป ไม่ใช่การวินิจฉัยหรือการรักษา ผลการรักษาขึ้นอยู่กับแต่ละบุคคล กรุณาปรึกษาทันตแพทย์เพื่อรับการตรวจและคำแนะนำที่เหมาะสม';
+
+// Articles: 3 .article-card, each <article> with exactly ONE link wrapping image + H3 title.
+const articles = all((e) => hasClass(e, 'article-card'));
+if (articles.length !== 3) r.fail(`expected 3 .article-card, found ${articles.length}`);
+for (const a of articles) {
+  const links = within(a, (e) => e.tag === 'a');
+  const title = within(a, (e) => e.tag === 'h3')[0];
+  const t = title ? text(title).trim() : '(no h3)';
+  if (a.tag !== 'article') r.fail(`.article-card "${t}" must be an <article>`);
+  if (links.length !== 1) r.fail(`.article-card "${t}" must contain exactly one link, found ${links.length}`);
+  else if (!within(links[0], (e) => e.tag === 'h3').length || !within(links[0], (e) => hasClass(e, 'ph-img')).length) {
+    r.fail(`.article-card "${t}": the single link must wrap the image and the H3 title`);
+  }
+}
+
+// Contact block: <address> with the real address, tel link with the visible number, hours as text.
+const contact = all((e) => hasClass(e, 'contact-block'))[0];
+if (!contact) r.fail('no .contact-block');
+else {
+  const addr = within(contact, (e) => e.tag === 'address')[0];
+  if (!addr || !text(addr).includes('175/165-166')) r.fail('.contact-block needs <address> with the confirmed address');
+  const tel = within(contact, (e) => e.tag === 'a' && e.attrs.href === 'tel:+66918242256')[0];
+  if (!tel || !text(tel).includes('091 824 2256')) r.fail('.contact-block needs <a href="tel:+66918242256"> showing "091 824 2256"');
+  const hours = within(contact, (e) => hasClass(e, 'hours'))[0];
+  if (!hours) r.fail('.contact-block has no .hours');
+  else {
+    if (within(hours, (e) => e.tag === 'img').length || !text(hours).trim()) r.fail('.hours must be text, not an image');
+    let n = hours; while (n && n.attrs?.['data-ph'] !== 'sample') n = n.parent;
+    if (!n) r.fail('.hours must be inside a data-ph="sample" element');
+  }
+  const map = within(contact, (e) => e.tag === 'a' && text(e).includes('ดูเส้นทางใน Google Maps'))[0];
+  if (!map || !('data-ph' in map.attrs)) r.fail('.contact-block needs a "ดูเส้นทางใน Google Maps" link with data-ph');
+}
+
+// DOM order: contact before articles (MASTER §2.2.4 mobile order).
+{
+  const order = all((e) => hasClass(e, 'contact-block') || e.attrs.id === 'articles').map((e) => (hasClass(e, 'contact-block') ? 'contact' : 'articles'));
+  if (order.indexOf('contact') === -1 || order.indexOf('articles') === -1 || order.indexOf('contact') > order.indexOf('articles')) r.fail('contact block must come before #articles in the DOM');
+}
+
+// Footer: full §8.2 disclaimer (verbatim), privacy link, licence + legal-name placeholders, nav repeat, contact.
+const footer = all((e) => e.tag === 'footer' && hasClass(e, 'site-footer'))[0];
+if (!footer) r.fail('no <footer class="site-footer">');
+else {
+  const ft = text(footer).replace(/\s+/g, ' ');
+  if (!ft.includes(DISCLAIMER_TH)) r.fail('footer lacks the verbatim MASTER §8.2 Thai disclaimer');
+  const privacy = within(footer, (e) => e.tag === 'a' && text(e).includes('นโยบายความเป็นส่วนตัว'))[0];
+  if (!privacy || privacy.attrs['data-ph'] !== 'page-todo') r.fail('footer needs a "นโยบายความเป็นส่วนตัว" link with data-ph="page-todo"');
+  const fnav = within(footer, (e) => e.tag === 'nav')[0];
+  if (!fnav || within(fnav, (e) => e.tag === 'a').length !== 7) r.fail('footer needs a <nav> repeating the 7 menu links');
+  if (!within(footer, (e) => e.tag === 'a' && e.attrs.href === 'tel:+66918242256' && text(e).includes('091 824 2256')).length) r.fail('footer needs the visible tel link');
+  if (!within(footer, (e) => e.tag === 'address').length) r.fail('footer needs an <address>');
+  for (const cls of ['site-footer__legal-name', 'site-footer__licence']) {
+    const el = byClass(footer, cls)[0];
+    if (!el) r.fail(`footer has no .${cls}`);
+    else if (el.attrs['data-ph'] !== 'sample') r.fail(`.${cls} must be data-ph="sample" (placeholder + ตัวอย่าง badge)`);
+  }
+}
+
+// Every <nav> has a distinct aria-label (MASTER §7.2 rule 2).
+{
+  const labels = all((e) => e.tag === 'nav').map((n) => n.attrs['aria-label'] ?? '');
+  if (labels.some((l) => !l)) r.fail('every <nav> needs an aria-label');
+  if (new Set(labels).size !== labels.length) r.fail(`<nav> aria-labels must be distinct (${labels.join(' | ')})`);
+}
+
+// No iframes, no external scripts (static map only; MASTER §6.2.10, §7.5).
+if (all((e) => e.tag === 'iframe').length) r.fail('no <iframe> allowed (static map only)');
+for (const s of all((e) => e.tag === 'script' && e.attrs.src)) {
+  if (/^(https?:)?\/\//i.test(s.attrs.src)) r.fail(`external script not allowed: ${s.attrs.src}`);
+}
+
+// Fictional ad characters must never appear (confirmed-facts.md).
+for (const name of ['หมอแพรว', 'แม่เมย์', 'พริม']) {
+  if (visible.includes(name)) r.fail(`fictional character name "${name}" must not appear`);
+}
+
 r.note(`${all(() => true).length} elements parsed`);
 r.done();
