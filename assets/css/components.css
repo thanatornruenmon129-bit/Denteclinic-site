@@ -146,7 +146,30 @@
   gap: var(--space-3) var(--space-5);
   margin-block-end: var(--space-6);
 }
-.section-head__title { color: var(--color-text); }
+.section-head__title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-text);
+}
+/* Section-title icons (MASTER §5.2.2): one set, 32px, --color-text-accent, aria-hidden */
+.section-icon {
+  inline-size: 2rem;
+  block-size: 2rem;
+  flex: none;
+  margin-block-start: calc((1lh - 2rem) / 2);    /* centred on the first line */
+  fill: none;
+  stroke: var(--color-text-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.section-icon * { vector-effect: non-scaling-stroke; }
+@media (max-width: 359.98px) {
+  /* Pao, Task 4 A2: at the 320px reflow floor a 32px icon would push long titles onto 2 lines;
+     icons are decoration (aria-hidden, MASTER §2.2.3), so they step aside below 360px. */
+  .section-icon { display: none; }
+}
 .section-head__sub {
   margin-block-start: var(--space-1);
   color: var(--color-text-muted);
@@ -262,7 +285,14 @@
   letter-spacing: 0.2em;
 }
 .hero__title { margin-block-start: var(--space-2); }
-.hero__line { display: block; }
+.hero__line {
+  display: block;
+  text-wrap: balance;                            /* if a line ever must wrap, split it evenly (no orphan word) */
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  /* 2-column tablet hero: the column is too narrow for "เริ่มต้นจากความใส่ใจ" at --text-display */
+  .hero__title { font-size: var(--text-display-tablet); }
+}
 .display-accent { color: var(--color-display-accent); }   /* ≥ 24px only; H1 is ≥ 34px */
 .hero__lead {
   margin-block-start: var(--space-4);
@@ -520,6 +550,9 @@
 
 @media (min-width: 768px) {
   .feature-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }  /* 3 × 2 */
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .why__media .ph-img { aspect-ratio: 16 / 9; }  /* tablet: photo on top, capped (Pao, Task 4 A3) */
 }
 @media (min-width: 1024px) {
   .why__inner {

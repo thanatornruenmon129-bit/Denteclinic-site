@@ -233,3 +233,10 @@ Before building: check-html FAIL (5) — no #services, no .service-list, 0 tiles
 
 ### Next
 - Task 4 (promotions + reviews carousels) — waiting for Pao's go.
+
+## 2026-11-24 — Task 4 Part A: tablet H1, section icons, Why photo cap — DONE
+- **A1 Hero H1 (768–1023):** `text-wrap: balance` alone cannot help: line 2 "เริ่มต้นจากความใส่ใจ" is its own block and is wider than the column (357px needed vs 333px at 768). Added the token `--text-display-tablet: clamp(2.125rem, 5.5vw - 0.375rem, 3.25rem)` (inside MASTER's 34→52px range), used only at 768–1023. Measured 36.3px at 768 and 39.1px at 820, ≥ 8% spare even with a classic scrollbar. `text-wrap: balance` was kept on each line as a fallback. Result: exactly 2 lines at 320/360/390 (mobile emulation), 768, 820, 1024, 1440; tone marks checked on a 768 crop.
+  - Finding: in *desktop* Chromium at 320px the H1 is 3 lines, because a 15px classic scrollbar narrows the column to 274px (line 2 needs 286px at MASTER's 34px minimum). Real phones use overlay scrollbars (288px), so the line fits, with only 2px to spare. MASTER's 34px floor was not reduced.
+  - New measured assertion: `for-claude/scripts/layout-check.playwright.js` (run via Playwright MCP `browser_run_code_unsafe` with `filename`) checks H1 = 2 lines, no horizontal scroll, header ≤ 60/72px, bar ≤ 64px, section titles 1 line, Why photo ratio — at 320/360/390 (mobile emulation + desktop) and 768/820/1024/1440. Result: PASS.
+- **A2 Section-title icons:** one set, 32px, `--color-text-accent`, 2px non-scaling stroke, aria-hidden, in the H2 before the text: services = tooth + sparkle, why = crown, first visit = calendar (promotions = gift and reviews = heart come with Part B). **Decision (Pao):** icons are hidden below 360px, because at 320 the 32px icon pushed "บริการทันตกรรมของเรา" (298 vs 289px) and "ทำไมต้อง Dente Clinic?" (302 vs 289px) onto 2 lines. Titles are 1 line at every tested width.
+- **A3 Why photo:** `aspect-ratio: 16 / 9` at 768–1023 only (measured 1.78); mobile and desktop stay 4:3 (1.33).
