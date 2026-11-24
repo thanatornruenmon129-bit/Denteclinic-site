@@ -1,0 +1,86 @@
+/* Semantic tokens — components use ONLY these (MASTER §7.3 block 2).
+   Names and values verbatim from MASTER §7.3, §2.2.1, §4.2.2 except where a Decision note says otherwise. */
+:root {
+  --color-bg: var(--cream-50);
+  --color-surface: var(--white);                /* MASTER §7.3 wrote white as hex (Decision 2) */
+  --color-surface-warm: var(--cream-100);
+  --color-surface-tint: var(--peach-50);
+  --color-surface-soft: var(--peach-100);
+  --color-text: var(--brown-900);
+  --color-text-strong-2: var(--brown-600);
+  --color-text-muted: var(--stone-600);
+  --color-text-accent: var(--orange-800);
+  --color-display-accent: var(--orange-600);   /* ≥24px only */
+  --color-brand-decor: var(--orange-500);      /* never text */
+  --color-action: var(--orange-750);           /* Option B; Option A = orange-500 + on-action brown-900 */
+  --color-action-hover: var(--orange-800);
+  --color-on-action: var(--white);              /* MASTER §7.3 wrote white as hex (Decision 2) */
+  --color-border-strong: var(--stone-500);
+  --color-border-subtle: var(--peach-200);
+  --color-focus: var(--brown-900);
+  --color-rating: var(--gold-700);
+  --color-success: var(--green-700); --color-warning: var(--amber-800); --color-error: var(--red-700); --color-info: var(--blue-700); /* MASTER: hex (Decision 2) */
+
+  --font-heading: "Kanit", "Prompt", system-ui, sans-serif;            /* [TBD final] */
+  --font-body: "Noto Sans Thai Looped", "Sarabun", system-ui, sans-serif; /* [TBD final] */
+  --font-accent: "Mali", "Itim", cursive;                               /* [TBD final] */
+
+  --text-display: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem);  /* 34→52px */
+  --text-h2: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);      /* 26→34px */
+  --text-h3: clamp(1.25rem, 1.15rem + 0.3vw, 1.375rem);      /* 20→22px */
+  --text-body: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);    /* 17→18px */
+  --text-sm: 0.9375rem;                                      /* 15px */
+  --leading-body: 1.7;
+
+  /* MASTER §4.2.2 tokens not written out in §7.3. Endpoints verbatim; clamp() middle term
+     derived for a 360px → 1200px viewport range (Decision 4). */
+  --text-body-lg: clamp(1.125rem, 1.0982rem + 0.1190vw, 1.1875rem); /* 18→19px */
+  --text-label: 1rem;                                                 /* 16px */
+  --text-accent: clamp(1.25rem, 1.0893rem + 0.7143vw, 1.625rem);     /* 20→26px */
+  --text-price: clamp(1.5rem, 1.3929rem + 0.4762vw, 1.75rem);        /* 24→28px */
+
+  /* Line heights per MASTER §4.2.2 (Thai) — values verbatim */
+  --leading-display: 1.25;
+  --leading-h2: 1.3;
+  --leading-h3: 1.4;
+  --leading-body-lg: 1.75;
+  --leading-sm: 1.6;
+  --leading-label: 1.4;
+  --leading-accent: 1.4;
+  --leading-price: 1.2;
+
+  /* Spacing, MASTER §2.2.1 (4px base) — rem equivalents of the px values (Decision 5) */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-7: 3rem;     /* 48px */
+  --space-8: 4rem;     /* 64px */
+  --space-9: 6rem;     /* 96px */
+
+  --container-max: 1200px;                                   /* MASTER §2.2.2 */
+
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 24px; --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgb(59 35 20 / .05), 0 6px 18px rgb(59 35 20 / .06);
+
+  --target-min: 44px;
+  --header-h: 72px;
+  --action-bar-h: 64px;
+}
+
+/* Motion tokens — defined, zeroed until motion phase (MASTER §7.3 block 3, §7.7) */
+:root {
+  --motion-duration-fast: 0ms;
+  --motion-duration-base: 0ms;
+  --motion-easing-standard: linear;
+}
+
+/* CTA Option A preview — set by ?cta=a (assets/js/main.js). MASTER §3.2.4.
+   Hover keeps the orange-500 fill (5.56:1); components show hover with a non-color cue (Decision 1). */
+:root[data-cta="a"] {
+  --color-action: var(--orange-500);
+  --color-on-action: var(--brown-900);
+  --color-action-hover: var(--orange-500);
+}

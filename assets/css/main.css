@@ -1,0 +1,9 @@
+/* Entry stylesheet: layer order + imports (MASTER §7.3 rule 6).
+   motion.css is NOT imported here; index.html links it last (MASTER §7.7). */
+@layer reset, tokens, base, layout, components, utilities;
+
+@import url("primitives.css") layer(tokens);
+@import url("semantic.css") layer(tokens);
+@import url("base.css");            /* declares its own reset / base / utilities layers */
+@import url("layout.css") layer(layout);
+@import url("components.css") layer(components);

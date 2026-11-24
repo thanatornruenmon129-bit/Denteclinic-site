@@ -1,0 +1,22 @@
+/* Page layout: container and section rhythm (MASTER §2.2.1, §2.2.2).
+   Breakpoints are literals: custom properties cannot be used in @media (MASTER §2.2.2). */
+
+.container {
+  --container-pad: var(--space-4);               /* side margin 16px */
+  inline-size: min(100% - 2 * var(--container-pad), var(--container-max));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--space-7);                 /* mobile 48px */
+}
+
+@media (min-width: 768px) {                      /* --bp-md */
+  .container { --container-pad: var(--space-6); } /* 32px */
+  .section { padding-block: var(--space-8); }     /* 64px */
+}
+
+@media (min-width: 1024px) {                     /* --bp-lg */
+  .container { --container-pad: var(--space-7); } /* 48px */
+  .section { padding-block: var(--space-9); }     /* 96px */
+}

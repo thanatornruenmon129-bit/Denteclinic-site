@@ -1,0 +1,86 @@
+/* Reset, element defaults and utilities. Semantic tokens only. */
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  img, svg, picture { display: block; max-inline-size: 100%; block-size: auto; }
+  input, button, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-padding-block-start: var(--header-h);
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    font-weight: 400;
+    line-height: var(--leading-body);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  h1 { font-size: var(--text-display); line-height: var(--leading-display); }
+  h2 { font-size: var(--text-h2); line-height: var(--leading-h2); }
+  h3 { font-size: var(--text-h3); line-height: var(--leading-h3); }
+
+  p, li, dd, address { max-inline-size: 68ch; }
+  address { font-style: normal; }
+
+  a {
+    color: var(--color-text-accent);
+    text-underline-offset: 0.2em;
+  }
+  a:hover { text-decoration-thickness: 0.125em; }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .skip-link {
+    position: absolute;
+    z-index: 100;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-4);
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-min);
+    padding-inline: var(--space-4);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--text-label);
+    font-weight: 500;
+    line-height: var(--leading-label);
+    border-radius: var(--radius-sm);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus { transform: none; }
+}
+
+@layer utilities {
+  .visually-hidden {
+    position: absolute !important;
+    inline-size: 1px !important;
+    block-size: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0 0 0 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  .nowrap { white-space: nowrap; }
+}

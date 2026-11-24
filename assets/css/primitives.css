@@ -1,0 +1,16 @@
+/* Primitives — raw color values. The ONLY file allowed to contain hex (MASTER §7.3 rule 1).
+   Values verbatim from MASTER §7.3 block 1. Components never use these directly. */
+:root {
+  --cream-50:#FCFBF6; --cream-100:#FEF7ED;
+  --peach-50:#FCF2E6; --peach-100:#FDE7D6; --peach-200:#F9D2B6;
+  --orange-500:#EC844F; --orange-600:#D9692F; --orange-750:#B04E1C; --orange-800:#9A4316;
+  --brown-900:#3B2314; --brown-600:#6B4E3A;
+  --stone-600:#6E6259; --stone-500:#857264;
+  --gold-700:#B07A00;
+  --line-green:#06C755;
+
+  /* Decision 2 (Pao, 2026-11-24): hex literals that MASTER §7.3 writes inside the semantic
+     block, moved here with unchanged values so semantic.css stays hex-free. */
+  --white:#FFFFFF;
+  --green-700:#2E6B3F; --amber-800:#8A5A00; --red-700:#B3261E; --blue-700:#1F5A85;
+}
