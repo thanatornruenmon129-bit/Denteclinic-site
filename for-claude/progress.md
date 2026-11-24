@@ -95,3 +95,78 @@ f369118 chore: project rules and references
 
 ### Next
 - Task 2 (header, hero, mobile action bar) — waiting for Pao's go.
+
+## 2026-11-24 — Step 0 + Task 2: Header, hero, mobile action bar — DONE
+
+Step 0: CLAUDE.md §2 checked against plan Global Constraints → identical (19 bullets, no extra lines). Committed Pao's two edits as `7a35645 docs: fix tech stack line, remove stale note`.
+
+### 1. Files created / changed
+| File | Change |
+|---|---|
+| `for-claude/scripts/check-html.mjs` | + Task 2 checks: header จองคิว; H1 lines; exactly one `.btn-primary` in `.hero`; `.action-bar` is a labelled `<nav>` with 3 items; 7 nav links + one `aria-current`; menu button `aria-expanded` + valid `aria-controls`; LINE button `aria-label="แชท LINE @dente"` + `data-ph`; logo 120/240 srcset, never `dente-logo.jpg`; 1–3 chips ≤ 18 chars inside `data-ph="sample"`; no "เชี่ยวชาญ"; main.js loaded with `defer`, not a module, no import/export |
+| `for-claude/scripts/check-tokens.mjs` | + zero-motion rules: no `animation`/`@keyframes`/`scroll-behavior: smooth`; transitions only on color/outline properties; `motion.css` must stay empty |
+| `assets/img/dente-logo-120.png`, `dente-logo-240.png` | Copied from `for-claude/reference/` (120×124, 240×248) |
+| `index.html` | Header (logo badge, menu button, 7-link nav, จองคิว, LINE icon button), hero (eyebrow, 2-line H1, sub-copy, CTAs + expectation line, 3 chips, accent phrase, 4:3 `.ph-img`), action bar; inline one-liner adding the `js` class in `<head>` |
+| `assets/css/components.css` | `.icon`, `.icon-line`, `.btn` / `.btn-primary` / `.btn-secondary` / `.btn-pill-link` / `.btn-icon`, `.sample-badge`, `.ph-img`, `.chip`, `.section-head`, header, nav + mobile menu panel, hero, action bar |
+| `assets/css/layout.css` | Header row, hero grid (1 col → 1fr 1fr from 768), body `padding-block-end` + `scroll-padding-block-end` = bar height + safe-area below 1024 |
+| `assets/css/semantic.css` | + `--color-line-brand: var(--line-green)` |
+| `assets/css/base.css` | Focus ring 2px → **3px** (MASTER §6.2.2; my Task 1 value was wrong) |
+| `assets/js/main.js` | `initCtaPreview()` + `initMenu()` inside the IIFE, called on DOMContentLoaded |
+| `for-claude/screenshots/task2-*.png` | 360, 1440, hero CTA A/B, 390 menu open, 390 skip link, 360 no-JS |
+
+### 2. `node for-claude/scripts/check.mjs`
+```
+  7 CSS file(s) scanned
+check-tokens: PASS
+  42 pairs checked; tightest: [B] --color-rating on --color-surface-soft = 3.12 (min 3)
+check-contrast: PASS
+  112 elements parsed
+check-html: PASS
+---
+RESULT: PASS (3 of 3 checks passed)
+```
+Before building: check-html FAIL (9). The H1 and script checks already passed from Task 1. Self-test on a mutated copy: all 5 motion rules and all 3 script rules fired.
+
+### Verification results
+- **360×640 above the fold** (all fully above the action bar, which starts at y=576): logo 5–55, H1 125–210 (2 lines), sub-copy 226–320, primary CTA 344–392, reassurance line 400–426. No horizontal scroll.
+- **Header height:** 72.0px at 1440 and 60.0px at 360. My first build measured 74.6px; fixed by shrinking the logo and drawing the hairline as a shadow.
+- **Nav at 1024:** fits, with a 20px gap between nav and actions.
+- **Keyboard at 390** (844 and 600 tall): skip link → logo → เมนู → hero CTA → ดูบริการของเรา → โทร → LINE → นัดหมายผ่าน LINE. No focused element is covered by the action bar or the header. The skip link is topmost when focused (elementFromPoint). The page is still short (hero only); Task 6 repeats this with the full page.
+- **Menu:** Enter opens it (aria-expanded=true, focus on หน้าแรก, action bar hidden); Escape closes it (aria-expanded=false, focus back on the toggle, bar shown).
+- **`?cta=a`** (measured from computed colors):
+
+  | Mode | Fill / text | Text contrast | Hover |
+  |---|---|---|---|
+  | B (default) | `#B04E1C` / white | **5.31** | `#9A4316` / white **6.59** |
+  | A (`?cta=a`) | `#EC844F` / `#3B2314` | **5.56** | same fill **5.56** + underline |
+- **No JS:** nav shows inline (7 links visible), menu toggle hidden, header not sticky, CTA = Option B (even with `?cta=a`).
+- **Accent phrase** at 360/768/820/900/1000/1024/1280/1440/1920: never overlaps text, CTAs or the photo (≥ 7px gap).
+- **Classic script (Node):** 0 import/export, IIFE, one `<script defer src="assets/js/main.js">`, no `type="module"`, `node --check` OK.
+- **ui-ux-pro-max** (`search.py "sticky header mobile action bar" --domain ux`): 3 generic results (fixed-nav padding, inputmode, mobile-first). No conflict with MASTER and nothing new: the header is sticky, not fixed, and scroll-padding already covers anchor offsets.
+
+### 4. Decisions the plan did not specify
+- **Logo inside the header, no overhang.** MASTER allows the mockup's badge overlap, but a sticky header with an overhanging badge would cover content while scrolling and break the ≤ 72/60px limit. Badge: white, `--radius-md`, `--shadow-card`, on a cream header so it stays visible. Logo shown at 52px wide (desktop) / 40px (mobile); the 1x/2x srcset still applies.
+- **`.js` class set by an inline one-liner in `<head>`,** so the closed mobile menu never flashes open before the deferred main.js runs. Without JS: nav shown inline, toggle hidden, header not sticky (a tall sticky header would eat the screen).
+- **`--color-line-brand` semantic alias** for `--line-green`, so components keep to semantic tokens only.
+- **LINE stand-in icon:** green bubble with white dots inside a 44×44 button with a `--color-border-strong` border (4.58:1). The bare green is 2.26:1 on white, so the border gives the control a ≥ 3:1 boundary until the official (logotype-exempt) asset replaces it.
+- **Bar LINE item → `https://line.me/R/ti/p/%40dente`** (profile/chat, MASTER §14.1.1); the bar's primary item, the header LINE button and the hero CTA use the pre-filled `oaMessage` link. This avoids two identical links side by side in the bar.
+- **Bar layout:** โทร and LINE stacked (icon over label, ≥ 56px wide) so "นัดหมายผ่าน LINE" fits on one line at 320px. Accessible names: "โทร 091 824 2256" and "แชท LINE @dente" (both contain the visible label).
+- **Trust chips:** "ใบอนุญาตเลขที่ XXX" (18), "ทันตแพทย์ X ท่าน" (15), "อบฆ่าเชื้ออุปกรณ์" (17). MASTER's example "ฆ่าเชื้ออุปกรณ์ทุกครั้ง" is 22 characters, over your 18 limit. One shared `ตัวอย่าง` badge for the group (`data-ph="sample"` on the wrapper) instead of three.
+- **Sub-copy:** mockup text minus "ที่เชี่ยวชาญ": "ดูแลสุขภาพช่องปากของคุณและครอบครัว ในบรรยากาศที่อบอุ่นและเป็นกันเอง เพื่อให้ทุกการมาพบทันตแพทย์เป็นเรื่องสบายใจ" (2 lines at 1440, 3 at 360). Marked `[PH]` in a comment.
+- **Accent phrase** in normal flow above the photo (right-aligned, −4°, `--color-text-accent`), not absolutely positioned, so it cannot overlap at any width.
+- **Secondary CTA → `#services`** (the id Task 3's section will use). Nav links → `#` per spec; หน้าแรก → `index.html` (works for file:// and server).
+- **Primary hover in Option A:** underline 2px (the non-color cue from the plan).
+- **Extra checks** beyond Step 1 (nav count, aria-current, menu wiring, logo files, chips, script loading, motion rules) protect the details you specified for this task.
+
+### 5. Conflicts found (none blocking)
+- **MASTER §2.2.2/§6.2.2 "one primary per view"** vs. the mockup and MASTER §14.1.2 B (header button + hero primary + bottom bar all on Home). Desktop shows the header จองคิว and the hero CTA together; mobile shows the hero CTA and the bar's นัดหมายผ่าน LINE together. I followed the plan, the placement map and the mockup. §14.1.2 A says the sticky bar "counts as the persistent one". Pao: confirm, or tell me to make the header จองคิว a secondary style.
+- **MASTER §6.2.1 bar labels** [โทร] [LINE] [จองคิว] vs. §14.1.2 D [โทร] [LINE] [นัดหมายผ่าน LINE]. I followed the plan, which uses D.
+- **Option A fill vs. hero background = 2.38:1.** Not a WCAG failure (the 5.56:1 label identifies the button), but the Option A button reads softer than B. Worth showing the client next to B.
+- **The focus ring snaps to whole device pixels** on 125%-scaled screens (measured as 2.38 CSS px for 3px). That's browser rendering, not a CSS bug.
+
+### Request for Phase 1
+- A transparent SVG or PNG logo (the current PNG has a white background, which only works inside the white badge), and confirmation of the "Denté" spelling.
+- The official LINE button/icon asset from LINE Official Account Manager, the real LINE ID, and whether the OA accepts `oaMessage` links.
+
+### Next
+- Task 3 (services, why Dente, first-visit strip) — waiting for Pao's go.
