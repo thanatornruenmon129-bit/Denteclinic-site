@@ -292,11 +292,11 @@
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
 }
-.trust {
+.trust {                                         /* badge sits above the chips → applies to all three */
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
   margin-block-start: var(--space-5);
 }
 .trust__list {
