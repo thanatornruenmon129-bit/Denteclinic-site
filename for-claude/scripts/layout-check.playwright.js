@@ -17,7 +17,9 @@ async (page) => {
     const whyImg = document.querySelector('.why__media .ph-img').getBoundingClientRect();
     const containers = [...document.querySelectorAll('.container')].map((c) => c.getBoundingClientRect());
     const widest = Math.max(...containers.map((b) => b.width));
-    const centred = containers.every((b) => Math.abs(b.left - (innerWidth - b.right)) <= 1);
+    // centre within the content width (desktop Chromium reserves a classic scrollbar inside innerWidth)
+    const cw = document.documentElement.clientWidth;
+    const centred = containers.every((b) => Math.abs(b.left - (cw - b.right)) <= 1);
     return {
       vw: innerWidth,
       h1Lines: lineCount(h1),

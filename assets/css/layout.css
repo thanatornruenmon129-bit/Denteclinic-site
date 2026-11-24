@@ -67,3 +67,31 @@ body {
     gap: var(--space-6);
   }
 }
+
+/* ---------- Articles + Contact band (MASTER §2.2.4): stacked, contact first; 6/12 + 6/12 from 1024 ---------- */
+.info__grid {
+  display: grid;
+  gap: var(--space-8);
+}
+@media (min-width: 1024px) {
+  .info__grid {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-7);
+    align-items: start;
+  }
+  /* visual order follows the mockup (articles left); DOM order keeps contact first for mobile */
+  .info__grid > .articles { grid-column: 1; grid-row: 1; }
+  .info__grid > .contact-block { grid-column: 2; grid-row: 1; }
+}
+
+/* ---------- Footer grid ---------- */
+.site-footer__grid {
+  display: grid;
+  gap: var(--space-6);
+}
+@media (min-width: 768px) {
+  .site-footer__grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1024px) {
+  .site-footer__grid { grid-template-columns: 1.2fr 1.2fr 1fr; }
+}

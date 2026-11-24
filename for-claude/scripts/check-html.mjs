@@ -434,5 +434,11 @@ for (const name of ['หมอแพรว', 'แม่เมย์', 'พริ
   if (visible.includes(name)) r.fail(`fictional character name "${name}" must not appear`);
 }
 
+// Image placeholders inside a link are decorative (like alt=""): their label must not join the link name.
+for (const ph of all((e) => hasClass(e, 'ph-img'))) {
+  let n = ph.parent; while (n && n.tag !== 'a') n = n.parent;
+  if (n && ph.attrs['aria-hidden'] !== 'true') r.fail(`.ph-img inside link "${text(n).trim().slice(0, 30)}" must be aria-hidden="true"`);
+}
+
 r.note(`${all(() => true).length} elements parsed`);
 r.done();
