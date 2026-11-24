@@ -12,6 +12,10 @@
 }
 
 @layer base {
+  /* Reflow guard (MASTER §7.4; sloplint gate 34): clip, not hidden, so sticky positioning still works.
+     layout-check.playwright.js separately hunts for any element that would overflow. */
+  html, body { overflow-x: clip; }
+
   html {
     color-scheme: light;
     scroll-padding-block-start: var(--header-h);
@@ -27,6 +31,7 @@
   }
 
   h1, h2, h3 {
+    text-wrap: balance;                          /* multi-line heads break evenly (sloplint F3) */
     font-family: var(--font-heading);
     font-weight: 600;
     color: var(--color-text);

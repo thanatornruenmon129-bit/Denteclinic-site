@@ -355,3 +355,131 @@ Before building: check-html FAIL (10). The later `.ph-img`-in-link check failed 
 
 ### Next
 - Task 6 (QA pass against the mockup and MASTER gates) — waiting for Pao's go.
+
+## 2026-11-25 — Task 6: Phase 0 QA pass — DONE
+
+### Fixes made in this task
+| Fix | Why | Verified by |
+|---|---|---|
+| Favicon `<link rel="icon">` → `assets/img/dente-logo-120.png` | MASTER §10.4 | new check-html rule (FAIL → PASS) |
+| `html, body { overflow-x: clip }` | sloplint gate 34; MASTER §7.4 reflow | layout-check; **new overflow detector** (clip hides overflow from `scrollWidth`: an injected 2000px block was caught by the detector but NOT by `scrollWidth`) |
+| `:active` = hover colour on all buttons, outside `(hover: hover)` | sloplint REFLEX 26b; MASTER §6.2.2 states table ("Active: hover color; no transform") | sloplint re-run |
+| `text-wrap: balance` on h1–h3 | sloplint WARN F3 | layout-check (all titles still 1 line) |
+| `text-wrap: balance` on service descriptions | QA polish: orphan words "ถอนฟัน", "บุคคล" | per-line widths at 360/768/1024/1440: no orphan; breaks only at word boundaries |
+| `check-contrast.mjs --verbose` | report both CTA options in full | output below |
+
+### Screenshots
+`for-claude/screenshots/qa-{320,360,390,landscape-740x360}.png` (mobile emulation), `qa-{768,1024,1440,1920}.png`, `qa-zoom200-1280.png`, `qa-hero-cta-a.png`, `qa-hero-cta-b.png`.
+
+### Mockup vs build at 1440 — every difference
+| # | Area | Mockup v1 | Build | Status |
+|---|---|---|---|---|
+| 1 | Header logo | Large badge overlapping the hero | Smaller white badge inside the header | INTENTIONAL — header ≤ 72px, sticky header must not cover content (MASTER §6.2.1 r1; Task 2) |
+| 2 | Header background | White | Cream `--color-bg` | INTENTIONAL — keeps the white logo badge visible (Task 2) |
+| 3 | Nav text | Pale grey | `--color-text`, current page underlined 2px accent | INTENTIONAL — MASTER §13 #4, §6.2.1 r5/r6 |
+| 4 | "จองคิว" + CTAs colour | Bright orange, white text | Option B deeper orange (`?cta=a` = exact orange + brown text) | INTENTIONAL — MASTER §3.2.4, §13 #5 |
+| 5 | LINE button | Official green square logo | Stand-in green bubble in a bordered 44px button | INTENTIONAL — official asset not supplied (Pao, Task 2) |
+| 6 | Hero photo | Child photo | 4:3 placeholder "ภาพตัวอย่าง" | INTENTIONAL — spec §6.6 (no mockup crops) |
+| 7 | Hero decoration | Peach blobs, hearts | Flat `--color-surface-tint` | INTENTIONAL — no illustration assets (MASTER §5.2.2 [TBD]); decoration ranks last (§2.2.3) — client question #12 |
+| 8 | Accent phrases | Two script phrases in the hero | One ("Your Smile, Our Care"), above the photo, no overlap | INTENTIONAL — MASTER §4.2.1 r1/r4, §13 #9 |
+| 9 | Hero sub-copy | "…ทีมทันตแพทย์ที่เชี่ยวชาญ…" | Expertise claim removed | INTENTIONAL — MASTER §8.1 r3 |
+| 10 | Hero CTA | Arrow "→" after the label | Leading calendar icon only | INTENTIONAL — MASTER §6.2.2 "optional leading icon"; sloplint gate 63 flags glued arrows |
+| 11 | Expectation line | — | "แอดมินตอบกลับในเวลาทำการ" + ตัวอย่าง | INTENTIONAL — MASTER §14.1.2 C4 |
+| 12 | Secondary CTA | Pale orange outline | 2px `--color-text-accent` outline | INTENTIONAL — MASTER §13 #6 |
+| 13 | Trust chips | "ทันตแพทย์ผู้เชี่ยวชาญ" etc. | Licence no. / dentist count / sterilisation + ตัวอย่าง | INTENTIONAL — MASTER §6.2.3, §8.1 (Task 3 fix) |
+| 14 | Services visuals | Circle photos | Stroke icons on peach-100 circles | INTENTIONAL — MASTER §15.2.2 (Pao, Task 3) |
+| 15 | Services subtitle/descriptions | "ครอบคลุมทุก…" + small grey text | Plain ≤ 40-char copy, 15px muted | INTENTIONAL — Pao copy rule, MASTER §8.1, §13 #7 |
+| 16 | Section spacing | Tight | 96px desktop | INTENTIONAL — MASTER §13 #19 |
+| 17 | Why Dente photo | Real clinic photo, bleeding to the left edge | 4:3 placeholder inside the container (5/12) | INTENTIONAL — spec §6.6; grid MASTER §2.2.2/§2.2.4 |
+| 18 | Why tiles | 6 tiles incl. expertise + modern equipment | Reworded, 2 replaced (cost first, LINE/phone booking) | INTENTIONAL — MASTER §8.1 (Task 3) |
+| 19 | Why quote + mascot | Script quote top right + mascot | Quote below the tiles; no mascot | INTENTIONAL — mascot asset TBD (Pao, Task 3); MASTER §4.2.1 |
+| 20 | First-visit strip | — | 3 steps + ตัวอย่าง | INTENTIONAL — MASTER §1.2.2 recommendation |
+| 21 | Promo cards | Horizontal, image left | Stacked, image on top | INTENTIONAL — Task 4 decision (15px floor, §4.2.2) |
+| 22 | Promo prices | 2 priced cards | Same 2 priced; 2 show "สอบถามราคา" | INTENTIONAL — MASTER §15.2.2 (no legible price) |
+| 23 | Promo extras | — | Validity "ถึง {วันที่}", "ดูเงื่อนไข", ตัวอย่าง on every price | INTENTIONAL — MASTER §6.2.6, §13 #13 |
+| 24 | Promo buttons | Filled orange | Outline "ดูรายละเอียด" | INTENTIONAL — one primary per view (MASTER §6.2.2) |
+| 25 | Promo/review decorations | Hearts, gifts, sparkles | None | INTENTIONAL — same as #7 |
+| 26 | Carousel arrows | Small arrows at the sides | 44px arrows under the track, shown only when the track overflows (hidden at ≥ 1024) | INTENTIONAL — MASTER §6.2.8 r3/r8 |
+| 27 | Spelling | "โปรโมชั่น" | "โปรโมชัน" | INTENTIONAL — MASTER §4.2.4, §13 #18 |
+| 28 | Review avatars | Stock-style faces | Initials on peach-100 | INTENTIONAL — MASTER §6.2.7 r4 |
+| 29 | Review stars | Stars only | Stars + "N จาก 5", source + month/year, note "รีวิวเป็นประสบการณ์เฉพาะบุคคล" | INTENTIONAL — MASTER §6.2.7, §13 #14, §14.3.2 D |
+| 30 | Section-title icons | Filled orange shapes | One outline set, 32px (hidden < 360px) | INTENTIONAL — MASTER §5.2.2 (Pao, Task 4) |
+| 31 | Articles | Photos + titles | 4:3 placeholders; title 1 from mockup, 2 rewritten/invented [PH] | INTENTIONAL — MASTER §8.1; mockup illegible (Task 5) |
+| 32 | Contact hours | Invented hours | `{เวลา}` + holiday note + ตัวอย่าง | INTENTIONAL — confirmed-facts.md (never invent) |
+| 33 | Contact map | Street map image | Placeholder + "ดูเส้นทางใน Google Maps" | INTENTIONAL — map pin unknown; MASTER §6.2.10 |
+| 34 | LINE QR | — | Desktop-only QR slot | INTENTIONAL — MASTER §14.1.2 C2 |
+| 35 | Contact/articles order | Articles left, contact right | Same visually; contact first in the DOM | INTENTIONAL — MASTER §2.2.4 (accepted tab-order deviation) |
+| 36 | Footer | Not shown | Full footer + verbatim §8.2 disclaimer | INTENTIONAL — MASTER §1.2.2 row 8, §13 #20 |
+| 37 | Mobile bottom bar | Not shown | [โทร] [LINE] [นัดหมายผ่าน LINE] | INTENTIONAL — MASTER §14.1.2 D |
+| 38 | Small text | ~11–13px | ≥ 15px everywhere | INTENTIONAL — MASTER §13 #7 |
+**Unintentional differences found: none.** All visual gaps trace to a MASTER rule, a Pao decision or a missing real asset.
+
+### Review Focus (plan) — results
+| # | Check | Result |
+|---|---|---|
+| 1 | 320px (mobile emulation): `scrollWidth ≤ innerWidth`, long Thai strings | PASS — no horizontal scroll at 320/360/390/740-landscape/768/820/1024/1440/1920; overflow detector finds no element past the viewport; H1 2 lines at 320/360/390 (34/34/34.2px) |
+| 2 | Keyboard tab-through with the action bar (390 + 320, mobile emulation) | PASS — 96 stops each (48 Tab + 48 Shift+Tab): 0 fully hidden, 0 partly covered, 0 focused cards/services outside their track |
+| 3 | JavaScript disabled (360) | PASS — 7 nav links shown, menu toggle and carousel arrows absent, CTA = Option B, all 3 scroll lists scroll, 3 bar items, 10 footer links, no horizontal scroll |
+| 4 | 200% zoom at 1280 (CSS viewport 640 × 400, DPR 2) | PASS — reflows to the mobile layout, no horizontal scroll, 0 overlaps among 108 text boxes (`qa-zoom200-1280.png`) |
+| 5 | Accent / decoration overlap at 768 and 1024 | PASS — hero accent and Why quote touch no text, CTA or photo; section icons and quote marks overlap no text; the two accent phrases are ≥ 1,417px apart (never in one viewport) |
+| 6 | Tone-mark string "ฟั่น ญี่ปุ่น ปุ๋ย" at H1 (both colours), H2, H3, body, sm, accent, price — 360 and 1440 | PASS — every size renders on one line with all stacked marks intact (visual crops) |
+| + | Reduced motion (`reduce`) | PASS — 0 of 603 elements animate or transition, 0 smooth scroll, 0 running animations |
+| + | Placeholders | PASS — all 18 `data-ph="sample"/"list"` blocks show a visible ตัวอย่าง badge at 360 and 1440; all 11 `.ph-img` visible (QR desktop-only by design); ratios 1:1, 4:3, 16:9 as specified |
+| + | Landscape 740 × 360 | No horizontal scroll; header 60, bar 64. **Finding:** the hero CTA is below the fold (header + bar leave 236px). MASTER §1.2.5 is defined for 360 × 640 portrait, so not a breach — noted for Pao |
+
+### `?cta=a` — both options (screenshots `qa-hero-cta-b.png`, `qa-hero-cta-a.png`)
+```
+[B] --color-on-action on --color-action:       #FFFFFF on #B04E1C = 5.31 (min 4.5)
+[B] --color-on-action on --color-action-hover: #FFFFFF on #9A4316 = 6.59 (min 4.5)
+[A] --color-on-action on --color-action:       #3B2314 on #EC844F = 5.56 (min 4.5)
+[A] --color-on-action on --color-action-hover: #3B2314 on #EC844F = 5.56 (min 4.5)  (+ 2px underline on hover)
+```
+Rendered: B = rgb(176,78,28) / white; A = rgb(236,132,79) / rgb(59,35,20).
+
+### Sloplint (`node .claude/skills/hallmark/scripts/sloplint.mjs index.html --render`)
+Run on an identical copy in `for-claude/scratch/sloplint/` (deleted afterwards), because the tool writes `.hallmark/` next to the page and in the working directory, which would create a folder in the project root. **Render tier not run:** no puppeteer-core installed (I did not install it). No `theme.mjs`, no stamp, no generated CSS.
+- First run: **16 FAIL, 15 REFLEX, 3 WARN.** Final run: **15 FAIL, 14 REFLEX, 2 WARN.**
+- **Fixed:** gate 34 (overflow-x clip), REFLEX 26b (`:active`), WARN F3 (`text-wrap: balance`).
+- **Waivers** (rule — file:line — overriding source):
+  - FAIL 54 eyebrow "DENTE CLINIC" — index.html:68 — mockup + MASTER §1.2.2 row 2 + §7.2 skeleton.
+  - FAIL 67 capitals tracked 0.2em — index.html:68, components.css:284 (.eyebrow) — mockup eyebrow style; MASTER §1.2.2 row 2.
+  - FAIL 54 eyebrow "ตัวอย่าง" before `<ol>`/`<ul>` — index.html:232, 483 — misread: it is the placeholder badge required by the plan's Global Constraints / MASTER §0.2 Phase 0 rule.
+  - FAIL 54 eyebrow "โปรโมชัน" before `<h3>` — index.html:270, 287, 304, 321 — promo badge with gift icon, MASTER §6.2.6 r4 + plan Task 4.
+  - FAIL 63 arrow glued to the label "ดู…ทั้งหมด →" — index.html:121, 262, 352, 480 — MASTER §6.2.2 "Small pill link: Section 'ดู…ทั้งหมด →'" + §4.4.2 lexicon + mockup.
+  - FAIL 19 dash in copy "จันทร์–ศุกร์" — index.html:442 — MASTER §4.2.4 and §14.3.2 B use the en dash for ranges.
+  - FAIL 20 no Hallmark stamp — main.css:1 — Pao's Task 6 rule (no stamp).
+  - REFLEX 7b pure #fff ×14 — components.css (.btn-secondary, .btn-pill-link, .btn-icon, .sample-badge, .site-logo, .site-nav panel, .action-bar, .feature-tile, .step, carousel disabled hover, .promo-card), base.css:66 (.skip-link), semantic.css:5, 17 — MASTER §3.2.3/§7.3 define `--color-surface` and `--color-on-action` as #FFFFFF.
+  - WARN F4 two filled buttons in the hero / 3 filled recipes — index.html:81, components.css:59 — the "fills" are white: MASTER §6.2.2 secondary = "2px border, white fill"; pill link and icon button per the same table.
+
+### ui-ux-pro-max (the plan's two lookups, no `--stack`)
+- `search.py "healthcare clinic landing" --domain landing` → **0 results (no database match).** Not retried.
+- `search.py "focus not obscured" --domain ux` → 3 results (SC 2.4.11 AA, 2.4.12 AAA, focus appearance AAA). Already met: scroll-padding for the sticky header/bar (AA), tests require fully unobscured focus (AAA level), focus ring 3px `--color-focus` 14:1. No conflict with MASTER; nothing to change.
+
+### MASTER §10.0 Mockup Gate
+| Item | Status |
+|---|---|
+| CTA color option A or B chosen (§3.2.4) | **NEEDS CLIENT** — both built; compare with `?cta=a` (B 5.31, A 5.56) |
+| All text/background pairs re-colored to semantic tokens (gray body/nav fixed) | **PASS** — check-tokens (no raw colour outside primitives), check-contrast 42 pairs, tightest 3.12 ≥ 3.0 |
+| Font trio chosen; Thai tone-mark test passed | Tone-mark test **PASS** (all sizes); trio = MASTER defaults Kanit / Noto Sans Thai Looped / Mali — final pick **NEEDS CLIENT** (MASTER §4.2.1 "[TBD - designer/client]") |
+| Mobile mockups for Home, Service detail, Promotions, Reviews, Contact | Home **PASS** (coded, 320–1920). Other pages **NEEDS CLIENT** — out of Phase 0 scope (spec §3 non-goals); decide whether Phase 1 starts with them |
+| Every component drawn in all states (§6.2.2) | **PASS** for components on the page: default, hover (hover-capable only), focus-visible 3px, active (FAIL fixed in this task), disabled (carousel arrows), open/closed (menu). Loading state N/A (no forms in Phase 0) |
+| Every [PH] price/review visibly marked "ตัวอย่าง" | **PASS** — 18 blocks, badge visible at 360 and 1440; check-html enforces it |
+| Mockup issues in §13 resolved or accepted with reason | **PASS** — #1–9, 11–14, 16–20 resolved in the build; #10 hero photo and #15 articles accepted as [PH] with reasons (real photo / ≥ 3 reviewed articles **NEED CLIENT**). See the difference table above |
+
+### Deliverable
+`for-claude/phase0-placeholder-inventory.md` — every [PH] comment and data-ph attribute (25 [PH] comments, 64 data-ph attributes: 24 page-todo, 17 sample, 11 image, 7 line-id, 3 official-line-asset, 1 list, 1 map-link) grouped by section with what is needed and who provides it, plus 13 open client questions.
+
+### Decisions this task did not specify
+- Sloplint run on a scratch copy (see above) to keep `.hallmark/` out of the project root.
+- `overflow-x: clip` paired with a new element-level overflow assertion in `layout-check.playwright.js`, because clip makes `scrollWidth` blind (proved with an injected 2000px block).
+- `:active` styles placed outside `(hover: hover)` so touch users get the pressed colour; disabled carousel arrows excluded.
+- The favicon uses the existing 120 × 124 PNG (white background, not square), marked [PH] for a proper square set in Phase 1.
+- 200% zoom emulated as a 640 × 400 CSS viewport at DPR 2 (what Chrome does at 200% on a 1280 × 800 window).
+
+### Findings for Pao
+- **Landscape phones (740 × 360):** the hero CTA is below the fold; the sticky action bar still offers "นัดหมายผ่าน LINE" at all times. Optional Phase 1 tweak: a shorter hero in landscape.
+- **Decoration** (hearts, blobs, sparkles, mascot) is not built: wanted in Phase 1 once assets exist?
+- **Sloplint render tier** needs puppeteer-core; install only if Pao wants the visual gates run.
+
+### Next
+- Phase 0 complete. Waiting for Pao's review and the client answers before Phase 1. Not started.

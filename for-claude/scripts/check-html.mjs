@@ -440,5 +440,13 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   if (n && ph.attrs['aria-hidden'] !== 'true') r.fail(`.ph-img inside link "${text(n).trim().slice(0, 30)}" must be aria-hidden="true"`);
 }
 
+// ---------- Task 6 checks ----------
+// Favicon linked in <head> (MASTER §10.4) and the file exists.
+{
+  const icon = all((e) => e.tag === 'link' && /(^|s)icon(s|$)/.test(e.attrs.rel ?? ''))[0];
+  if (!icon) r.fail('no <link rel="icon"> in <head> (MASTER §10.4)');
+  else if (!read(join(ROOT, icon.attrs.href ?? ''))) r.fail(`favicon file not found: ${icon.attrs.href}`);
+}
+
 r.note(`${all(() => true).length} elements parsed`);
 r.done();

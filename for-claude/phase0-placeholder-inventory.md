@@ -1,0 +1,121 @@
+# Phase 0 — Placeholder Inventory
+
+Built from every `[PH]` comment (25) and every `data-ph` attribute (64: 24 page-todo, 17 sample, 11 image, 7 line-id, 3 official-line-asset, 1 list, 1 map-link) in `index.html` (state at the Task 6 QA commit, 2026-11-25; line numbers refer to that version). Nothing listed here may ship to production (MASTER §0.3 rule 3, §10.4 "grep: no [TBD], [PH], ตัวอย่าง, X,XXX").
+
+**Who provides it:** Clinic = Dente Clinic owner/staff · Designer = brand/visual designer · Photographer = real clinic/staff photos · Legal = licensee (ผู้ดำเนินการสถานพยาบาล) and advertising approval (สบส./สสจ., MASTER §8.1) · Dev = web build (Phase 1).
+
+`data-ph` values used: `sample` (visible ตัวอย่าง badge), `list` (list to confirm, badge), `image` (image placeholder panel), `line-id` (LINE ID / link), `official-line-asset` (stand-in LINE icon), `page-todo` (link to a page not built yet), `map-link` (directions link).
+
+## Page head
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| Page title neighbourhood "ย่าน" | head, line 6 (comment) | Area/neighbourhood name for `<title>` | Clinic |
+| Meta description | head, line 8 (comment) | Approved ~150-char description | Clinic + Legal (advertising wording) |
+| Canonical URL | head, comment | Final domain | Clinic + Dev |
+| Favicon | head, line 15 (comment) | Square favicon set made from the transparent logo | Designer |
+
+## Header
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| "จองคิว" button → LINE `oaMessage` link | header, lines 51–52 (`line-id`) | Real LINE OA ID; confirm the OA accepts `oaMessage` links and staff see them (MASTER §14.1.2 C) | Clinic |
+| LINE icon button link | header, line 56 (`line-id`) | Same LINE ID/link | Clinic |
+| LINE icon artwork (stand-in bubble) | header, lines 57–58 (`official-line-asset`) | Official LINE button/icon from LINE Official Account Manager | Clinic (account) + Designer |
+| Logo | header (white-background PNG) | Transparent SVG/PNG; confirm spelling "Denté" vs "Dente" | Clinic + Designer |
+| Nav links (6 of 7 point to `#`) | header nav | Pages: about, services, promotions, articles, reviews, contact | Dev (Phase 1) + Clinic content |
+
+## Hero
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| Hero CTA → LINE `oaMessage` | hero, line 75 (`line-id`) | Real LINE link (as header) | Clinic |
+| Sub-copy wording | hero, line 70 (comment) | Approved wording, no expertise claim | Clinic + Legal |
+| "แอดมินตอบกลับในเวลาทำการ" expectation line | hero, line 79 (`sample`) | Real response promise and hours | Clinic |
+| Trust chips: licence no., number of dentists, sterilisation | hero, lines 84–85 (`sample`) | 11-digit facility licence no.; dentist count; real sterilisation practice wording | Clinic + Legal |
+| Hero photo 4:3 | hero, line 106 (`image`) | Real or properly released photo; not an implied patient (MASTER §13 #10) | Photographer + Legal (model release) |
+
+## Services
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| Service list (7, mockup v1) | services, lines 110–111 (`list`, comment "[PH - confirm list]") | Final list, names and order; the Facebook list differs (ฟันปลอม, ครอบฟัน, รักษารากฟัน vs จัดฟันใส, ฟอกสีฟัน, ทันตกรรมความงาม) | Clinic |
+| Service descriptions (≤ 40 chars) | services, lines 127–169 | Approved one-line descriptions | Clinic + Legal |
+| Service links (7) + "ดูบริการทั้งหมด" | services, lines 121–169 (`page-todo`) | Service pages `/services/{slug}/` (slugs MASTER §9.2) | Dev + Clinic content |
+| Service visuals (icons on peach circles) | services | Decide: keep icons or supply real photos (MASTER §15.2.2) | Clinic + Photographer |
+
+## Why Dente
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| Clinic photo 4:3 | why, line 182 (`image`) | Real clinic interior photo | Photographer |
+| 6 reason tiles | why, lines 186–187 (`sample`) | Confirm each is a real, checkable practice (explain first, pause any time, sterilise, cost first, all ages, LINE/phone booking) | Clinic |
+| Mascot (tooth + crown) | why, line 217 (comment) | Mascot as SVG + pose rules (MASTER §5.2.2) | Designer |
+
+## First visit
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| 3 steps (นัดหมาย → ตรวจและอธิบายแผน → แจ้งค่าใช้จ่ายก่อนเริ่ม) | first-visit, lines 230–231 (`sample`) | Confirm the real first-visit process; optional duration "{X} นาที" | Clinic |
+
+## Promotions
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| Whole section | promotions, line 253 (comment) | Approval status before publishing (MASTER §8.1) | Legal |
+| Subtitle | promotions, line 259 (comment) | Wording (mockup not legible) | Clinic |
+| 4 promo cards: titles, prices (39,999 บาท / X,XXX บาท / สอบถามราคา), conditions, "ถึง {วันที่}" | promotions, lines 267, 284, 301, 318 (`sample`) | Real offers, prices, conditions, start/end dates, terms; approval number if required (MASTER §14.3.2 C) | Clinic + Legal |
+| Promo images 16:9 | promotions, lines 268, 285, 302, 319 (`image`) | Real images | Photographer / Designer |
+| "ดูเงื่อนไข" / "ดูรายละเอียด" links + "ดูโปรโมชันทั้งหมด" | promotions, lines 262, 278–330 (`page-todo`) | Promotion detail pages with full terms | Dev + Clinic |
+
+## Reviews
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| Whole section | reviews, line 343 (comment) | Review policy (source, consent, selection) + approval (MASTER §14.2.2 D, §8.1) | Clinic + Legal |
+| Subtitle | reviews, line 349 (comment) | Wording (mockup not legible) | Clinic |
+| 3 review cards (fabricated layout samples: "คุณ ก./ส./ป.", scores, quotes, Google, months) | reviews, lines 357–396 (`sample`) | Real, consented reviews with source, date and display name | Clinic |
+| "อ่านต่อ" + "ดูรีวิวทั้งหมด" links | reviews, lines 352, 403 (`page-todo`) | Reviews page and/or the real Google Business Profile link | Clinic + Dev |
+| Year system in dates (พ.ศ. vs ค.ศ.) | reviews meta | Decision (MASTER §4.2.4) | Clinic |
+
+## Contact
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| Address (shown as fact) | contact (comment) | **Re-confirm** before launch — the Facebook URL says "khon" | Clinic |
+| Opening hours (`{เวลา}`) | contact, lines 435–436 (`sample`) | Real opening hours incl. holidays | Clinic |
+| LINE ID text + link | contact, lines 453–457 (`sample`, `line-id`, `official-line-asset`) | Real LINE OA ID and add-friend URL | Clinic |
+| QR code (desktop) | contact, line 459 (`image`) | Official LINE QR image | Clinic |
+| Map | contact, lines 465–467 (`image`) | Exact map pin / static map image | Clinic |
+| "ดูเส้นทางใน Google Maps" | contact, line 468 (`map-link`) | Real Google Maps place link | Clinic |
+
+## Articles
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| Whole section | articles, line 473 (comment) | At least 3 real, dentist-reviewed articles at launch (MASTER §1.2.1 rule 5); reviewer + date | Clinic (dentist reviewer) |
+| Article titles (1 from mockup, 2 invented) | articles, lines 482–507 (`sample`; comments at 495, 504) | Real article titles | Clinic |
+| Article images 4:3 | articles, lines 489, 498, 507 (`image`) | Real images | Photographer |
+| Article links + "ดูบทความทั้งหมด" | articles, lines 480–506 (`page-todo`) | Article pages | Dev + Clinic |
+
+## Footer
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| Legal entity name "{ชื่อผู้ประกอบกิจการ}" | footer, lines 524–525 (`sample`) | Registered operator / legal name | Clinic + Legal |
+| Facility licence no. "XXXXXXXXXXX" | footer, lines 524, 526 (`sample`) | 11-digit licence number as on the physical sign (MASTER §8.1) | Clinic + Legal |
+| LINE in footer | footer, line 532 (`sample`, `line-id`) | Real LINE ID/link | Clinic |
+| Privacy link | footer, line 549 (`page-todo`) | PDPA privacy notice page | Legal + Dev |
+| Disclaimer (MASTER §8.2, verbatim) | footer | Final wording review | Legal |
+
+## Mobile action bar
+| What | Where | Real information needed | Who |
+|---|---|---|---|
+| LINE item (profile link) + icon | action bar, lines 564–565 (`line-id`, `official-line-asset`) | Real LINE link + official icon | Clinic + Designer |
+| "นัดหมายผ่าน LINE" | action bar, line 570 (`line-id`) | Real LINE `oaMessage` link; if no LINE at launch, the bar becomes [โทร] [ดูเส้นทาง] (MASTER §14.1.2 D) | Clinic |
+
+---
+
+## Open client questions
+1. **Spelling:** "Denté Clinic" (logo wordmark) or "Dente Clinic" (everywhere else)?
+2. **Logo file:** a transparent SVG/PNG (the current file has a white background), and a square favicon source.
+3. **LINE:** real LINE OA ID; does the OA accept pre-filled `oaMessage` links; official icon/QR from LINE OA Manager.
+4. **Services list:** mockup list vs Facebook list (ฟันปลอม, ครอบฟัน, รักษารากฟัน) — final names and order.
+5. **CTA colour:** Option A (exact orange `#EC844F` + brown text, 5.56:1) or Option B (deeper orange `#B04E1C` + white text, 5.31:1). Preview: add `?cta=a` to the URL. Note: Option A's fill is softer against the hero background (2.38:1).
+6. **Service visuals:** keep the icon circles or commission real photos?
+7. **Header button:** keep the header "จองคิว" filled (mockup, MASTER §14.1.2 B) although MASTER §2.2.2/§6.2.2 say one primary per view?
+8. **Address:** re-confirm 175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช (the Facebook URL says "khon").
+9. **Facts still unknown** (confirmed-facts.md): opening hours, LINE OA link, map pin, prices, promotions, approved reviews, dentist names and licences.
+10. **Advertising approval:** who submits, and which of prices / promotions / reviews may be published (MASTER §8.1, §12 Q3).
+11. **Year system** for dates (พ.ศ. or ค.ศ.) and **price format** ("39,999 บาท" or "฿39,999") (MASTER §4.2.4).
+12. **Decoration:** the mockup's hearts, blobs and sparkles are not built (no illustration assets) — wanted in Phase 1?
+13. MASTER §12 open questions: booking reality (จองคิว vs นัดหมาย), unreadable mockup nav item, Thai-only or Thai + English, family/children positioning, stack/CMS and content maintainer.

@@ -87,6 +87,11 @@
   .btn-pill-link:hover,
   .btn-icon:hover { background-color: var(--color-surface-soft); }
 }
+/* Active (MASTER §6.2.2 states): same as hover, no transform; outside (hover: hover) so touch gets it too */
+.btn-primary:active { background-color: var(--btn-bg-hover); }
+.btn-secondary:active,
+.btn-pill-link:active,
+.btn-icon:active:not([aria-disabled="true"]) { background-color: var(--color-surface-soft); }
 /* Option A: hover keeps the orange-500 fill (darker fills fail with brown text) → non-color cue */
 :root[data-cta="a"] .btn-primary:hover {
   text-decoration: underline;
@@ -464,6 +469,7 @@
   line-height: var(--leading-label);
 }
 .service-item__desc {
+  text-wrap: balance;                            /* no single-word orphan line (QA polish) */
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);

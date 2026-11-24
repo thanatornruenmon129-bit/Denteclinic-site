@@ -20,7 +20,15 @@ async (page) => {
     // centre within the content width (desktop Chromium reserves a classic scrollbar inside innerWidth)
     const cw = document.documentElement.clientWidth;
     const centred = containers.every((b) => Math.abs(b.left - (cw - b.right)) <= 1);
+    // html/body use overflow-x: clip (Task 6), so scrollWidth can no longer reveal overflow on its own:
+    // find any element reaching past the content width that is not inside a scroll/clip container.
+    const inScroller = (el) => { for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) { if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(n).overflowX)) return true; } return false; };
+    const overflowing = [...document.body.querySelectorAll('*')].filter((e) => {
+      const b = e.getBoundingClientRect();
+      return b.width > 0 && (b.right > cw + 1 || b.left < -1) && !inScroller(e) && !e.closest('.skip-link, .visually-hidden') && getComputedStyle(e).position !== 'fixed';
+    }).map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`);
     return {
+      overflowing,
       vw: innerWidth,
       h1Lines: lineCount(h1),
       h1Px: +parseFloat(getComputedStyle(h1).fontSize).toFixed(1),
@@ -55,6 +63,7 @@ async (page) => {
   const assertAll = (m, label) => {
     check(m.h1Lines === 2, `${label}: H1 is 2 lines (got ${m.h1Lines}, ${m.h1Px}px)`);
     check(m.scrollOk, `${label}: no horizontal page scroll`);
+    check(m.overflowing.length === 0, `${label}: no element overflows the viewport (${m.overflowing.slice(0, 3).join(', ') || 'none'})`);
     const maxHeader = m.vw >= 1024 ? 72 : 60;
     check(m.headerH <= maxHeader + 0.1, `${label}: header ${m.headerH}px ≤ ${maxHeader}px`);
     if (m.barH !== null) check(m.barH <= 64.1, `${label}: action bar ${m.barH}px ≤ 64px`);

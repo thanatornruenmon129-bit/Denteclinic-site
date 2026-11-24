@@ -83,6 +83,7 @@ for (const p of pairs) {
     continue;
   }
   const value = ratio(fgHex, bgHex);
+  if (process.argv.includes('--verbose')) r.note(`${label}: ${fgHex} on ${bgHex} = ${value.toFixed(2)} (min ${p.min})`);
   if (value < p.min) r.fail(`${label}: ${value.toFixed(2)} < ${p.min}`);
   if (!lowest || value / p.min < lowest.margin) lowest = { label, value, min: p.min, margin: value / p.min };
 }
