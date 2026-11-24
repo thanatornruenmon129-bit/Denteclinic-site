@@ -122,15 +122,17 @@ const BANNED = [
   'the best', 'best in', 'no. 1', 'no.1', 'number one', 'only in thailand', 'permanent cure', 'completely cured',
   'cured forever', 'painless guaranteed', 'guaranteed painless', '100% painless', 'cheapest', 'most advanced',
   'latest innovation', 'cleanest',
+  // project copy rules (Pao, Task 3): no "covers everything" promises
+  'ครอบคลุมทุก',
 ];
 const lower = visible.toLowerCase();
 for (const phrase of BANNED) {
   if (lower.includes(phrase.toLowerCase())) r.fail(`banned / misspelled copy: "${phrase}"`);
 }
 
-// data-ph="sample" elements carry a visible .sample-badge descendant.
-for (const el of all((e) => e.attrs['data-ph'] === 'sample')) {
-  if (![...walk(el)].some((d) => hasClass(d, 'sample-badge'))) r.fail(`${label(el)} data-ph="sample" has no .sample-badge`);
+// data-ph="sample" and data-ph="list" elements carry a visible .sample-badge descendant.
+for (const el of all((e) => ['sample', 'list'].includes(e.attrs['data-ph']))) {
+  if (![...walk(el)].some((d) => hasClass(d, 'sample-badge'))) r.fail(`${label(el)} data-ph="${el.attrs['data-ph']}" has no .sample-badge`);
 }
 
 // ---------- Task 2 checks (header, hero, action bar, script loading) ----------
@@ -216,6 +218,57 @@ if (js === null) r.fail('assets/js/main.js missing');
 else {
   const code = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   if (/^\s*(import|export)\b/m.test(code) || /\bimport\s*\(/.test(code)) r.fail('main.js contains import/export');
+}
+
+// ---------- Task 3 checks (services, why Dente, first-visit) ----------
+const chars = (s) => [...s.replace(/\s+/g, ' ').trim()].length;
+
+// Services: section#services, a <ul class="service-list"> with exactly 7 .service-item links.
+const services = all((e) => e.attrs.id === 'services')[0];
+if (!services) r.fail('no element with id="services" (hero secondary CTA target)');
+else if (services.attrs['data-ph'] !== 'list') r.fail('#services should carry data-ph="list"');
+const serviceLists = all((e) => hasClass(e, 'service-list'));
+if (serviceLists.length !== 1 || serviceLists[0].tag !== 'ul') r.fail('expected one <ul class="service-list">');
+else {
+  const items = byClass(serviceLists[0], 'service-item');
+  if (items.length !== 7) r.fail(`.service-list should have 7 .service-item, found ${items.length}`);
+  for (const it of items) {
+    if (it.tag !== 'a') r.fail(`.service-item should be the link itself, found <${it.tag}>`);
+    if (within(it, (e) => e.tag === 'a' || e.tag === 'button').length) r.fail('.service-item contains a nested link/button');
+    const desc = byClass(it, 'service-item__desc')[0];
+    if (!desc) r.fail(`service "${text(it).trim().slice(0, 20)}" has no .service-item__desc`);
+    else if (chars(text(desc)) > 40) r.fail(`service description "${text(desc).trim()}" is ${chars(text(desc))} chars (max 40)`);
+  }
+  const lis = serviceLists[0].children.filter((c) => c.tag);
+  if (lis.some((li) => li.tag !== 'li')) r.fail('.service-list children must be <li>');
+}
+if (services && !within(services, (e) => e.tag === 'a' && text(e).includes('ดูบริการทั้งหมด')).length) {
+  r.fail('#services has no "ดูบริการทั้งหมด" link');
+}
+
+// Why Dente: 6 .feature-tile in a <ul>, none clickable, each ≤ 30 chars.
+const tiles = all((e) => hasClass(e, 'feature-tile'));
+if (tiles.length !== 6) r.fail(`expected 6 .feature-tile, found ${tiles.length}`);
+for (const t of tiles) {
+  if (t.tag === 'a' || t.tag === 'button' || within(t, (e) => e.tag === 'a' || e.tag === 'button').length) {
+    r.fail(`.feature-tile "${text(t).trim()}" is or contains a link/button`);
+  }
+  if (t.parent?.tag !== 'ul') r.fail('.feature-tile must be a direct child of a <ul>');
+  if (chars(text(t)) > 30) r.fail(`.feature-tile "${text(t).trim()}" is ${chars(text(t))} chars (max ~30)`);
+}
+
+// First visit: an <ol class="steps"> with 3 items.
+const steps = all((e) => hasClass(e, 'steps'));
+if (steps.length !== 1 || steps[0].tag !== 'ol') r.fail('expected one <ol class="steps">');
+else {
+  const n = steps[0].children.filter((c) => c.tag === 'li').length;
+  if (n !== 3) r.fail(`.steps should have 3 <li>, found ${n}`);
+}
+
+// Every in-page anchor (#id) points to an existing id.
+for (const a of all((e) => e.tag === 'a' && /^#.+/.test(e.attrs.href ?? ''))) {
+  const id = a.attrs.href.slice(1);
+  if (!all((e) => e.attrs.id === id).length) r.fail(`link "${text(a).trim()}" → #${id} has no target`);
 }
 
 r.note(`${all(() => true).length} elements parsed`);
