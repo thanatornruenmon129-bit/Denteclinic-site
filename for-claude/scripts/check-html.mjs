@@ -133,5 +133,90 @@ for (const el of all((e) => e.attrs['data-ph'] === 'sample')) {
   if (![...walk(el)].some((d) => hasClass(d, 'sample-badge'))) r.fail(`${label(el)} data-ph="sample" has no .sample-badge`);
 }
 
+// ---------- Task 2 checks (header, hero, action bar, script loading) ----------
+const within = (root, pred) => [...walk(root)].filter(pred);
+const byClass = (root, cls) => within(root, (e) => hasClass(e, cls));
+const header = all((e) => e.tag === 'header' && hasClass(e, 'site-header'))[0];
+const hero = all((e) => hasClass(e, 'hero'))[0];
+
+// Header has a link/button whose text contains จองคิว.
+if (!header) r.fail('no <header class="site-header">');
+else if (!within(header, (e) => (e.tag === 'a' || e.tag === 'button') && text(e).includes('จองคิว')).length) {
+  r.fail('header has no link/button with text "จองคิว"');
+}
+
+// Hero H1 contains both lines.
+const h1Text = h1s[0] ? text(h1s[0]) : '';
+for (const part of ['รอยยิ้มที่ดี', 'เริ่มต้นจากความใส่ใจ']) {
+  if (!h1Text.includes(part)) r.fail(`hero <h1> does not contain "${part}"`);
+}
+
+// Exactly one .btn-primary inside .hero.
+if (!hero) r.fail('no .hero section');
+else {
+  const n = byClass(hero, 'btn-primary').length;
+  if (n !== 1) r.fail(`expected exactly one .btn-primary inside .hero, found ${n}`);
+}
+
+// .action-bar exists with 3 items (links).
+const bar = all((e) => hasClass(e, 'action-bar'))[0];
+if (!bar) r.fail('no .action-bar');
+else {
+  const n = within(bar, (e) => e.tag === 'a' || e.tag === 'button').length;
+  if (n !== 3) r.fail(`.action-bar should have 3 items, found ${n}`);
+  if (bar.tag !== 'nav' || !bar.attrs['aria-label']) r.fail('.action-bar should be a <nav> with aria-label');
+}
+
+// Header details from plan Task 2 Step 2.
+if (header) {
+  const nav = within(header, (e) => e.tag === 'nav')[0];
+  const navLinks = nav ? within(nav, (e) => e.tag === 'a') : [];
+  if (navLinks.length !== 7) r.fail(`header nav should have 7 links, found ${navLinks.length}`);
+  const current = navLinks.filter((a) => a.attrs['aria-current'] === 'page');
+  if (current.length !== 1) r.fail(`header nav should have exactly one aria-current="page", found ${current.length}`);
+  const toggle = within(header, (e) => e.tag === 'button' && 'aria-expanded' in e.attrs)[0];
+  if (!toggle) r.fail('header has no menu <button aria-expanded>');
+  else if (!toggle.attrs['aria-controls'] || !all((e) => e.attrs.id === toggle.attrs['aria-controls']).length) {
+    r.fail('menu button aria-controls does not point to an existing id');
+  }
+  const line = within(header, (e) => e.attrs['aria-label'] === 'แชท LINE @dente')[0];
+  if (!line) r.fail('header has no LINE button with aria-label="แชท LINE @dente"');
+  else if (!('data-ph' in line.attrs)) r.fail('header LINE button lacks data-ph');
+}
+
+// Logo: pre-resized PNGs with 1x/2x srcset, never the 1932px original.
+const logo = all((e) => e.tag === 'img' && e.attrs.alt === 'Dente Clinic')[0];
+if (!logo) r.fail('no logo <img alt="Dente Clinic">');
+else if (!/dente-logo-120\.png/.test(logo.attrs.src ?? '') || !/dente-logo-240\.png\s+2x/.test(logo.attrs.srcset ?? '')) {
+  r.fail('logo must use dente-logo-120.png with srcset "dente-logo-240.png 2x"');
+}
+if (/dente-logo\.jpg/.test(visible)) r.fail('index.html references the 1932px original dente-logo.jpg');
+
+// Trust chips: max 3, each label ≤ 18 characters, group marked data-ph="sample".
+const chips = hero ? byClass(hero, 'chip') : [];
+if (chips.length === 0 || chips.length > 3) r.fail(`hero should have 1–3 .chip, found ${chips.length}`);
+for (const c of chips) {
+  const len = [...text(c).trim()].length;
+  if (len > 18) r.fail(`chip "${text(c).trim()}" is ${len} characters (max 18)`);
+  let n = c;
+  while (n && n.attrs?.['data-ph'] !== 'sample') n = n.parent;
+  if (!n) r.fail(`chip "${text(c).trim()}" is not inside a data-ph="sample" element`);
+}
+if (/ผู้เชี่ยวชาญ|เชี่ยวชาญ/.test(visible)) r.fail('expertise claim "เชี่ยวชาญ" appears (MASTER §6.2.3, §8.1)');
+
+// Classic script: main.js loaded with defer, never as a module; main.js has no import/export.
+const scripts = all((e) => e.tag === 'script' && /assets\/js\/main\.js/.test(e.attrs.src ?? ''));
+if (scripts.length !== 1) r.fail(`expected one <script src="assets/js/main.js">, found ${scripts.length}`);
+else {
+  if (!('defer' in scripts[0].attrs)) r.fail('main.js <script> is missing defer');
+  if (scripts[0].attrs.type === 'module') r.fail('main.js is loaded as type="module"');
+}
+const js = read(join(ROOT, 'assets', 'js', 'main.js'));
+if (js === null) r.fail('assets/js/main.js missing');
+else {
+  const code = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  if (/^\s*(import|export)\b/m.test(code) || /\bimport\s*\(/.test(code)) r.fail('main.js contains import/export');
+}
+
 r.note(`${all(() => true).length} elements parsed`);
 r.done();

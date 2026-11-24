@@ -15,6 +15,7 @@ const HEX = /#[0-9a-fA-F]{3,8}\b/;
 const FUNC_COLOR = /\b(rgba?|hsla?)\(/i;
 const FONT_FAMILY = /font-family\s*:\s*([^;}]*)/gi;
 const TRANSITION_ALL = /transition(-property)?\s*:\s*[^;}]*\ball\b/i;
+const COLOR_ONLY = new Set(['color', 'background-color', 'border-color', 'outline-color', 'outline', 'text-decoration-color']);
 
 for (const file of files) {
   const lines = read(join(CSS_DIR, file)).split(/\r?\n/);
@@ -33,8 +34,21 @@ for (const file of files) {
       }
     }
     if (TRANSITION_ALL.test(line)) r.fail(`${where} transition: all`);
+    // Zero motion (plan Global Constraints): no animation, no smooth scrolling, and a transition
+    // may only name plain color/outline properties.
+    if (/(^|[\s{;])(animation(-name)?\s*:|@keyframes)/.test(line)) r.fail(`${where} animation: ${line.trim()}`);
+    if (/scroll-behavior\s*:\s*smooth/.test(line)) r.fail(`${where} smooth scrolling: ${line.trim()}`);
+    const t = line.match(/(?:^|[\s{;])transition(?:-property)?\s*:\s*([^;}]*)/);
+    if (t && !/^(none|0s?)$/.test(t[1].trim())) {
+      const props = t[1].split(',').map((part) => part.trim().split(/\s+/)[0]);
+      const bad = props.filter((p) => !COLOR_ONLY.has(p));
+      if (bad.length) r.fail(`${where} transition on non-color property: ${bad.join(', ')}`);
+    }
   });
 }
+
+const motion = read(join(CSS_DIR, 'motion.css'));
+if (motion !== null && motion.trim() !== '') r.fail('motion.css must stay empty in Phase 0');
 
 r.note(`${files.length} CSS file(s) scanned`);
 r.done();
