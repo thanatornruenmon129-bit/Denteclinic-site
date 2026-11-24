@@ -327,8 +327,7 @@
   z-index: 40;
   padding: var(--space-2) var(--space-4) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
   background-color: var(--color-surface);
-  border-block-start: 1px solid var(--color-border-subtle);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 -1px 0 var(--color-border-subtle), var(--shadow-card);  /* hairline adds no height: bar = 64px */
 }
 .action-bar__list {
   display: grid;
@@ -357,10 +356,225 @@
 .action-bar__item .icon-line { inline-size: 1.5rem; block-size: 1.5rem; }
 .action-bar__book {
   inline-size: 100%;
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-2);                /* one line at 320px, so the bar stays 64px */
+  white-space: nowrap;
 }
 :root[data-menu="open"] .action-bar { display: none; }   /* hidden while the mobile menu is open */
 
 @media (min-width: 1024px) {
   .action-bar { display: none; }
+}
+
+/* ---------- Section head title row (title + sample badge) ---------- */
+.section-head__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* ---------- Services (MASTER §6.2.4, §2.2.4; Pao: scroll list < 768) ---------- */
+.service-list {
+  /* < 768: horizontal scroll-snap list, ~2.15 items visible → next item peeks ~15% */
+  --svc-gap: var(--space-4);
+  display: flex;
+  gap: var(--svc-gap);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  /* Keyboard: a focused item that only peeks in at either edge must scroll fully into view.
+     Wide scroll-padding makes the browser treat edge slivers as "out of view"; the negative
+     scroll-margin on each <li> cancels the start padding for snapping, so items still snap
+     0.25rem from the left edge. Verified in Chrome at 320/360/390/767px, Tab and Shift+Tab. */
+  scroll-padding-inline: 5.25rem 30%;
+  padding: var(--space-2) var(--space-1) var(--space-3);  /* room for the 3px focus ring + 2px offset */
+}
+.service-list > li {
+  flex: 0 0 calc((100% - 2 * var(--svc-gap)) / 2.15);
+  scroll-snap-align: start;
+  scroll-margin-inline-start: -5rem;             /* = 5.25rem padding − 0.25rem gutter (see above) */
+}
+.service-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  block-size: 100%;
+  padding-block: var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-align: center;
+  text-decoration: none;
+}
+.service-item__circle {
+  display: grid;
+  place-items: center;
+  inline-size: 6rem;                             /* 96px mobile (MASTER §6.2.4) */
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--color-surface-soft);   /* MASTER §15.2.2: no image → icon on peach-100 */
+  color: var(--color-text-accent);
+}
+.service-item__icon {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* keep the same 2px stroke as the 24px icons when the glyph is drawn larger */
+.service-item__icon *,
+.feature-tile__icon * { vector-effect: non-scaling-stroke; }
+.service-item__name {
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-label);
+}
+.service-item__desc {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+@media (hover: hover) {
+  .service-item:hover .service-item__name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+}
+
+@media (min-width: 768px) {
+  .service-list {                                /* 4 per row, 4 + 3 with the second row centred */
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    row-gap: var(--space-5);
+  }
+  .service-list > li { flex: 0 0 calc((100% - 3 * var(--svc-gap)) / 4); }
+  .service-item__circle { inline-size: 7.5rem; } /* 120px */
+  .service-item__icon { inline-size: 3rem; block-size: 3rem; }
+}
+
+@media (min-width: 1024px) {
+  .service-list {                                /* 7 in one row */
+    --svc-gap: var(--space-2);
+    flex-wrap: nowrap;
+  }
+  .service-list > li { flex: 1 1 0; min-inline-size: 0; }
+  .service-item__circle { inline-size: min(100%, 8.75rem); }  /* 120–140px (MASTER §6.2.4) */
+}
+
+/* ---------- Why Dente (MASTER §6.2.5, §2.2.4) ---------- */
+.why { background-color: var(--color-surface-warm); }
+.why__inner {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+.why__body > * + * { margin-block-start: var(--space-5); }
+.why__tiles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.feature-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));  /* mobile 2 × 3 */
+  gap: var(--space-3);
+  inline-size: 100%;
+}
+/* Not clickable: no hover state, no pointer (MASTER §6.2.5, §13 #12) */
+.feature-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-sm);
+}
+.feature-tile__icon {
+  inline-size: 2rem;                             /* 32px (MASTER §5.2.2: 24–32px) */
+  block-size: 2rem;
+  flex: none;
+  fill: none;
+  stroke: var(--color-text-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.why__quote {
+  color: var(--color-text-accent);
+  font-family: var(--font-accent);
+  font-size: var(--text-accent);
+  line-height: var(--leading-accent);
+}
+
+@media (min-width: 768px) {
+  .feature-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }  /* 3 × 2 */
+}
+@media (min-width: 1024px) {
+  .why__inner {
+    grid-template-columns: 5fr 7fr;              /* photo 5/12 + content 7/12 */
+    gap: var(--space-7);
+    align-items: center;
+  }
+  .feature-tile {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* ---------- First visit (MASTER §1.2.2 note, §4.4.4) ---------- */
+.first-visit__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.steps {
+  display: grid;
+  gap: var(--space-4);
+  inline-size: 100%;
+}
+.step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  align-items: start;
+  align-content: start;                          /* equal-height cards: keep content at the top */
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+.step__num {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--color-surface-soft);
+  color: var(--color-text-accent);
+  font-family: var(--font-heading);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--leading-h3);
+}
+.step__text { color: var(--color-text-muted); }
+
+@media (min-width: 1024px) {                     /* 3 across only when titles fit on one line */
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .step { grid-template-columns: 1fr; }
+  .step__num { grid-row: auto; }
 }
