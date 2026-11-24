@@ -249,7 +249,176 @@
         </div>
       </div>
     </section>
-    <!-- Tasks 4–5: promotions, reviews, articles + contact -->
+    <!-- [PH] promotions: every price, condition and date is a sample; publishing needs สบส. approval (MASTER §8.1) -->
+    <section id="promotions" class="section promotions" aria-labelledby="promotions-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="promotions-title" class="section-head__title"><svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>โปรโมชันพิเศษ</span></h2>
+            <!-- [PH] subtitle: mockup text not legible -->
+            <p class="section-head__sub">ดูเงื่อนไขของแต่ละรายการก่อนนัดหมาย</p>
+          </div>
+          <a class="btn btn-pill-link" href="#" data-ph="page-todo">ดูโปรโมชันทั้งหมด <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="carousel carousel--promos" data-carousel role="region" aria-roledescription="carousel" aria-label="โปรโมชัน">
+          <ul class="carousel__track" role="list">
+            <li>
+              <article class="promo-card" data-ph="sample" aria-labelledby="promo-1-title">
+                <div class="ph-img promo-card__img" style="--ph-ratio: 16 / 9" data-ph="image"><span>ภาพตัวอย่าง</span></div>
+                <div class="promo-card__body">
+                  <p class="promo-badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>โปรโมชัน</span></p>
+                  <h3 id="promo-1-title" class="promo-card__title">รากฟันเทียม</h3>
+                  <div class="promo-card__price-block">
+                    <p class="promo-card__label">เริ่มต้น</p>
+                    <p class="promo-card__price"><span class="nowrap">39,999 บาท</span> <span class="sample-badge">ตัวอย่าง</span></p>
+                    <p class="promo-card__condition">ราคาจริงขึ้นอยู่กับผลตรวจ</p>
+                  </div>
+                  <p class="promo-card__validity">ถึง {วันที่}</p>
+                  <a class="promo-card__terms" href="#" data-ph="page-todo" aria-label="ดูเงื่อนไข รากฟันเทียม">ดูเงื่อนไข</a>
+                  <a class="btn btn-secondary promo-card__cta" href="#" data-ph="page-todo" aria-label="ดูรายละเอียด รากฟันเทียม">ดูรายละเอียด</a>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="promo-card" data-ph="sample" aria-labelledby="promo-2-title">
+                <div class="ph-img promo-card__img" style="--ph-ratio: 16 / 9" data-ph="image"><span>ภาพตัวอย่าง</span></div>
+                <div class="promo-card__body">
+                  <p class="promo-badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>โปรโมชัน</span></p>
+                  <h3 id="promo-2-title" class="promo-card__title">โปรแกรมฟันเด็ก</h3>
+                  <div class="promo-card__price-block">
+                    <p class="promo-card__label">ค่าใช้จ่าย</p>
+                    <p class="promo-card__price"><span class="nowrap">สอบถามราคา</span> <span class="sample-badge">ตัวอย่าง</span></p>
+                    <p class="promo-card__condition">ประเมินค่าใช้จ่ายหลังตรวจ</p>
+                  </div>
+                  <p class="promo-card__validity">ถึง {วันที่}</p>
+                  <a class="promo-card__terms" href="#" data-ph="page-todo" aria-label="ดูเงื่อนไข โปรแกรมฟันเด็ก">ดูเงื่อนไข</a>
+                  <a class="btn btn-secondary promo-card__cta" href="#" data-ph="page-todo" aria-label="ดูรายละเอียด โปรแกรมฟันเด็ก">ดูรายละเอียด</a>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="promo-card" data-ph="sample" aria-labelledby="promo-3-title">
+                <div class="ph-img promo-card__img" style="--ph-ratio: 16 / 9" data-ph="image"><span>ภาพตัวอย่าง</span></div>
+                <div class="promo-card__body">
+                  <p class="promo-badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>โปรโมชัน</span></p>
+                  <h3 id="promo-3-title" class="promo-card__title">จัดฟัน</h3>
+                  <div class="promo-card__price-block">
+                    <p class="promo-card__label">เริ่มต้น</p>
+                    <p class="promo-card__price"><span class="nowrap">X,XXX บาท</span> <span class="sample-badge">ตัวอย่าง</span></p>
+                    <p class="promo-card__condition">ราคาจริงขึ้นอยู่กับผลตรวจ</p>
+                  </div>
+                  <p class="promo-card__validity">ถึง {วันที่}</p>
+                  <a class="promo-card__terms" href="#" data-ph="page-todo" aria-label="ดูเงื่อนไข จัดฟัน">ดูเงื่อนไข</a>
+                  <a class="btn btn-secondary promo-card__cta" href="#" data-ph="page-todo" aria-label="ดูรายละเอียด จัดฟัน">ดูรายละเอียด</a>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="promo-card" data-ph="sample" aria-labelledby="promo-4-title">
+                <div class="ph-img promo-card__img" style="--ph-ratio: 16 / 9" data-ph="image"><span>ภาพตัวอย่าง</span></div>
+                <div class="promo-card__body">
+                  <p class="promo-badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>โปรโมชัน</span></p>
+                  <h3 id="promo-4-title" class="promo-card__title">ฟอกสีฟัน</h3>
+                  <div class="promo-card__price-block">
+                    <p class="promo-card__label">ค่าใช้จ่าย</p>
+                    <p class="promo-card__price"><span class="nowrap">สอบถามราคา</span> <span class="sample-badge">ตัวอย่าง</span></p>
+                    <p class="promo-card__condition">ประเมินค่าใช้จ่ายหลังตรวจ</p>
+                  </div>
+                  <p class="promo-card__validity">ถึง {วันที่}</p>
+                  <a class="promo-card__terms" href="#" data-ph="page-todo" aria-label="ดูเงื่อนไข ฟอกสีฟัน">ดูเงื่อนไข</a>
+                  <a class="btn btn-secondary promo-card__cta" href="#" data-ph="page-todo" aria-label="ดูรายละเอียด ฟอกสีฟัน">ดูรายละเอียด</a>
+                </div>
+              </article>
+            </li>
+          </ul>
+          <div class="carousel__controls">
+            <button class="btn-icon carousel__prev" type="button" aria-label="เลื่อนไปก่อนหน้า" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="btn-icon carousel__next" type="button" aria-label="เลื่อนไปถัดไป" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- [PH] reviews: layout samples only; real reviews need consent + review policy + approval (MASTER §6.2.7, §14.2.2 D) -->
+    <section id="reviews" class="section reviews" aria-labelledby="reviews-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="reviews-title" class="section-head__title"><svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-9-9a4.5 4.5 0 0 1 8-4.5L12 8l1-1.5a4.5 4.5 0 0 1 8 4.5c-2 4.6-9 9-9 9z"/></svg><span>รีวิวจากผู้ใช้บริการ</span></h2>
+            <!-- [PH] subtitle: mockup text not legible -->
+            <p class="section-head__sub">ประสบการณ์จากผู้ที่เคยมาใช้บริการ</p>
+          </div>
+          <a class="btn btn-pill-link" href="#" data-ph="page-todo">ดูรีวิวทั้งหมด <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="carousel carousel--reviews" data-carousel role="region" aria-roledescription="carousel" aria-label="รีวิว">
+          <ul class="carousel__track" role="list">
+            <li>
+              <!-- [PH] fabricated layout sample, not a real review — never publish (MASTER §6.2.7 rule 2, §14.2.2 D6) -->
+              <article class="review-card" data-ph="sample" aria-label="รีวิวตัวอย่างจาก คุณ ก.">
+                <div class="review-card__top">
+                  <svg class="review-card__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5C6.6 7.2 4.5 9.6 4.5 12.6V17h5v-5H7.2c.2-1.7 1.2-2.9 2.9-3.4zM19.5 6.5c-2.9.7-5 3.1-5 6.1V17h5v-5h-2.3c.2-1.7 1.2-2.9 2.9-3.4z"/></svg>
+                  <span class="sample-badge">ตัวอย่าง</span>
+                </div>
+                <div class="stars" role="img" aria-label="คะแนน 5 จาก 5"><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span class="stars__text">5 จาก 5</span></div>
+                <blockquote class="review-card__quote"><p>อธิบายขั้นตอนก่อนเริ่ม ทำให้เข้าใจว่าจะเกิดอะไรขึ้น</p></blockquote>
+                <span class="review-card__more-slot" aria-hidden="true"></span>
+                <footer class="review-card__footer">
+                  <span class="review-card__avatar" aria-hidden="true">ก</span>
+                  <span>
+                    <span class="review-card__name">คุณ ก.</span>
+                    <span class="review-card__meta"><span lang="en">Google</span> · ต.ค. 2569</span>
+                  </span>
+                </footer>
+              </article>
+            </li>
+            <li>
+              <!-- [PH] fabricated layout sample, not a real review — never publish (MASTER §6.2.7 rule 2, §14.2.2 D6) -->
+              <article class="review-card" data-ph="sample" aria-label="รีวิวตัวอย่างจาก คุณ ส.">
+                <div class="review-card__top">
+                  <svg class="review-card__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5C6.6 7.2 4.5 9.6 4.5 12.6V17h5v-5H7.2c.2-1.7 1.2-2.9 2.9-3.4zM19.5 6.5c-2.9.7-5 3.1-5 6.1V17h5v-5h-2.3c.2-1.7 1.2-2.9 2.9-3.4z"/></svg>
+                  <span class="sample-badge">ตัวอย่าง</span>
+                </div>
+                <div class="stars" role="img" aria-label="คะแนน 4 จาก 5"><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star star--empty" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span class="stars__text">4 จาก 5</span></div>
+                <blockquote class="review-card__quote"><p>พาลูกมาตรวจฟันครั้งแรก ให้เวลาลูกทำความคุ้นเคยกับห้องก่อน นัดหมายผ่าน LINE ได้สะดวก</p></blockquote>
+                <span class="review-card__more-slot" aria-hidden="true"></span>
+                <footer class="review-card__footer">
+                  <span class="review-card__avatar" aria-hidden="true">ส</span>
+                  <span>
+                    <span class="review-card__name">คุณ ส.</span>
+                    <span class="review-card__meta"><span lang="en">Google</span> · ก.ย. 2569</span>
+                  </span>
+                </footer>
+              </article>
+            </li>
+            <li>
+              <!-- [PH] fabricated layout sample, not a real review — never publish (MASTER §6.2.7 rule 2, §14.2.2 D6) -->
+              <article class="review-card" data-ph="sample" aria-label="รีวิวตัวอย่างจาก คุณ ป.">
+                <div class="review-card__top">
+                  <svg class="review-card__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5C6.6 7.2 4.5 9.6 4.5 12.6V17h5v-5H7.2c.2-1.7 1.2-2.9 2.9-3.4zM19.5 6.5c-2.9.7-5 3.1-5 6.1V17h5v-5h-2.3c.2-1.7 1.2-2.9 2.9-3.4z"/></svg>
+                  <span class="sample-badge">ตัวอย่าง</span>
+                </div>
+                <div class="stars" role="img" aria-label="คะแนน 5 จาก 5"><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span class="stars__text">5 จาก 5</span></div>
+                <blockquote class="review-card__quote"><p>มาขูดหินปูนตามนัด ได้รับแจ้งค่าใช้จ่ายก่อนเริ่ม ระหว่างทำมีการถามความรู้สึกเป็นระยะ ห้องรอเรียบร้อย ที่จอดรถหาได้ไม่ยาก แต่ช่วงเย็นวันศุกร์อาจต้องรอคิวนานหน่อย</p></blockquote>
+                <a class="review-card__more" href="#" data-ph="page-todo" aria-label="อ่านต่อ รีวิวจาก คุณ ป.">อ่านต่อ</a>
+                <footer class="review-card__footer">
+                  <span class="review-card__avatar" aria-hidden="true">ป</span>
+                  <span>
+                    <span class="review-card__name">คุณ ป.</span>
+                    <span class="review-card__meta"><span lang="en">Google</span> · ส.ค. 2569</span>
+                  </span>
+                </footer>
+              </article>
+            </li>
+          </ul>
+          <div class="carousel__controls">
+            <button class="btn-icon carousel__prev" type="button" aria-label="เลื่อนไปก่อนหน้า" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="btn-icon carousel__next" type="button" aria-label="เลื่อนไปถัดไป" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <p class="reviews__note">รีวิวเป็นประสบการณ์เฉพาะบุคคล</p>
+      </div>
+    </section>
+    <!-- Task 5: articles + contact -->
   </main>
 
   <footer class="site-footer">

@@ -611,3 +611,215 @@
   .step { grid-template-columns: 1fr; }
   .step__num { grid-row: auto; }
 }
+
+/* ---------- Carousel (MASTER §6.2.8): native scroll-snap; arrows are a JS enhancement ---------- */
+.carousel {
+  --per-view: 1.15;                              /* mobile: one card + ~15% peek of the next */
+  --gaps-in-view: 1;
+  --car-gap: var(--space-4);
+}
+.carousel__track {
+  display: flex;
+  gap: var(--car-gap);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  /* Same focus technique as .service-list: wide padding makes edge slivers count as
+     "out of view" for a focused link; the negative scroll-margin on each <li> cancels the
+     start padding for snapping (cards still snap 0.25rem from the edge). */
+  scroll-padding-inline: 5.25rem 30%;
+  padding: var(--space-2) var(--space-1) var(--space-4);
+}
+.carousel__track > li {
+  display: flex;
+  flex: 0 0 calc((100% - var(--gaps-in-view) * var(--car-gap)) / var(--per-view));
+  scroll-snap-align: start;
+  scroll-margin-inline-start: -5rem;
+}
+.carousel__controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.carousel__controls [aria-disabled="true"] {
+  opacity: 0.4;                                  /* MASTER §6.2.2 disabled: 40% + state in aria-disabled */
+  cursor: default;
+}
+@media (hover: hover) {
+  .carousel__controls [aria-disabled="true"]:hover { background-color: var(--color-surface); }
+}
+
+@media (min-width: 768px) {
+  .carousel { --per-view: 2; --gaps-in-view: 1; }
+}
+@media (min-width: 1024px) {
+  .carousel--promos { --per-view: 4; --gaps-in-view: 3; }
+  .carousel--reviews { --per-view: 3; --gaps-in-view: 2; }
+}
+
+/* ---------- Promotions (MASTER §6.2.6, §14.3.2 B/C) ---------- */
+.promotions { background-color: var(--color-surface-warm); }
+.promo-card {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.promo-card__img { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.promo-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+.promo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-soft);   /* --color-promo: orange-800 on peach-100 = 5.51:1 */
+  color: var(--color-text-accent);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-sm);
+}
+.promo-badge .icon { inline-size: 1.25rem; block-size: 1.25rem; }
+.promo-card__title { font-size: var(--text-h3); line-height: var(--leading-h3); }
+/* price + condition are one component: never separated by layout (MASTER §14.3.2 B) */
+.promo-card__price-block { display: grid; gap: var(--space-1); }
+.promo-card__label,
+.promo-card__condition {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.promo-card__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-accent);
+  font-family: var(--font-heading);
+  font-size: var(--text-price);
+  font-weight: 600;
+  line-height: var(--leading-price);
+  font-variant-numeric: tabular-nums;
+}
+.promo-card__validity {
+  color: var(--color-text-strong-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.promo-card__terms {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.promo-card__cta {
+  align-self: stretch;
+  margin-block-start: auto;                      /* pinned to the bottom: equal card heights */
+}
+
+/* ---------- Reviews (MASTER §6.2.7, §14.2.2 D) ---------- */
+.review-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-warm);
+}
+.review-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.review-card__mark {                             /* decoration only (aria-hidden) */
+  inline-size: 2rem;
+  block-size: 2rem;
+  fill: var(--color-brand-decor);
+}
+.stars {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.star {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: var(--color-rating);
+  stroke: var(--color-rating);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.star--empty { fill: none; }
+.stars__text {
+  margin-inline-start: var(--space-2);
+  color: var(--color-text-strong-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.review-card__quote p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;                         /* ≤ 3 lines on the card; full text on /reviews/ */
+  line-clamp: 3;
+  overflow: hidden;
+  min-block-size: 3lh;                           /* equal card heights for short quotes */
+}
+.review-card__more,
+.review-card__more-slot {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-block-size: var(--target-min);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.review-card__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-start: auto;
+}
+.review-card__avatar {                           /* initials avatar on peach-100 (MASTER §6.2.7 rule 4) */
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--color-surface-soft);
+  color: var(--color-text-accent);
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+.review-card__name {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: var(--leading-label);
+}
+.review-card__meta {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.reviews__note {
+  margin-block-start: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}

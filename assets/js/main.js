@@ -57,8 +57,53 @@
     });
   }
 
+  /**
+   * Carousels (MASTER §6.2.8): the track is a native scroll-snap list that works without JS.
+   * JS only adds the arrows: one card per press, aria-disabled at the ends, arrows shown only
+   * when the track overflows. Scrolling is instant: smooth scrolling is a Phase 2 motion hook
+   * (MASTER §7.7), so prefers-reduced-motion is respected by construction.
+   */
+  function initCarousels() {
+    var carousels = document.querySelectorAll('[data-carousel]');
+    Array.prototype.forEach.call(carousels, function (carousel) {
+      var track = carousel.querySelector('.carousel__track');
+      var prev = carousel.querySelector('.carousel__prev');
+      var next = carousel.querySelector('.carousel__next');
+      if (!track || !prev || !next) return;
+
+      function cardStep() {
+        var item = track.querySelector('li');
+        if (!item) return track.clientWidth;
+        var gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
+        return item.getBoundingClientRect().width + gap;
+      }
+
+      function update() {
+        var maxScroll = track.scrollWidth - track.clientWidth;
+        var overflows = maxScroll > 1;
+        prev.hidden = !overflows;
+        next.hidden = !overflows;
+        prev.setAttribute('aria-disabled', String(track.scrollLeft <= 1));
+        next.setAttribute('aria-disabled', String(track.scrollLeft >= maxScroll - 1));
+      }
+
+      function go(direction, button) {
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        track.scrollBy({ left: direction * cardStep(), behavior: 'auto' });
+      }
+
+      prev.addEventListener('click', function () { go(-1, prev); });
+      next.addEventListener('click', function () { go(1, next); });
+      track.addEventListener('scroll', update, { passive: true });
+      if ('ResizeObserver' in window) new ResizeObserver(update).observe(track);
+      else window.addEventListener('resize', update);
+      update();
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initCtaPreview();
     initMenu();
+    initCarousels();
   });
 })();

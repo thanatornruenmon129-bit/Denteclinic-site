@@ -8,6 +8,7 @@
   input, button, textarea, select { font: inherit; color: inherit; }
   button { cursor: pointer; }
   ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+  [hidden] { display: none !important; }      /* important in the first layer beats every later layer */
 }
 
 @layer base {
