@@ -98,7 +98,8 @@ async (page) => {
     // text boxes: headings, paragraphs, links, list items, buttons, chips, and any element with its own text.
     // Exemption: the placeholder label inside a photo slot (the blob sits behind the slot by design).
     const texts = [...document.querySelectorAll('body *')].filter((e) => {
-      if (e.closest('[data-decor], .ph-img, .visually-hidden, script, style, svg')) return false;
+      // the fixed action bar has no fixed page position (its relation to content is covered by the focus tests)
+      if (e.closest('[data-decor], .ph-img, .visually-hidden, script, style, svg, .action-bar')) return false;
       const ownText = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       return (ownText || e.matches('h1, h2, h3, p, a, li, button, .chip')) && shown(e);
     }).map((e) => ({ name: `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''}`, ...box(e.getBoundingClientRect()) }));
@@ -107,7 +108,8 @@ async (page) => {
     const decor = [...accentBoxes, ...blobs.filter((x) => x.b).map((x) => ({ kind: x.kind, ...x.b }))];
     const hits = [];
     for (const d of decor) for (const t of texts) if (meets(d, t)) hits.push(`${d.kind}×${t.name}`);
-    const cw = document.documentElement.clientWidth;
+    // fractional layout width: on scaled displays clientWidth is rounded down (e.g. 805 vs a 805.56px body)
+    const cw = Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width);
     const overflow = decor.filter((d) => d.left < -0.5 || d.right > cw + 0.5).map((d) => `${d.kind} [${Math.round(d.left)}…${Math.round(d.right)}]`);
     const cta = box(document.querySelector('.hero .btn-primary').getBoundingClientRect());
     const lead = box(document.querySelector('.hero__lead').getBoundingClientRect());

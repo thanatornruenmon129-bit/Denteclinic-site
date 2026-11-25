@@ -17,6 +17,7 @@
   --color-on-action: var(--white);              /* MASTER §7.3 wrote white as hex (Decision 2) */
   --color-border-strong: var(--stone-500);
   --color-border-subtle: var(--peach-200);
+  --color-decor-soft: var(--peach-200);        /* blobs behind photo slots (MASTER §5.2.2 fill palette); never behind text */
   --color-focus: var(--brown-900);
   --color-rating: var(--gold-700);
   --color-line-brand: var(--line-green);       /* LINE brand only, never text (MASTER §3.2.6) */

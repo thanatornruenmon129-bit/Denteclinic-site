@@ -1006,3 +1006,102 @@
   color: var(--color-text-muted);
 }
 .site-footer__bottom p { margin: 0; }
+
+/* ---------- Decoration layer (Task 7A; MASTER §2.2.3 lowest priority, §5.2.2) ----------
+   Never on text, CTA buttons, chips or faces. Decorative only: aria-hidden SVGs and pseudo-elements,
+   pointer-events: none, no motion. Absolutely positioned, so nothing shifts the layout or the tab order. */
+
+/* Hero wave: blends the hero into Services; sits inside the hero's 48px bottom padding. */
+.hero { position: relative; }
+.hero::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: clamp(1.5rem, 3vw, 2.5rem);        /* 24–40px < the 48px bottom padding */
+  background-color: var(--color-bg);             /* the Services background */
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z' fill='black'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z' fill='black'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Blobs: behind the photo slot only (the accent phrase above the slot stays clear). The media column
+   isolates a stacking context so the blob paints above the section background, below the slot. */
+.hero__media,
+.why__media {
+  position: relative;
+  isolation: isolate;
+}
+.hero__media .ph-img,
+.why__media .ph-img { position: relative; }
+.hero__media .ph-img::before,
+.why__media .ph-img::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background-color: var(--color-decor-soft);
+  pointer-events: none;
+}
+/* inset = top right bottom left; never upward in the hero, small sideways reach (≤ the side margin) */
+.hero__media .ph-img::before {
+  inset: 1.5rem -0.5rem -1rem -0.5rem;
+  border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%;
+}
+.why__media .ph-img::before {
+  inset: -1rem 2.5rem 2rem -0.5rem;
+  border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
+}
+@media (min-width: 768px) {
+  .hero__media .ph-img::before { inset: 2rem -1.25rem -1rem -0.75rem; }
+  .why__media .ph-img::before { inset: -1.25rem 3rem 2.5rem -1rem; }
+}
+
+/* Accents (hearts + sparkles): 16–32px, --color-brand-decor, ≥ 768px only (≤ 3 per viewport). */
+.decor-accent {
+  display: none;
+  position: absolute;
+  fill: var(--color-brand-decor);
+  pointer-events: none;
+}
+/* heart-a + sparkle-a sit just before "Your Smile, Our Care" (right-aligned, about 10.4em wide). The em
+   offsets use the phrase's font size, so the pair follows the phrase at every width (gap measured). */
+.decor-accent--heart-a,
+.decor-accent--sparkle-a { font-size: var(--text-accent); }
+.decor-accent--heart-a {
+  inline-size: 1.25rem;                          /* 20px */
+  block-size: 1.25rem;
+  inset-block-start: 0.375rem;
+  inset-inline-end: 11em;
+  transform: rotate(-12deg);
+}
+.decor-accent--sparkle-a {
+  inline-size: 1rem;                             /* 16px */
+  block-size: 1rem;
+  inset-block-start: 1.5rem;
+  inset-inline-end: 12.1em;
+}
+.decor-accent--heart-b {
+  inline-size: 1.75rem;                          /* 28px, on the photo slot's bottom-right corner */
+  block-size: 1.75rem;
+  inset-block-end: -0.875rem;
+  inset-inline-end: -0.875rem;
+  transform: rotate(10deg);
+}
+.why__quote { position: relative; }
+.decor-accent--sparkle-b {
+  inline-size: 1rem;                             /* 16px, in the gap above the quote's start (where the mockup
+                                                    has its quote mark), never on its text */
+  block-size: 1rem;
+  inset-block-start: -1.25rem;
+  inset-inline-start: 0.25rem;
+}
+@media (min-width: 768px) {
+  .decor-accent { display: block; }
+}
+
+@media (forced-colors: active) {
+  .decor-accent,
+  .hero::after,
+  .hero__media .ph-img::before,
+  .why__media .ph-img::before { display: none; }
+}
