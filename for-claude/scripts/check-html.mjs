@@ -1,6 +1,7 @@
 // check-html: structural, accessibility and copy rules on index.html
 // (plan Task 1 Step 3; MASTER §7.2, §7.4, §4.2.4, §8.1). Later tasks append checks below.
 import { join } from 'node:path';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { ROOT, read, reporter } from './lib.mjs';
 
 const r = reporter('check-html');
@@ -367,7 +368,7 @@ for (const a of articles) {
   const t = title ? text(title).trim() : '(no h3)';
   if (a.tag !== 'article') r.fail(`.article-card "${t}" must be an <article>`);
   if (links.length !== 1) r.fail(`.article-card "${t}" must contain exactly one link, found ${links.length}`);
-  else if (!within(links[0], (e) => e.tag === 'h3').length || !within(links[0], (e) => hasClass(e, 'ph-img')).length) {
+  else if (!within(links[0], (e) => e.tag === 'h3').length || !within(links[0], (e) => hasClass(e, 'ph-img') || hasClass(e, 'photo')).length) {
     r.fail(`.article-card "${t}": the single link must wrap the image and the H3 title`);
   }
 }
@@ -488,6 +489,85 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   }
   for (const a of all((e) => e.tag === 'a' && /oaMessage/.test(e.attrs.href ?? ''))) {
     if (a.attrs['data-ph'] !== 'line-id') r.fail(`oaMessage link "${text(a).trim().slice(0, 20)}" must keep data-ph="line-id" (behaviour unverified)`);
+  }
+}
+
+// ---------- Task 7B checks (AI placeholder photos; MASTER §5.2, §7.5) ----------
+{
+  const IMG_DIR = join(ROOT, 'assets', 'img');
+  // Minimal WebP header reader (lossy VP8, lossless VP8L, extended VP8X) — no dependencies.
+  const webpSize = (file) => {
+    if (!existsSync(file)) return null;
+    const b = readFileSync(file);
+    if (b.toString('ascii', 0, 4) !== 'RIFF' || b.toString('ascii', 8, 12) !== 'WEBP') return null;
+    const chunk = b.toString('ascii', 12, 16);
+    if (chunk === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    if (chunk === 'VP8L') { const bits = b.readUInt32LE(21); return { w: (bits & 0x3fff) + 1, h: ((bits >>> 14) & 0x3fff) + 1 }; }
+    if (chunk === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+    return null;
+  };
+  const kindOf = (e) => {
+    for (let n = e; n; n = n.parent) {
+      if (hasClass(n, 'promo-card')) return 'promo';
+      if (hasClass(n, 'article-card')) return 'article';
+      if (hasClass(n, 'hero')) return 'hero';
+      if (hasClass(n, 'why')) return 'why';
+    }
+    return 'other';
+  };
+  const photos = all((e) => hasClass(e, 'photo'));
+  const counts = { hero: 0, why: 0, promo: 0, article: 0, other: 0 };
+  for (const ph of photos) {
+    const kind = kindOf(ph);
+    counts[kind]++;
+    const where = `${kind} photo`;
+    if (ph.attrs['data-ph'] !== 'image') r.fail(`${where} must keep data-ph="image" (AI placeholder)`);
+    if (hasClass(ph, 'ph-img')) r.fail(`${where} still carries the dashed .ph-img panel`);
+    if (text(ph).includes('ภาพตัวอย่าง')) r.fail(`${where} still shows the "ภาพตัวอย่าง" label`);
+    const badge = byClass(ph, 'sample-badge')[0];
+    if (!badge || !text(badge).includes('ตัวอย่าง')) r.fail(`${where} needs a visible ตัวอย่าง badge`);
+    let link = ph.parent; while (link && link.tag !== 'a') link = link.parent;
+    if (link && badge && badge.attrs['aria-hidden'] !== 'true') r.fail(`${where}: badge inside a link must be aria-hidden (link name = title)`);
+    const img = within(ph, (e) => e.tag === 'img')[0];
+    if (!img) { r.fail(`${where} has no <img>`); continue; }
+    for (const a of ['alt', 'width', 'height', 'srcset', 'sizes']) if (!(a in img.attrs)) r.fail(`${where} <img> missing ${a}`);
+    if (img.attrs.decoding !== 'async') r.fail(`${where} <img> needs decoding="async"`);
+    if (kind === 'hero') {
+      if (img.attrs.loading === 'lazy') r.fail('hero <img> must not be lazy (LCP, MASTER §7.5)');
+      if (img.attrs.fetchpriority !== 'high') r.fail('hero <img> needs fetchpriority="high"');
+    } else if (img.attrs.loading !== 'lazy') r.fail(`${where} <img> needs loading="lazy"`);
+    if ((kind === 'hero' || kind === 'why') && !(img.attrs.alt ?? '').trim()) r.fail(`${where} needs a short Thai alt`);
+    if ((kind === 'promo' || kind === 'article') && img.attrs.alt !== '') r.fail(`${where} <img> must have alt="" (the title names the card)`);
+    // srcset files exist; width/height = intrinsic size of the largest file
+    const entries = (img.attrs.srcset ?? '').split(',').map((s) => s.trim().split(/\s+/)).filter((x) => x[0]);
+    let largest = null;
+    for (const [src, desc] of entries) {
+      const dim = webpSize(join(ROOT, src));
+      if (!dim) { r.fail(`${where}: srcset file missing or not WebP: ${src}`); continue; }
+      if (desc !== `${dim.w}w`) r.fail(`${where}: srcset descriptor ${desc} ≠ file width ${dim.w}w (${src})`);
+      if (!largest || dim.w > largest.w) largest = dim;
+    }
+    if (largest && (Number(img.attrs.width) !== largest.w || Number(img.attrs.height) !== largest.h)) {
+      r.fail(`${where}: width/height ${img.attrs.width}×${img.attrs.height} ≠ largest file ${largest.w}×${largest.h}`);
+    }
+  }
+  for (const [k, n] of Object.entries({ hero: 1, why: 1, promo: 4, article: 3 })) {
+    if (counts[k] !== n) r.fail(`expected ${n} ${k} photo(s), found ${counts[k]}`);
+  }
+  if ((visible.match(/\[PH alt\]/g) ?? []).length + (html.match(/<!--[^>]*\[PH alt\][^>]*-->/g) ?? []).length < 2) {
+    r.fail('hero and Why images need an HTML comment "[PH alt] rewrite for the final photo"');
+  }
+  // Remaining dashed placeholder panels: only the QR and map slots in the contact block.
+  const panels = all((e) => hasClass(e, 'ph-img'));
+  const stray = panels.filter((p) => { let n = p; while (n && !hasClass(n, 'contact-block')) n = n.parent; return !n; });
+  if (stray.length) r.fail(`${stray.length} .ph-img panel(s) left outside the contact block (QR + map only)`);
+  // Weight budget on disk (largest widths): ≤ 120 KB, hero ≤ 150 KB.
+  if (existsSync(IMG_DIR)) {
+    for (const f of readdirSync(IMG_DIR).filter((x) => x.endsWith('.webp'))) {
+      const kb = statSync(join(IMG_DIR, f)).size / 1024;
+      const max = f.startsWith('hero-') ? 150 : 120;
+      if (kb > max) r.fail(`assets/img/${f} is ${kb.toFixed(1)} KB (max ${max} KB)`);
+    }
   }
 }
 

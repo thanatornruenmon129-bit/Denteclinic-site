@@ -25,6 +25,20 @@ Spec: Pao's Task 7A prompt (2026-11-25) + MASTER §2.2.3, §3.2.3, §5.2.2, §7.
 - [ ] 5. Housekeeping: commit `confirmed-facts.md` alone ("docs: confirm LINE ID @dente"); placeholder inventory question 12 answered (mascot stays open).
 - [ ] 6. Commits: "test: task 7a decoration checks", "feat: decoration layer", "docs: task 7a progress and screenshots".
 
-## Task 7B: Images, to be filled after the images exist
+## Task 7B: Images (AI placeholder photos; the client will NOT use AI images)
 
-_Placeholder. Scope, sources (photographer / licensed / generated), sizes, `srcset`, alt text (MASTER §5.2) and checks are written once the image files exist._
+**Sources:** 9 PNGs in `for-claude/incoming-images/` (gitignored, never edited). Throwaway [PH] photos that keep a visible ตัวอย่าง badge. Service circles stay icons; QR + map stay `.ph-img` panels.
+
+**Files:** `for-claude/scripts/make-images.py` (Pillow 13.0.0, WebP), `assets/img/*.webp`, `index.html`, `assets/css/components.css`, `for-claude/scripts/check-html.mjs`, `for-claude/scripts/layout-check.playwright.js`.
+
+**Variants (WebP, metadata stripped; quality searched per image to fit the budget):**
+- hero 480/768/1024/1440 (4:3), ≤ 150 KB at 1440 · why-interior 480/768/1024 (4:3) · promo-* 320/640/960 (16:9) · article-* 320/640/960 (4:3); each ≤ 120 KB at its largest width.
+
+**Markup:** `.photo` wrapper (`data-ph="image"`, radius + aspect ratio, `object-fit: cover`) + `<img>` + top-left `.sample-badge.photo__badge` (clear corner in all 9 photos). Hero: `fetchpriority="high"`, not lazy, `object-position: 58% 40%`, Thai alt + `[PH alt]` comment; Why: Thai alt + `[PH alt]`; promo/article: `alt=""` (title names the link/card), badge `aria-hidden` inside links. All: `width`/`height` of the largest file, `srcset`, measured `sizes`, `decoding="async"`, `loading="lazy"` except the hero. 7A blobs re-anchored from `.ph-img::before` to `.photo::before`.
+
+**Steps:**
+- [ ] 1. Checks first (FAIL): check-html (9 photos, attributes, files exist + intrinsic size, budgets on disk, no "ภาพตัวอย่าง"/dashed panel where a photo is, badge present, link names), layout-check (CLS = 0 at 360 phone + 1440, bytes on first view, chosen `currentSrc` vs rendered width, 7A + element-overflow assertions, hero badge clear of the face).
+- [ ] 2. `make-images.py` → `assets/img/`; commit "chore: image tooling".
+- [ ] 3. HTML/CSS; `sizes` from measured widths at 320/768/1024/1440; `check.mjs` 3/3 + layout-check PASS.
+- [ ] 4. Screenshots `task7b-{360,768,1440,1920}.png`; mockup comparison; inventory (AI-placeholder marking + photo brief); progress.
+- [ ] 5. Commits: "test: task 7b image checks", "chore: image tooling", "feat: placeholder photos", "docs: task 7b progress and screenshots".

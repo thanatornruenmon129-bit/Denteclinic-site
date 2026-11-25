@@ -14,7 +14,7 @@ async (page) => {
     const h1 = document.querySelector('h1');
     const bar = document.querySelector('.action-bar');
     const barVisible = getComputedStyle(bar).display !== 'none';
-    const whyImg = document.querySelector('.why__media .ph-img').getBoundingClientRect();
+    const whyImg = document.querySelector('.why__media .photo, .why__media .ph-img').getBoundingClientRect();
     const containers = [...document.querySelectorAll('.container')].map((c) => c.getBoundingClientRect());
     const widest = Math.max(...containers.map((b) => b.width));
     // centre within the content width (desktop Chromium reserves a classic scrollbar inside innerWidth)
@@ -91,8 +91,8 @@ async (page) => {
     const accents = [...document.querySelectorAll('[data-decor]')];
     const accentBoxes = accents.filter(shown).map((e) => ({ kind: e.dataset.decor, ...box(e.getBoundingClientRect()) }));
     const blobs = [
-      { kind: 'hero-blob', b: pseudo(document.querySelector('.hero__media .ph-img'), '::before') },
-      { kind: 'why-blob', b: pseudo(document.querySelector('.why__media .ph-img'), '::before') },
+      { kind: 'hero-blob', b: pseudo(document.querySelector('.hero__media .photo'), '::before') },
+      { kind: 'why-blob', b: pseudo(document.querySelector('.why__media .photo'), '::before') },
       { kind: 'wave', b: pseudo(document.querySelector('.hero'), '::after') },
     ];
     // text boxes: headings, paragraphs, links, list items, buttons, chips, and any element with its own text.
@@ -102,12 +102,13 @@ async (page) => {
       if (e.closest('[data-decor], .ph-img, .visually-hidden, script, style, svg, .action-bar')) return false;
       const ownText = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       return (ownText || e.matches('h1, h2, h3, p, a, li, button, .chip')) && shown(e);
-    }).map((e) => ({ name: `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''}`, ...box(e.getBoundingClientRect()) }));
+    }).map((e) => ({ name: `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''}`, inPhoto: !!e.closest('.photo'), ...box(e.getBoundingClientRect()) }));
     const meets = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
     const dist = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
     const decor = [...accentBoxes, ...blobs.filter((x) => x.b).map((x) => ({ kind: x.kind, ...x.b }))];
     const hits = [];
-    for (const d of decor) for (const t of texts) if (meets(d, t)) hits.push(`${d.kind}×${t.name}`);
+    // a blob sits behind its photo by design, so the photo's own ตัวอย่าง badge is exempt for blobs (never for hearts/sparkles)
+    for (const d of decor) for (const t of texts) if (!(t.inPhoto && /blob/.test(d.kind)) && meets(d, t)) hits.push(`${d.kind}×${t.name}`);
     // fractional layout width: on scaled displays clientWidth is rounded down (e.g. 805 vs a 805.56px body)
     const cw = Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width);
     const overflow = decor.filter((d) => d.left < -0.5 || d.right > cw + 0.5).map((d) => `${d.kind} [${Math.round(d.left)}…${Math.round(d.right)}]`);
@@ -135,14 +136,86 @@ async (page) => {
     else check(d.accentsShown === d.accentsTotal && d.accentsTotal === 4, `${label}: all 4 accents shown from 768px (shown ${d.accentsShown}/${d.accentsTotal})`);
   };
 
+  // ---------- Task 7B: placeholder photos (CLS, weight, srcset choice, badge vs face) ----------
+  // CLS observer is installed before navigation (init script) so load-time shifts are counted.
+  const CLS_INIT = () => {
+    window.__cls = 0; window.__shifts = []; window.__imgShift = 0;
+    try {
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) {
+          if (e.hadRecentInput) continue;
+          window.__cls += e.value;
+          // a shift whose source is an image or a photo wrapper is image-caused (must never happen)
+          if ((e.sources || []).some((s) => { const n = s.node && (s.node.nodeType === 1 ? s.node : s.node.parentElement); return n && (n.tagName === 'IMG' || n.closest('.photo')); })) window.__imgShift += e.value;
+          window.__shifts.push({ v: +e.value.toFixed(4), src: (e.sources || []).map((s) => s.node && s.node.nodeName + (s.node.className ? '.' + String(s.node.className).split(' ')[0] : '')).join(',') });
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    } catch (err) { window.__clsError = String(err); }
+  };
+  const imageMeasure = (p) => p.evaluate(async () => {
+    const settle = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150))));
+    await document.fonts.ready; await settle();
+    const imgsDone = () => Promise.all([...document.querySelectorAll('.photo img')].filter((i) => i.loading !== 'lazy' || i.getBoundingClientRect().top < innerHeight).map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+    await imgsDone(); await settle();
+    const res = () => performance.getEntriesByType('resource').filter((e) => /\/assets\/img\/.+\.webp/.test(e.name));
+    const firstView = res().map((e) => ({ file: e.name.split('/').pop(), kb: +(e.encodedBodySize / 1024).toFixed(1) }));
+    const clsFirstView = window.__cls;
+    // scroll the whole page so every lazy image loads, then measure again
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += Math.round(innerHeight * 0.6)) { window.scrollTo(0, y); await settle(); }
+    await Promise.all([...document.querySelectorAll('.photo img')].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+    await settle();
+    window.scrollTo(0, 0); await settle();
+    const dpr = devicePixelRatio;
+    const imgs = [...document.querySelectorAll('.photo img')].map((i) => {
+      const card = i.closest('.promo-card, .article-card, .hero, .why');
+      const kind = card ? (card.classList.contains('hero') ? 'hero' : card.classList.contains('why') ? 'why' : card.classList.contains('promo-card') ? 'promo' : 'article') : '?';
+      const chosen = +((i.currentSrc.match(/-(\d+)\.webp/) || [])[1] || 0);
+      const widths = i.srcset.split(',').map((s) => +s.trim().split(/\s+/)[1].replace('w', ''));
+      const need = i.getBoundingClientRect().width * dpr;
+      return { kind, file: i.currentSrc.split('/').pop(), rendered: +i.getBoundingClientRect().width.toFixed(1), chosen, enough: chosen >= need - 1 || chosen === Math.max(...widths), loaded: i.complete && i.naturalWidth > 0 };
+    });
+    // hero badge vs face (face + hands box in image coordinates, mapped through object-fit: cover + object-position)
+    const hero = document.querySelector('.hero .photo img'), badge = document.querySelector('.hero .photo .sample-badge');
+    let badgeClearOfFace = null;
+    if (hero && badge) {
+      const R = hero.getBoundingClientRect(), s = Math.max(R.width / hero.naturalWidth, R.height / hero.naturalHeight);
+      const dw = hero.naturalWidth * s, dh = hero.naturalHeight * s;
+      const [px, py] = getComputedStyle(hero).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      const ox = R.left + (R.width - dw) * px, oy = R.top + (R.height - dh) * py;
+      const face = { left: ox + 0.38 * dw, right: ox + 0.76 * dw, top: oy + 0.12 * dh, bottom: oy + 0.68 * dh };
+      const b = badge.getBoundingClientRect();
+      badgeClearOfFace = b.right <= face.left || b.left >= face.right || b.bottom <= face.top || b.top >= face.bottom;
+    }
+    const all = res().map((e) => e.encodedBodySize);
+    return {
+      clsFirstView: +clsFirstView.toFixed(4), clsAfterScroll: +window.__cls.toFixed(4), imgShift: +window.__imgShift.toFixed(4), shifts: window.__shifts.slice(0, 4), clsError: window.__clsError || null,
+      firstView, firstViewKb: +(firstView.reduce((a, b) => a + b.kb, 0)).toFixed(1), allKbAfterScroll: +(all.reduce((a, b) => a + b, 0) / 1024).toFixed(1),
+      imgs, badgeClearOfFace, photos: document.querySelectorAll('.photo').length,
+    };
+  });
+  const assertImages = (m, label) => {
+    check(m.photos === 9, `${label}: 9 photos present (found ${m.photos})`);
+    // Pao (Task 7B): total CLS must be 0.00 at 360 (phone) and 1440. Everywhere: no shift may come from an image.
+    const detail = `first view ${m.clsFirstView}, after full scroll ${m.clsAfterScroll}${m.shifts.length ? '; ' + JSON.stringify(m.shifts) : ''}`;
+    check(!m.clsError && m.imgShift === 0, `${label}: no layout shift caused by images (image CLS ${m.imgShift})`);
+    if (label === '360 mobile' || label === '1440 desktop') check(!m.clsError && m.clsAfterScroll.toFixed(2) === '0.00', `${label}: total CLS 0.00 (${detail})`);
+    else lines.push(`INFO  ${label}: total CLS ${m.clsAfterScroll.toFixed(4)} (${detail})`);
+    check(m.imgs.length === 9 && m.imgs.every((i) => i.loaded), `${label}: all 9 images loaded after scrolling`);
+    check(m.imgs.every((i) => i.enough), `${label}: srcset choice ≥ rendered width × DPR (${m.imgs.map((i) => `${i.kind} ${i.rendered}px→${i.chosen}w`).join('; ')})`);
+    check(m.badgeClearOfFace === true, `${label}: hero ตัวอย่าง badge clear of the face`);
+    lines.push(`INFO  ${label}: first view loads ${m.firstView.length} image file(s), ${m.firstViewKb} KB (${m.firstView.map((f) => `${f.file} ${f.kb}`).join(', ') || 'none'}); after full scroll ${m.allKbAfterScroll} KB`);
+  };
+
   const browser = page.context().browser();
   for (const w of [320, 360, 390]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     const p = await ctx.newPage();
+    await p.addInitScript(CLS_INIT);
     await p.goto(BASE);
     await p.evaluate(() => document.fonts.ready);
     assertAll(await measure(p), `${w} mobile`);
     assertDecor(await decorMeasure(p), `${w} mobile`);
+    assertImages(await imageMeasure(p), `${w} mobile`);
     if (await p.$('.site-footer *')) {
       const f = await footerEnd(p);
       check(f.lastBottom <= f.barTop, `${w} mobile: footer last line ("${f.lastText}") bottom ${f.lastBottom} ≤ bar top ${f.barTop}`);
@@ -151,11 +224,15 @@ async (page) => {
     await ctx.close();
   }
   for (const w of [768, 820, 1024, 1440, 1920]) {
-    await page.setViewportSize({ width: w, height: 900 });
-    await page.goto(BASE);
-    await page.evaluate(() => document.fonts.ready);
-    assertAll(await measure(page), `${w} desktop`);
-    assertDecor(await decorMeasure(page), `${w} desktop`);
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
+    const dp = await ctx.newPage();
+    await dp.addInitScript(CLS_INIT);
+    await dp.goto(BASE);
+    await dp.evaluate(() => document.fonts.ready);
+    assertAll(await measure(dp), `${w} desktop`);
+    assertDecor(await decorMeasure(dp), `${w} desktop`);
+    assertImages(await imageMeasure(dp), `${w} desktop`);
+    await ctx.close();
   }
 
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
