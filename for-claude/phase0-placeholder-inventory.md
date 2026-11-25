@@ -108,14 +108,14 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (64: 24 page-
 ## Open client questions
 1. **Spelling:** "Denté Clinic" (logo wordmark) or "Dente Clinic" (everywhere else)?
 2. **Logo file:** a transparent SVG/PNG (the current file has a white background), and a square favicon source.
-3. **LINE:** real LINE OA ID; does the OA accept pre-filled `oaMessage` links; official icon/QR from LINE OA Manager.
+3. **LINE:** OA ID **@dente confirmed by Pao (2026-11-25)**. Still open: does the OA accept pre-filled `oaMessage` links (and do staff see them); official icon/QR from LINE OA Manager. The page still marks `@dente` as ตัวอย่าง until the link behaviour is verified.
 4. **Services list:** mockup list vs Facebook list (ฟันปลอม, ครอบฟัน, รักษารากฟัน) — final names and order.
 5. **CTA colour:** Option A (exact orange `#EC844F` + brown text, 5.56:1) or Option B (deeper orange `#B04E1C` + white text, 5.31:1). Preview: add `?cta=a` to the URL. Note: Option A's fill is softer against the hero background (2.38:1).
 6. **Service visuals:** keep the icon circles or commission real photos?
 7. **Header button:** keep the header "จองคิว" filled (mockup, MASTER §14.1.2 B) although MASTER §2.2.2/§6.2.2 say one primary per view?
 8. **Address:** re-confirm 175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช (the Facebook URL says "khon").
-9. **Facts still unknown** (confirmed-facts.md): opening hours, LINE OA link, map pin, prices, promotions, approved reviews, dentist names and licences.
+9. **Facts still unknown** (confirmed-facts.md): opening hours, LINE `oaMessage` support (the ID @dente is confirmed), map pin, prices, promotions, approved reviews, dentist names and licences.
 10. **Advertising approval:** who submits, and which of prices / promotions / reviews may be published (MASTER §8.1, §12 Q3).
 11. **Year system** for dates (พ.ศ. or ค.ศ.) and **price format** ("39,999 บาท" or "฿39,999") (MASTER §4.2.4).
-12. **Decoration:** the mockup's hearts, blobs and sparkles are not built (no illustration assets) — wanted in Phase 1?
+12. **Decoration:** ANSWERED for hearts, blobs and sparkles (Task 7A, 2026-11-25): built in code, hero + Why Dente only, hidden below 768px except blobs and the hero wave. **Still open: the tooth + crown mascot** (client SVG asset, MASTER §5.2.2; `[PH mascot asset]` comment in the Why section).
 13. MASTER §12 open questions: booking reality (จองคิว vs นัดหมาย), unreadable mockup nav item, Thai-only or Thai + English, family/children positioning, stack/CMS and content maintainer.

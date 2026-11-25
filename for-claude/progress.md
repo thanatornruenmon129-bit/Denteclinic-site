@@ -483,3 +483,64 @@ Run on an identical copy in `for-claude/scratch/sloplint/` (deleted afterwards),
 
 ### Next
 - Phase 0 complete. Waiting for Pao's review and the client answers before Phase 1. Not started.
+
+## 2026-11-25 — Task 7A: Decoration layer — DONE
+Plan: `for-claude/plans/2026-11-25-phase0-task7-visual-polish.md` (7A + a 7B placeholder "Images, to be filled after the images exist").
+
+### 1. Files changed
+| File | Change |
+|---|---|
+| `index.html` | 3 inline SVG accents in `.hero__media` (2 hearts, 1 sparkle) + 1 sparkle inside `.why__quote`; all `data-decor`, `aria-hidden="true"`, `focusable="false"`. No copy, content or structure change. |
+| `assets/css/semantic.css` | `--color-decor-soft: var(--peach-200)` (blob fill; `--peach-200` had only a border role before) |
+| `assets/css/components.css` | Decoration layer: `.hero::after` wave, `.hero__media/.why__media .ph-img::before` blobs (isolated stacking context), `.decor-accent*`, forced-colours hiding |
+| `for-claude/scripts/check-html.mjs` | Decoration rules: aria-hidden, not focusable, no `<img>`, ≤ 3 accents per section, only in hero + Why; exact set (hero 2 hearts + 1 sparkle, Why 1 sparkle) |
+| `for-claude/scripts/layout-check.playwright.js` | Decoration assertions (a)–(e) + blobs/wave present; pseudo-element boxes rebuilt from computed insets |
+| `for-claude/plans/2026-11-25-phase0-task7-visual-polish.md` | New |
+| `for-claude/phase0-placeholder-inventory.md` | Q12 answered (mascot open); Q3/Q9 updated for the confirmed LINE ID |
+| `for-claude/screenshots/task7a-{320,360,768,1440,1920}.png` | Phones in mobile emulation |
+
+### 2. check.mjs — `RESULT: PASS (3 of 3 checks passed)`; tightest contrast pair unchanged (`--color-rating` on `--color-surface-soft` 3.12). No new contrast pair: decoration never sits behind text.
+Before the build: check-html FAIL (2) and layout-check FAIL (13).
+
+### layout-check (after build) — RESULT: PASS
+| Width | Decoration overlapping text | Overflow | Accents shown / max per viewport | Distance to primary CTA (sub-copy = **24px**) |
+|---|---|---|---|---|
+| 320 / 360 / 390 mobile | none | none | 0 / 0 (hidden < 768) | hero blob 308.8 / 308.8 / 309.1px |
+| 768 | none | none | 4 / 3 | heart 207.6, sparkle 184.8, heart 432.7, Why sparkle 1759.2, hero blob 98.0 |
+| 820 | none | none | 4 / 3 | heart 255.3, sparkle 232.1, heart 485.4, Why sparkle 1790.3, hero blob 124.2 |
+| 1024 | none | none | 4 / 3 | heart 426.9, sparkle 402.3, heart 653.9, Why sparkle 1165.8, hero blob 214.2 |
+| 1440 / 1920 | none | none | 4 / 3 | heart 698.3, sparkle 672.7, heart 944.4, Why sparkle 1172.7, hero blob 357.5 |
+All previous assertions (H1 2 lines, header/bar heights, titles, footer vs bar, containers) still PASS. Forced-colours mode: all accents, both blobs and the wave are `display: none`; every accent has `pointer-events: none`.
+
+### Sloplint (copy in the system temp directory, deleted afterwards; no `.hallmark/` in the project)
+15 FAIL, 14 REFLEX, 2 WARN — the identical gate/evidence set as the Task 6 baseline (all waived). **No new findings.** Render tier still not run (no puppeteer).
+
+### Honest comparison with the mockup (1440, hero + Why)
+**Closer now:**
+- The hero no longer reads as a flat band: a soft peach blob peeks out around the photo slot, and a wave leads the hero into Services instead of a hard edge.
+- "Your Smile, Our Care" now has a heart and a sparkle right beside it, like the mockup's "Our Care ♡"; a third heart sits on the photo slot's bottom-right corner.
+- Why Dente has a blob peeking out behind the clinic-photo slot, and a sparkle above the quote where the mockup puts its quote mark.
+
+**Still different:**
+- No photos (Task 7B): the girl and the clinic interior are placeholders, so most of the mockup's warmth is still missing; the blobs mostly peek around the edges of a pale placeholder.
+- No mascot (client asset) next to the quote.
+- The mockup's hearts are outline strokes; ours are small filled hearts (clearer at 16–28px). The mockup has ~4 hearts and a second script phrase in the hero; we keep 3 accents and one phrase (MASTER §5.2.2, §4.2.1).
+- The mockup's hero blob is a large backdrop behind the girl and the right edge; ours is limited to the photo slot plus ≤ 20px around it (no reach toward the text column).
+- The mockup's Why quote sits in its own peach blob panel on the right; ours keeps the quote under the tiles (Task 3 decision) with no panel.
+
+### Decisions this prompt did not cover
+- **Blob on the photo slot, not the media column:** `.hero__media` also holds the accent phrase (text), so the blob is `.ph-img::before` inside an isolated `.hero__media`/`.why__media`. It extends right, down and ≤ 12px left in the hero — never up toward the phrase.
+- **Test exemption:** the placeholder label inside the photo slot ("ภาพตัวอย่าง") is excluded from the text-overlap test, because the blob sits behind the slot by design and the label disappears with the real photo.
+- **Layout-check corrections:** (1) the fixed action bar is excluded from the text-overlap set (it has no fixed page position; its relation to content is already covered by the focus-visibility tests); (2) overflow is measured against the fractional layout width, because on this scaled display `clientWidth` rounds 805.56px down to 805 (the wave is exactly as wide as the body).
+- **Hero accents anchored to the phrase with em offsets** at the phrase's font size (`--text-accent`), so the heart and sparkle follow the right-aligned phrase at every width; the first placement (left edge of the column) was ~270px away from it.
+- **Why sparkle above the quote's start** (first placement was above the quote's end, next to the tile corner, ~110px from the text).
+- **Wave via CSS mask** (data-URI SVG, `fill='black'` keyword, no hex) filled with `--color-bg`; 24–40px tall, inside the hero's 48px bottom padding.
+- **Order:** the plan file was written first; `confirmed-facts.md` was committed on its own ("docs: confirm LINE ID @dente"); the plan file went into the test commit.
+- Temporary helpers (build snippet, mockup crop viewer, comparison crops) lived in the session scratchpad or in `for-claude/scratch/` and were deleted.
+
+### Conflicts and findings (none blocking)
+- **@dente is now confirmed** (confirmed-facts.md) but the page still shows it with ตัวอย่าง badges and `data-ph="line-id"`, because `oaMessage` support is unverified and this task forbids copy changes. Pao: remove the badges once the link behaviour is verified (or now, keeping only the link as [PH])?
+- The mockup's outline-heart style vs our filled hearts: a style call for Pao/the designer.
+
+### Next
+- Task 7B (images) — waiting for the image files. Not started.
