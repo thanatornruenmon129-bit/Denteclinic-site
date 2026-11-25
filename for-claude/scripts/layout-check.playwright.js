@@ -154,15 +154,22 @@ async (page) => {
   };
   const imageMeasure = (p) => p.evaluate(async () => {
     const settle = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150))));
+    // never hang: an image that does not load within 4 s is reported as not loaded (FAIL line), not awaited forever
+    const loaded = (i) => (i.complete ? Promise.resolve() : Promise.race([new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }), new Promise((r) => setTimeout(r, 4000))]));
     await document.fonts.ready; await settle();
-    const imgsDone = () => Promise.all([...document.querySelectorAll('.photo img')].filter((i) => i.loading !== 'lazy' || i.getBoundingClientRect().top < innerHeight).map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+    const imgsDone = () => Promise.all([...document.querySelectorAll('.photo img')].filter((i) => i.loading !== 'lazy' || i.getBoundingClientRect().top < innerHeight).map(loaded));
     await imgsDone(); await settle();
     const res = () => performance.getEntriesByType('resource').filter((e) => /\/assets\/img\/.+\.webp/.test(e.name));
     const firstView = res().map((e) => ({ file: e.name.split('/').pop(), kb: +(e.encodedBodySize / 1024).toFixed(1) }));
     const clsFirstView = window.__cls;
     // scroll the whole page so every lazy image loads, then measure again
-    for (let y = 0; y <= document.documentElement.scrollHeight; y += Math.round(innerHeight * 0.6)) { window.scrollTo(0, y); await settle(); }
-    await Promise.all([...document.querySelectorAll('.photo img')].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+    // carousel cards off to the right never enter the viewport by vertical scrolling: sweep each track horizontally too
+    const tracks = [...document.querySelectorAll('.carousel__track')];
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += Math.round(innerHeight * 0.6)) {
+      window.scrollTo(0, y); await settle();
+      for (const t of tracks) { const b = t.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight && t.scrollWidth > t.clientWidth) { t.scrollLeft = t.scrollWidth; await settle(); t.scrollLeft = 0; await settle(); } }
+    }
+    await Promise.all([...document.querySelectorAll('.photo img')].map(loaded));
     await settle();
     window.scrollTo(0, 0); await settle();
     const dpr = devicePixelRatio;

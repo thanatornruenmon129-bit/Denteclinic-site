@@ -131,6 +131,29 @@
   text-align: center;
 }
 
+/* ---------- Photo (Task 7B): AI placeholder photos, [PH], always with a visible ตัวอย่าง badge ----------
+   Same box as the panel (radius, aspect ratio); width/height attributes + aspect-ratio reserve the space. */
+.photo {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: var(--ph-ratio, 4 / 3);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-soft);   /* visible only while loading */
+}
+.photo img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.hero .photo img { object-position: 58% 40%; }   /* the face is centre-right */
+/* badge in the top-left corner: clear of faces and subjects in all nine photos */
+.photo__badge {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+}
+
 /* ---------- Chips (MASTER §6.2.3) ---------- */
 .chip {
   display: inline-flex;
@@ -558,7 +581,7 @@
   .feature-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }  /* 3 × 2 */
 }
 @media (min-width: 768px) and (max-width: 1023.98px) {
-  .why__media .ph-img { aspect-ratio: 16 / 9; }  /* tablet: photo on top, capped (Pao, Task 4 A3) */
+  .why__media .photo { aspect-ratio: 16 / 9; }   /* tablet: photo on top, capped (Pao, Task 4 A3) */
 }
 @media (min-width: 1024px) {
   .why__inner {
@@ -1032,10 +1055,10 @@
   position: relative;
   isolation: isolate;
 }
-.hero__media .ph-img,
-.why__media .ph-img { position: relative; }
-.hero__media .ph-img::before,
-.why__media .ph-img::before {
+/* Task 7B: re-anchored from the dashed .ph-img panel to the .photo wrapper. The old panel had a 2px border
+   and insets are measured from the padding box, so each inset gains 0.125rem (2px): placement is unchanged. */
+.hero__media .photo::before,
+.why__media .photo::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -1043,17 +1066,17 @@
   pointer-events: none;
 }
 /* inset = top right bottom left; never upward in the hero, small sideways reach (≤ the side margin) */
-.hero__media .ph-img::before {
-  inset: 1.5rem -0.5rem -1rem -0.5rem;
+.hero__media .photo::before {
+  inset: 1.625rem -0.375rem -0.875rem -0.375rem;
   border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%;
 }
-.why__media .ph-img::before {
-  inset: -1rem 2.5rem 2rem -0.5rem;
+.why__media .photo::before {
+  inset: -0.875rem 2.625rem 2.125rem -0.375rem;
   border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
 }
 @media (min-width: 768px) {
-  .hero__media .ph-img::before { inset: 2rem -1.25rem -1rem -0.75rem; }
-  .why__media .ph-img::before { inset: -1.25rem 3rem 2.5rem -1rem; }
+  .hero__media .photo::before { inset: 2.125rem -1.125rem -0.875rem -0.625rem; }
+  .why__media .photo::before { inset: -1.125rem 3.125rem 2.625rem -0.875rem; }
 }
 
 /* Accents (hearts + sparkles): 16–32px, --color-brand-decor, ≥ 768px only (≤ 3 per viewport). */
@@ -1111,6 +1134,6 @@
 @media (forced-colors: active) {
   .decor-accent,
   .hero::after,
-  .hero__media .ph-img::before,
-  .why__media .ph-img::before { display: none; }
+  .hero__media .photo::before,
+  .why__media .photo::before { display: none; }
 }
