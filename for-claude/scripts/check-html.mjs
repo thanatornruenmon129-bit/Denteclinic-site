@@ -474,5 +474,22 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   if (count(isWhy, 'sparkle') !== 1 || count(isWhy, 'heart') !== 0) r.fail(`Why section needs exactly 1 sparkle and no hearts (found ${count(isWhy, 'sparkle')} + ${count(isWhy, 'heart')})`);
 }
 
+// ---------- Task 7A-fix: LINE ID @dente is CONFIRMED (confirmed-facts.md, Pao 2026-11-25) ----------
+// The displayed ID in the contact block and footer is a fact: no ตัวอย่าง badge, no data-ph="sample" around it.
+// Links that use oaMessage stay placeholders (behaviour unverified): they keep data-ph="line-id".
+{
+  const idLinks = all((e) => e.tag === 'a' && text(e).trim() === '@dente');
+  if (idLinks.length < 2) r.fail(`expected the confirmed "@dente" shown in the contact block and footer, found ${idLinks.length}`);
+  for (const a of idLinks) {
+    let row = a.parent; while (row && !(row.tag === 'p' || hasClass(row, 'contact-row'))) row = row.parent;
+    let n = a; let sampled = false; while (n) { if (n.attrs?.['data-ph'] === 'sample') sampled = true; n = n.parent; }
+    if (sampled) r.fail('confirmed LINE ID "@dente" must not sit inside data-ph="sample"');
+    if (row && byClass(row, 'sample-badge').length) r.fail('confirmed LINE ID "@dente" must not carry a ตัวอย่าง badge');
+  }
+  for (const a of all((e) => e.tag === 'a' && /oaMessage/.test(e.attrs.href ?? ''))) {
+    if (a.attrs['data-ph'] !== 'line-id') r.fail(`oaMessage link "${text(a).trim().slice(0, 20)}" must keep data-ph="line-id" (behaviour unverified)`);
+  }
+}
+
 r.note(`${all(() => true).length} elements parsed`);
 r.done();

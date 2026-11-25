@@ -544,3 +544,12 @@ All previous assertions (H1 2 lines, header/bar heights, titles, footer vs bar, 
 
 ### Next
 - Task 7B (images) — waiting for the image files. Not started.
+
+## 2026-11-25 — Task 7A-fix: confirmed LINE ID badge, outline hearts, ignore incoming images — DONE
+1. **LINE ID @dente confirmed** (confirmed-facts.md): the ตัวอย่าง badge and `data-ph="sample"` were removed from the displayed `@dente` in the contact block and the footer. Every LINE link keeps `data-ph="line-id"`; the `oaMessage` links keep their [PH] comment (behaviour unverified). The hero note "แอดมินตอบกลับในเวลาทำการ" keeps its badge (response hours unknown). The contact-row comment now says "ID confirmed; link, official icon and QR still [PH]".
+   - check-html (test first, FAIL 4 → PASS): the confirmed `@dente` text must not sit inside `data-ph="sample"` or carry a ตัวอย่าง badge; every `oaMessage` link must keep `data-ph="line-id"`. The general rule "every data-ph sample/list shows a badge" is unchanged.
+2. **Hearts → outline:** `fill: none`, 2px stroke `--color-brand-decor`, round caps/joins, `vector-effect: non-scaling-stroke` (measured in the browser at 768 and 1440). Same size, position, `data-decor` and aria-hidden. layout-check: RESULT PASS, identical geometry (no overlap, no overflow, max 3 accents per viewport; CTA distances unchanged, e.g. 1440: heart 698.3 / 944.4px vs sub-copy 24px).
+3. `.gitignore`: added `for-claude/incoming-images/`.
+4. Inventory: contact and footer LINE rows + question 3 updated (ID confirmed, link/`oaMessage` still open); placeholder counts recounted (25 [PH] comments, 62 data-ph: 15 sample).
+5. `node for-claude/scripts/check.mjs` → RESULT: PASS (3 of 3). Screenshots: `for-claude/screenshots/task7a-fix-hero-{1440,768}.png`.
+- Decision: the contact/footer `@dente` links use the `ti/p` profile URL, not `oaMessage`; they still keep `data-ph="line-id"` because the profile/add-friend link itself is unconfirmed (MASTER §6.2.10 "[PH - confirm real link from LINE OA Manager]").

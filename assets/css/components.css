@@ -1095,6 +1095,15 @@
   inset-block-start: -1.25rem;
   inset-inline-start: 0.25rem;
 }
+/* Hearts are outlines, as in the mockup (Task 7A-fix): 2px round stroke in the decor colour. */
+.decor-accent[data-decor="heart"] {
+  fill: none;
+  stroke: var(--color-brand-decor);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.decor-accent[data-decor="heart"] * { vector-effect: non-scaling-stroke; }
 @media (min-width: 768px) {
   .decor-accent { display: block; }
 }

@@ -1,6 +1,6 @@
 # Phase 0 — Placeholder Inventory
 
-Built from every `[PH]` comment (25) and every `data-ph` attribute (64: 24 page-todo, 17 sample, 11 image, 7 line-id, 3 official-line-asset, 1 list, 1 map-link) in `index.html` (state at the Task 6 QA commit, 2026-11-25; line numbers refer to that version). Nothing listed here may ship to production (MASTER §0.3 rule 3, §10.4 "grep: no [TBD], [PH], ตัวอย่าง, X,XXX").
+Built from every `[PH]` comment (25) and every `data-ph` attribute (62: 24 page-todo, 15 sample, 11 image, 7 line-id, 3 official-line-asset, 1 list, 1 map-link; recounted after Task 7A-fix) in `index.html` (state at the Task 6 QA commit, 2026-11-25; line numbers refer to that version). Nothing listed here may ship to production (MASTER §0.3 rule 3, §10.4 "grep: no [TBD], [PH], ตัวอย่าง, X,XXX").
 
 **Who provides it:** Clinic = Dente Clinic owner/staff · Designer = brand/visual designer · Photographer = real clinic/staff photos · Legal = licensee (ผู้ดำเนินการสถานพยาบาล) and advertising approval (สบส./สสจ., MASTER §8.1) · Dev = web build (Phase 1).
 
@@ -75,7 +75,7 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (64: 24 page-
 |---|---|---|---|
 | Address (shown as fact) | contact (comment) | **Re-confirm** before launch — the Facebook URL says "khon" | Clinic |
 | Opening hours (`{เวลา}`) | contact, lines 435–436 (`sample`) | Real opening hours incl. holidays | Clinic |
-| LINE ID text + link | contact, lines 453–457 (`sample`, `line-id`, `official-line-asset`) | Real LINE OA ID and add-friend URL | Clinic |
+| LINE ID text + link | contact LINE row (`line-id`, `official-line-asset`) | **ID @dente CONFIRMED (Pao 2026-11-25)** — shown without a badge since Task 7A-fix. Still open: the profile/add-friend link from LINE OA Manager and the official icon | Clinic |
 | QR code (desktop) | contact, line 459 (`image`) | Official LINE QR image | Clinic |
 | Map | contact, lines 465–467 (`image`) | Exact map pin / static map image | Clinic |
 | "ดูเส้นทางใน Google Maps" | contact, line 468 (`map-link`) | Real Google Maps place link | Clinic |
@@ -93,7 +93,7 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (64: 24 page-
 |---|---|---|---|
 | Legal entity name "{ชื่อผู้ประกอบกิจการ}" | footer, lines 524–525 (`sample`) | Registered operator / legal name | Clinic + Legal |
 | Facility licence no. "XXXXXXXXXXX" | footer, lines 524, 526 (`sample`) | 11-digit licence number as on the physical sign (MASTER §8.1) | Clinic + Legal |
-| LINE in footer | footer, line 532 (`sample`, `line-id`) | Real LINE ID/link | Clinic |
+| LINE in footer | footer LINE line (`line-id`) | **ID @dente CONFIRMED** — no badge since Task 7A-fix. Still open: the profile/add-friend link | Clinic |
 | Privacy link | footer, line 549 (`page-todo`) | PDPA privacy notice page | Legal + Dev |
 | Disclaimer (MASTER §8.2, verbatim) | footer | Final wording review | Legal |
 
@@ -108,7 +108,7 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (64: 24 page-
 ## Open client questions
 1. **Spelling:** "Denté Clinic" (logo wordmark) or "Dente Clinic" (everywhere else)?
 2. **Logo file:** a transparent SVG/PNG (the current file has a white background), and a square favicon source.
-3. **LINE:** OA ID **@dente confirmed by Pao (2026-11-25)**. Still open: does the OA accept pre-filled `oaMessage` links (and do staff see them); official icon/QR from LINE OA Manager. The page still marks `@dente` as ตัวอย่าง until the link behaviour is verified.
+3. **LINE:** OA ID **@dente confirmed by Pao (2026-11-25)**. Still open: does the OA accept pre-filled `oaMessage` links (and do staff see them); official icon/QR from LINE OA Manager. Since Task 7A-fix the displayed ID is shown as a fact (no ตัวอย่าง badge); every LINE link keeps `data-ph="line-id"` and the `oaMessage` links keep their [PH] comment until the behaviour is verified.
 4. **Services list:** mockup list vs Facebook list (ฟันปลอม, ครอบฟัน, รักษารากฟัน) — final names and order.
 5. **CTA colour:** Option A (exact orange `#EC844F` + brown text, 5.56:1) or Option B (deeper orange `#B04E1C` + white text, 5.31:1). Preview: add `?cta=a` to the URL. Note: Option A's fill is softer against the hero background (2.38:1).
 6. **Service visuals:** keep the icon circles or commission real photos?
