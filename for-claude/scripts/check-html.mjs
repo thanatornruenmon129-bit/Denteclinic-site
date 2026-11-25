@@ -448,5 +448,31 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   else if (!read(join(ROOT, icon.attrs.href ?? ''))) r.fail(`favicon file not found: ${icon.attrs.href}`);
 }
 
+// ---------- Task 7A checks (decoration layer, MASTER §5.2.2, §2.2.3) ----------
+// Every decorative element carries data-decor ("heart" | "sparkle"); blobs and the wave are CSS pseudo-elements.
+{
+  const decor = all((e) => 'data-decor' in e.attrs);
+  const sectionOf = (e) => { let n = e.parent; while (n && n.tag !== 'section') n = n.parent; return n; };
+  for (const d of decor) {
+    const what = `[data-decor="${d.attrs['data-decor']}"]`;
+    if (d.attrs['aria-hidden'] !== 'true') r.fail(`${what} must be aria-hidden="true"`);
+    if ('tabindex' in d.attrs || d.tag === 'a' || d.tag === 'button') r.fail(`${what} must not be focusable`);
+    if (d.tag === 'img') r.fail(`${what} must not be an <img>`);
+    if (d.tag === 'svg' && d.attrs.focusable !== 'false') r.fail(`${what} <svg> needs focusable="false"`);
+    const s = sectionOf(d);
+    if (!s || !(hasClass(s, 'hero') || hasClass(s, 'why'))) r.fail(`${what} found outside the hero and Why sections`);
+  }
+  // at most 3 accents per section; the exact Task 7A set
+  for (const s of all((e) => e.tag === 'section')) {
+    const n = within(s, (e) => 'data-decor' in e.attrs).length;
+    if (n > 3) r.fail(`section "${s.attrs.id ?? s.attrs.class}" has ${n} decorative accents (max 3, MASTER §5.2.2)`);
+  }
+  const count = (sel, kind) => { const s = all(sel)[0]; return s ? within(s, (e) => e.attrs['data-decor'] === kind).length : 0; };
+  const isHero = (e) => e.tag === 'section' && hasClass(e, 'hero');
+  const isWhy = (e) => e.tag === 'section' && hasClass(e, 'why');
+  if (count(isHero, 'heart') !== 2 || count(isHero, 'sparkle') !== 1) r.fail(`hero needs exactly 2 hearts + 1 sparkle (found ${count(isHero, 'heart')} + ${count(isHero, 'sparkle')})`);
+  if (count(isWhy, 'sparkle') !== 1 || count(isWhy, 'heart') !== 0) r.fail(`Why section needs exactly 1 sparkle and no hearts (found ${count(isWhy, 'sparkle')} + ${count(isWhy, 'heart')})`);
+}
+
 r.note(`${all(() => true).length} elements parsed`);
 r.done();
