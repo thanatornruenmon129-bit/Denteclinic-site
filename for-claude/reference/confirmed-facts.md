@@ -10,6 +10,7 @@ Rule: where this file and MASTER disagree on a FACT, this file wins. On design r
 - Address: 175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช
   (Pao to re-confirm before launch: the Facebook URL says "khon")
 - Logo: white tooth, gold crown, winking smile, pink cheeks (file not yet in this folder)
+- LINE Official Account ID: @dente (stated by Pao 2026-11-25). Still unverified: whether the OA accepts prefilled `oaMessage` links and staff see them; the official LINE icon/QR.
 
 ## Services — CONFLICT, not yet resolved
 | Facebook page (real) | Client mockup v1 |
@@ -25,7 +26,7 @@ Rule: where this file and MASTER disagree on a FACT, this file wins. On design r
 Phase 0 uses the MOCKUP list (Pao's decision 2026-11-24). Mark the service section `[PH - confirm list]`; resolve with the clinic before Phase 1.
 
 ## Still unknown — never invent
-Opening hours, LINE OA link, exact map pin, prices, promotions, approved reviews, dentist names and licenses.
+Opening hours, LINE oaMessage support (the ID @dente is confirmed), exact map pin, prices, promotions, approved reviews, dentist names and licenses.
 
 ## Do not confuse
 "หมอแพรว", "แม่เมย์", "พริม" are fictional characters from the clinic's video ads. Never use them as dentists or patients on the website.
