@@ -30,7 +30,7 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (62: 24 page-
 | Sub-copy wording | hero, line 70 (comment) | Approved wording, no expertise claim | Clinic + Legal |
 | "แอดมินตอบกลับในเวลาทำการ" expectation line | hero, line 79 (`sample`) | Real response promise and hours | Clinic |
 | Trust chips: licence no., number of dentists, sterilisation | hero, lines 84–85 (`sample`) | 11-digit facility licence no.; dentist count; real sterilisation practice wording | Clinic + Legal |
-| Hero photo 4:3 | hero, line 106 (`image`) | Real or properly released photo; not an implied patient (MASTER §13 #10) | Photographer + Legal (model release) |
+| Hero photo 4:3 | hero `.photo` (`image`) | **AI placeholder (Task 7B), client will NOT use AI images: real photography required.** Real or properly released photo; not an implied patient (MASTER §13 #10). Also rewrite the `[PH alt]` | Photographer + Legal (model release) |
 
 ## Services
 | What | Where | Real information needed | Who |
@@ -43,7 +43,7 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (62: 24 page-
 ## Why Dente
 | What | Where | Real information needed | Who |
 |---|---|---|---|
-| Clinic photo 4:3 | why, line 182 (`image`) | Real clinic interior photo | Photographer |
+| Clinic photo 4:3 | why `.photo` (`image`) | **AI placeholder (Task 7B), client will NOT use AI images: real photography required.** Real Dente interior (reception/logo wall); rewrite the `[PH alt]` | Photographer |
 | 6 reason tiles | why, lines 186–187 (`sample`) | Confirm each is a real, checkable practice (explain first, pause any time, sterilise, cost first, all ages, LINE/phone booking) | Clinic |
 | Mascot (tooth + crown) | why, line 217 (comment) | Mascot as SVG + pose rules (MASTER §5.2.2) | Designer |
 
@@ -58,7 +58,7 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (62: 24 page-
 | Whole section | promotions, line 253 (comment) | Approval status before publishing (MASTER §8.1) | Legal |
 | Subtitle | promotions, line 259 (comment) | Wording (mockup not legible) | Clinic |
 | 4 promo cards: titles, prices (39,999 บาท / X,XXX บาท / สอบถามราคา), conditions, "ถึง {วันที่}" | promotions, lines 267, 284, 301, 318 (`sample`) | Real offers, prices, conditions, start/end dates, terms; approval number if required (MASTER §14.3.2 C) | Clinic + Legal |
-| Promo images 16:9 | promotions, lines 268, 285, 302, 319 (`image`) | Real images | Photographer / Designer |
+| Promo images 16:9 (×4) | promotions `.photo` (`image`) | **AI placeholders (Task 7B), client will NOT use AI images: real photography required** | Photographer / Designer |
 | "ดูเงื่อนไข" / "ดูรายละเอียด" links + "ดูโปรโมชันทั้งหมด" | promotions, lines 262, 278–330 (`page-todo`) | Promotion detail pages with full terms | Dev + Clinic |
 
 ## Reviews
@@ -85,7 +85,7 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (62: 24 page-
 |---|---|---|---|
 | Whole section | articles, line 473 (comment) | At least 3 real, dentist-reviewed articles at launch (MASTER §1.2.1 rule 5); reviewer + date | Clinic (dentist reviewer) |
 | Article titles (1 from mockup, 2 invented) | articles, lines 482–507 (`sample`; comments at 495, 504) | Real article titles | Clinic |
-| Article images 4:3 | articles, lines 489, 498, 507 (`image`) | Real images | Photographer |
+| Article images 4:3 (×3) | articles `.photo` (`image`) | **AI placeholders (Task 7B), client will NOT use AI images: real photography required** | Photographer |
 | Article links + "ดูบทความทั้งหมด" | articles, lines 480–506 (`page-todo`) | Article pages | Dev + Clinic |
 
 ## Footer
@@ -104,6 +104,18 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (62: 24 page-
 | "นัดหมายผ่าน LINE" | action bar, line 570 (`line-id`) | Real LINE `oaMessage` link; if no LINE at launch, the bar becomes [โทร] [ดูเส้นทาง] (MASTER §14.1.2 D) | Clinic |
 
 ---
+
+## Photo brief for the real shoot
+The 9 photos on the page are AI placeholders (Task 7B) that **the client will not use**. Every slot needs a real photograph. Derived from MASTER §5.2.1 (mood), §5.2.3 (ratios, safe areas), §5.2.4 (export), §5.2.6 (alt text). Pixel widths are the largest file the page requests (`make-images.py` makes the smaller sizes).
+
+| Slot | Ratio | Subject | Safe area | Min. width | Who |
+|---|---|---|---|---|---|
+| Hero | 4:3 | One relaxed subject (child or family member) with a natural smile; clean background fading to peach | Face inside the centre-right 60%; nothing important in the outer 12% (the blob and the ตัวอย่าง/top-left area may cover edges) | 1440 px (shoot ≥ 2000 px) | Photographer |
+| Why Dente | 4:3 (cropped to 16:9 on tablet) | The real Dente reception / logo wall, warm light | Reception and logo centred; keep the middle 16:9 band meaningful for the tablet crop | 1024 px (shoot ≥ 1600 px) | Photographer |
+| Promo × 4 (implant, kids, braces, whitening) | 16:9 | Service-related, no text in the image (prices stay live text, MASTER §5.2.4); no instruments in open mouths or extreme macro teeth (§5.2.1) | Subject centred; top-left corner free for the ตัวอย่าง/approval badge | 960 px | Photographer / Designer |
+| Article × 3 (brushing, whitening, kids) | 4:3 | Matches each article; real, approved topics | Subject centred; readable at 120 px wide on phones | 960 px | Photographer |
+
+All photos: soft warm daylight, low-contrast warm grade, no blue clinical cast (§5.2.1); sRGB; deliver uncompressed or high-quality JPEG; EXIF/GPS is stripped on export. **Children:** written consent from a parent or guardian is required for every child shown (PDPA), and a model child must never be presented as a Dente patient (MASTER §5.2.1). Adults: signed model release. Only staff, rooms and equipment Dente really has (MASTER §8.1 rule 5).
 
 ## Open client questions
 1. **Spelling:** "Denté Clinic" (logo wordmark) or "Dente Clinic" (everywhere else)?

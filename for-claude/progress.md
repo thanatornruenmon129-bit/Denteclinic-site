@@ -553,3 +553,65 @@ All previous assertions (H1 2 lines, header/bar heights, titles, footer vs bar, 
 4. Inventory: contact and footer LINE rows + question 3 updated (ID confirmed, link/`oaMessage` still open); placeholder counts recounted (25 [PH] comments, 62 data-ph: 15 sample).
 5. `node for-claude/scripts/check.mjs` → RESULT: PASS (3 of 3). Screenshots: `for-claude/screenshots/task7a-fix-hero-{1440,768}.png`.
 - Decision: the contact/footer `@dente` links use the `ti/p` profile URL, not `oaMessage`; they still keep `data-ph="line-id"` because the profile/add-friend link itself is unconfirmed (MASTER §6.2.10 "[PH - confirm real link from LINE OA Manager]").
+
+## 2026-11-25 — Task 7B: AI placeholder photos — DONE
+The client will NOT use AI images: these 9 photos are throwaway [PH] placeholders with a visible ตัวอย่าง badge. Service circles stay icons; QR + map stay placeholder panels. Sources stay in the gitignored `for-claude/incoming-images/` (0 tracked files there).
+
+**Stop and resume:** Pillow was missing at first (STOP reported); Pao installed Pillow 13.0.0 (`py -m pip install pillow`), and `PIL.features.check('webp')` → True.
+
+### Files changed
+| File | Change |
+|---|---|
+| `for-claude/plans/2026-11-25-phase0-task7-visual-polish.md` | Task 7B section filled in |
+| `for-claude/scripts/make-images.py` | New: Pillow, LANCZOS resize, WebP q-search from 82 (all 9 fit at q82), method 6, metadata stripped and verified (no EXIF/ICCP/XMP chunk) |
+| `assets/img/*.webp` (28 files) | hero 480/768/1024/1440, why-interior 480/768/1024, promo-* and article-* 320/640/960 |
+| `index.html` | 9 `.photo` wrappers (`data-ph="image"`) with `<img>` (srcset, measured sizes, width/height of the largest file, `decoding="async"`; hero `fetchpriority="high"` and not lazy, all others `loading="lazy"`) + top-left ตัวอย่าง badge; hero/Why Thai alt + `[PH alt]` comment; promo/article `alt=""` with an `aria-hidden` badge |
+| `assets/css/components.css` | `.photo` (radius, aspect ratio, `object-fit: cover`, hero `object-position: 58% 40%`, `.photo__badge`); blobs re-anchored to `.photo::before`; tablet 16:9 cap and forced-colours rule moved to `.photo` |
+| `for-claude/scripts/check-html.mjs` | Task 7B checks (FAIL 6 before → PASS) |
+| `for-claude/scripts/layout-check.playwright.js` | CLS (init script), image-caused shift, bytes on first view, srcset choice, hero badge vs face; selectors moved to `.photo` |
+| `for-claude/phase0-placeholder-inventory.md` | 9 slots marked "AI placeholder, client will NOT use AI images: real photography required" + "Photo brief for the real shoot" table |
+| `for-claude/screenshots/task7b-{360,768,1440,1920}.png` | 360 in phone emulation |
+
+### File sizes (`make-images.py`, q82)
+hero 14.7 / 29.8 / 45.5 / **73.4 KB** (1440; budget 150) · why-interior 14.4 / 29.5 / **43.6 KB** (1024) · promo-implant 2.8 / 6.6 / 11.0 · promo-kids 6.4 / 15.5 / 27.7 · promo-braces 6.5 / 18.5 / 32.9 · promo-whitening 4.4 / 11.0 / 19.6 · article-brushing 4.3 / 10.7 / 18.8 · article-whitening 5.2 / 14.3 / 24.0 · article-kids 10.0 / 25.8 / **45.7 KB** (largest non-hero; budget 120). 28 files, 572.6 KB on disk.
+
+### check.mjs — `RESULT: PASS (3 of 3 checks passed)`; tightest contrast pair unchanged (3.12).
+
+### layout-check — RESULT: PASS (320/360/390 phone emulation, 768/820/1024/1440/1920)
+| Width | Total CLS | Image-caused CLS | Image bytes, first view | After full scroll | srcset choice (rendered → file) |
+|---|---|---|---|---|---|
+| 320 | 0.0000 | 0 | 59.3 KB (hero-768 29.8, why-768 29.5) | 130.3 KB | hero 288.6px→768w (DPR 2), promo 230.1→640, article 120→320 |
+| **360** | **0.00** | 0 | **59.3 KB** (hero-768 29.8, why-768 29.5) | 130.3 KB | hero 328.3→768, promo 264.6→640, article 120→320 |
+| 390 | 0.0000 | 0 | 59.3 KB | 130.3 KB | hero 358.5→768, promo 290.8→640 |
+| 768 | 0.0385 (font swap, see findings) | 0 | 44.2 KB | 115.1 KB | hero 332.6→480, why 689.2→768, promo 332.6→640, article 219.1→320 |
+| 820 | 0.0418 (font swap) | 0 | 44.2 KB | 115.1 KB | hero 358.8→480, why 741.6→768 |
+| 1024 | 0.0428 (font swap) | 0 | 29.1 KB | 68.7 KB | hero 440.8→480, why 360.6→480, promo 214.4→320, article 133.6→320 |
+| **1440** | **0.00** (0.0018) | 0 | **44.2 KB** (hero-768 29.8, why-480 14.4) | 83.9 KB | hero 584→768, why 480→480, promo 286→320, article 181.3→320 |
+| 1920 | 0.0011 | 0 | 44.2 KB | 83.9 KB | as 1440 |
+Also PASS everywhere: all 9 images load (carousel cards included), the hero badge is clear of the face, every 7A decoration assertion (no overlap with text, no overflow, ≤ 3 accents, CTA distances: sub-copy 24px, nearest blob 98.5px at 768), the element-level overflow check, H1, header/bar, footer.
+**Measured widths vs `sizes`:** 1440: hero 584 = 584, why 480 = 480, promo 286 = 286, article 181.3 ≈ 182. At 768/1024 the measured widths are 5–8px under the `vw` formulas, because desktop Chromium's 15px classic scrollbar sits inside `100vw` (phones have overlay scrollbars). At 320: promo 230.1 vs 229.6, article 120 = 120.
+
+### Mockup comparison (1440)
+**Closer now:** the page finally carries the mockup's warmth. The hero has a smiling child in warm peach light (face centre-right, as in the mockup), the Why section shows a bright peach reception, the promo cards have product/person images, and the article cards have pictures; the blobs read as soft halos behind real images rather than around pale panels.
+**Still different:**
+- Rectangular, rounded photo frames vs the mockup's cut-out child blending into a large peach blob with no frame (needs a transparent cut-out and art direction).
+- No mascot next to the Why quote (client asset).
+- No real photos: all 9 are AI placeholders the client will not use (badges stay).
+- Service circles are still icons, not photos (open client question).
+- The mockup's Why photo bleeds to the left edge; ours stays in the 5/12 grid column.
+- Promo cards stay stacked (image on top) rather than the mockup's horizontal layout (Task 4 decision).
+
+### Decisions this prompt did not cover
+- **Badge corner:** top-left on all 9 photos, after checking every image (window, wall, shelf, curtain, desk, or hair at the edge in the braces close-up). Tightest case: article-kids, where the badge sits on the top of the mother's hair, just above her face (face not covered).
+- **Badge semantics:** readable after the described hero/Why photos; `aria-hidden` on promo and article photos (alt="", so a lone "ตัวอย่าง" would be read without context; the promo price already carries its own readable ตัวอย่าง).
+- **Blob placement preserved exactly:** each inset +0.125rem (2px), because the old panel had a 2px border and insets are measured from the padding box.
+- **Fallback `src`:** hero 1024, why 768, promo 640, article 320 (browsers with srcset ignore it).
+- **CLS assertion:** total CLS 0.00 enforced at 360 and 1440 as specified; "no shift caused by an image" enforced at every width; other widths' totals reported as INFO.
+- **Layout-check hang fixed:** the first run hung because off-screen carousel cards never load from a vertical scroll; image waits now time out (reported as FAIL) and the sweep scrolls each carousel track horizontally.
+- The commit "chore: image tooling" includes the 28 generated WebP files (the tool's output).
+
+### Conflicts and findings
+- **Font-swap CLS at 768–1024 (pre-existing, not images):** 0.0385 / 0.0418 / 0.0428. The shift sources are the hero text blocks re-flowing when Kanit/Noto replace the fallback fonts. Measured before any image existed (0.034–0.049). Image-caused CLS is 0 at every width. Fix options for Pao (out of scope here): fallback `@font-face` with metric overrides (MASTER §7.5 r2), preloading the two main font files, or `font-display: optional` for the heading font.
+- **MASTER §5.2.4 vs this prompt:** MASTER wants AVIF first + WebP fallback and names like `dente-[section]-[subject]-[width]`; this prompt specified WebP only and names like `hero-480.webp`. I followed the prompt. MASTER's card weight guidance (≤ ~60 KB) is met (largest card file 45.7 KB).
+- **MASTER §5.2.3 promo ratio** is 4:5 in a horizontal card; the build uses 16:9 stacked (Task 4 decision), so the AI images were generated 16:9.
+- Pillow 13.0.0 is now installed in Pao's Python (system-wide, not a site dependency).
