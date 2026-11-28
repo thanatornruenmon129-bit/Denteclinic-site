@@ -146,7 +146,17 @@
   object-fit: cover;
   border-radius: inherit;
 }
-.hero .photo img { object-position: 58% 40%; }   /* the face is centre-right */
+/* Task 7C: the hero photo is a frameless cut-out (alpha WebP) rising from the hero's bottom edge.
+   No fill and no radius, so a slow or failed load shows nothing but the blob behind it. */
+.hero .photo {
+  background-color: transparent;
+  border-radius: 0;
+}
+.hero .photo img {
+  border-radius: 0;
+  object-fit: contain;                           /* 4:3 file in a 4:3 box: no crop */
+  object-position: center bottom;                /* arms sit on the box's bottom edge, under the wave */
+}
 .why .photo img { object-position: 50% 55%; }    /* real reception photo: keep the counter in view when cropped to 16:9 (tablet) */
 /* badge in the top-left corner: clear of faces and subjects in all nine photos */
 .photo__badge {
@@ -367,6 +377,11 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);                           /* room for the ≤6° rotated accent phrase */
+  margin-block-end: calc(-1 * var(--space-7));   /* Task 7C: bleed through the hero's 48px bottom padding, so the
+                                                    photo's straight bottom edge sits under the wave */
+}
+@media (min-width: 768px) {
+  .hero__media { align-self: end; }              /* 2 columns: the girl rises from the bottom; text stays centred */
 }
 /* Accent script (MASTER §4.2.1): in normal flow above the photo → can never overlap text or the subject */
 .accent-phrase {
@@ -1067,16 +1082,20 @@
   pointer-events: none;
 }
 /* inset = top right bottom left; never upward in the hero, small sideways reach (≤ the side margin) */
+/* Task 7C: one large soft dome behind the cut-out girl. Starts just below the top of the photo box (the
+   accent phrase sits above the box), reaches past her sides by at most the container padding / column gap,
+   and runs down to the hero's bottom edge, where the wave covers it. */
 .hero__media .photo::before {
-  inset: 1.625rem -0.375rem -0.875rem -0.375rem;
-  border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%;
+  inset: 4% -0.5rem 0.25rem -0.5rem;             /* side reach 8px < the 16px phone padding; bottom 4px up, inside the
+                                                    wave's opaque band (no sub-pixel hairline below the hero) */
+  border-radius: 50% 50% 0 0 / 62% 62% 0 0;
 }
 .why__media .photo::before {
   inset: -0.875rem 2.625rem 2.125rem -0.375rem;
   border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
 }
 @media (min-width: 768px) {
-  .hero__media .photo::before { inset: 2.125rem -1.125rem -0.875rem -0.625rem; }
+  .hero__media .photo::before { inset: 4% -1.25rem 0.25rem -1rem; }   /* left 16px < 24px column gap; right 20px < 32px padding */
   .why__media .photo::before { inset: -1.125rem 3.125rem 2.625rem -0.875rem; }
 }
 
