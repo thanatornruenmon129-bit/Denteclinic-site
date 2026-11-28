@@ -615,3 +615,11 @@ Also PASS everywhere: all 9 images load (carousel cards included), the hero badg
 - **MASTER §5.2.4 vs this prompt:** MASTER wants AVIF first + WebP fallback and names like `dente-[section]-[subject]-[width]`; this prompt specified WebP only and names like `hero-480.webp`. I followed the prompt. MASTER's card weight guidance (≤ ~60 KB) is met (largest card file 45.7 KB).
 - **MASTER §5.2.3 promo ratio** is 4:5 in a horizontal card; the build uses 16:9 stacked (Task 4 decision), so the AI images were generated 16:9.
 - Pillow 13.0.0 is now installed in Pao's Python (system-wide, not a site dependency).
+
+## 2026-11-28 — Task 7D: Real reception photo in the Why Dente section — DONE
+- **Done:** Why slot now shows the owner's phone photo 351626 (reception), `data-real="photo"`, no ตัวอย่าง badge, `[REAL]` comment (sign-off pending: Colgate/Oral-B displays, 2 CCTV domes, standee in the window), honest Thai alt, `object-position: 50% 55%`. `make-images.py` reads `for-claude/real-photos/351626.jpg` for why-interior (original untouched, same SHA-1 before/after): 480 = 24.6 KB, 768 = 53.8 KB, 1024 = 86.4 KB (q82, no metadata). Other 8 slots unchanged (AI + badge). Checks written first and seen to FAIL (check-html 3 FAILs, layout-check 10 FAILs), then PASS: check.mjs 3/3, layout-check PASS at 320/360/390 (mobile emulation) and 768/820/1024/1440/1920. Mutation test: 4 injected faults (both attributes, badge on real, placeholder alt, neither attribute) all caught.
+- **CLS:** 360 = 0.00, 1440 = 0.00 (0.0007); image CLS 0 everywhere. **First-view image bytes, before → after:** 360: 59.3 → 83.6 KB; 1440: 44.2 → 54.4 KB (full scroll 130.3 → 154.6 KB at 360, 83.9 → 94.1 KB at 1440). The real photo encodes larger than the smooth AI image (more detail).
+- **Counter in view:** 88% of the counter box visible at the 768–1023 16:9 crop (85% at the old 50% 50%), 100% elsewhere.
+- **Next:** client sign-off on 351626 (inventory questions 14–15); reshoot per the photo brief.
+- **Open questions / findings:** pre-existing font-swap CLS at 768–1024 unchanged (0.038–0.048). Why `sizes` rechecked: at most 15 px larger than measured at 768–1023 (conservative, same file chosen). Blob behind the busier photo still reads as a halo (screenshots task7d-*), not redesigned.
+- **Skill conflicts:** none (hallmark, taste-skill, ui-ux-pro-max not run).

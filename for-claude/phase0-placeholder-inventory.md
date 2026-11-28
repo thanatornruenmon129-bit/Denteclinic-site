@@ -1,6 +1,6 @@
 # Phase 0 — Placeholder Inventory
 
-Built from every `[PH]` comment (25) and every `data-ph` attribute (62: 24 page-todo, 15 sample, 11 image, 7 line-id, 3 official-line-asset, 1 list, 1 map-link; recounted after Task 7A-fix) in `index.html` (state at the Task 6 QA commit, 2026-11-25; line numbers refer to that version). Nothing listed here may ship to production (MASTER §0.3 rule 3, §10.4 "grep: no [TBD], [PH], ตัวอย่าง, X,XXX").
+Built from every `[PH]` comment (25) and every `data-ph` attribute (61: 24 page-todo, 15 sample, 10 image, 7 line-id, 3 official-line-asset, 1 list, 1 map-link; recounted after Task 7D) in `index.html` (state at the Task 6 QA commit, 2026-11-25; line numbers refer to that version). **Photos (Task 7D): 9 photo slots = 8 AI placeholder slots (`data-ph="image"` + ตัวอย่าง badge) + 1 real photo slot (Why Dente, `data-real="photo"`, no badge).** The other 2 `image` values are the QR and map panels. Nothing listed here may ship to production (MASTER §0.3 rule 3, §10.4 "grep: no [TBD], [PH], ตัวอย่าง, X,XXX").
 
 **Who provides it:** Clinic = Dente Clinic owner/staff · Designer = brand/visual designer · Photographer = real clinic/staff photos · Legal = licensee (ผู้ดำเนินการสถานพยาบาล) and advertising approval (สบส./สสจ., MASTER §8.1) · Dev = web build (Phase 1).
 
@@ -43,7 +43,7 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (62: 24 page-
 ## Why Dente
 | What | Where | Real information needed | Who |
 |---|---|---|---|
-| Clinic photo 4:3 | why `.photo` (`image`) | **AI placeholder (Task 7B), client will NOT use AI images: real photography required.** Real Dente interior (reception/logo wall); rewrite the `[PH alt]` | Photographer |
+| Clinic photo 4:3 | why `.photo` (`data-real="photo"`) | **REAL photo since Task 7D:** owner's phone photo 351626 (reception). No ตัวอย่าง badge. `[REAL]` comment: **pending client sign-off** on the visible Colgate / Oral-B displays, 2 CCTV domes and the person-shaped standee in the window (see "Real photos from the owner" and questions 14–15). Replace with a reshoot original when available | Clinic (sign-off) |
 | 6 reason tiles | why, lines 186–187 (`sample`) | Confirm each is a real, checkable practice (explain first, pause any time, sterilise, cost first, all ages, LINE/phone booking) | Clinic |
 | Mascot (tooth + crown) | why, line 217 (comment) | Mascot as SVG + pose rules (MASTER §5.2.2) | Designer |
 
@@ -106,7 +106,7 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (62: 24 page-
 ---
 
 ## Photo brief for the real shoot
-The 9 photos on the page are AI placeholders (Task 7B) that **the client will not use**. Every slot needs a real photograph. Derived from MASTER §5.2.1 (mood), §5.2.3 (ratios, safe areas), §5.2.4 (export), §5.2.6 (alt text). Pixel widths are the largest file the page requests (`make-images.py` makes the smaller sizes).
+8 of the 9 photos on the page are AI placeholders (Task 7B) that **the client will not use**; the Why Dente slot holds the owner's phone photo 351626 (Task 7D, sign-off pending). Every AI slot needs a real photograph, and Why Dente should get a reshoot original. Derived from MASTER §5.2.1 (mood), §5.2.3 (ratios, safe areas), §5.2.4 (export), §5.2.6 (alt text). Pixel widths are the largest file the page requests (`make-images.py` makes the smaller sizes).
 
 | Slot | Ratio | Subject | Safe area | Min. width | Who |
 |---|---|---|---|---|---|
@@ -115,7 +115,22 @@ The 9 photos on the page are AI placeholders (Task 7B) that **the client will no
 | Promo × 4 (implant, kids, braces, whitening) | 16:9 | Service-related, no text in the image (prices stay live text, MASTER §5.2.4); no instruments in open mouths or extreme macro teeth (§5.2.1) | Subject centred; top-left corner free for the ตัวอย่าง/approval badge | 960 px | Photographer / Designer |
 | Article × 3 (brushing, whitening, kids) | 4:3 | Matches each article; real, approved topics | Subject centred; readable at 120 px wide on phones | 960 px | Photographer |
 
+**Shooting instructions for the clinic (from the Task 7D review of the owner's phone photos):** tidy each room first (no bins, plastic wrap, loose cables, clothing or masks on hooks); shoot level, camera at chest height, no wide-angle tilt; even light (daylight + room lights on, no mixed blue cast); send the **original camera files**, not messaging-app copies (the current files are 1477 px with no EXIF, i.e. recompressed); at least **2048 px wide** for hero-type shots so they are 2x-capable.
+
 All photos: soft warm daylight, low-contrast warm grade, no blue clinical cast (§5.2.1); sRGB; deliver uncompressed or high-quality JPEG; EXIF/GPS is stripped on export. **Children:** written consent from a parent or guardian is required for every child shown (PDPA), and a model child must never be presented as a Dente patient (MASTER §5.2.1). Adults: signed model release. Only staff, rooms and equipment Dente really has (MASTER §8.1 rule 5).
+
+## Real photos from the owner (for-claude/real-photos/)
+Owner's phone photos, received 2026-11-28. Originals are gitignored (originals + consent/privacy) and are never edited; only `make-images.py` reads them.
+
+| File | Subject | Verdict |
+|---|---|---|
+| 351628 | Kids corner with the Denté Clinic sign | Cleanest. Candidate for /about/ or the kids service page (portrait 1108×1477; a 4:3 crop of the sign + slide works) |
+| 351626 | Reception | **IN USE (Why Dente, Task 7D).** Needs client sign-off: Colgate / Oral-B displays, 2 CCTV domes, person-shaped standee in the window |
+| 351627 | Reception from another angle | Tree dominates; CCTV visible, a THAI-branded pouch, small framed photos. Backup candidate after a reshoot |
+| 351629, 351631, 351632 | Treatment rooms | Visible waste bins (351632: a biohazard bin), plastic-wrapped chairs, loose cables, hooks with masks, wide-angle distortion. **Do NOT use** until a tidy reshoot |
+| 351630 | Same room as 351629, portrait | Same issues. **Do NOT use** |
+| 351633 | Sterilisation / sink area | **Do NOT use:** implied hygiene/equipment claims need approval (MASTER §8) |
+| 351634 | X-ray room (clothing on a hook, radiation sign) | **Do NOT use:** implied equipment claims need approval (MASTER §8) |
 
 ## Open client questions
 1. **Spelling:** "Denté Clinic" (logo wordmark) or "Dente Clinic" (everywhere else)?
@@ -131,3 +146,5 @@ All photos: soft warm daylight, low-contrast warm grade, no blue clinical cast (
 11. **Year system** for dates (พ.ศ. or ค.ศ.) and **price format** ("39,999 บาท" or "฿39,999") (MASTER §4.2.4).
 12. **Decoration:** ANSWERED for hearts, blobs and sparkles (Task 7A, 2026-11-25): built in code, hero + Why Dente only, hidden below 768px except blobs and the hero wave. **Still open: the tooth + crown mascot** (client SVG asset, MASTER §5.2.2; `[PH mascot asset]` comment in the Why section).
 13. MASTER §12 open questions: booking reality (จองคิว vs นัดหมาย), unreadable mockup nav item, Thai-only or Thai + English, family/children positioning, stack/CMS and content maintainer.
+14. **Real photo 351626 (Why Dente):** is it OK to show the third-party brand displays (Colgate, Oral-B), the CCTV cameras and the person-shaped standee in the window in public photos?
+15. **Framed photos on the shelves (351628, 351627):** who are the people in the small framed photos?
