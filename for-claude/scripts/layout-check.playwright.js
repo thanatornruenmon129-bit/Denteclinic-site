@@ -703,6 +703,74 @@ async (page) => {
     if (w === 360 || w === 1440) lines.push(`INFO  ${label}: card vs what it sits on, ΔE76: ${cs.pairs.map(([sel, c, b]) => `${sel} ${c.includes('rgba(0, 0, 0, 0)') ? 'no surface' : Math.hypot(...lab(nums(c)).map((v, i) => v - lab(nums(b))[i])).toFixed(1)}`).join(', ')}`);
     await ctx.close();
   }
+  // Attached shapes (Task 7F-4, MASTER §5.2.2 v1.3): a panel behind the reviews row, halos behind alternate service
+  // circles. Each is attached to one element, rounded, z-index −1, no pointer events, clear of text by ≥ 4px (cards
+  // cover the panel, so text inside cards does not count), faint (ΔE76 6–12 vs its section), chroma ≤ CTA.
+  const shapeInfo = (p) => p.evaluate(() => {
+    const box = (host, which) => {
+      const s = getComputedStyle(host, which);
+      if (s.content === 'none' || s.content === 'normal' || s.display === 'none') return null;
+      const r = host.getBoundingClientRect(), hs = getComputedStyle(host);
+      const left = r.left + parseFloat(hs.borderLeftWidth) + parseFloat(s.left), top = r.top + scrollY + parseFloat(hs.borderTopWidth) + parseFloat(s.top);
+      const w = parseFloat(s.width), h = parseFloat(s.height);
+      return { left, top, right: left + w, bottom: top + h, w, h, z: s.zIndex, pe: s.pointerEvents, radius: s.borderTopLeftRadius, radiusAll: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius], bg: s.backgroundColor };
+    };
+    const rect = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top + scrollY, right: r.right, bottom: r.bottom + scrollY, w: r.width, h: r.height }; };
+    const runsIn = (root, skip) => { const out = []; const wk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) }); for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (skip && el.closest(skip)) continue; const st = getComputedStyle(el); if (st.visibility === 'hidden' || st.display === 'none' || el.closest('[hidden], .visually-hidden')) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width > 1 && r.height > 1 && r.right > 0 && r.left < innerWidth) out.push({ left: r.left, top: r.top + scrollY, right: r.right, bottom: r.bottom + scrollY, t: el.className.split(' ')[0] || el.tagName }); } return out; };
+    const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
+    const car = document.querySelector('.carousel--reviews'), track = car.querySelector('.carousel__track'), tr = rect(track);
+    const cards = [...track.querySelectorAll('.review-card')].map(rect).filter((c) => c.right > tr.left + 1 && c.left < tr.right - 1);
+    const row = cards.length ? { left: Math.max(tr.left, Math.min(...cards.map((c) => c.left))), right: Math.min(tr.right, Math.max(...cards.map((c) => c.right))), top: Math.min(...cards.map((c) => c.top)), bottom: Math.max(...cards.map((c) => c.bottom)) } : null;
+    const items = [...document.querySelectorAll('.service-list > li')];
+    const halos = items.map((li) => { const c = li.querySelector('.service-item__circle'); const h = box(c, '::before'); const cr = rect(c); return h && { ...h, dx: (h.left + h.right) / 2 - (cr.left + cr.right) / 2, dy: (h.top + h.bottom) / 2 - (cr.top + cr.bottom) / 2, onScreen: cr.left >= 0 && cr.right <= innerWidth }; });
+    return {
+      cw: Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width),
+      panel: box(car, '::before'), row, reviewsBg: effBg(document.querySelector('.reviews')), servicesBg: effBg(document.querySelector('.services')),
+      reviewText: runsIn(document.querySelector('.reviews'), '.review-card'), serviceText: runsIn(document.querySelector('.services')),
+      halos, items: items.length,
+      reviewsSec: rect(document.querySelector('.reviews')), servicesSec: rect(document.querySelector('.services')),
+    };
+  });
+  // composite a computed colour (rgb/rgba/color(srgb …)) over an opaque background
+  const over = (c, bg) => { const b = nums(bg); let r, g, bl, a = 1; const m = c.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/); if (m) { [r, g, bl] = [m[1], m[2], m[3]].map((v) => +v * 255); a = m[4] === undefined ? 1 : +m[4]; } else { const v = c.match(/[\d.]+/g).map(Number); [r, g, bl] = v; a = v[3] === undefined ? 1 : v[3]; } return [r, g, bl].map((v, i) => v * a + b[i] * (1 - a)); };
+  const dE76 = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
+  const gap = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
+  const shapeChecks = (label, sh, ctaRgb) => {
+    const pn = sh.panel, row = sh.row;
+    check(!!pn && !!row && pn.left <= row.left - 16 + 0.5 && pn.right >= row.right + 16 - 0.5 && pn.top <= row.top - 16 + 0.5 && pn.bottom >= row.bottom + 16 - 0.5, `${label}: reviews panel holds the card row + ≥ 16px each side (${pn && row ? [row.left - pn.left, pn.right - row.right, row.top - pn.top, pn.bottom - row.bottom].map((v) => v.toFixed(1)).join('/') : 'no panel'})`);
+    check(!!pn && pn.radiusAll.every((r) => parseFloat(r) >= 24) && pn.z === '-1' && pn.pe === 'none', `${label}: reviews panel rounded ≥ 24px, z-index −1, no pointer events (${pn ? pn.radius + ' ' + pn.z + ' ' + pn.pe : '-'})`);
+    check(!!pn && pn.left >= -0.5 && pn.right <= sh.cw + 0.5 && pn.top > sh.reviewsSec.top && pn.bottom < sh.reviewsSec.bottom, `${label}: reviews panel inside the screen and clear of the section edges`);
+    const pText = pn ? sh.reviewText.filter((t) => gap(pn, t) < 4) : [];
+    check(pText.length === 0, `${label}: reviews panel ≥ 4px from all text outside the cards (${pText.map((t) => t.t).join(', ') || 'clear'})`);
+    const halos = sh.halos.filter(Boolean);
+    check(halos.length >= 1 && halos.length <= Math.floor(sh.items / 2), `${label}: service halos on alternate items, at most half (${halos.length} of ${sh.items})`);
+    check(halos.every((h) => Math.hypot(h.dx, h.dy) <= 4 && h.z === '-1' && h.pe === 'none' && h.radius === '50%'), `${label}: each halo centred on its circle (≤ 4px), round, z-index −1, no pointer events (${halos.map((h) => Math.hypot(h.dx, h.dy).toFixed(1)).join(', ')})`);
+    const hText = []; for (const h of halos) for (const t of sh.serviceText) if (gap(h, t) < 4) hText.push(t.t);
+    check(hText.length === 0, `${label}: halos ≥ 4px from all text (${[...new Set(hText)].join(', ') || 'clear'})`);
+    // phones: the service list scrolls sideways and clips its items, so only halos of circles on screen are judged
+    check(halos.filter((h) => h.onScreen).every((h) => h.left >= -0.5 && h.right <= sh.cw + 0.5), `${label}: halos of on-screen circles inside the screen`);
+    const cc = chroma(ctaRgb), faint = [];
+    if (pn) faint.push(['panel', over(pn.bg, sh.reviewsBg), nums(sh.reviewsBg)]);
+    if (halos[0]) faint.push(['halo', over(halos[0].bg, sh.servicesBg), nums(sh.servicesBg)]);
+    for (const [n, c, b] of faint) {
+      const d = dE76(c, b);
+      check(d >= 6 && d <= 12 && chroma(c) <= cc, `${label}: ${n} reads faint, ΔE76 ${d.toFixed(1)} vs its section (6–12), chroma ${chroma(c).toFixed(1)} ≤ CTA ${cc.toFixed(1)}`);
+    }
+  };
+  for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(async () => { await document.fonts.ready; await new Promise((r) => setTimeout(r, 200)); });
+    const cta = await p.evaluate(() => getComputedStyle(document.querySelector('.btn-primary')).backgroundColor);
+    shapeChecks(`${w}${mobile ? ' mobile' : ''} 7F shapes`, await shapeInfo(p), nums(cta));
+    await ctx.close();
+  }
+  for (const [w, mobile, mode] of [[360, true, 'forced'], [1440, false, 'forced'], [1440, false, 'print']]) {
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
+    const sh = await shapeInfo(p);
+    check(!sh.panel && sh.halos.every((h) => !h), `${w} ${mode === 'forced' ? 'forced colours' : 'print'}: reviews panel and service halos hidden`);
+    await ctx.close();
+  }
   // 320px phone: cards stay inside the screen, no horizontal page scroll
   {
     const ctx = await browser.newContext({ viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });

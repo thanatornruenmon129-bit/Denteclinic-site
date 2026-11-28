@@ -1224,6 +1224,57 @@
   .promo-card { border: 1px solid CanvasText; }
 }
 
+/* ---------- Attached shapes (Task 7F) ----------
+   MASTER §5.2.2 (v1.3): outside the hero a background shape is attached to one element, rounded, clear of text and
+   of section edges, decorative only (z-index −1 in an isolated host, no pointer events), hidden in forced colours
+   and print. THE ONLY PLACE these shapes are positioned, sized or coloured. Faint: ΔE76 6–12 vs the section.
+
+   shape   | attached to                               | colour                       | size / place (all widths)
+   --------|-------------------------------------------|------------------------------|---------------------------------------------
+   panel   | .carousel--reviews (the review card row)  | surface-soft (peach-100) 80 % | 16px round the cards: −8px top, sides −16px
+           |                                           |                              | (< 768) / −12px (≥ 768); ends at the track,
+           |                                           |                              | above the arrows when they show
+   halo    | .service-item__circle, items 2, 4, 6      | decor-apricot (apricot-300) 25 % | ellipse 124 % × 108 %, centre 3px up (clear
+           |                                           |                              | of the service name below)
+*/
+.carousel--reviews,
+.service-list {
+  position: relative;
+  isolation: isolate;                            /* the z-index −1 shape paints above the section, below the cards/circles */
+}
+.service-item__circle { position: relative; }   /* no z-index: its halo joins the .service-list stacking context, under every circle */
+.carousel--reviews::before,
+.service-list > li:nth-child(even) .service-item__circle::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.carousel--reviews::before {
+  inset: -0.5rem -1rem 0;                        /* phones: the row scrolls and its cards reach the track edge, so the
+                                                    panel runs to the screen edge (16px margin) to keep 16px round them */
+  border-radius: calc(var(--radius-lg) + var(--space-2));   /* 32px */
+  background-color: color-mix(in srgb, var(--color-surface-soft) 80%, transparent);
+}
+@media (min-width: 768px) {
+  .carousel--reviews::before { inset-inline: -0.75rem; }   /* track padding 4px + 12px = 16px round the cards */
+}
+.carousel--reviews:has(.carousel__controls > :not([hidden]))::before {
+  inset-block-end: var(--target-min);            /* the arrows (44px) sit below the panel, on the section */
+}
+.service-list > li:nth-child(even) .service-item__circle::before {
+  inset-block-start: calc(-4% - 3px);
+  inset-inline-start: -12%;
+  inline-size: 124%;
+  block-size: 108%;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--color-decor-apricot) 25%, transparent);
+}
+@media (forced-colors: active), print {
+  .carousel--reviews::before,
+  .service-list > li:nth-child(even) .service-item__circle::before { display: none; }
+}
+
 /* ---------- Accent positions (Task 7C) ----------
    Paper-cut hearts + sparkles: decorative <img>s (alt="", aria-hidden), no motion, pointer-events: none.
    THE ONLY PLACE these classes are positioned or sized. Hero accents: % of the .hero .photo box (block offsets
