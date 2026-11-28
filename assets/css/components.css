@@ -546,7 +546,7 @@
 }
 
 /* ---------- Why Dente (MASTER §6.2.5, §2.2.4) ---------- */
-.why { background-color: var(--color-surface-warm); }
+.why { background-color: var(--color-surface-apricot); }   /* Task 7E: apricot band (neighbours Services + First visit are cream-50) */
 .why__inner {
   display: grid;
   gap: var(--space-6);
@@ -794,7 +794,7 @@
 .review-card__mark {                             /* decoration only (aria-hidden) */
   inline-size: 2rem;
   block-size: 2rem;
-  fill: var(--color-brand-decor);
+  fill: var(--color-chip-apricot);               /* Task 7E: small decorative bit → apricot-400 (was brand-decor orange-500) */
 }
 .stars {
   display: flex;

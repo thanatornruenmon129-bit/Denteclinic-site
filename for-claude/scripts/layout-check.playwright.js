@@ -522,6 +522,140 @@ async (page) => {
     await ctx.close();
   }
 
+
+  // ---------- Task 7E: apricot Why band + faint section blobs (spec 2026-11-28 rev 3) ----------
+  // Text contrast is measured on rendered pixels: every section is shot with its text made transparent, and the
+  // background under each text line (Range rects, 2px inside) is compared with that line's computed colour.
+  // Blob pixels = difference between a shot with the 7E blobs and one without them.
+  const E_SECTIONS = ['services', 'why', 'first-visit', 'promotions', 'reviews', 'info'];
+  // [section, host, pseudo, task]: every blob pseudo-element in the lower sections (7A's Why blob counts too)
+  const E_BLOBS = [
+    ['services', '.services', '::before', '7E'], ['why', '.why', '::before', '7E'], ['why', '.why__media .photo', '::before', '7A'],
+    ['promotions', '.promotions', '::before', '7E'], ['reviews', '.reviews', '::before', '7E'], ['info', '.contact-map', '::before', '7E'],
+  ];
+  const E_OFF = '.services::before, .why::before, .promotions::before, .reviews::before, .contact-map::before { display: none !important; }';
+  const E_TEXT_OFF = 'main > .section:not(.hero) * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .site-header, .action-bar { visibility: hidden !important; }';
+  const APRICOT_100 = 'rgb(255, 224, 191)', PEACH_100 = 'rgb(253, 231, 214)';
+  const eGeometry = (p, blobs) => p.evaluate((blobs) => {
+    const cb = (el) => { let n = el; while (n && getComputedStyle(n).position === 'static') n = n.parentElement; return n || document.documentElement; };
+    const pbox = (host, which) => {
+      if (!host) return null;
+      const s = getComputedStyle(host, which);
+      if (s.content === 'none' || s.content === 'normal' || s.display === 'none') return null;
+      const c = cb(host), r = c.getBoundingClientRect(), cs = getComputedStyle(c);
+      const left = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(s.left), top = r.top + scrollY + parseFloat(cs.borderTopWidth) + parseFloat(s.top);
+      return { left, right: left + parseFloat(s.width), top, bottom: top + parseFloat(s.height), z: s.zIndex, pe: s.pointerEvents };
+    };
+    const sec = (name) => document.querySelector(`main > .section.${name}`);
+    const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
+    const why = sec('why');
+    const sections = {};
+    for (const name of ['services', 'why', 'first-visit', 'promotions', 'reviews', 'info']) { const r = sec(name).getBoundingClientRect(); sections[name] = { top: r.top + scrollY, bottom: r.bottom + scrollY, h: r.height, bg: effBg(sec(name)) }; }
+    return {
+      cw: Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width),
+      scrollOk: document.documentElement.scrollWidth <= innerWidth,
+      whyBg: getComputedStyle(why).backgroundColor,
+      whyPrev: effBg(why.previousElementSibling), whyNext: effBg(why.nextElementSibling),
+      cta: getComputedStyle(document.querySelector('.btn-primary')).backgroundColor,
+      sections,
+      blobs: blobs.map(([section, host, which, task]) => ({ section, host, task, b: pbox(document.querySelector(host), which) })),
+    };
+  }, blobs);
+  // text runs in the lower sections, page coordinates
+  const eTextRuns = (p) => p.evaluate((names) => {
+    const runs = [];
+    for (const name of names) {
+      const s = document.querySelector(`main > .section.${name}`);
+      const walker = document.createTreeWalker(s, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement, st = getComputedStyle(el);
+        if (st.visibility === 'hidden' || st.display === 'none' || el.closest('.visually-hidden, [hidden]')) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        const px = parseFloat(st.fontSize), bold = parseInt(st.fontWeight, 10) >= 700;
+        const label = (el.closest('[class]') || el).className.split(' ')[0] || el.tagName.toLowerCase();
+        for (const r of rg.getClientRects()) if (r.width > 4 && r.height > 4 && r.right > 0 && r.left < innerWidth) runs.push({ section: name, name: label, color: st.color, large: px >= 24 || (px >= 18.66 && bold), x: r.left, y: r.top + scrollY, w: r.width, h: r.height });
+      }
+    }
+    return runs;
+  }, E_SECTIONS);
+  // one shot of a section (page coords). Phones: full-page capture (overlay scrollbars, no re-layout).
+  // Desktop: the viewport is made taller than the tallest section, the section scrolled to the top, no full page.
+  const eShot = async (p, sec, mobile) => {
+    if (mobile) return (await p.screenshot({ clip: { x: 0, y: sec.top, width: p.viewportSize().width, height: sec.h }, fullPage: true })).toString('base64');
+    await p.evaluate((y) => window.scrollTo(0, y), sec.top);
+    await p.waitForTimeout(30);
+    const sy = await p.evaluate(() => scrollY);
+    const cw = await p.evaluate(() => document.documentElement.clientWidth);
+    return (await p.screenshot({ clip: { x: 0, y: sec.top - sy, width: cw, height: sec.h } })).toString('base64');
+  };
+  const ePixels = (p, on, off, sec, runs, blobs) => p.evaluate(async ({ on, off, sec, runs, blobs }) => {
+    const load = async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; };
+    const A = await load(on), B = off ? await load(off) : null, k = A.w / document.documentElement.clientWidth;
+    const diff = (x, y) => { if (!B) return false; const i = (y * A.w + x) * 4; return Math.abs(A.d[i] - B.d[i]) + Math.abs(A.d[i + 1] - B.d[i + 1]) + Math.abs(A.d[i + 2] - B.d[i + 2]) > 6; };
+    const inRect = (r, pad, fn) => { const x0 = Math.max(0, Math.floor((r.x - pad) * k)), y0 = Math.max(0, Math.floor((r.y - sec.top - pad) * k)), x1 = Math.min(A.w, Math.ceil((r.x + r.w + pad) * k)), y1 = Math.min(A.h, Math.ceil((r.y - sec.top + r.h + pad) * k)); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) fn(x, y); };
+    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    const ratio = (l1, l2) => (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    // 1. blob pixels: how many, and none within 4px of any text line
+    let blobPx = 0; const ON = [[], [], []], OFF = [[], [], []];
+    if (B) for (let y = 0; y < A.h; y += 2) for (let x = 0; x < A.w; x += 2) if (diff(x, y)) { blobPx++; const i = (y * A.w + x) * 4; for (let c = 0; c < 3; c++) { ON[c].push(A.d[i + c]); OFF[c].push(B.d[i + c]); } }
+    const textHits = new Set();
+    if (B) for (const r of runs) inRect(r, 4, (x, y) => { if (diff(x, y)) textHits.add(r.name); });
+    // 2. contrast under every text line: 2nd percentile of all sampled pixels (stray decoration and anti-aliasing
+    //    aside) and the minimum where a blob lies behind the line
+    let worst = null, worstBlob = null;
+    for (const r of runs) {
+      const m = r.color.match(/[\d.]+/g).map(Number); const lt = lum(m[0], m[1], m[2]); const all = []; let low = Infinity;
+      inRect({ x: r.x + 2, y: r.y + 2, w: r.w - 4, h: r.h - 4 }, 0, (x, y) => { if ((x + y) % 3) return; const i = (y * A.w + x) * 4; const c = ratio(lt, lum(A.d[i], A.d[i + 1], A.d[i + 2])); all.push(c); if (diff(x, y)) low = Math.min(low, c); });
+      const need = r.large ? 3 : 4.5;
+      if (all.length) { all.sort((a, b) => a - b); const p2 = all[Math.floor(all.length * 0.02)]; if (!worst || p2 / need < worst.low / worst.need) worst = { name: r.name, low: p2, need }; }
+      if (low !== Infinity && (!worstBlob || low / need < worstBlob.low / worstBlob.need)) worstBlob = { name: r.name, low, need };
+    }
+    const med = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+    return { blobPx, textHits: [...textHits], worst, worstBlob, onRgb: ON[0].length ? ON.map(med) : null, offRgb: OFF[0].length ? OFF.map(med) : null };
+  }, { on, off, sec, runs, blobs });
+  // CIE Lab (D65), ΔE76 (the spec's numbers are ΔE76) and chroma
+  const lab = (rgb) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; const [R, G, B] = rgb.map(f); const t = (v) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116); const X = t((R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047), Y = t(R * 0.2126 + G * 0.7152 + B * 0.0722), Z = t((R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
+  const dE = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
+  const chroma = (rgb) => { const l = lab(rgb); return Math.hypot(l[1], l[2]); };
+  const nums = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+
+  const eTable = [];
+  for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7E`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.goto(BASE);
+    const settle = () => p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; await document.fonts.ready; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 400)))); });
+    await settle();
+    if (!mobile) {   // taller viewport so each section fits on screen (the page still scrolls: the scrollbar stays)
+      const tallest = await p.evaluate(() => Math.max(...[...document.querySelectorAll('main > .section:not(.hero)')].map((s) => s.getBoundingClientRect().height)));
+      await p.setViewportSize({ width: w, height: Math.max(900, Math.ceil(tallest) + 20) });
+      await settle();
+    }
+    const g = await eGeometry(p, E_BLOBS);
+    // Why band (Task 7E-2): apricot-100, and no peach-100 band directly above or below it
+    check(g.whyBg === APRICOT_100, `${label}: Why band is apricot-100 (${g.whyBg})`);
+    check(g.whyPrev !== PEACH_100 && g.whyNext !== PEACH_100, `${label}: no peach-100 band next to the apricot Why band (above ${g.whyPrev}, below ${g.whyNext})`);
+    check(chroma(nums(g.whyBg)) <= chroma(nums(g.cta)), `${label}: Why band chroma ${chroma(nums(g.whyBg)).toFixed(1)} ≤ CTA ${chroma(nums(g.cta)).toFixed(1)}`);
+    check(g.scrollOk, `${label}: no horizontal page scroll`);
+    const runs = await eTextRuns(p);
+    await p.addStyleTag({ content: E_TEXT_OFF }); await p.waitForTimeout(50);
+    const ons = {};
+    for (const name of E_SECTIONS) ons[name] = await eShot(p, g.sections[name], mobile);
+    await p.addStyleTag({ content: E_OFF }); await p.waitForTimeout(50);
+    const row = [];
+    for (const name of E_SECTIONS) {
+      const sec = g.sections[name];
+      const off = await eShot(p, sec, mobile);
+      const r = await ePixels(p, ons[name], off, sec, runs.filter((x) => x.section === name), []);
+      check(!r.worst || r.worst.low >= r.worst.need, `${label} ${name}: text contrast on rendered pixels ${r.worst ? r.worst.low.toFixed(2) + ':1 on "' + r.worst.name + '" (needs ' + r.worst.need + ':1)' : 'no text'}`);
+      row.push(`${name} ${r.worst ? r.worst.low.toFixed(2) + ' ' + r.worst.name : '-'}`);
+    }
+    eTable.push(`${w}${mobile ? 'm' : ''}: ${row.join(', ')}`);
+    await ctx.close();
+  }
+  lines.push(`INFO  7E lowest text contrast per section (2nd percentile, element): ${eTable.join(' · ')}`);
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
