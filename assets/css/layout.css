@@ -51,7 +51,7 @@ body {
 
 @media (min-width: 1024px) {                     /* --bp-lg */
   .container { --container-pad: var(--space-7); } /* 48px */
-  .section { padding-block: var(--space-9); }     /* 96px */
+  .section { padding-block: calc(var(--space-7) + var(--space-5)); }   /* 72px (Task 7F, Pao: was 96px; MASTER §2.2.1 v1.4) */
 
   html { scroll-padding-block-end: 0; }
   body { padding-block-end: 0; }                 /* action bar hidden from here up */

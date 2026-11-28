@@ -134,7 +134,8 @@ async (page) => {
     check(d.ctaOk, `${label}: decoration ≥ sub-copy distance from the CTA (sub-copy ${d.leadToCta}px; ${d.ctaDistances.join('; ')})`);
     // Task 7C (spec): below 768 the 2 hero hearts show (sparkles hidden); 7A hid every accent there.
     if (d.vw < 768) check(d.accentsShown === 2, `${label}: below 768px only the 2 hero hearts show (shown ${d.accentsShown})`);
-    else check(d.accentsShown === d.accentsTotal && d.accentsTotal === 4, `${label}: all 4 accents shown from 768px (shown ${d.accentsShown}/${d.accentsTotal})`);
+    // Task 7F (MASTER v1.4): + 2 accents below the hero (Promotions and Reviews headers), so 6 in all from 768px
+    else check(d.accentsShown === d.accentsTotal && d.accentsTotal === 6, `${label}: all 6 accents shown from 768px (shown ${d.accentsShown}/${d.accentsTotal})`);
   };
 
   // ---------- Task 7B: placeholder photos (CLS, weight, srcset choice, badge vs face) ----------
@@ -769,6 +770,54 @@ async (page) => {
     const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
     const sh = await shapeInfo(p);
     check(!sh.panel && sh.halos.every((h) => !h), `${w} ${mode === 'forced' ? 'forced colours' : 'print'}: reviews panel and service halos hidden`);
+    await ctx.close();
+  }
+  // Section gaps (Task 7F-5): the space between two lower sections' content is 2 × the section padding:
+  // phones 96px and 768–1023 128px (unchanged), from 1024 144px (72px a side, was 192px).
+  // Decoration below the hero (MASTER §5.2.2 v1.4): max 3, one each in the Promotions and Reviews headers (≥ 768),
+  // ≥ 4px from text, ≥ 48px from the orange CTA and the LINE button, inside the screen, hidden on phones and in forced colours.
+  const F_GAP = (w) => (w >= 1024 ? 144 : w >= 768 ? 128 : 96);
+  for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7F`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(async () => { await document.fonts.ready; for (const i of document.querySelectorAll('img')) i.loading = 'eager'; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
+    const r = await p.evaluate(() => {
+      const secs = [...document.querySelectorAll('main > .section')];
+      const gaps = []; for (let i = 0; i + 1 < secs.length; i++) { const a = secs[i].querySelector(':scope > .container').getBoundingClientRect(), b = secs[i + 1].querySelector(':scope > .container').getBoundingClientRect(); gaps.push(+(b.top - a.bottom).toFixed(1)); }
+      const rect = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top + scrollY, right: q.right, bottom: q.bottom + scrollY }; };
+      const gap = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
+      const shown = (e) => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && getComputedStyle(e).display !== 'none'; };
+      const hero = document.querySelector('.hero');
+      const below = [...document.querySelectorAll('[data-decor]')].filter((e) => !hero.contains(e));
+      const vis = below.filter(shown);
+      const texts = []; const wk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) });
+      for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (el.closest('[hidden], .visually-hidden') || getComputedStyle(el).visibility === 'hidden') continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) texts.push({ left: q.left, top: q.top + scrollY, right: q.right, bottom: q.bottom + scrollY, t: el.className.split(' ')[0] || el.tagName }); }
+      const ctas = [...document.querySelectorAll('.btn-primary, .btn-line')].filter((e) => shown(e) && getComputedStyle(e).position !== 'fixed' && !e.closest('.action-bar, .site-header')).map(rect);
+      const cw = Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width);
+      return {
+        gaps,
+        total: below.length, shown: vis.length,
+        promo: vis.filter((e) => e.closest('.promotions .section-head')).length, reviews: vis.filter((e) => e.closest('.reviews .section-head')).length,
+        nearText: vis.flatMap((e) => texts.filter((t) => gap(rect(e), t) < 4).map((t) => `${e.className.split(' ').pop()}×${t.t}`)),
+        nearCta: vis.flatMap((e) => ctas.filter((c) => gap(rect(e), c) < 48).map(() => e.className.split(' ').pop())),
+        out: vis.filter((e) => { const q = e.getBoundingClientRect(); return q.left < -0.5 || q.right > cw + 0.5; }).length,
+      };
+    });
+    const want = F_GAP(w);
+    check(r.gaps.every((g) => Math.abs(g - want) <= 8), `${label}: section gap ${want}px ± 8 between lower sections (${r.gaps.join(', ')})`);
+    check(r.total <= 3, `${label}: ≤ 3 decorations below the hero in the page (${r.total})`);
+    if (mobile) check(r.shown === 0, `${label}: decorations below the hero hidden on phones (${r.shown} shown)`);
+    else check(r.promo === 1 && r.reviews === 1 && r.shown <= 3, `${label}: one decoration in the Promotions header and one in the Reviews header (${r.promo} / ${r.reviews}; ${r.shown} shown below the hero)`);
+    check(r.nearText.length === 0, `${label}: decorations below the hero ≥ 4px from text (${[...new Set(r.nearText)].join(', ') || 'clear'})`);
+    check(r.nearCta.length === 0, `${label}: decorations below the hero ≥ 48px from the orange CTA and the LINE button (${r.nearCta.join(', ') || 'clear'})`);
+    check(r.out === 0, `${label}: decorations below the hero inside the screen`);
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
+    const n = await p.evaluate(() => { const hero = document.querySelector('.hero'); return [...document.querySelectorAll('[data-decor]')].filter((e) => !hero.contains(e) && getComputedStyle(e).display !== 'none').length; });
+    check(n === 0, `1440 forced colours: decorations below the hero hidden (${n} shown)`);
     await ctx.close();
   }
   // 320px phone: cards stay inside the screen, no horizontal page scroll

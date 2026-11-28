@@ -1287,7 +1287,11 @@
    heart-a     | left 3 %, top 18 %, w 28–36px (10 %)   | left 9 %, top 17 %, w 8 %, rotate −12°
    heart-b     | right 4 %, top 6 %, w 28–32px (9 %)    | right 3 %, top 40 %, w 6 %, rotate 10°
    sparkle-a   | hidden                                 | right 6 %, top 6 %, w 5.5 %
-   sparkle-b   | hidden (Why; as in 7A)                 | Why quote box: top −1.25rem, start 0.25rem, w 1rem (16px)
+   sparkle-b   | hidden (Why; as in 7A)                 | Why quote box: top −1.5rem, start 0.25rem, w 1rem (16px)
+   promo       | hidden                                 | Promotions header (sparkle-a file): right of the title block, w 1.5rem
+   reviews     | hidden                                 | Reviews header (heart-b file): right of the title block, w 1.75rem
+   Below the hero (Task 7F, MASTER §5.2.2 v1.4): max 3 in all (sparkle-b + promo + reviews), ≥ 4px from text,
+   ≥ 48px from the orange CTA and the LINE button.
 */
 .decor-accent {
   position: absolute;
@@ -1308,7 +1312,11 @@
   transform: rotate(10deg);
 }
 .decor-accent--sparkle-a,
-.decor-accent--sparkle-b { display: none; }
+.decor-accent--sparkle-b,
+.decor-accent--promo,
+.decor-accent--reviews { display: none; }       /* below 768 only the 2 hero hearts show */
+.promotions .section-head > div,
+.reviews .section-head > div { position: relative; }   /* positioning box for the header accents */
 @media (min-width: 768px) {
   .decor-accent--heart-a {                       /* upper-left of her head */
     inset-block-start: 17%;
@@ -1328,10 +1336,18 @@
   }
   .decor-accent--sparkle-b {                     /* Why: in the gap above the quote's start, never on its text */
     display: block;
-    inset-block-start: -1.25rem;
+    inset-block-start: -1.5rem;                  /* Task 7F: 4px higher, so it clears the quote text by ≥ 4px (was 2.75px) */
     inset-inline-start: 0.25rem;
     inline-size: 1rem;                           /* 16px */
   }
+  .decor-accent--promo,
+  .decor-accent--reviews {                       /* Task 7F: next to the section title, in the header's empty space */
+    display: block;
+    inset-block-start: calc(-1 * var(--space-2));
+    inset-inline-start: calc(100% + var(--space-3));
+  }
+  .decor-accent--promo { inline-size: 1.5rem; transform: rotate(-8deg); }    /* 24px */
+  .decor-accent--reviews { inline-size: 1.75rem; transform: rotate(10deg); } /* 28px */
 }
 .why__quote { position: relative; }
 
