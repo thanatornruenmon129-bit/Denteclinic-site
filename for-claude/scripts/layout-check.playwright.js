@@ -411,7 +411,8 @@ async (page) => {
     const q = (s) => document.querySelector(s);
     const wave = getComputedStyle(q('.hero'), '::after');
     return {
-      cw: document.documentElement.clientWidth,
+      // fractional layout width, as in the 7A decoration test (clientWidth rounds a 1009.6px page down to 1009)
+      cw: Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width),
       main: box(q('.hero__media .photo'), '::before'),
       leftWide: box(q('.hero'), '::before'), leftPhone: box(q('.hero__media'), '::before'), corner: box(q('.hero__inner'), '::after'),
       wave: ['content', 'position', 'left', 'right', 'bottom', 'height', 'backgroundColor', 'maskImage', 'maskSize', 'maskPosition', 'maskRepeat', 'zIndex'].map((k) => k + '=' + wave[k]).join(' | '),
@@ -483,7 +484,9 @@ async (page) => {
     const label = `${w}×${hgt}${mobile ? ' mobile' : ''} blobs`;
     const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: hgt } });
     const p = await ctx.newPage(); await p.goto(BASE);
-    await p.evaluate(async () => { await document.fonts.ready; for (const i of document.querySelectorAll('.hero img')) await i.decode().catch(() => {}); });
+    // settle: at 768–1024 the late font swap can still move the hero after fonts.ready (the known shift);
+    // measuring text before it lands and shooting after would compare two different layouts
+    await p.evaluate(async () => { await document.fonts.ready; for (const i of document.querySelectorAll('.hero img')) await i.decode().catch(() => {}); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 400)))); });
     const g = await blobGeometry(p);
     const leftBlob = w < 768 ? g.leftPhone : g.leftWide;
     check(!!leftBlob && !!g.corner && !!g.main && g.main.mask && g.main.mask !== 'none', `${label}: blob-present (left ${leftBlob ? 'yes' : 'NO'}, corner ${g.corner ? 'yes' : 'NO'}, main blob organic mask ${g.main && g.main.mask && g.main.mask !== 'none' ? 'yes' : 'NO'})`);
