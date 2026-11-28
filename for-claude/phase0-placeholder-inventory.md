@@ -30,7 +30,8 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (61: 24 page-
 | Sub-copy wording | hero, line 70 (comment) | Approved wording, no expertise claim | Clinic + Legal |
 | "แอดมินตอบกลับในเวลาทำการ" expectation line | hero, line 79 (`sample`) | Real response promise and hours | Clinic |
 | Trust chips: licence no., number of dentists, sterilisation | hero, lines 84–85 (`sample`) | 11-digit facility licence no.; dentist count; real sterilisation practice wording | Clinic + Legal |
-| Hero photo 4:3 | hero `.photo` (`image`) | **AI placeholder (Task 7B), client will NOT use AI images: real photography required.** Real or properly released photo; not an implied patient (MASTER §13 #10). Also rewrite the `[PH alt]` | Photographer + Legal (model release) |
+| Hero photo 4:3 | hero `.photo` (`image`) | **AI placeholder cut-out (Task 7C: frameless girl with transparent background, rising from the hero bottom; was a framed photo in 7B). The client will NOT use AI images: real photography required.** The real hero needs a child photographed with the **parent's or guardian's written consent (PDPA)**, never presented as a Dente patient (MASTER §5.2.1, §13 #10); shot to the framing in `for-claude/hero-swap-checklist.md`. Also rewrite the `[PH alt]` | Photographer + Legal (consent / model release) |
+| Paper-cut accents (2 hearts + 1 sparkle in the hero, 1 sparkle in Why) | hero `.photo`, Why quote (`data-decor`) | **[PH] AI art (Task 7C).** Client must OK them as decoration (or supply brand illustrations, MASTER §5.2.2). Below 768px only the 2 hero hearts show | Clinic (OK) / Designer |
 
 ## Services
 | What | Where | Real information needed | Who |
@@ -144,7 +145,10 @@ Owner's phone photos, received 2026-11-28. Originals are gitignored (originals +
 9. **Facts still unknown** (confirmed-facts.md): opening hours, LINE `oaMessage` support (the ID @dente is confirmed), map pin, prices, promotions, approved reviews, dentist names and licences.
 10. **Advertising approval:** who submits, and which of prices / promotions / reviews may be published (MASTER §8.1, §12 Q3).
 11. **Year system** for dates (พ.ศ. or ค.ศ.) and **price format** ("39,999 บาท" or "฿39,999") (MASTER §4.2.4).
-12. **Decoration:** ANSWERED for hearts, blobs and sparkles (Task 7A, 2026-11-25): built in code, hero + Why Dente only, hidden below 768px except blobs and the hero wave. **Still open: the tooth + crown mascot** (client SVG asset, MASTER §5.2.2; `[PH mascot asset]` comment in the Why section).
+12. **Decoration:** ANSWERED for hearts, blobs and sparkles (Task 7A, 2026-11-25), updated in Task 7C (2026-11-28): paper-cut AI accents (images) replace the coded outlines; hero + Why Dente only; below 768px only the 2 hero hearts show. **Open: does the client OK the paper-cut accents as decoration?** **Still open: the tooth + crown mascot** (client SVG asset, MASTER §5.2.2; `[PH mascot asset]` comment in the Why section).
 13. MASTER §12 open questions: booking reality (จองคิว vs นัดหมาย), unreadable mockup nav item, Thai-only or Thai + English, family/children positioning, stack/CMS and content maintainer.
 14. **Real photo 351626 (Why Dente):** is it OK to show the third-party brand displays (Colgate, Oral-B), the CCTV cameras and the person-shaped standee in the window in public photos?
 15. **Framed photos on the shelves (351628, 351627):** who are the people in the small framed photos?
+
+## Phase 1 tasks recorded in Phase 0
+- **Fallback font metrics (Task 7C, Pao 2026-11-28):** add fallback font faces with size-adjust / ascent-override etc. **after the client picks the font trio**, then restore the CLS cap at 768–1024 to 0.00. Now: a known font-swap shift of 0.037–0.046 at 768–1024 (the H1 wraps to 3 lines in the system Thai font, 2 in Kanit), capped at 0.05 in `layout-check.playwright.js`.

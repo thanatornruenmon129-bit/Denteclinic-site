@@ -623,3 +623,41 @@ Also PASS everywhere: all 9 images load (carousel cards included), the hero badg
 - **Next:** client sign-off on 351626 (inventory questions 14–15); reshoot per the photo brief.
 - **Open questions / findings:** pre-existing font-swap CLS at 768–1024 unchanged (0.038–0.048). Why `sizes` rechecked: at most 15 px larger than measured at 768–1023 (conservative, same file chosen). Blob behind the busier photo still reads as a halo (screenshots task7d-*), not redesigned.
 - **Skill conflicts:** none (hallmark, taste-skill, ui-ux-pro-max not run).
+
+## 2026-11-28 — Task 7C: Hero cut-out + paper-cut accents — DONE
+Spec `for-claude/specs/2026-11-28-task7c-hero-cutout-design.md`, plan `for-claude/plans/2026-11-28-phase0-task7c-hero-cutout.md` (4 tasks, executed inline; no `.superpowers/` folder, per CLAUDE.md).
+- **Task 1 (images):** `make-images.py` now reads `hero-cutout.png` (RGBA) and writes the same `hero-{480,768,1024,1440}.webp`, now with alpha (q78: 25.4 / 53.8 / 86.2 / 145.6 KB, all ≤ 150). It slices both sheets into `incoming-images/sliced/` (8 hearts; 8 sparkles = 6 single + 2 clusters) and exports `decor-heart-a` 96 px (3.7 KB), `decor-heart-b` 72 px (2.5 KB), `decor-sparkle-a` 64 px (1.9 KB) and `decor-sparkle-b` 64 px (1.9 KB). New `--check` (failed first, then PASS) and `--edges`; edge review in `screenshots/task7c-edges-{360,1440}.png` shows no light fringe.
+  - **Defringe method:** edge colour decontamination. Alpha is snapped (≥ 250 → 255, ≤ 8 → 0). Each partly transparent pixel's colour is blended toward the Gaussian-weighted colour of the nearby solid pixels (radius 6) by its own transparency. Alpha is not eroded, so hair wisps stay. Resizing is premultiplied (RGBa).
+- **Task 2 (frameless hero):** no fill, no radius, `object-fit: contain; object-position: center bottom`. The media column bleeds through the hero's bottom padding to 4 px above its edge, so the arms' straight edge sits inside the wave's opaque band (a follow-up fix commit removed a sub-pixel hairline). The blob is one large dome: from 4 % below the box top to the photo bottom, side reach ≤ the column gap / padding.
+- **Task 3 (accents):** the 3 hero SVGs became `<img>` inside `.hero .photo`, and the Why sparkle became an `<img>`. One CSS block, "Accent positions (Task 7C)", holds the table and every value. `.photo img` rules now exclude `.decor-accent`, so that block is the only one that sizes the accents.
+- **Checks:** check.mjs 3/3 PASS; layout check 263 PASS / 0 FAIL. It covers 320–1920, landscape 740×360, the 767/768 and 1023/1024 edges, 1440 at 200 % text, and forced colours. Every accent clears the keep-out zone, text, CTAs, chips, phrase and badges, stays inside the viewport, and covers no pixel of the girl (alpha ≤ 32).
+- **CLS:** 0.00 on every phone width, 1440 (0.0018) and 1920 (0.0011); image-caused CLS 0 everywhere. 768: 0.037, 1024: 0.041, the known font-swap shift (see Phase 1 item).
+- **First-view image bytes:** 360: 117.6 KB (was 107.6 at the end of 7D; hero-768 with alpha 53.8 + why 53.8 + accents 10.0). 1440: 88.4 KB (hero-768 53.8 + why-480 24.6 + accents 10.0).
+
+### Phase 1 task (Pao, 2026-11-28)
+- **Fallback font metrics** (size-adjust etc.) **after the client picks the font trio**; then restore the 768–1024 CLS cap to 0.00. Cause: before Kanit loads, the H1 line "เริ่มต้นจากความใส่ใจ" wraps to 3 lines in the system Thai font (2 in Kanit), so the hero shrinks 45–60 px. The test now caps it at 0.05, marked "known font-swap shift, Phase 1 item".
+
+### Mockup comparison (task7c-360/768/1440/1920.png vs dente-mockup-v1.png)
+- **Closer now:** the girl is a frameless cut-out rising out of the hero over a big soft peach blob, as in the mockup; no photo frame or rounded rectangle remains. Paper-textured hearts and a sparkle sit in the empty space around her head, close to the mockup's hand-drawn accents. The wave runs straight under her arms.
+- **Still different:**
+  - The mockup has 4 hearts and a second Thai script phrase ("รอยยิ้มเล็กๆ ของคุณ คือความสุขของเรา"). MASTER §5.2.2 (max 3 accents) and §4.2.1 (one accent phrase per viewport) limit these on purpose.
+  - The mockup's blob is an organic shape that wraps her shoulders; ours is a clean dome.
+  - In the mockup the girl is larger and fills the full hero height on desktop.
+  - The ตัวอย่าง badge floats top-left (required until sign-off).
+  - No mascot.
+  - On phones the girl comes after the chips (MASTER §2.2.4 order), not beside the headline.
+
+### Rulings (decisions the plan did not settle)
+- Paper accents vs MASTER §5.2.2 fill palette (`--orange-500`, `--peach-200`, `--cream-50`, `--brown-900`): raster art cannot use tokens. I picked the shapes whose mean colour is closest to `--orange-500` (heart-1 #FC8843, heart-7 "coral" #FC8151, sparkle-1, sparkle-7). Cost if wrong: re-export with other indices (one line in `DECOR`).
+- Why sparkle stays hidden below 768, as in 7A; the spec only lists the hero set for phones.
+- The phone heart width test measures the element width (`offsetWidth`), not the rotated bounding box (a 36 px heart at 12° has a 42.7 px box).
+- The alpha test ("girl alpha ≤ 32") was added on top of the spec's keep-out box, because her hair reaches outside that box.
+- Desktop accent sizes are pure % of the photo box (no rem), so 200 % text zoom cannot grow them into the text.
+- Accent files are not lazy-loaded (≈10 KB in total; the hidden sparkles still download on phones, 3.8 KB).
+
+### Open questions
+- Does the client OK the paper-cut accents as decoration (inventory, question 12)?
+- The real hero needs a child with the parent's written consent (PDPA): see `for-claude/hero-swap-checklist.md`.
+
+### Skill conflicts
+- None. hallmark, taste-skill and ui-ux-pro-max were not run.
