@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Document | `DENTE_CLINIC_MASTER_REFERENCE.md` |
-| Version | **1.2** (Foundation + Part II playbooks; Task 7E apricot) |
+| Version | **1.3** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule) |
 | Date | 2026-11-24 |
 | Current phase | **Phase 0 — Mockup** → then **Phase 1 — Foundation build** |
 | Visual reference | Client mockup v1 (peach/cream homepage, received 2026-11-24) — see §3.2 and §13 |
@@ -63,6 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.3 | 2026-11-28 | Task 7E-fix (Pao): free section blobs removed; blob rule tightened. |
 | 1.2 | 2026-11-28 | Task 7E (Pao): W2 Apricot added as second supporting colour (§3.2.2 primitives, §3.2.5 proportion); §5.2.2 blobs allowed as background shapes in any section, never under text, max 2 per section (1 on phones); hero blob note from Task 7C-2 recorded. |
 | 1.0 | 2026-11-24 | Aligned to client mockup v1: peach/cream palette rebuilt with accessible variants; sitemap and section order follow mockup; added Z-pattern, hierarchy sequence, promo semantic color, rounded heading + accent script fonts, cleanliness micro-copy, illustration/mascot standard, circle crops, promo/review cards, stars, carousel rules, articles section, outdoor-viewing note, LINE button rules, Phase 0 mockup rules, mockup audit (§13). |
 
@@ -294,7 +295,7 @@ Not allowed in this phase: masonry, overlapping layered compositions that change
 | `--gold-700` | `#B07A00` | Star rating fill |
 | `--line-green` | `#06C755` | LINE brand only (§3.2.6) |
 | `--apricot-100` | `#FFE0BF` | Supporting band (Why section). Text on it stays brown; never directly next to a peach-100 band. Semantic `--color-surface-apricot` |
-| `--apricot-300` | `#FFBD85` | Faint background blobs; no text on it. Semantic `--color-decor-apricot` |
+| `--apricot-300` | `#FFBD85` | Faint halos and panels attached to an element (planned, Task 7F); no text on it. Semantic `--color-decor-apricot` (unused until 7F) |
 | `--apricot-400` | `#FFA866` | Small decorative bits only; never text, never a meaningful icon (≈ 2:1 on white). Semantic `--color-chip-apricot` |
 
 #### 3.2.3 Semantic Tokens & Computed Contrast [C]
@@ -568,7 +569,7 @@ The mockup uses a tooth mascot with a crown (logo + "Why Dente" section), hearts
 | Line style | One stroke weight family (e.g., 2px at 24px icon scale), rounded caps/joins, matching the mascot outline |
 | Fill palette | `--peach-200`, `--orange-500`, `--cream-50`, `--brown-900` outlines only |
 | Hearts / sparkles | Decorative only, `aria-hidden="true"`, max 3 per viewport, never on top of text or faces |
-| Blobs | Background shapes behind photos, or faint background shapes in any section (at section edges and corners, like the mockup). **Never under text** at any width. Max 2 per section (≥ 768px), max 1 per section on phones (< 768px). Fill: peach-200 or apricot-300, lightened so they read faint. Decorative only (pseudo-elements, no pointer events), hidden in forced colours. Hero (Task 7C-2, Pao 2026-11-28): main blob behind the photo + left and corner blobs, same never-under-text rule. |
+| Blobs | Background shapes behind photos. Outside the hero, a background shape is allowed only if it is attached to one named element (a halo behind a photo circle, a panel behind a card row), rounded on every visible side (no straight visible edge), and clear of the hero curve and of section boundaries. No free-floating blobs at section corners or edges (Task 7E-fix, Pao 2026-11-28). **Never under text** at any width. Max 2 per section (≥ 768px), max 1 on phones (< 768px). Fill: peach-200 or apricot-300, lightened so they read faint. Decorative only (pseudo-elements, no pointer events), hidden in forced colours. Hero (Task 7C-2, Pao 2026-11-28): main blob behind the photo + left and corner blobs, same never-under-text rule. |
 | Section icons (title icons) | Same set and style for all section titles; size 32px; `aria-hidden` (title text carries meaning) |
 | Feature icons (Why Dente tiles) | Outline icons from **one** family, 24–32px, color `--color-text-accent` (passes 3:1 as non-text) |
 
