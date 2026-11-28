@@ -438,7 +438,16 @@ async (page) => {
     const b = await p.evaluate(() => { window.scrollTo(0, 0); const r = document.querySelector('.hero').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, tall: r.bottom > innerHeight }; });
     // full-page capture only when the hero is taller than the screen (phones: overlay scrollbars). On desktop a
     // full-page capture drops the classic scrollbar, re-lays the page out 15px wider and shifts it between shots.
-    return (await p.screenshot({ clip: { x: b.x, y: b.y, width: b.w, height: b.h }, fullPage: b.tall })).toString('base64');
+    // stable capture (Task 7E): capture until two consecutive shots are identical (at most 6 tries). Reduces, but
+    // does not remove, an intermittent 740×360 blob-girl failure (the girl differs across the whole cut-out between
+    // shots; seen with and without the 7E CSS, passes on isolated re-runs). Open item, see progress.md (Task 7E).
+    let prev = null;
+    for (let i = 0; i < 6; i++) {
+      const cur = (await p.screenshot({ clip: { x: b.x, y: b.y, width: b.w, height: b.h }, fullPage: b.tall })).toString('base64');
+      if (cur === prev) return cur;
+      prev = cur;
+    }
+    return prev;
   };
   // three shots (text hidden): ON = all blobs, MAINOFF = main blob hidden, OFF = all blobs hidden.
   // main-blob pixels = ON vs MAINOFF; extra-blob pixels (left + corner) = MAINOFF vs OFF.
@@ -591,7 +600,10 @@ async (page) => {
   const ePixels = (p, on, off, sec, runs, blobs) => p.evaluate(async ({ on, off, sec, runs, blobs }) => {
     const load = async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; };
     const A = await load(on), B = off ? await load(off) : null, k = A.w / document.documentElement.clientWidth;
-    const diff = (x, y) => { if (!B) return false; const i = (y * A.w + x) * 4; return Math.abs(A.d[i] - B.d[i]) + Math.abs(A.d[i + 1] - B.d[i + 1]) + Math.abs(A.d[i + 2] - B.d[i + 2]) > 6; };
+    const raw = (x, y) => { if (x < 0 || y < 0 || x >= A.w || y >= A.h) return false; const i = (y * A.w + x) * 4; return Math.abs(A.d[i] - B.d[i]) + Math.abs(A.d[i + 1] - B.d[i + 1]) + Math.abs(A.d[i + 2] - B.d[i + 2]) > 6; };
+    // a blob is a solid area: a changed pixel counts only if its 4 neighbours changed too. This drops the 1–2px
+    // anti-aliasing flicker of the SVG stars between two otherwise identical shots (seen at 1100 and 1440).
+    const diff = (x, y) => !!B && raw(x, y) && raw(x - 1, y) && raw(x + 1, y) && raw(x, y - 1) && raw(x, y + 1);
     const inRect = (r, pad, fn) => { const x0 = Math.max(0, Math.floor((r.x - pad) * k)), y0 = Math.max(0, Math.floor((r.y - sec.top - pad) * k)), x1 = Math.min(A.w, Math.ceil((r.x + r.w + pad) * k)), y1 = Math.min(A.h, Math.ceil((r.y - sec.top + r.h + pad) * k)); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) fn(x, y); };
     const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
     const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
@@ -638,6 +650,18 @@ async (page) => {
     check(g.whyPrev !== PEACH_100 && g.whyNext !== PEACH_100, `${label}: no peach-100 band next to the apricot Why band (above ${g.whyPrev}, below ${g.whyNext})`);
     check(chroma(nums(g.whyBg)) <= chroma(nums(g.cta)), `${label}: Why band chroma ${chroma(nums(g.whyBg)).toFixed(1)} ≤ CTA ${chroma(nums(g.cta)).toFixed(1)}`);
     check(g.scrollOk, `${label}: no horizontal page scroll`);
+    // Blobs (Task 7E-3): which are shown, how many per section, inside the viewport and their own section
+    const want7E = ['services', 'promotions', 'reviews', 'info'].concat(mobile ? [] : ['why']);
+    const shown = g.blobs.filter((x) => x.b);
+    const missing = want7E.filter((n) => !shown.some((x) => x.task === '7E' && x.section === n));
+    check(missing.length === 0, `${label}: blob-present, a 7E blob in ${want7E.join(', ')} (missing: ${missing.join(', ') || 'none'})`);
+    const counts = E_SECTIONS.map((n) => [n, shown.filter((x) => x.section === n).length]);
+    const cap = mobile ? 1 : 2;
+    check(counts.every(([, c]) => c <= cap), `${label}: blob-count ≤ ${cap} per section (${counts.map(([n, c]) => n + ' ' + c).join(', ')})`);
+    const out = shown.filter((x) => x.b.left < -0.5 || x.b.right > g.cw + 0.5 || x.b.top < g.sections[x.section].top - 0.5 || x.b.bottom > g.sections[x.section].bottom + 0.5).map((x) => `${x.host} [${Math.round(x.b.left)}…${Math.round(x.b.right)}]`);
+    check(out.length === 0, `${label}: blob-overflow, every blob inside the viewport and its own section (${out.join(', ') || 'none'})`);
+    const live = shown.filter((x) => x.task === '7E' && (x.b.pe !== 'none' || x.b.z !== '-1')).map((x) => x.host);
+    check(live.length === 0, `${label}: 7E blobs are pointer-events none, z-index −1 (${live.join(', ') || 'all'})`);
     const runs = await eTextRuns(p);
     await p.addStyleTag({ content: E_TEXT_OFF }); await p.waitForTimeout(50);
     const ons = {};
@@ -649,12 +673,33 @@ async (page) => {
       const off = await eShot(p, sec, mobile);
       const r = await ePixels(p, ons[name], off, sec, runs.filter((x) => x.section === name), []);
       check(!r.worst || r.worst.low >= r.worst.need, `${label} ${name}: text contrast on rendered pixels ${r.worst ? r.worst.low.toFixed(2) + ':1 on "' + r.worst.name + '" (needs ' + r.worst.need + ':1)' : 'no text'}`);
-      row.push(`${name} ${r.worst ? r.worst.low.toFixed(2) + ' ' + r.worst.name : '-'}`);
+      let de = '';
+      if (want7E.includes(name)) {
+        check(r.blobPx > 0, `${label} ${name}: blob visible (${r.blobPx} px painted, 1-in-4 sample)`);
+        check(r.textHits.length === 0, `${label} ${name}: blob-text-clear, no blob pixel within 4px of any text line (${r.textHits.join(', ') || 'clear'})`);
+        check(!r.worstBlob || r.worstBlob.low >= r.worstBlob.need, `${label} ${name}: contrast where a blob lies behind text: ${r.worstBlob ? r.worstBlob.low.toFixed(2) + ':1 on "' + r.worstBlob.name + '"' : 'no blob behind any text'}`);
+        if (r.onRgb) {
+          const d = dE(r.onRgb, r.offRgb), c = chroma(r.onRgb), cc = chroma(nums(g.cta));
+          check(d >= 6 && d <= 12, `${label} ${name}: blob reads faint, ΔE76 ${d.toFixed(1)} vs its background (target 6–12; blob rgb(${r.onRgb}) on rgb(${r.offRgb}))`);
+          check(c <= cc, `${label} ${name}: blob chroma ${c.toFixed(1)} ≤ CTA ${cc.toFixed(1)}`);
+          de = ` ΔE ${d.toFixed(1)}`;
+        }
+      }
+      row.push(`${name} ${r.worst ? r.worst.low.toFixed(2) + ' ' + r.worst.name : '-'}${de}`);
     }
     eTable.push(`${w}${mobile ? 'm' : ''}: ${row.join(', ')}`);
     await ctx.close();
   }
-  lines.push(`INFO  7E lowest text contrast per section (2nd percentile, element): ${eTable.join(' · ')}`);
+  lines.push(`INFO  7E lowest text contrast per section (2nd percentile, element) + blob ΔE76: ${eTable.join(' · ')}`);
+  // forced colours and print: every 7E blob gone
+  for (const [w, mobile, mode] of [[360, true, 'forced'], [1440, false, 'forced'], [1440, false, 'print']]) {
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
+    const g = await eGeometry(p, E_BLOBS);
+    const left = g.blobs.filter((x) => x.task === '7E' && x.b).map((x) => x.host);
+    check(left.length === 0, `${w} ${mode === 'forced' ? 'forced colours' : 'print'}: all 7E blobs hidden (${left.join(', ') || 'none shown'})`);
+    await ctx.close();
+  }
 
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
