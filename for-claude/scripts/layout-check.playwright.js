@@ -654,7 +654,10 @@ async (page) => {
     const cards = {};
     for (const sel of sels) { const el = document.querySelector(sel); cards[sel] = el ? style(el, sel === '.article-card' ? el.querySelector('.article-card__title') : null) : null; }
     const promo = getComputedStyle(document.querySelector('.promo-card')).boxShadow;
-    return { want, raised, cards, promo };
+    // what each card set sits on: the nearest ancestor with a painted background
+    const effBg = (el) => { for (let n = el.parentElement; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
+    const pairs = ['.step', '.review-card', '.article-card', '.promo-card'].map((sel) => { const el = document.querySelector(sel); return [sel, getComputedStyle(el).backgroundColor, effBg(el)]; });
+    return { want, raised, cards, promo, pairs };
   }, F_RECIPE);
   const recipeMisses = (c, w) => {
     if (!c) return ['missing'];
@@ -675,6 +678,7 @@ async (page) => {
     const cs = await cardStyle(p);
     for (const sel of F_RECIPE) { const m = recipeMisses(cs.cards[sel], cs.want); check(m.length === 0, `${label}: card-recipe ${sel} (${m.join(', ') || 'white, 1px card border, shadow-card, radius ' + cs.want.radius + ', padding ' + cs.want.pad})`); }
     check(cs.promo === cs.raised && cs.raised !== 'none', `${label}: promo cards use --shadow-raised (${cs.promo === cs.raised ? 'yes' : cs.promo})`);
+    if (w === 360 || w === 1440) lines.push(`INFO  ${label}: card vs what it sits on, ΔE76: ${cs.pairs.map(([sel, c, b]) => `${sel} ${c.includes('rgba(0, 0, 0, 0)') ? 'no surface' : Math.hypot(...lab(nums(c)).map((v, i) => v - lab(nums(b))[i])).toFixed(1)}`).join(', ')}`);
     await ctx.close();
   }
   // forced colours: every card keeps a visible border (shadows are dropped in forced colours)

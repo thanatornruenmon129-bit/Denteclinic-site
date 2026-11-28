@@ -632,11 +632,7 @@
   row-gap: var(--space-1);
   align-items: start;
   align-content: start;                          /* equal-height cards: keep content at the top */
-  padding: var(--space-5);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
-}
+}                                                /* surface, edge, shadow, radius, padding: "Card recipe (Task 7F)" */
 .step__num {
   grid-row: span 2;
   display: grid;
@@ -780,11 +776,7 @@
   flex-direction: column;
   gap: var(--space-3);
   inline-size: 100%;
-  padding: var(--space-5);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-surface-warm);
-}
+}                                                /* surface, edge, shadow, radius, padding: "Card recipe (Task 7F)" */
 .review-card__top {
   display: flex;
   align-items: flex-start;
@@ -1195,6 +1187,14 @@
    Articles: the image bleeds to the card edge (like promotions), so the padding sits on the title.
    Forced colours drop shadows: every card keeps a 1px system-colour border there. No motion.
 */
+.step,
+.review-card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
 .promo-card { box-shadow: var(--shadow-raised); }
 @media (forced-colors: active) {
   .promo-card { border: 1px solid CanvasText; }
