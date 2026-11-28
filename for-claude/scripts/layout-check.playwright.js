@@ -389,6 +389,136 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 7C-2: organic hero blobs (main + left + corner), never behind text ----------
+  // Pixel method: two screenshots of the hero with all hero text made transparent, blobs ON and blobs OFF.
+  // Their difference is exactly where the blobs paint. Contrast is sampled on the blobs-ON shot under every
+  // rendered text line (Range client rects), against each element's computed text colour.
+  const WAVE_BASE = {   // .hero::after computed style recorded before Task 7C-2 (the wave must not change)
+    360: 'content="" | position=absolute | left=0px | right=0px | bottom=0px | height=23.9955px | backgroundColor=rgb(252, 251, 246) | maskImage=url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1440 40\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z\' fill=\'black\'/%3E%3C/svg%3E") | maskSize=100% 100% | maskPosition=50% 100% | maskRepeat=no-repeat | zIndex=auto',
+    1440: 'content="" | position=absolute | left=0px | right=0px | bottom=0px | height=39.9926px | backgroundColor=rgb(252, 251, 246) | maskImage=url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1440 40\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z\' fill=\'black\'/%3E%3C/svg%3E") | maskSize=100% 100% | maskPosition=50% 100% | maskRepeat=no-repeat | zIndex=auto',
+  };
+  const BLOBS_OFF = '.hero::before, .hero__inner::after, .hero__media::before, .hero__media .photo::before { display: none !important; }';
+  const TEXT_OFF = '.hero, .hero * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .hero svg { visibility: hidden !important; } .site-header, .action-bar { visibility: hidden !important; }';   // fixed bars would be painted over the hero in a full-page shot
+  const blobGeometry = (p) => p.evaluate(() => {
+    const cb = (el) => { let n = el; while (n && getComputedStyle(n).position === 'static') n = n.parentElement; return n || document.documentElement; };
+    const box = (host, which) => {
+      const s = getComputedStyle(host, which);
+      if (s.content === 'none' || s.content === 'normal' || s.display === 'none') return null;
+      const c = cb(host), r = c.getBoundingClientRect(), cs = getComputedStyle(c);
+      const left = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(s.left), top = r.top + parseFloat(cs.borderTopWidth) + parseFloat(s.top);
+      return { left, right: left + parseFloat(s.width), top, bottom: top + parseFloat(s.height), mask: s.maskImage || s.webkitMaskImage, bg: s.backgroundColor };
+    };
+    const q = (s) => document.querySelector(s);
+    const wave = getComputedStyle(q('.hero'), '::after');
+    return {
+      cw: document.documentElement.clientWidth,
+      main: box(q('.hero__media .photo'), '::before'),
+      leftWide: box(q('.hero'), '::before'), leftPhone: box(q('.hero__media'), '::before'), corner: box(q('.hero__inner'), '::after'),
+      wave: ['content', 'position', 'left', 'right', 'bottom', 'height', 'backgroundColor', 'maskImage', 'maskSize', 'maskPosition', 'maskRepeat', 'zIndex'].map((k) => k + '=' + wave[k]).join(' | '),
+    };
+  });
+  // text runs: every visible text node in the hero → line rects + its element's colour + "large" flag
+  const heroTextRuns = (p) => p.evaluate(() => {
+    const hero = document.querySelector('.hero'), hb = hero.getBoundingClientRect(), runs = [];
+    const walker = document.createTreeWalker(hero, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement, s = getComputedStyle(el);
+      if (s.visibility === 'hidden' || s.display === 'none' || el.closest('.visually-hidden')) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      const px = parseFloat(s.fontSize), bold = parseInt(s.fontWeight, 10) >= 700;
+      const name = (el.closest('.btn, .chip, .sample-badge, .accent-phrase, .eyebrow, .hero__line, .hero__lead, .cta-note') || el).className.split(' ')[0] || el.tagName;
+      for (const r of rg.getClientRects()) if (r.width > 1 && r.height > 1) runs.push({ name, inPhoto: !!el.closest('.photo'), color: s.color, large: px >= 24 || (px >= 18.66 && bold), x: r.left - hb.left, y: r.top - hb.top, w: r.width, h: r.height });
+    }
+    const rel = (e) => { const r = e.getBoundingClientRect(); return { x: r.left - hb.left, y: r.top - hb.top, w: r.width, h: r.height }; };
+    const img = document.querySelector('.hero .photo img:not([data-decor])');
+    return { runs, ctas: [...hero.querySelectorAll('.btn')].map(rel), chips: [...hero.querySelectorAll('.chip')].map(rel), girl: rel(img), heroW: hb.width, heroH: hb.height };
+  });
+  const heroShot = async (p) => {
+    const b = await p.evaluate(() => { window.scrollTo(0, 0); const r = document.querySelector('.hero').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, tall: r.bottom > innerHeight }; });
+    // full-page capture only when the hero is taller than the screen (phones: overlay scrollbars). On desktop a
+    // full-page capture drops the classic scrollbar, re-lays the page out 15px wider and shifts it between shots.
+    return (await p.screenshot({ clip: { x: b.x, y: b.y, width: b.w, height: b.h }, fullPage: b.tall })).toString('base64');
+  };
+  // three shots (text hidden): ON = all blobs, MAINOFF = main blob hidden, OFF = all blobs hidden.
+  // main-blob pixels = ON vs MAINOFF; extra-blob pixels (left + corner) = MAINOFF vs OFF.
+  const blobPixels = (p, on, mainOff, off, t) => p.evaluate(async ({ on, mainOff, off, t }) => {
+    const load = async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; };
+    const A = await load(on), M = await load(mainOff), B = await load(off), k = A.w / t.heroW;
+    const dif = (P, Q) => (x, y) => { const i = (y * A.w + x) * 4; return Math.abs(P.d[i] - Q.d[i]) + Math.abs(P.d[i + 1] - Q.d[i + 1]) + Math.abs(P.d[i + 2] - Q.d[i + 2]) > 6; };
+    const dMain = dif(A, M), dExtra = dif(M, B), diff = (x, y) => dMain(x, y) || dExtra(x, y);
+    const inRect = (r, pad, fn) => { const x0 = Math.max(0, Math.floor((r.x - pad) * k)), y0 = Math.max(0, Math.floor((r.y - pad) * k)), x1 = Math.min(A.w, Math.ceil((r.x + r.w + pad) * k)), y1 = Math.min(A.h, Math.ceil((r.y + r.h + pad) * k)); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) fn(x, y); };
+    let mainPx = 0, extraPx = 0; for (let y = 0; y < A.h; y += 2) for (let x = 0; x < A.w; x += 2) { if (dMain(x, y)) mainPx++; if (dExtra(x, y)) extraPx++; }
+    // 1. text clear (Pao 2026-11-28: blobs never behind text): no blob pixel within 4 px of any text run.
+    //    The main blob sits behind the photo by design (MASTER §5.2.2), so the photo's own ตัวอย่าง badge is exempt
+    //    for the main blob only (as in 7A); the left and corner blobs must clear every run, that badge included.
+    const textHits = new Set(), ctaHits = new Set();
+    for (const r of t.runs) inRect(r, 4, (x, y) => { if (dExtra(x, y) || (!r.inPhoto && dMain(x, y))) textHits.add(r.name + (dExtra(x, y) ? '(extra)' : '(main)')); });
+    t.ctas.forEach((r, i) => inRect(r, 4, (x, y) => { if (diff(x, y)) ctaHits.add('cta' + (i + 1)); }));
+    t.chips.forEach((r, i) => inRect(r, 4, (x, y) => { if (diff(x, y)) ctaHits.add('chip' + (i + 1)); }));
+    // 2. girl: where the cut-out is opaque, the pixels must not change with the blobs (blobs are behind her)
+    const img = document.querySelector('.hero .photo img:not([data-decor])'); const gc = document.createElement('canvas'); gc.width = img.naturalWidth; gc.height = img.naturalHeight;
+    const gg = gc.getContext('2d'); gg.drawImage(img, 0, 0); const gd = gg.getImageData(0, 0, gc.width, gc.height).data, gk = gc.width / t.girl.w;
+    // "opaque" = alpha ≥ 250 at the pixel AND 5 image px around it in 8 directions: at her hair edge the browser's
+    // own resampling of the srcset file differs from this canvas copy, so edge pixels are not a fair test
+    const opaque = (ix, iy) => [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5], [4, 4], [-4, 4], [4, -4], [-4, -4]].every(([dx, dy]) => { const a = ix + dx, b = iy + dy; return a >= 0 && b >= 0 && a < gc.width && b < gc.height && gd[(b * gc.width + a) * 4 + 3] >= 250; });
+    let girlHits = 0;
+    inRect(t.girl, 0, (x, y) => { const ix = Math.floor((x / k - t.girl.x) * gk), iy = Math.floor((y / k - t.girl.y) * gk); if (opaque(ix, iy) && diff(x, y)) girlHits++; });
+    // 3. contrast (Pao's brief): wherever a blob lies behind text, the rendered pixel (text hidden, blobs on) must
+    //    give ≥ 4.5:1 (≥ 3:1 large) against the text colour. Sampled 2 px inside each line box (a badge's 0.8px dashed
+    //    border is not a background). Also reported: the lowest 2nd-percentile ratio over ALL text, blob or not.
+    const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    const ratio = (l1, l2) => (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    let worst = null, info = null;
+    for (const r of t.runs) {
+      const m = r.color.match(/[\d.]+/g).map(Number); const lt = lum(m[0], m[1], m[2]); let low = Infinity; const all = [];
+      inRect({ x: r.x + 2, y: r.y + 2, w: r.w - 4, h: r.h - 4 }, 0, (x, y) => { if ((x + y) % 3) return; const i = (y * A.w + x) * 4; const c = ratio(lt, lum(A.d[i], A.d[i + 1], A.d[i + 2])); all.push(c); if (diff(x, y)) low = Math.min(low, c); });
+      const need = r.large ? 3 : 4.5;
+      if (low !== Infinity && (!worst || low / need < worst.low / worst.need)) worst = { name: r.name, low, need };
+      if (all.length) { all.sort((a, b) => a - b); const p2 = all[Math.floor(all.length * 0.02)]; if (!info || p2 / need < info.low / info.need) info = { name: r.name, low: p2, need }; }
+    }
+    return { mainPx, extraPx, textHits: [...textHits], ctaHits: [...ctaHits], girlHits, worst, info };
+  }, { on, mainOff, off, t });
+  const contrastTable = [];
+  for (const [w, hgt, mobile] of [[320, 740, true], [360, 740, true], [390, 740, true], [740, 360, true], [768, 900, false], [1024, 900, false], [1440, 900, false], [1920, 900, false]]) {
+    const label = `${w}×${hgt}${mobile ? ' mobile' : ''} blobs`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: hgt } });
+    const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate(async () => { await document.fonts.ready; for (const i of document.querySelectorAll('.hero img')) await i.decode().catch(() => {}); });
+    const g = await blobGeometry(p);
+    const leftBlob = w < 768 ? g.leftPhone : g.leftWide;
+    check(!!leftBlob && !!g.corner && !!g.main && g.main.mask && g.main.mask !== 'none', `${label}: blob-present (left ${leftBlob ? 'yes' : 'NO'}, corner ${g.corner ? 'yes' : 'NO'}, main blob organic mask ${g.main && g.main.mask && g.main.mask !== 'none' ? 'yes' : 'NO'})`);
+    const out = [['main', g.main], ['left', leftBlob], ['corner', g.corner]].filter(([, b]) => b && (b.left < -0.5 || b.right > g.cw + 0.5)).map(([n, b]) => `${n} [${Math.round(b.left)}…${Math.round(b.right)}]`);
+    check(out.length === 0, `${label}: blob-overflow, every blob inside the viewport (${out.join(', ') || 'none'})`);
+    if (WAVE_BASE[w]) check(g.wave === WAVE_BASE[w], `${label}: wave-unchanged (computed .hero::after = baseline)`);
+    const t = await heroTextRuns(p);
+    const style = await p.addStyleTag({ content: TEXT_OFF });
+    await p.waitForTimeout(50);
+    const on = await heroShot(p);
+    await p.addStyleTag({ content: ".hero__media .photo::before { display: none !important; }" });
+    await p.waitForTimeout(50);
+    const mainOff = await heroShot(p);
+    await p.addStyleTag({ content: BLOBS_OFF });
+    await p.waitForTimeout(50);
+    const off = await heroShot(p);
+    const r = await blobPixels(p, on, mainOff, off, t);
+    check(r.textHits.length === 0, `${label}: blob-text-clear, no blob within 4px of any text (${r.textHits.join(', ') || 'clear'}; main ${r.mainPx} / extra ${r.extraPx} px painted, 1-in-4 sample)`);
+    check(r.ctaHits.length === 0, `${label}: blob-cta-edge, nothing behind CTAs/chips or within 4px of their edges (${r.ctaHits.join(', ') || 'clear'})`);
+    check(r.girlHits === 0, `${label}: blob-girl, no blob over the girl's opaque pixels (${r.girlHits})`);
+    check(!r.worst || r.worst.low >= r.worst.need, `${label}: hero-contrast where a blob lies behind text: ${r.worst ? r.worst.low.toFixed(2) + ':1 on "' + r.worst.name + '" (needs ' + r.worst.need + ':1)' : 'no blob behind any text'}`);
+    contrastTable.push(`${w}${mobile ? 'm' : ''}: behind-blob ${r.worst ? r.worst.low.toFixed(2) + ' ' + r.worst.name : 'none'}; all text 2nd-pct ${r.info ? r.info.low.toFixed(2) + ' ' + r.info.name : '?'}`);
+    await ctx.close();
+  }
+  lines.push(`INFO  contrast table (lowest ratio per width, element): ${contrastTable.join(' · ')}`);
+  // forced colours: the two new blobs hidden too
+  for (const [w, hgt, mobile] of [[360, 740, true], [1440, 900, false]]) {
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: hgt } });
+    const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
+    const g = await blobGeometry(p);
+    const shown = ['main', 'leftWide', 'leftPhone', 'corner'].filter((k) => g[k]);
+    check(shown.length === 0, `${w}×${hgt} forced colours: all 4 blob pseudo-elements hidden (${shown.join(', ') || 'none shown'})`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
