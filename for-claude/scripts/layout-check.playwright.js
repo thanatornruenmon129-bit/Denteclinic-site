@@ -570,7 +570,15 @@ async (page) => {
         const rg = document.createRange(); rg.selectNodeContents(n);
         const px = parseFloat(st.fontSize), bold = parseInt(st.fontWeight, 10) >= 700;
         const label = (el.closest('[class]') || el).className.split(' ')[0] || el.tagName.toLowerCase();
-        for (const r of rg.getClientRects()) if (r.width > 4 && r.height > 4 && r.right > 0 && r.left < innerWidth) runs.push({ section: name, name: label, color: st.color, large: px >= 24 || (px >= 18.66 && bold), x: r.left, y: r.top + scrollY, w: r.width, h: r.height });
+        // Task 7F-fix: clip each line to its element's inside-the-border box. A badge's dashed border is not the text's
+        // background; at fractional positions (e.g. the Contact badge at 768 after the 3.4px shift) it fell into the samples.
+        const eb = el.getBoundingClientRect(), bx = { l: eb.left + parseFloat(st.borderLeftWidth), t: eb.top + parseFloat(st.borderTopWidth), r: eb.right - parseFloat(st.borderRightWidth), b: eb.bottom - parseFloat(st.borderBottomWidth) };
+        const hasBorder = ['Top', 'Right', 'Bottom', 'Left'].some((side) => parseFloat(st[`border${side}Width`]) > 0 && st[`border${side}Style`] !== 'none');
+        for (const q of rg.getClientRects()) {
+          const r = hasBorder ? { left: Math.max(q.left, bx.l), top: Math.max(q.top, bx.t), right: Math.min(q.right, bx.r), bottom: Math.min(q.bottom, bx.b) } : q;
+          const rw = r.right - r.left, rh = r.bottom - r.top;
+          if (rw > 4 && rh > 4 && r.right > 0 && r.left < innerWidth) runs.push({ section: name, name: label, color: st.color, large: px >= 24 || (px >= 18.66 && bold), x: r.left, y: r.top + scrollY, w: rw, h: rh });
+        }
       }
     }
     return runs;
@@ -738,21 +746,19 @@ async (page) => {
   const gap = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
   const shapeChecks = (label, sh, ctaRgb) => {
     const pn = sh.panel, row = sh.row;
-    check(!!pn && !!row && pn.left <= row.left - 16 + 0.5 && pn.right >= row.right + 16 - 0.5 && pn.top <= row.top - 16 + 0.5 && pn.bottom >= row.bottom + 16 - 0.5, `${label}: reviews panel holds the card row + ≥ 16px each side (${pn && row ? [row.left - pn.left, pn.right - row.right, row.top - pn.top, pn.bottom - row.bottom].map((v) => v.toFixed(1)).join('/') : 'no panel'})`);
+    // Task 7F-fix (Pao): on phones the row bleeds to the screen edge (the track reaches it so shadows are not cut);
+    // where the cards run off-screen, the panel may end at the screen edge instead of 16px past the cards
+    const phone = sh.cw < 768, edgeL = phone && row && row.left <= 0.5 && pn && pn.left <= 0.5, edgeR = phone && row && row.right >= sh.cw - 0.5 && pn && pn.right >= sh.cw - 0.5;
+    check(!!pn && !!row && (pn.left <= row.left - 16 + 0.5 || edgeL) && (pn.right >= row.right + 16 - 0.5 || edgeR) && pn.top <= row.top - 16 + 0.5 && pn.bottom >= row.bottom + 16 - 0.5, `${label}: reviews panel holds the card row + ≥ 16px each side${phone ? ' (or the screen edge where cards run off-screen)' : ''} (${pn && row ? [row.left - pn.left, pn.right - row.right, row.top - pn.top, pn.bottom - row.bottom].map((v) => v.toFixed(1)).join('/') : 'no panel'})`);
     check(!!pn && pn.radiusAll.every((r) => parseFloat(r) >= 24) && pn.z === '-1' && pn.pe === 'none', `${label}: reviews panel rounded ≥ 24px, z-index −1, no pointer events (${pn ? pn.radius + ' ' + pn.z + ' ' + pn.pe : '-'})`);
     check(!!pn && pn.left >= -0.5 && pn.right <= sh.cw + 0.5 && pn.top > sh.reviewsSec.top && pn.bottom < sh.reviewsSec.bottom, `${label}: reviews panel inside the screen and clear of the section edges`);
     const pText = pn ? sh.reviewText.filter((t) => gap(pn, t) < 4) : [];
     check(pText.length === 0, `${label}: reviews panel ≥ 4px from all text outside the cards (${pText.map((t) => t.t).join(', ') || 'clear'})`);
+    // Task 7F-fix (Pao): service halos removed (they read as swollen ovals); they return with real service photos
     const halos = sh.halos.filter(Boolean);
-    check(halos.length >= 1 && halos.length <= Math.floor(sh.items / 2), `${label}: service halos on alternate items, at most half (${halos.length} of ${sh.items})`);
-    check(halos.every((h) => Math.hypot(h.dx, h.dy) <= 4 && h.z === '-1' && h.pe === 'none' && h.radius === '50%'), `${label}: each halo centred on its circle (≤ 4px), round, z-index −1, no pointer events (${halos.map((h) => Math.hypot(h.dx, h.dy).toFixed(1)).join(', ')})`);
-    const hText = []; for (const h of halos) for (const t of sh.serviceText) if (gap(h, t) < 4) hText.push(t.t);
-    check(hText.length === 0, `${label}: halos ≥ 4px from all text (${[...new Set(hText)].join(', ') || 'clear'})`);
-    // phones: the service list scrolls sideways and clips its items, so only halos of circles on screen are judged
-    check(halos.filter((h) => h.onScreen).every((h) => h.left >= -0.5 && h.right <= sh.cw + 0.5), `${label}: halos of on-screen circles inside the screen`);
+    check(halos.length === 0, `${label}: no ::before shape on .service-item__circle (${halos.length} found)`);
     const cc = chroma(ctaRgb), faint = [];
     if (pn) faint.push(['panel', over(pn.bg, sh.reviewsBg), nums(sh.reviewsBg)]);
-    if (halos[0]) faint.push(['halo', over(halos[0].bg, sh.servicesBg), nums(sh.servicesBg)]);
     for (const [n, c, b] of faint) {
       const d = dE76(c, b);
       check(d >= 6 && d <= 12 && chroma(c) <= cc, `${label}: ${n} reads faint, ΔE76 ${d.toFixed(1)} vs its section (6–12), chroma ${chroma(c).toFixed(1)} ≤ CTA ${cc.toFixed(1)}`);
@@ -769,7 +775,64 @@ async (page) => {
     const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
     const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
     const sh = await shapeInfo(p);
-    check(!sh.panel && sh.halos.every((h) => !h), `${w} ${mode === 'forced' ? 'forced colours' : 'print'}: reviews panel and service halos hidden`);
+    check(!sh.panel && sh.halos.every((h) => !h), `${w} ${mode === 'forced' ? 'forced colours' : 'print'}: reviews panel hidden, no service halos`);
+    await ctx.close();
+  }
+  // Carousel shadows (Task 7F-fix): a scroll container clips at its padding box, so every card's full shadow
+  // (offset + blur + spread, every layer) must lie inside its track's padding box. Only the part on screen is judged:
+  // past the screen edge everything is cut anyway. Cards only partly in view (phone peek) are judged top and bottom.
+  // Keyboard: focusing the last card's first link scrolls that card fully into view.
+  const shadowBox = (r, shadow) => {
+    if (!shadow || shadow === 'none') return { ...r };
+    const layers = []; let depth = 0, cur = '';
+    for (const ch of shadow) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && depth === 0) { layers.push(cur); cur = ''; } else cur += ch; }
+    layers.push(cur);
+    const b = { ...r };
+    for (const l of layers) {
+      const px = (l.replace(/[a-z-]+\([^)]*\)/gi, '').match(/-?[\d.]+px/g) || []).map(parseFloat);
+      const [x = 0, y = 0, blur = 0, spread = 0] = px, e = blur + spread;
+      b.left = Math.min(b.left, r.left + x - e); b.right = Math.max(b.right, r.right + x + e);
+      b.top = Math.min(b.top, r.top + y - e); b.bottom = Math.max(b.bottom, r.bottom + y + e);
+    }
+    return b;
+  };
+  for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7F-fix`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(async () => { await document.fonts.ready; });
+    const tracks = await p.evaluate(() => [...document.querySelectorAll('.carousel__track')].map((t) => {
+      const tr = t.getBoundingClientRect(), ts = getComputedStyle(t);
+      const pad = { left: tr.left + parseFloat(ts.borderLeftWidth), right: tr.right - parseFloat(ts.borderRightWidth), top: tr.top + parseFloat(ts.borderTopWidth), bottom: tr.bottom - parseFloat(ts.borderBottomWidth) };
+      const cards = [...t.querySelectorAll(':scope > li > *')].map((c) => { const r = c.getBoundingClientRect(); return { r: { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, shadow: getComputedStyle(c).boxShadow }; });
+      return { name: t.parentElement.className.split(' ').pop(), pad, cards, cw: document.documentElement.clientWidth };
+    }));
+    for (const t of tracks) {
+      const bad = [];
+      t.cards.forEach((c, i) => {
+        const full = c.r.left >= t.pad.left - 0.5 && c.r.right <= t.pad.right + 0.5;
+        if (c.r.right <= t.pad.left || c.r.left >= t.pad.right) return;   // scrolled out of view
+        const s = shadowBox(c.r, c.shadow);
+        const vis = { left: Math.max(s.left, 0), right: Math.min(s.right, t.cw), top: s.top, bottom: s.bottom };
+        const miss = [];
+        if (vis.top < t.pad.top - 0.5) miss.push(`top ${(t.pad.top - vis.top).toFixed(1)}`);
+        if (vis.bottom > t.pad.bottom + 0.5) miss.push(`bottom ${(vis.bottom - t.pad.bottom).toFixed(1)}`);
+        if (full && vis.left < t.pad.left - 0.5) miss.push(`left ${(t.pad.left - vis.left).toFixed(1)}`);
+        if (full && vis.right > t.pad.right + 0.5) miss.push(`right ${(vis.right - t.pad.right).toFixed(1)}`);
+        if (miss.length) bad.push(`card ${i + 1}: ${miss.join('/')}px cut`);
+      });
+      check(bad.length === 0, `${label}: ${t.name} card shadows inside the track (${bad.slice(0, 3).join('; ') || 'all'})`);
+    }
+    // keyboard: focus the last card's first link; the card must end fully inside the track
+    await p.keyboard.press('Tab');
+    for (const sel of ['.carousel--promos', '.carousel--reviews']) {
+      const r = await p.evaluate(async (sel) => {
+        const t = document.querySelector(`${sel} .carousel__track`), li = [...t.children].pop(), a = li.querySelector('a, button');
+        a.focus(); await new Promise((res) => setTimeout(res, 400));
+        const tr = t.getBoundingClientRect(), c = li.firstElementChild.getBoundingClientRect();
+        return { ok: c.left >= tr.left - 0.5 && c.right <= tr.right + 0.5, c: [c.left, c.right].map(Math.round), t: [tr.left, tr.right].map(Math.round), focused: document.activeElement === a };
+      }, sel);
+      check(r.focused && r.ok, `${label}: ${sel.slice(11)} keyboard focus scrolls the last card fully into view (card ${r.c.join('…')} in track ${r.t.join('…')})`);
+    }
     await ctx.close();
   }
   // Section gaps (Task 7F-5): the space between two lower sections' content is 2 × the section padding:

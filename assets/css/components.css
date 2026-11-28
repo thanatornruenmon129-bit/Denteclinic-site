@@ -660,6 +660,12 @@
   --per-view: 1.15;                              /* mobile: one card + ~15% peek of the next */
   --gaps-in-view: 1;
   --car-gap: var(--space-4);
+  /* Task 7F-fix: a scroll container clips at its padding box, so the track's padding holds the largest card shadow
+     (--shadow-raised: 12px offset + 28px blur = 40px down, 28px sideways, 16px up). An equal negative margin cancels
+     the extra padding, so the cards stay exactly where they were (old padding: 8px top, 4px sides, 16px bottom). */
+  --car-pad-start: var(--space-4);               /* 16px */
+  --car-pad-inline: 1.25rem;                     /* 20px on phones: the track reaches the screen edge (16px margin + 4px) */
+  --car-pad-end: 2.5rem;                         /* 40px */
 }
 .carousel__track {
   display: flex;
@@ -671,13 +677,14 @@
      "out of view" for a focused link; the negative scroll-margin on each <li> cancels the
      start padding for snapping (cards still snap 0.25rem from the edge). */
   scroll-padding-inline: 5.25rem 30%;
-  padding: var(--space-2) var(--space-1) var(--space-4);
+  padding: var(--car-pad-start) var(--car-pad-inline) var(--car-pad-end);
+  margin: calc(var(--space-2) - var(--car-pad-start)) calc(var(--space-1) - var(--car-pad-inline)) calc(var(--space-4) - var(--car-pad-end));
 }
 .carousel__track > li {
   display: flex;
   flex: 0 0 calc((100% - var(--gaps-in-view) * var(--car-gap)) / var(--per-view));
   scroll-snap-align: start;
-  scroll-margin-inline-start: -5rem;
+  scroll-margin-inline-start: calc(var(--car-pad-inline) - 5.25rem);   /* cards snap at the track's inline padding */
 }
 .carousel__controls {
   display: flex;
@@ -693,7 +700,12 @@
 }
 
 @media (min-width: 768px) {
-  .carousel { --per-view: 2; --gaps-in-view: 1; }
+  .carousel { --per-view: 2; --gaps-in-view: 1; --car-pad-inline: 1.75rem; }   /* 28px = the shadow's blur */
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  /* Task 7F-fix (Pao): two per view with more cards waiting. The track's 28px shadow padding would show 12px of the
+     next card through a 16px gap, so the gap matches the padding: the next card stays out of view (cards ~6px narrower). */
+  .carousel { --car-gap: 1.75rem; }
 }
 @media (min-width: 1024px) {
   .carousel--promos { --per-view: 4; --gaps-in-view: 3; }
@@ -1234,17 +1246,13 @@
    panel   | .carousel--reviews (the review card row)  | surface-soft (peach-100) 80 % | 16px round the cards: −8px top, sides −16px
            |                                           |                              | (< 768) / −12px (≥ 768); ends at the track,
            |                                           |                              | above the arrows when they show
-   halo    | .service-item__circle, items 2, 4, 6      | decor-apricot (apricot-300) 25 % | ellipse 124 % × 108 %, centre 3px up (clear
-           |                                           |                              | of the service name below)
+   Service halos were removed in Task 7F-fix (Pao: they read as swollen ovals); revisit with real service photos.
 */
-.carousel--reviews,
-.service-list {
+.carousel--reviews {
   position: relative;
-  isolation: isolate;                            /* the z-index −1 shape paints above the section, below the cards/circles */
+  isolation: isolate;                            /* the z-index −1 panel paints above the section, below the cards */
 }
-.service-item__circle { position: relative; }   /* no z-index: its halo joins the .service-list stacking context, under every circle */
-.carousel--reviews::before,
-.service-list > li:nth-child(even) .service-item__circle::before {
+.carousel--reviews::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -1262,17 +1270,8 @@
 .carousel--reviews:has(.carousel__controls > :not([hidden]))::before {
   inset-block-end: var(--target-min);            /* the arrows (44px) sit below the panel, on the section */
 }
-.service-list > li:nth-child(even) .service-item__circle::before {
-  inset-block-start: calc(-4% - 3px);
-  inset-inline-start: -12%;
-  inline-size: 124%;
-  block-size: 108%;
-  border-radius: 50%;
-  background-color: color-mix(in srgb, var(--color-decor-apricot) 25%, transparent);
-}
 @media (forced-colors: active), print {
-  .carousel--reviews::before,
-  .service-list > li:nth-child(even) .service-item__circle::before { display: none; }
+  .carousel--reviews::before { display: none; }
 }
 
 /* ---------- Accent positions (Task 7C) ----------
