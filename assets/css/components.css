@@ -1075,31 +1075,114 @@
 }
 /* Task 7B: re-anchored from the dashed .ph-img panel to the .photo wrapper. The old panel had a 2px border
    and insets are measured from the padding box, so each inset gains 0.125rem (2px): placement is unchanged. */
-.hero__media .photo::before,
-.why__media .photo::before {
+.why__media .photo::before {                    /* the hero blob lives in "Blob positions (Task 7C-2)" */
   content: "";
   position: absolute;
   z-index: -1;
   background-color: var(--color-decor-soft);
   pointer-events: none;
 }
-/* inset = top right bottom left; never upward in the hero, small sideways reach (≤ the side margin) */
-/* Task 7C: one large soft dome behind the cut-out girl. Starts just below the top of the photo box (the
-   accent phrase sits above the box), reaches past her sides by at most the container padding / column gap,
-   and runs down to the hero's bottom edge, where the wave covers it. */
-.hero__media .photo::before {
-  inset: 4% -0.5rem 0 -0.5rem;                   /* side reach 8px < the 16px phone padding; bottom = photo bottom,
-                                                    4px above the hero edge, inside the
-                                                    wave's opaque band (no sub-pixel hairline below the hero) */
-  border-radius: 50% 50% 0 0 / 62% 62% 0 0;
-}
 .why__media .photo::before {
   inset: -0.875rem 2.625rem 2.125rem -0.375rem;
   border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
 }
 @media (min-width: 768px) {
-  .hero__media .photo::before { inset: 4% -1.25rem 0 -1rem; }   /* left 16px < 24px column gap; right 20px < 32px padding */
   .why__media .photo::before { inset: -1.125rem 3.125rem 2.625rem -0.875rem; }
+}
+
+/* ---------- Blob positions (Task 7C-2) ----------
+   Soft peach shapes in the hero, after the mockup. Decorative pseudo-elements only: no text, no motion,
+   pointer-events: none, hidden in forced colours. THE ONLY PLACE the hero blobs are positioned, sized or coloured
+   (the wave, .hero::after, is not a blob and is untouched).
+   Rule (Pao, 2026-11-28): Phase 0 exception to MASTER §5.2.2 ("blobs behind photos") for the left and corner
+   blobs, to match the mockup, on one condition: no blob ever sits behind text (layout-check: blob-text-clear,
+   blob-cta-edge, hero-contrast). Shapes are SVG paths used as masks, stretched to each box (viewBox 0 0 100 100).
+
+   blob    | element                 | colour                 | < 768 (phone)                 | 768–1023                       | ≥ 1024
+   --------|-------------------------|------------------------|-------------------------------|--------------------------------|---------------------------------
+   main    | .hero__media .photo::before | decor-soft (peach-200) | photo box, top 4 %, sides −8px | top 4 %, left −16px, right −20px | same as 768–1023
+   left    | .hero__media::before (phone) / .hero::before (≥ 768) | decor-soft 55 % | left of "Your Smile, Our Care", above the photo: top −20px, left −16px, 26 % × 60px | lower-left page margin: left 0, bottom 0, (margin − 8px) × 70 % | same, margin = max(48px, (100 % − 1200px) / 2)
+   corner  | .hero__inner::after     | decor-soft 55 %        | top-right of the hero, 42 % × 88px (right of "รอยยิ้มที่ดี", above line 2) | top-right, 30 % × 144px (above the phrase) | top-right page margin, (margin − 8px) × 256px
+*/
+.hero { isolation: isolate; }                    /* the z-index: −1 blobs paint above the hero background, below text */
+.hero::before,
+.hero__inner::after,
+.hero__media::before,
+.hero__media .photo::before {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+/* main: uneven curves, widest at her shoulders, past both her sides; the bottom runs under the wave */
+.hero__media .photo::before {
+  content: "";
+  inset: 4% -0.5rem 0 -0.5rem;                   /* side reach 8px < the 16px phone padding; bottom = photo bottom,
+                                                    4px above the hero edge, inside the wave's opaque band */
+  background-color: var(--color-decor-soft);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M6 100C2 90 0 80 2 70C4 61 9 56 9 48C9 37 12 26 21 17C29 9 39 5 49 9C57 12 61 4 71 4C83 4 91 12 94 24C97 34 94 42 96 51C98 60 100 69 100 79C100 89 98 95 97 100Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M6 100C2 90 0 80 2 70C4 61 9 56 9 48C9 37 12 26 21 17C29 9 39 5 49 9C57 12 61 4 71 4C83 4 91 12 94 24C97 34 94 42 96 51C98 60 100 69 100 79C100 89 98 95 97 100Z'/%3E%3C/svg%3E");
+}
+/* left + corner: a lighter peach (the main blob's token at 55 %, no new colour) */
+.hero::before,
+.hero__inner::after,
+.hero__media::before { background-color: color-mix(in srgb, var(--color-decor-soft) 55%, transparent); }
+/* phone left blob: a small round shape left of the accent phrase, just above the photo (clear of the chips,
+   the phrase and the photo's ตัวอย่าง badge) */
+.hero__media::before {
+  content: "";
+  inset-block-start: -1.25rem;
+  inset-inline-start: -1rem;                     /* to the screen edge (16px phone padding) */
+  inline-size: 26%;
+  block-size: 3.75rem;                           /* 60px */
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 22C18 4 46 0 68 8C90 16 100 38 94 60C88 82 64 98 38 100C18 100 4 92 0 80Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 22C18 4 46 0 68 8C90 16 100 38 94 60C88 82 64 98 38 100C18 100 4 92 0 80Z'/%3E%3C/svg%3E");
+}
+/* corner blob: hugs the hero's top-right corner (straight edges only along the hero top and the screen edge) */
+.hero__inner::after {
+  content: "";
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 42%;
+  block-size: 5.5rem;                            /* 88px: ends above the H1's second line */
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 0V86C88 100 68 98 52 86C38 76 30 60 18 48C8 38 0 22 4 0Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 0V86C88 100 68 98 52 86C38 76 30 60 18 48C8 38 0 22 4 0Z'/%3E%3C/svg%3E");
+}
+/* ≥ 768 left blob: a tall leaf in the lower-left page margin, from the screen edge to 8px short of the text */
+.hero::before {
+  content: none;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0C30 1 62 10 78 28C94 46 100 64 94 82C90 92 92 97 96 100H0Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0C30 1 62 10 78 28C94 46 100 64 94 82C90 92 92 97 96 100H0Z'/%3E%3C/svg%3E");
+}
+@media (min-width: 768px) {
+  .hero__media::before { content: none; }        /* phone-only left blob */
+  .hero__media .photo::before { inset: 4% -1.25rem 0 -1rem; }   /* left 16px < 24px column gap; right 20px < 32px padding */
+  .hero::before {
+    content: "";
+    inset-block-end: 0;                          /* bottom runs under the wave */
+    inset-inline-start: 0;
+    inline-size: calc(2rem - 0.5rem);            /* page margin (32px) − 8px */
+    block-size: 70%;
+  }
+  .hero__inner::after {
+    inline-size: 30%;
+    block-size: 9rem;                            /* 144px: above "Your Smile, Our Care" */
+  }
+}
+@media (min-width: 1024px) {
+  .hero::before { inline-size: calc(max(3rem, (100% - 75rem) / 2) - 0.5rem); }   /* margin − 8px */
+  .hero__inner::after {
+    inline-size: calc(max(3rem, (100% - 75rem) / 2) - 0.5rem);                  /* right page margin − 8px */
+    block-size: 16rem;                           /* 256px */
+  }
+}
+@media (forced-colors: active) {
+  .hero::before,
+  .hero__inner::after,
+  .hero__media::before { display: none; }
 }
 
 /* ---------- Accent positions (Task 7C) ----------
