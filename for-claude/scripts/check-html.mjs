@@ -458,10 +458,18 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     const what = `[data-decor="${d.attrs['data-decor']}"]`;
     if (d.attrs['aria-hidden'] !== 'true') r.fail(`${what} must be aria-hidden="true"`);
     if ('tabindex' in d.attrs || d.tag === 'a' || d.tag === 'button') r.fail(`${what} must not be focusable`);
-    if (d.tag === 'img') r.fail(`${what} must not be an <img>`);
-    if (d.tag === 'svg' && d.attrs.focusable !== 'false') r.fail(`${what} <svg> needs focusable="false"`);
+    // Task 7C: paper-cut accents are decorative <img>s (alt="", aria-hidden, intrinsic size), never SVG outlines
+    if (d.tag !== 'img') r.fail(`${what} must be a paper-cut <img> (Task 7C), found <${d.tag}>`);
+    else {
+      if (d.attrs.alt !== '') r.fail(`${what} <img> needs alt=""`);
+      for (const a of ['width', 'height']) if (!(a in d.attrs)) r.fail(`${what} <img> missing ${a}`);
+      if (!/^assets\/img\/decor-(heart|sparkle)-[ab]\.webp$/.test(d.attrs.src ?? '')) r.fail(`${what} <img> src must be assets/img/decor-*.webp (got ${d.attrs.src})`);
+      if (!hasClass(d, 'decor-accent')) r.fail(`${what} <img> needs class decor-accent`);
+    }
     const s = sectionOf(d);
     if (!s || !(hasClass(s, 'hero') || hasClass(s, 'why'))) r.fail(`${what} found outside the hero and Why sections`);
+    // hero accents are positioned in % of the photo box: they must live inside .hero .photo
+    if (s && hasClass(s, 'hero')) { let n = d.parent; while (n && !hasClass(n, 'photo')) n = n.parent; if (!n) r.fail(`${what} in the hero must sit inside .photo (its positioning box)`); }
   }
   // at most 3 accents per section; the exact Task 7A set
   for (const s of all((e) => e.tag === 'section')) {
@@ -527,7 +535,7 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     if (isReal) counts.real++; else if (isPh) counts.ph++;
     if (hasClass(ph, 'ph-img')) r.fail(`${where} still carries the dashed .ph-img panel`);
     if (text(ph).includes('ภาพตัวอย่าง')) r.fail(`${where} still shows the "ภาพตัวอย่าง" label`);
-    const img = within(ph, (e) => e.tag === 'img')[0];
+    const img = within(ph, (e) => e.tag === 'img' && !('data-decor' in e.attrs))[0];
     if (isReal) {
       if ('data-ph' in ph.attrs) r.fail(`${where} is data-real="photo" and must not carry data-ph`);
       if (byClass(ph, 'sample-badge').length) r.fail(`${where} is a real photo: it must not carry a ตัวอย่าง badge`);

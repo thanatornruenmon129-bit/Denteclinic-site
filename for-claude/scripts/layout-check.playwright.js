@@ -132,7 +132,8 @@ async (page) => {
     check(d.overflow.length === 0, `${label}: no decoration overflows the viewport (${d.overflow.join(', ') || 'none'})`);
     check(d.maxInWindow <= 3, `${label}: ≤ 3 accents in any viewport-height window (max ${d.maxInWindow})`);
     check(d.ctaOk, `${label}: decoration ≥ sub-copy distance from the CTA (sub-copy ${d.leadToCta}px; ${d.ctaDistances.join('; ')})`);
-    if (d.vw < 768) check(d.accentsShown === 0, `${label}: hearts/sparkles hidden below 768px (shown ${d.accentsShown})`);
+    // Task 7C (spec): below 768 the 2 hero hearts show (sparkles hidden); 7A hid every accent there.
+    if (d.vw < 768) check(d.accentsShown === 2, `${label}: below 768px only the 2 hero hearts show (shown ${d.accentsShown})`);
     else check(d.accentsShown === d.accentsTotal && d.accentsTotal === 4, `${label}: all 4 accents shown from 768px (shown ${d.accentsShown}/${d.accentsTotal})`);
   };
 
@@ -157,7 +158,7 @@ async (page) => {
     // never hang: an image that does not load within 4 s is reported as not loaded (FAIL line), not awaited forever
     const loaded = (i) => (i.complete ? Promise.resolve() : Promise.race([new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }), new Promise((r) => setTimeout(r, 4000))]));
     await document.fonts.ready; await settle();
-    const imgsDone = () => Promise.all([...document.querySelectorAll('.photo img')].filter((i) => i.loading !== 'lazy' || i.getBoundingClientRect().top < innerHeight).map(loaded));
+    const imgsDone = () => Promise.all([...document.querySelectorAll('.photo img:not([data-decor])')].filter((i) => i.loading !== 'lazy' || i.getBoundingClientRect().top < innerHeight).map(loaded));
     await imgsDone(); await settle();
     const res = () => performance.getEntriesByType('resource').filter((e) => /\/assets\/img\/.+\.webp/.test(e.name));
     const firstView = res().map((e) => ({ file: e.name.split('/').pop(), kb: +(e.encodedBodySize / 1024).toFixed(1) }));
@@ -169,11 +170,11 @@ async (page) => {
       window.scrollTo(0, y); await settle();
       for (const t of tracks) { const b = t.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight && t.scrollWidth > t.clientWidth) { t.scrollLeft = t.scrollWidth; await settle(); t.scrollLeft = 0; await settle(); } }
     }
-    await Promise.all([...document.querySelectorAll('.photo img')].map(loaded));
+    await Promise.all([...document.querySelectorAll('.photo img:not([data-decor])')].map(loaded));
     await settle();
     window.scrollTo(0, 0); await settle();
     const dpr = devicePixelRatio;
-    const imgs = [...document.querySelectorAll('.photo img')].map((i) => {
+    const imgs = [...document.querySelectorAll('.photo img:not([data-decor])')].map((i) => {
       const card = i.closest('.promo-card, .article-card, .hero, .why');
       const kind = card ? (card.classList.contains('hero') ? 'hero' : card.classList.contains('why') ? 'why' : card.classList.contains('promo-card') ? 'promo' : 'article') : '?';
       const chosen = +((i.currentSrc.match(/-(\d+)\.webp/) || [])[1] || 0);
@@ -182,7 +183,7 @@ async (page) => {
       return { kind, file: i.currentSrc.split('/').pop(), rendered: +i.getBoundingClientRect().width.toFixed(1), chosen, enough: chosen >= need - 1 || chosen === Math.max(...widths), loaded: i.complete && i.naturalWidth > 0 };
     });
     // hero badge vs face (face + hands box in image coordinates, mapped through object-fit: cover + object-position)
-    const hero = document.querySelector('.hero .photo img'), badge = document.querySelector('.hero .photo .sample-badge');
+    const hero = document.querySelector('.hero .photo img:not([data-decor])'), badge = document.querySelector('.hero .photo .sample-badge');
     let badgeClearOfFace = null;
     if (hero && badge) {
       const R = hero.getBoundingClientRect(), s = Math.max(R.width / hero.naturalWidth, R.height / hero.naturalHeight);
@@ -195,7 +196,7 @@ async (page) => {
     }
     // Task 7D: Why = owner's real reception photo. No badge rendered; the counter stays in view when cropped.
     // Counter box in image fractions (351626.jpg, measured by eye): x 0.34–0.89, y 0.51–0.94.
-    const whyBlock = document.querySelector('.why .photo'), whyImg = whyBlock && whyBlock.querySelector('img');
+    const whyBlock = document.querySelector('.why .photo'), whyImg = whyBlock && whyBlock.querySelector('img:not([data-decor])');
     let why = null;
     if (whyImg) {
       const R = whyImg.getBoundingClientRect(), s = Math.max(R.width / whyImg.naturalWidth, R.height / whyImg.naturalHeight);
@@ -265,7 +266,7 @@ async (page) => {
   const T7C = [[320, 740, true], [360, 740, true], [390, 740, true], [740, 360, true], [768, 900, false], [1024, 900, false], [1440, 900, false], [1920, 900, false]];
   const heroMeasure = (p) => p.evaluate(async () => {
     await document.fonts.ready;
-    const ph = document.querySelector('.hero .photo'), img = ph.querySelector('img'), hero = document.querySelector('.hero');
+    const ph = document.querySelector('.hero .photo'), img = ph.querySelector('img:not([data-decor])'), hero = document.querySelector('.hero');
     if (!img.complete) await new Promise((r) => { img.addEventListener('load', r, { once: true }); setTimeout(r, 4000); });
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const hb = hero.getBoundingClientRect(), ib = img.getBoundingClientRect();
@@ -308,11 +309,83 @@ async (page) => {
     const step = await edgeScan(p, h);
     check(step < 0.6, `${label}: hero-no-edge-pixels (worst row step covers ${Math.round(step * 100)}% of the image width; < 60%)`);
     const { cls, img } = await p.evaluate(async () => { await new Promise((r) => setTimeout(r, 300)); return { cls: window.__cls, img: window.__imgShift }; });
-    // Pao (2026-11-28, Task 7C): 0.00 required everywhere except 768–1024, where the pre-existing font swap
+    // Pao (2026-11-28, Task 7C): 0.00 required at every phone width, 1440 and 1920; image-caused CLS 0 everywhere.
+    // 768–1024 only: the pre-existing font swap
     // (H1 wraps to 3 lines in the system Thai font, 2 in Kanit) is accepted and recorded as a known shift:
-    // there it must still be ≤ 0.1 (MASTER §7.5 "good") with no image-caused part.
-    if (!mobile && w >= 768 && w <= 1024) check(img === 0 && cls <= 0.1, `${label}: hero-cls ${cls.toFixed(4)} (known font-swap shift, accepted by Pao 2026-11-28: ≤ 0.1, image part ${img})`);
+    // capped at 0.05 so it cannot grow unnoticed. Phase 1 item: fallback font metrics (size-adjust etc.) after the
+    // client picks the font trio; then restore the cap to 0.00.
+    if (!mobile && w >= 768 && w <= 1024) check(img === 0 && cls <= 0.05, `${label}: hero-cls ${cls.toFixed(4)} ≤ 0.05 (known font-swap shift, Phase 1 item; image part ${img})`);
     else check(cls.toFixed(2) === '0.00' && img === 0, `${label}: hero-cls CLS ${cls.toFixed(4)} = 0.00`);
+    await ctx.close();
+  }
+
+  // ---------- Task 7C: paper-cut accents (one "Accent positions" CSS block) ----------
+  // Keep-out zone (spec): x 30–80 %, y 5–75 % of the hero image box. Accents also stay off the hero text column,
+  // CTAs, chips, the accent phrase and every ตัวอย่าง badge, are not clipped by the viewport, and (stricter than the
+  // spec's box) never cover the girl herself: max alpha of the cut-out under each accent must stay ≤ 32.
+  const accentMeasure = (p, zoom) => p.evaluate(async (zoom) => {
+    if (zoom) document.documentElement.style.fontSize = zoom;   // browser text zoom: every rem scales
+    await document.fonts.ready;
+    const ph = document.querySelector('.hero .photo'), img = ph.querySelector('img:not([data-decor])');
+    if (!img.complete) await new Promise((r) => { img.addEventListener('load', r, { once: true }); setTimeout(r, 4000); });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 100))));
+    const R = img.getBoundingClientRect(), cw = document.documentElement.clientWidth;
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const k = img.naturalWidth / R.width;   // object-fit: contain, 4:3 file in a 4:3 box → the image fills the box
+    const keep = { left: R.left + 0.3 * R.width, right: R.left + 0.8 * R.width, top: R.top + 0.05 * R.height, bottom: R.top + 0.75 * R.height };
+    const meets = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+    const avoid = [['hero__text', document.querySelector('.hero__text')], ['accent-phrase', document.querySelector('.hero .accent-phrase')],
+      ...[...document.querySelectorAll('.hero .btn')].map((e) => ['cta', e]), ...[...document.querySelectorAll('.hero .chip')].map((e) => ['chip', e]),
+      ...[...document.querySelectorAll('.hero .sample-badge')].map((e) => ['badge', e])].map(([n, e]) => [n, e.getBoundingClientRect()]);
+    const shown = (e) => { const b = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && b.width > 0; };
+    const acc = [...document.querySelectorAll('.hero [data-decor]')].filter(shown).map((e) => {
+      const b = e.getBoundingClientRect();
+      const x0 = Math.max(0, Math.floor((b.left - R.left) * k)), y0 = Math.max(0, Math.floor((b.top - R.top) * k));
+      const x1 = Math.min(c.width, Math.ceil((b.right - R.left) * k)), y1 = Math.min(c.height, Math.ceil((b.bottom - R.top) * k));
+      let alpha = 0;
+      if (x1 > x0 && y1 > y0) { const d = g.getImageData(x0, y0, x1 - x0, y1 - y0).data; for (let i = 3; i < d.length; i += 4) alpha = Math.max(alpha, d[i]); }
+      return { cls: [...e.classList].find((x) => x.startsWith('decor-accent--')), kind: e.dataset.decor, w: e.offsetWidth /* own width, not the rotated bounding box */,
+        keep: meets(b, keep), hits: avoid.filter(([, a]) => meets(b, a)).map(([n]) => n), clipped: b.left < -0.5 || b.right > cw + 0.5, alpha,
+        rot: Math.abs(Math.round(Math.atan2(...(() => { const m = new DOMMatrix(getComputedStyle(e).transform === 'none' ? undefined : getComputedStyle(e).transform); return [m.b, m.a]; })()) * 180 / Math.PI)) };
+    });
+    const whySparkle = document.querySelector('.why [data-decor]');
+    return { acc, whyShown: whySparkle ? shown(whySparkle) : null };
+  }, zoom || null);
+  const assertAccents = (m, label, wide) => {
+    const hearts = m.acc.filter((a) => a.kind === 'heart'), sparkles = m.acc.filter((a) => a.kind === 'sparkle');
+    if (wide) check(hearts.length === 2 && sparkles.length === 1, `${label}: accent set ≥768 = 2 hearts + 1 sparkle (shown ${hearts.length} + ${sparkles.length})`);
+    else {
+      check(hearts.length === 2 && sparkles.length === 0, `${label}: accent set <768 = 2 hearts, sparkle hidden (shown ${hearts.length} + ${sparkles.length})`);
+      check(hearts.every((a) => a.w >= 28 - 0.5 && a.w <= 36 + 0.5), `${label}: phone hearts 28–36px wide (${hearts.map((a) => a.w).join(', ')})`);
+    }
+    for (const a of m.acc) {
+      check(!a.keep && a.hits.length === 0 && !a.clipped && a.alpha <= 32 && a.rot <= 20, `${label}: ${a.cls} clear (keep-out ${a.keep ? 'HIT' : 'clear'}; text/CTA/chips/phrase/badge ${a.hits.join('+') || 'clear'}; viewport ${a.clipped ? 'CLIPPED' : 'ok'}; girl alpha ${a.alpha} ≤ 32; rotation ${a.rot}° ≤ 20)`);
+    }
+  };
+  const T7C_WIDE = [[768, 900], [1023, 900], [1024, 900], [1440, 900], [1920, 900], [1440, 900, '200%']];
+  const T7C_PHONE = [[320, 740], [360, 740], [390, 740], [430, 740], [767, 740], [740, 360]];
+  for (const [w, hgt, zoom] of T7C_WIDE) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: hgt } });
+    const p = await ctx.newPage(); await p.goto(BASE);
+    assertAccents(await accentMeasure(p, zoom), `${w}×${hgt}${zoom ? ' text ' + zoom : ''} accents`, true);
+    await ctx.close();
+  }
+  for (const [w, hgt] of T7C_PHONE) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const p = await ctx.newPage(); await p.goto(BASE);
+    assertAccents(await accentMeasure(p), `${w}×${hgt} mobile accents`, false);
+    await ctx.close();
+  }
+  // forced colours: no accent and no blob visible (hearts, sparkles, both blobs, wave)
+  for (const [w, hgt, mobile] of [[360, 740, true], [1440, 900, false]]) {
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: hgt } });
+    const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
+    const f = await p.evaluate(() => ({
+      accents: [...document.querySelectorAll('[data-decor]')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0).length,
+      blobs: ['.hero__media .photo', '.why__media .photo'].filter((s) => getComputedStyle(document.querySelector(s), '::before').display !== 'none').length,
+    }));
+    check(f.accents === 0 && f.blobs === 0, `${w}×${hgt} forced colours: no accent and no blob visible (accents ${f.accents}, blobs ${f.blobs})`);
     await ctx.close();
   }
 
