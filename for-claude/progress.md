@@ -731,3 +731,12 @@ Spec `for-claude/specs/2026-11-28-task7e-fix-remove-section-blobs.md` (approved 
   - MASTER v1.2 wording (§3.2.2, §3.2.5, §5.2.2) approved; v1.3 then tightened §5.2.2 as above.
   - KNOWN ISSUE: the intermittent "740×360 blob-girl" hero check (Task 7C-2 test). Not caused by 7E (reproduced with the 7E CSS removed), no limit changed, not to be dug into now. Pre-launch: check the hero on a real phone in landscape (`for-claude/pre-launch-checklist.md`).
 - **Next:** Task 7F (content-attached shapes) brainstorm when Pao starts it.
+
+## Task 7F — cards that stand out + attached depth (2026-11-28)
+Spec `for-claude/specs/2026-11-28-task7f-cards-depth-design.md` (approved 23:46); plan `for-claude/plans/2026-11-28-phase0-task7f-cards-depth.md`.
+- Task 1: complete — `--shadow-raised` and `--color-card-border` (semantic.css), "Card recipe (Task 7F)" block (promotions → `--shadow-raised`, 1px CanvasText border in forced colours), MASTER v1.4 (§2.2.1 gap note, §5.2.2 decoration below the hero, new §6.2.14 card recipe, changelog). Tests: check-tokens (card tokens) RED 2 → GREEN; layout-check 7F block (card recipe ×3 selectors, promo raised, forced-colours borders at 8 widths) RED 34 → promo raised PASS at 8 widths; steps/reviews/articles recipe and the article forced-colours border still FAIL by design (Tasks 2–3). check.mjs 3/3. Box dump (sections, header, bar, every card, service circle, feature tile: 280 boxes, 8 widths): NO DIFF.
+- Call: `--color-card-border` = peach-200 (the only peach primitive darker than the cards' white that is not orange; it equals `--color-border-subtle`, a separate name so cards can change alone). The shadow, not the border, does the lift. Cost if wrong: one token.
+- Call: `--shadow-raised` = 0 2px 4px brown-900 6 % + 0 12px 28px brown-900 10 %, written with `color-mix(var(--brown-900))` so semantic.css stays free of colour literals (no check-tokens exemption needed, unlike `--shadow-card`).
+- Call: recipe radius `--radius-lg` (24px, as promotions and reviews already use) and padding `--space-5` (24px, as steps and reviews already use). Steps change 14px → 24px radius in Task 2.
+- Call: the shared recipe rule lands with the cards it styles (Task 2 steps + reviews, Task 3 articles). The plan's Task 1 text both adds the shared rule and expects those selectors to still fail; I kept the second so each task's tests go RED → GREEN on their own selectors.
+- Call: the recipe test compares border width to a token probe, not to "1px": this display runs at 126 % scaling, where 1px computes as 0.794px.

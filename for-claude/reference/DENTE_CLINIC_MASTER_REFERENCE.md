@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Document | `DENTE_CLINIC_MASTER_REFERENCE.md` |
-| Version | **1.3** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule) |
+| Version | **1.4** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe) |
 | Date | 2026-11-24 |
 | Current phase | **Phase 0 — Mockup** → then **Phase 1 — Foundation build** |
 | Visual reference | Client mockup v1 (peach/cream homepage, received 2026-11-24) — see §3.2 and §13 |
@@ -63,6 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.4 | 2026-11-28 | Task 7F (Pao): one card recipe, --shadow-raised, decoration below hero (max 3), section gap 72px >= 1024. |
 | 1.3 | 2026-11-28 | Task 7E-fix (Pao): free section blobs removed; blob rule tightened. |
 | 1.2 | 2026-11-28 | Task 7E (Pao): W2 Apricot added as second supporting colour (§3.2.2 primitives, §3.2.5 proportion); §5.2.2 blobs allowed as background shapes in any section, never under text, max 2 per section (1 on phones); hero blob note from Task 7C-2 recorded. |
 | 1.0 | 2026-11-24 | Aligned to client mockup v1: peach/cream palette rebuilt with accessible variants; sitemap and section order follow mockup; added Z-pattern, hierarchy sequence, promo semantic color, rounded heading + accent script fonts, cleanliness micro-copy, illustration/mascot standard, circle crops, promo/review cards, stars, carousel rules, articles section, outdoor-viewing note, LINE button rules, Phase 0 mockup rules, mockup audit (§13). |
@@ -191,7 +192,7 @@ Visible without scrolling: logo, H1, one reassurance line, primary CTA. On mobil
 | `--space-8` | 64px | Section padding (tablet) |
 | `--space-9` | 96px | Section padding (desktop) |
 
-Section vertical padding: `--space-7` mobile → `--space-9` desktop. The mockup is visually dense between sections; in build, keep at least `--space-8` on desktop (§13).
+Section vertical padding: `--space-7` mobile → `--space-9` desktop. The mockup is visually dense between sections; in build, keep at least `--space-8` on desktop (§13). Task 7F (Pao, 2026-11-28): from 1024px the section padding is 72px (`--space-7` + `--space-5`) per side, so the gap between two sections is 144px instead of 192px; phones (48px) and 768–1023px (64px) unchanged.
 
 #### 2.2.2 Grid & Container
 
@@ -568,7 +569,7 @@ The mockup uses a tooth mascot with a crown (logo + "Why Dente" section), hearts
 | Mascot (tooth + crown) | Brand asset; supplied as SVG `[TBD - logo files]`. Use max once per section, max twice per page outside the logo. Never alters expression to show pain/fear. Fixed poses library `[TBD]`. |
 | Line style | One stroke weight family (e.g., 2px at 24px icon scale), rounded caps/joins, matching the mascot outline |
 | Fill palette | `--peach-200`, `--orange-500`, `--cream-50`, `--brown-900` outlines only |
-| Hearts / sparkles | Decorative only, `aria-hidden="true"`, max 3 per viewport, never on top of text or faces |
+| Hearts / sparkles | Decorative only, `aria-hidden="true"`, max 3 per viewport, never on top of text or faces. Below the hero (Task 7F): max 3 spots on the whole page, existing heart/sparkle files only, next to section headers, never on text, never within 48px of the orange CTA or the LINE button, hidden in forced colours. |
 | Blobs | Background shapes behind photos. Outside the hero, a background shape is allowed only if it is attached to one named element (a halo behind a photo circle, a panel behind a card row), rounded on every visible side (no straight visible edge), and clear of the hero curve and of section boundaries. No free-floating blobs at section corners or edges (Task 7E-fix, Pao 2026-11-28). **Never under text** at any width. Max 2 per section (≥ 768px), max 1 on phones (< 768px). Fill: peach-200 or apricot-300, lightened so they read faint. Decorative only (pseudo-elements, no pointer events), hidden in forced colours. Hero (Task 7C-2, Pao 2026-11-28): main blob behind the photo + left and corner blobs, same never-under-text rule. |
 | Section icons (title icons) | Same set and style for all section titles; size 32px; `aria-hidden` (title text carries meaning) |
 | Feature icons (Why Dente tiles) | Outline icons from **one** family, 24–32px, color `--color-text-accent` (passes 3:1 as non-text) |
@@ -771,6 +772,17 @@ Image 4:3 · title H3 ≤ 2 lines · optional date and reviewer (dentist) · who
 #### 6.2.13 Removable Banner Slot
 
 One dismissible top banner for time-bound notices (holiday hours, approved campaign). End date mandatory; space reserved or server-rendered (no CLS); close button `aria-label="ปิดประกาศ"`.
+
+#### 6.2.14 Card Recipe (Task 7F, Pao 2026-11-28)
+
+One recipe so every card set reads as a card against its section:
+
+| Level | Cards | Surface | Edge | Shadow | Radius / padding |
+|---|---|---|---|---|---|
+| Card | First-visit steps, reviews, articles | `--color-surface` (white) | 1px `--color-card-border` (peach-200) | `--shadow-card` | `--radius-lg` 24px / `--space-5` 24px |
+| Raised | Promotions (the cards people act on) | white | none (1px system colour in forced colours) | `--shadow-raised` (2 layers, brown-900 tint) | `--radius-lg` / `--space-4` body |
+
+Rules: shadows max 2 layers and brown-tinted, never grey or black; cards with an image let it bleed to the card edge and pad the text part; every card keeps a visible border in forced colours; no hover motion (Phase 2).
 
 ### 6.3 Common Pitfalls to Avoid
 

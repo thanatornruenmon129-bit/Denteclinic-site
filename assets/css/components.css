@@ -1185,6 +1185,21 @@
   .hero__media::before { display: none; }
 }
 
+/* ---------- Card recipe (Task 7F) ----------
+   One recipe so every card set reads as a card against its section (Pao, 2026-11-28):
+   white surface, 1px --color-card-border, --shadow-card, --radius-lg (24px), --space-5 (24px) inner padding.
+   level    | cards                         | shadow
+   ---------|-------------------------------|-----------------
+   card     | steps, reviews, articles      | --shadow-card
+   raised   | promotions (people act on it) | --shadow-raised
+   Articles: the image bleeds to the card edge (like promotions), so the padding sits on the title.
+   Forced colours drop shadows: every card keeps a 1px system-colour border there. No motion.
+*/
+.promo-card { box-shadow: var(--shadow-raised); }
+@media (forced-colors: active) {
+  .promo-card { border: 1px solid CanvasText; }
+}
+
 /* ---------- Accent positions (Task 7C) ----------
    Paper-cut hearts + sparkles: decorative <img>s (alt="", aria-hidden), no motion, pointer-events: none.
    THE ONLY PLACE these classes are positioned or sized. Hero accents: % of the .hero .photo box (block offsets

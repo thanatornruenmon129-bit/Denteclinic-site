@@ -57,6 +57,21 @@ for (const [role, ref] of [['--color-surface-apricot', '--apricot-100'], ['--col
   if (!new RegExp(`${role}\\s*:\\s*var\\(${ref}\\)\\s*;`).test(sem)) r.fail(`semantic.css: ${role} must be var(${ref})`);
 }
 
+// Task 7F: card tokens. --color-card-border is a peach primitive; --shadow-raised has at most 2 layers and is
+// brown-tinted (brown-900 via color-mix, or rgb 59 35 20), never grey/black.
+const cardBorder = sem.match(/--color-card-border\s*:\s*([^;]+);/);
+if (!cardBorder || !/^var\(--peach-\d+\)$/.test(cardBorder[1].trim())) r.fail('semantic.css: --color-card-border must be var(--peach-NNN)');
+const raised = sem.match(/--shadow-raised\s*:\s*([^;]+);/);
+if (!raised) r.fail('semantic.css: --shadow-raised missing');
+else {
+  const layers = [];   // split on top-level commas only (color-mix() has commas inside)
+  let depth = 0, cur = '';
+  for (const ch of raised[1]) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && depth === 0) { layers.push(cur.trim()); cur = ''; } else cur += ch; }
+  if (cur.trim()) layers.push(cur.trim());
+  if (layers.length > 2) r.fail(`semantic.css: --shadow-raised has ${layers.length} layers (max 2)`);
+  for (const l of layers) if (!/var\(--brown-900\)|rgb\(59 35 20/.test(l)) r.fail(`semantic.css: --shadow-raised layer not brown-tinted: ${l}`);
+}
+
 const motion = read(join(CSS_DIR, 'motion.css'));
 if (motion !== null && motion.trim() !== '') r.fail('motion.css must stay empty in Phase 0');
 

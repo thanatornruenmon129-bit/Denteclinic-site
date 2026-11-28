@@ -641,6 +641,51 @@ async (page) => {
   }
   lines.push(`INFO  7E lowest text contrast per section (2nd percentile, element): ${eTable.join(' · ')}`);
 
+  // ---------- Task 7F: one card recipe + attached depth (spec 2026-11-28 task7f) ----------
+  // Recipe: white surface, 1px --color-card-border, --shadow-card, one radius, one inner padding, for steps, reviews and
+  // articles (articles: the image bleeds to the card edge, so the padding sits on the title). Promotions: --shadow-raised.
+  // Expected values come from probe elements styled with the tokens, so the test follows the tokens, not hard-coded px.
+  const F_RECIPE = ['.step', '.review-card', '.article-card'];
+  const cardStyle = (p) => p.evaluate((sels) => {
+    const probe = (css) => { const d = document.createElement('div'); d.style.cssText = css; document.body.append(d); const s = getComputedStyle(d); const o = { bg: s.backgroundColor, border: s.borderTopColor, bw: s.borderTopWidth, shadow: s.boxShadow, radius: s.borderTopLeftRadius, pad: s.paddingTop }; d.remove(); return o; };
+    const want = probe('background-color: var(--color-surface); border: 1px solid var(--color-card-border); box-shadow: var(--shadow-card); border-radius: var(--radius-lg); padding: var(--space-5)');
+    const raised = probe('box-shadow: var(--shadow-raised)').shadow;
+    const style = (el, padEl) => { const s = getComputedStyle(el), ps = getComputedStyle(padEl || el); return { bg: s.backgroundColor, borders: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth].join(' '), border: [s.borderTopColor, s.borderRightColor, s.borderBottomColor, s.borderLeftColor], shadow: s.boxShadow, radius: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius], pad: padEl ? [ps.paddingRight, ps.paddingBottom].concat(ps.paddingLeft) : [ps.paddingTop, ps.paddingRight, ps.paddingBottom, ps.paddingLeft] }; };
+    const cards = {};
+    for (const sel of sels) { const el = document.querySelector(sel); cards[sel] = el ? style(el, sel === '.article-card' ? el.querySelector('.article-card__title') : null) : null; }
+    const promo = getComputedStyle(document.querySelector('.promo-card')).boxShadow;
+    return { want, raised, cards, promo };
+  }, F_RECIPE);
+  const recipeMisses = (c, w) => {
+    if (!c) return ['missing'];
+    const m = [];
+    if (c.bg !== w.bg) m.push(`bg ${c.bg}`);
+    if (c.borders !== [w.bw, w.bw, w.bw, w.bw].join(' ')) m.push(`border widths ${c.borders}`);   // 1px as this display computes it (0.79px at 126 % scaling)
+    if (c.border.some((x) => x !== w.border)) m.push(`border ${c.border[0]}`);
+    if (c.shadow !== w.shadow) m.push('shadow');
+    if (c.radius.some((x) => x !== w.radius)) m.push(`radius ${c.radius.join('/')}`);
+    if (c.pad.some((x) => x !== w.pad)) m.push(`padding ${c.pad.join('/')}`);
+    return m;
+  };
+  for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7F`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate(async () => { await document.fonts.ready; });
+    const cs = await cardStyle(p);
+    for (const sel of F_RECIPE) { const m = recipeMisses(cs.cards[sel], cs.want); check(m.length === 0, `${label}: card-recipe ${sel} (${m.join(', ') || 'white, 1px card border, shadow-card, radius ' + cs.want.radius + ', padding ' + cs.want.pad})`); }
+    check(cs.promo === cs.raised && cs.raised !== 'none', `${label}: promo cards use --shadow-raised (${cs.promo === cs.raised ? 'yes' : cs.promo})`);
+    await ctx.close();
+  }
+  // forced colours: every card keeps a visible border (shadows are dropped in forced colours)
+  for (const [w, mobile] of [[360, true], [1440, false]]) {
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
+    const bad = await p.evaluate(() => ['.step', '.review-card', '.article-card', '.promo-card'].filter((sel) => { const s = getComputedStyle(document.querySelector(sel)); return !(parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none'); }));
+    check(bad.length === 0, `${w} forced colours: every card keeps a border (${bad.join(', ') || 'all'})`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
