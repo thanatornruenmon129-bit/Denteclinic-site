@@ -149,6 +149,7 @@ Owner's phone photos, received 2026-11-28. Originals are gitignored (originals +
 13. MASTER §12 open questions: booking reality (จองคิว vs นัดหมาย), unreadable mockup nav item, Thai-only or Thai + English, family/children positioning, stack/CMS and content maintainer.
 14. **Real photo 351626 (Why Dente):** is it OK to show the third-party brand displays (Colgate, Oral-B), the CCTV cameras and the person-shaped standee in the window in public photos?
 15. **Framed photos on the shelves (351628, 351627):** who are the people in the small framed photos?
+16. **Hero blobs (Task 7C-2):** OK with the organic peach blobs in the hero (behind the girl, a lighter one in the lower-left margin, a small one in the top-right corner)? They are decoration only and never sit behind text. The left and corner blobs are a Phase 0 exception to MASTER §5.2.2 ("blobs behind photos"), approved by Pao 2026-11-28 to match the mockup.
 
 ## Phase 1 tasks recorded in Phase 0
 - **Fallback font metrics (Task 7C, Pao 2026-11-28):** add fallback font faces with size-adjust / ascent-override etc. **after the client picks the font trio**, then restore the CLS cap at 768–1024 to 0.00. Now: a known font-swap shift of 0.037–0.046 at 768–1024 (the H1 wraps to 3 lines in the system Thai font, 2 in Kanit), capped at 0.05 in `layout-check.playwright.js`.

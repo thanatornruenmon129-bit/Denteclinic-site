@@ -661,3 +661,38 @@ Spec `for-claude/specs/2026-11-28-task7c-hero-cutout-design.md`, plan `for-claud
 
 ### Skill conflicts
 - None. hallmark, taste-skill and ui-ux-pro-max were not run.
+
+## 2026-11-28 — Task 7C-2: Organic hero blobs (CSS only) — DONE
+Plan `for-claude/plans/2026-11-28-phase0-task7c2-hero-blobs.md`. No new images, JS or hex. The wave, girl, accents, text, CTAs, chips and badge are untouched.
+- **MASTER conflict, ruled by Pao before work:** §5.2.2 says blobs are "background shapes behind photos; don't cut through text blocks". The left and corner blobs are allowed as a **Phase 0 exception for the hero (to match the mockup)**, on the condition that **no blob ever sits behind text**.
+- **Shapes:** each is an inline SVG path used as a CSS `mask` (viewBox 100×100, stretched to its box). All values sit in one block, "Blob positions (Task 7C-2)", with a table per breakpoint.
+  - **Main** (`.hero__media .photo::before`, `--color-decor-soft`): uneven, double-lobed top, widest at her shoulders, past both her sides; the bottom runs under the wave.
+  - **Left** (lighter: `color-mix(--color-decor-soft 55 %, transparent)`): phone `.hero__media::before`, a small round shape left of "Your Smile, Our Care"; from 768 `.hero::before`, a tall leaf in the lower-left page margin, 8 px short of the text.
+  - **Corner** (`.hero__inner::after`, same lighter peach): hugs the hero's top-right corner. On phones it sits right of "รอยยิ้มที่ดี" and above line 2; at 768–1023 above the phrase; from 1024 in the right page margin.
+- **Tests first** (layout-check, 7C-2 block; seen to FAIL on blob-present at all 8 sizes, then PASS). Two text-hidden hero screenshots, blobs on and off, show where the blobs paint; a third separates the main blob. Checks:
+  - text-clear (no blob within 4 px of any text line, both badges included; the photo's own badge is exempt for the main blob only, as in 7A);
+  - CTA/chip edges;
+  - no blob over the girl's opaque pixels;
+  - contrast where a blob lies behind text (none does);
+  - blob boxes inside the viewport;
+  - the wave's computed style equals the pre-task baseline at 360 and 1440;
+  - forced colours hide all 4 blob pseudo-elements.
+- **Test fixes during the red step** (the measurement was wrong, no limit was lowered):
+  - hide the fixed header and action bar in the shots (a full-page capture paints them over the hero);
+  - desktop shots without full-page mode (it drops the scrollbar and re-lays out the page);
+  - sample contrast 2 px inside each line (a badge's 0.8 px dashed border is not a background);
+  - "opaque" girl pixels eroded by 5 px (her hair edge resamples differently);
+  - fractional page width (as in 7A);
+  - wait for the late font swap to settle before measuring.
+- **Results:** layout check 315 PASS / 0 FAIL; check.mjs 3/3.
+  - **Contrast:** no blob lies behind any text at 320/360/390/740×360/768/1024/1440/1920. The lowest ratio of any hero text (2nd percentile, with or without blobs) is 3.16:1 on the orange H1 line (large text, needs 3:1), unchanged by this task.
+  - **CLS:** 0.00 on phones, 1440 (0.0005) and 1920 (0.0003); 768 = 0.038, 1024 = 0.047, the known font shift under the 0.05 cap.
+  - **Image bytes unchanged:** 117.6 KB at 360, 88.4 KB at 1440 first view.
+- **Screenshots:** `task7c2-{360,768,1440,1920}.png`, plus `task7c2-360-photo.png` (the phone hero scrolled to the girl).
+- **Mockup comparison:**
+  - **Closer now:** the stiff dome is gone. The blob behind her is irregular and wraps her shoulders, as in the mockup. Lighter shapes frame the hero on both sides (lower-left margin, top-right corner), so the left side no longer feels flat. The layered peach-on-peach feel is close to the mockup.
+  - **Still different:**
+    - In the mockup the faint left shapes run behind the headline and the lead. Here they stay clear of all text (Pao's rule), so on tablets (768–1023) the left blob is only a thin strip in the 32 px margin; at 1024 it is about 40 px wide.
+    - The mockup's blobs have soft gradient edges; ours are flat token colours.
+    - There is still no second script phrase and no mascot.
+- **Open:** the client to OK the blobs as decoration (inventory, question 16).
