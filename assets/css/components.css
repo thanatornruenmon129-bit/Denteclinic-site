@@ -377,7 +377,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);                           /* room for the ≤6° rotated accent phrase */
-  margin-block-end: calc(-1 * var(--space-7));   /* Task 7C: bleed through the hero's 48px bottom padding, so the
+  margin-block-end: calc(-1 * var(--space-7) + 0.25rem);   /* Task 7C: bleed through the hero's 48px bottom padding
+                                                    to 4px above its edge (inside the wave's opaque band: no sub-pixel
+                                                    hairline below the hero), so the
                                                     photo's straight bottom edge sits under the wave */
 }
 @media (min-width: 768px) {
@@ -1086,7 +1088,8 @@
    accent phrase sits above the box), reaches past her sides by at most the container padding / column gap,
    and runs down to the hero's bottom edge, where the wave covers it. */
 .hero__media .photo::before {
-  inset: 4% -0.5rem 0.25rem -0.5rem;             /* side reach 8px < the 16px phone padding; bottom 4px up, inside the
+  inset: 4% -0.5rem 0 -0.5rem;                   /* side reach 8px < the 16px phone padding; bottom = photo bottom,
+                                                    4px above the hero edge, inside the
                                                     wave's opaque band (no sub-pixel hairline below the hero) */
   border-radius: 50% 50% 0 0 / 62% 62% 0 0;
 }
@@ -1095,7 +1098,7 @@
   border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
 }
 @media (min-width: 768px) {
-  .hero__media .photo::before { inset: 4% -1.25rem 0.25rem -1rem; }   /* left 16px < 24px column gap; right 20px < 32px padding */
+  .hero__media .photo::before { inset: 4% -1.25rem 0 -1rem; }   /* left 16px < 24px column gap; right 20px < 32px padding */
   .why__media .photo::before { inset: -1.125rem 3.125rem 2.625rem -0.875rem; }
 }
 
