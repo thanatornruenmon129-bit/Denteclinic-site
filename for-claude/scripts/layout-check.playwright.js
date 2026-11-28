@@ -643,21 +643,23 @@ async (page) => {
 
   // ---------- Task 7F: one card recipe + attached depth (spec 2026-11-28 task7f) ----------
   // Recipe: white surface, 1px --color-card-border, --shadow-card, one radius, one inner padding, for steps, reviews and
-  // articles (articles: the image bleeds to the card edge, so the padding sits on the title). Promotions: --shadow-raised.
+  // articles (articles: the image bleeds to the card edge, so the inline padding sits on the title). Promotions: --shadow-raised.
   // Expected values come from probe elements styled with the tokens, so the test follows the tokens, not hard-coded px.
   const F_RECIPE = ['.step', '.review-card', '.article-card'];
   const cardStyle = (p) => p.evaluate((sels) => {
     const probe = (css) => { const d = document.createElement('div'); d.style.cssText = css; document.body.append(d); const s = getComputedStyle(d); const o = { bg: s.backgroundColor, border: s.borderTopColor, bw: s.borderTopWidth, shadow: s.boxShadow, radius: s.borderTopLeftRadius, pad: s.paddingTop }; d.remove(); return o; };
     const want = probe('background-color: var(--color-surface); border: 1px solid var(--color-card-border); box-shadow: var(--shadow-card); border-radius: var(--radius-lg); padding: var(--space-5)');
+    // articles pad only their text part, inline: --space-5 from 768px, --space-4 on phones (MASTER §2.2.1 card padding mobile/desktop)
+    const artPad = probe(innerWidth >= 768 ? 'padding: var(--space-5)' : 'padding: var(--space-4)').pad;
     const raised = probe('box-shadow: var(--shadow-raised)').shadow;
-    const style = (el, padEl) => { const s = getComputedStyle(el), ps = getComputedStyle(padEl || el); return { bg: s.backgroundColor, borders: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth].join(' '), border: [s.borderTopColor, s.borderRightColor, s.borderBottomColor, s.borderLeftColor], shadow: s.boxShadow, radius: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius], pad: padEl ? [ps.paddingRight, ps.paddingBottom].concat(ps.paddingLeft) : [ps.paddingTop, ps.paddingRight, ps.paddingBottom, ps.paddingLeft] }; };
+    const style = (el, padEl) => { const s = getComputedStyle(el), ps = getComputedStyle(padEl || el); return { bg: s.backgroundColor, borders: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth].join(' '), border: [s.borderTopColor, s.borderRightColor, s.borderBottomColor, s.borderLeftColor], shadow: s.boxShadow, radius: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius], pad: padEl ? [ps.paddingRight, ps.paddingLeft] : [ps.paddingTop, ps.paddingRight, ps.paddingBottom, ps.paddingLeft] }; };
     const cards = {};
     for (const sel of sels) { const el = document.querySelector(sel); cards[sel] = el ? style(el, sel === '.article-card' ? el.querySelector('.article-card__title') : null) : null; }
     const promo = getComputedStyle(document.querySelector('.promo-card')).boxShadow;
     // what each card set sits on: the nearest ancestor with a painted background
     const effBg = (el) => { for (let n = el.parentElement; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
     const pairs = ['.step', '.review-card', '.article-card', '.promo-card'].map((sel) => { const el = document.querySelector(sel); return [sel, getComputedStyle(el).backgroundColor, effBg(el)]; });
-    return { want, raised, cards, promo, pairs };
+    return { want, raised, cards, promo, pairs, artPad };
   }, F_RECIPE);
   const recipeMisses = (c, w) => {
     if (!c) return ['missing'];
@@ -676,9 +678,37 @@ async (page) => {
     const p = await ctx.newPage(); await p.goto(BASE);
     await p.evaluate(async () => { await document.fonts.ready; });
     const cs = await cardStyle(p);
-    for (const sel of F_RECIPE) { const m = recipeMisses(cs.cards[sel], cs.want); check(m.length === 0, `${label}: card-recipe ${sel} (${m.join(', ') || 'white, 1px card border, shadow-card, radius ' + cs.want.radius + ', padding ' + cs.want.pad})`); }
+    for (const sel of F_RECIPE) { const m = recipeMisses(cs.cards[sel], sel === '.article-card' ? { ...cs.want, pad: cs.artPad } : cs.want); check(m.length === 0, `${label}: card-recipe ${sel} (${m.join(', ') || 'white, 1px card border, shadow-card, radius ' + cs.want.radius + ', padding ' + cs.want.pad})`); }
     check(cs.promo === cs.raised && cs.raised !== 'none', `${label}: promo cards use --shadow-raised (${cs.promo === cs.raised ? 'yes' : cs.promo})`);
+    // articles (Task 7F-3): the whole card is one link that fills it, ≥ 44px target, focus ring ≥ 3:1 on card and section,
+    // titles never cut off by the 2-line clamp
+    await p.keyboard.press('Tab');   // keyboard modality, so .focus() below matches :focus-visible
+    const art = await p.evaluate(() => {
+      const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+      const effBg = (el) => { for (let n = el.parentElement; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
+      return [...document.querySelectorAll('.article-card')].map((card) => {
+        const links = card.querySelectorAll('a'), a = links[0], cr = card.getBoundingClientRect(), lr = a.getBoundingClientRect(), cs = getComputedStyle(card);
+        const bw = parseFloat(cs.borderTopWidth) || 0;
+        a.focus(); const fs = getComputedStyle(a); const ring = fs.outlineColor, ringW = parseFloat(fs.outlineWidth); a.blur();
+        const cardBg = cs.backgroundColor.includes('rgba(0, 0, 0, 0)') ? effBg(card) : cs.backgroundColor;
+        const t = card.querySelector('.article-card__title');
+        return { links: links.length, fills: Math.abs(lr.width - (cr.width - 2 * bw)) <= 1.5 && Math.abs(lr.height - (cr.height - 2 * bw)) <= 1.5, h: +lr.height.toFixed(1), ringW, onCard: +ratio(ring, cardBg).toFixed(2), onSection: +ratio(ring, effBg(card)).toFixed(2), cut: t.scrollHeight > t.clientHeight + 1 };
+      });
+    });
+    check(art.every((x) => x.links === 1 && x.fills), `${label}: article card = one link that fills the card (${art.map((x) => x.links + (x.fills ? ' fills' : ' SHORT')).join(', ')})`);
+    check(art.every((x) => x.h >= 44), `${label}: article link target ≥ 44px (${art.map((x) => x.h).join(', ')})`);
+    check(art.every((x) => x.ringW >= 2 && x.onCard >= 3 && x.onSection >= 3), `${label}: article focus ring ≥ 3:1 on card and section (${art.map((x) => x.ringW + 'px ' + x.onCard + '/' + x.onSection).join(', ')})`);
+    check(art.every((x) => !x.cut), `${label}: article titles not cut off (${art.map((x) => (x.cut ? 'CUT' : 'ok')).join(', ')})`);
     if (w === 360 || w === 1440) lines.push(`INFO  ${label}: card vs what it sits on, ΔE76: ${cs.pairs.map(([sel, c, b]) => `${sel} ${c.includes('rgba(0, 0, 0, 0)') ? 'no surface' : Math.hypot(...lab(nums(c)).map((v, i) => v - lab(nums(b))[i])).toFixed(1)}`).join(', ')}`);
+    await ctx.close();
+  }
+  // 320px phone: cards stay inside the screen, no horizontal page scroll
+  {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(async () => { await document.fonts.ready; });
+    const r = await p.evaluate(() => ({ scroll: document.documentElement.scrollWidth <= innerWidth, out: [...document.querySelectorAll('.step, .article-card')].filter((e) => { const b = e.getBoundingClientRect(); return b.left < -0.5 || b.right > document.documentElement.clientWidth + 0.5; }).length }));
+    check(r.scroll && r.out === 0, `320 mobile 7F: no horizontal scroll, steps and article cards inside the screen (${r.out} outside)`);
     await ctx.close();
   }
   // forced colours: every card keeps a visible border (shadows are dropped in forced colours)

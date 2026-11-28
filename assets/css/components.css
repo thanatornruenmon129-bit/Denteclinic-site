@@ -875,16 +875,18 @@
   gap: var(--space-4);
   inline-size: 100%;
 }
+.article-list > li { display: flex; }           /* equal-height cards */
 .article-card__link {
   display: grid;
   grid-template-columns: 7.5rem 1fr;            /* mobile: compact row, 4:3 image left */
   align-items: center;
-  gap: var(--space-4);
-  border-radius: var(--radius-md);
+  block-size: 100%;                             /* the link fills the card: one target, focus ring on the card edge */
+  border-radius: calc(var(--radius-lg) - 1px);
   color: var(--color-text);
   text-decoration: none;
 }
-.article-card__img { border-radius: var(--radius-md); }
+/* the image bleeds to the card edge (left on phones and from 1024px, top at 768–1023); the title carries the padding */
+.article-card__img { border-radius: calc(var(--radius-lg) - 1px) 0 0 calc(var(--radius-lg) - 1px); }
 .article-card__title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -894,6 +896,7 @@
   font-size: var(--text-h3);
   line-height: var(--leading-h3);
   padding-block-start: 0.15em;                   /* room for stacked Thai marks inside the clamp box */
+  padding-inline: var(--space-4);                /* phone card padding (MASTER §2.2.1) */
 }
 @media (hover: hover) {
   .article-card__link:hover .article-card__title {
@@ -908,8 +911,26 @@
     grid-template-columns: 1fr;                  /* image on top */
     align-items: start;
     gap: var(--space-3);
+    padding-block-end: var(--space-5);           /* on the link, not the clamped title (a padded clamp box can show a cut line) */
   }
-  .article-card__title { min-block-size: 2lh; }  /* equal card heights */
+  .article-card__img { border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0; }
+  .article-card__title {
+    min-block-size: 2lh;                         /* equal card heights */
+    padding-inline: var(--space-5);
+  }
+}
+/* from 1024px the articles share a half-width column: three cards across would leave ~130px for the title and cut it
+   (it was already cut at 1024 before Task 7F). One card per row, image left, keeps titles to 1–2 lines (MASTER §6.2.9). */
+@media (min-width: 1024px) {
+  .article-list { grid-template-columns: 1fr; }
+  .article-card__link {
+    grid-template-columns: 10rem 1fr;            /* 160px 4:3 image */
+    align-items: center;
+    gap: 0;
+    padding-block-end: 0;
+  }
+  .article-card__img { border-radius: calc(var(--radius-lg) - 1px) 0 0 calc(var(--radius-lg) - 1px); }
+  .article-card__title { min-block-size: 0; }
 }
 
 /* ---------- Contact block (MASTER §6.2.10) ---------- */
@@ -1188,14 +1209,17 @@
    Forced colours drop shadows: every card keeps a 1px system-colour border there. No motion.
 */
 .step,
-.review-card {
-  padding: var(--space-5);
+.review-card { padding: var(--space-5); }
+.step,
+.review-card,
+.article-card {
   border: 1px solid var(--color-card-border);
   border-radius: var(--radius-lg);
   background-color: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 .promo-card { box-shadow: var(--shadow-raised); }
+.article-card { flex: 1; inline-size: 100%; }
 @media (forced-colors: active) {
   .promo-card { border: 1px solid CanvasText; }
 }
