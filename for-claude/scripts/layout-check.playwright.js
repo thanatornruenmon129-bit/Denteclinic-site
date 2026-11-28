@@ -193,8 +193,23 @@ async (page) => {
       const b = badge.getBoundingClientRect();
       badgeClearOfFace = b.right <= face.left || b.left >= face.right || b.bottom <= face.top || b.top >= face.bottom;
     }
+    // Task 7D: Why = owner's real reception photo. No badge rendered; the counter stays in view when cropped.
+    // Counter box in image fractions (351626.jpg, measured by eye): x 0.34–0.89, y 0.51–0.94.
+    const whyBlock = document.querySelector('.why .photo'), whyImg = whyBlock && whyBlock.querySelector('img');
+    let why = null;
+    if (whyImg) {
+      const R = whyImg.getBoundingClientRect(), s = Math.max(R.width / whyImg.naturalWidth, R.height / whyImg.naturalHeight);
+      const dw = whyImg.naturalWidth * s, dh = whyImg.naturalHeight * s;
+      const op = getComputedStyle(whyImg).objectPosition;
+      const [px, py] = op.split(' ').map((v) => parseFloat(v) / 100);
+      const ox = R.left + (R.width - dw) * px, oy = R.top + (R.height - dh) * py;
+      const c = { left: ox + 0.34 * dw, right: ox + 0.89 * dw, top: oy + 0.51 * dh, bottom: oy + 0.94 * dh };
+      const vis = (Math.max(0, Math.min(c.right, R.right) - Math.max(c.left, R.left)) * Math.max(0, Math.min(c.bottom, R.bottom) - Math.max(c.top, R.top))) / ((c.right - c.left) * (c.bottom - c.top));
+      why = { real: whyBlock.dataset.real === 'photo', badges: whyBlock.querySelectorAll('.sample-badge').length, ratio: +(R.width / R.height).toFixed(3), objectPosition: op, counterVisible: +vis.toFixed(3), counterTopIn: c.top >= R.top };
+    }
     const all = res().map((e) => e.encodedBodySize);
     return {
+      why,
       clsFirstView: +clsFirstView.toFixed(4), clsAfterScroll: +window.__cls.toFixed(4), imgShift: +window.__imgShift.toFixed(4), shifts: window.__shifts.slice(0, 4), clsError: window.__clsError || null,
       firstView, firstViewKb: +(firstView.reduce((a, b) => a + b.kb, 0)).toFixed(1), allKbAfterScroll: +(all.reduce((a, b) => a + b, 0) / 1024).toFixed(1),
       imgs, badgeClearOfFace, photos: document.querySelectorAll('.photo').length,
@@ -210,6 +225,9 @@ async (page) => {
     check(m.imgs.length === 9 && m.imgs.every((i) => i.loaded), `${label}: all 9 images loaded after scrolling`);
     check(m.imgs.every((i) => i.enough), `${label}: srcset choice ≥ rendered width × DPR (${m.imgs.map((i) => `${i.kind} ${i.rendered}px→${i.chosen}w`).join('; ')})`);
     check(m.badgeClearOfFace === true, `${label}: hero ตัวอย่าง badge clear of the face`);
+    const y = m.why || {};
+    check(y.real === true && y.badges === 0, `${label}: Why photo is the real photo (data-real="photo") with no ตัวอย่าง badge (badges ${y.badges})`);
+    check(y.counterTopIn === true && y.counterVisible >= 0.85, `${label}: Why reception counter in view (${Math.round((y.counterVisible || 0) * 100)}% visible, top edge in: ${y.counterTopIn}; ratio ${y.ratio}, object-position ${y.objectPosition})`);
     lines.push(`INFO  ${label}: first view loads ${m.firstView.length} image file(s), ${m.firstViewKb} KB (${m.firstView.map((f) => `${f.file} ${f.kb}`).join(', ') || 'none'}); after full scroll ${m.allKbAfterScroll} KB`);
   };
 

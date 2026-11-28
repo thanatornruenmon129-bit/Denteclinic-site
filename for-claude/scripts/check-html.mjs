@@ -516,19 +516,30 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     return 'other';
   };
   const photos = all((e) => hasClass(e, 'photo'));
-  const counts = { hero: 0, why: 0, promo: 0, article: 0, other: 0 };
+  const counts = { hero: 0, why: 0, promo: 0, article: 0, other: 0, real: 0, ph: 0 };
   for (const ph of photos) {
     const kind = kindOf(ph);
     counts[kind]++;
     const where = `${kind} photo`;
-    if (ph.attrs['data-ph'] !== 'image') r.fail(`${where} must keep data-ph="image" (AI placeholder)`);
+    // Task 7D: every photo block is exactly one kind: AI placeholder (data-ph="image") or real photo (data-real="photo").
+    const isPh = ph.attrs['data-ph'] === 'image', isReal = ph.attrs['data-real'] === 'photo';
+    if (isPh === isReal) r.fail(`${where} must be exactly one of data-ph="image" (AI placeholder) or data-real="photo"`);
+    if (isReal) counts.real++; else if (isPh) counts.ph++;
     if (hasClass(ph, 'ph-img')) r.fail(`${where} still carries the dashed .ph-img panel`);
     if (text(ph).includes('ภาพตัวอย่าง')) r.fail(`${where} still shows the "ภาพตัวอย่าง" label`);
-    const badge = byClass(ph, 'sample-badge')[0];
-    if (!badge || !text(badge).includes('ตัวอย่าง')) r.fail(`${where} needs a visible ตัวอย่าง badge`);
-    let link = ph.parent; while (link && link.tag !== 'a') link = link.parent;
-    if (link && badge && badge.attrs['aria-hidden'] !== 'true') r.fail(`${where}: badge inside a link must be aria-hidden (link name = title)`);
     const img = within(ph, (e) => e.tag === 'img')[0];
+    if (isReal) {
+      if ('data-ph' in ph.attrs) r.fail(`${where} is data-real="photo" and must not carry data-ph`);
+      if (byClass(ph, 'sample-badge').length) r.fail(`${where} is a real photo: it must not carry a ตัวอย่าง badge`);
+      const alt = (img?.attrs.alt ?? '').trim();
+      if (!alt) r.fail(`${where} (real) needs a non-empty alt`);
+      else if (/ตัวอย่าง|\[PH|placeholder|ภาพประกอบ|^(image|photo|รูป|ภาพ)$/i.test(alt)) r.fail(`${where} (real) alt is a placeholder: "${alt}"`);
+    } else {
+      const badge = byClass(ph, 'sample-badge')[0];
+      if (!badge || !text(badge).includes('ตัวอย่าง')) r.fail(`${where} needs a visible ตัวอย่าง badge`);
+      let link = ph.parent; while (link && link.tag !== 'a') link = link.parent;
+      if (link && badge && badge.attrs['aria-hidden'] !== 'true') r.fail(`${where}: badge inside a link must be aria-hidden (link name = title)`);
+    }
     if (!img) { r.fail(`${where} has no <img>`); continue; }
     for (const a of ['alt', 'width', 'height', 'srcset', 'sizes']) if (!(a in img.attrs)) r.fail(`${where} <img> missing ${a}`);
     if (img.attrs.decoding !== 'async') r.fail(`${where} <img> needs decoding="async"`);
@@ -554,8 +565,13 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   for (const [k, n] of Object.entries({ hero: 1, why: 1, promo: 4, article: 3 })) {
     if (counts[k] !== n) r.fail(`expected ${n} ${k} photo(s), found ${counts[k]}`);
   }
-  if ((visible.match(/\[PH alt\]/g) ?? []).length + (html.match(/<!--[^>]*\[PH alt\][^>]*-->/g) ?? []).length < 2) {
-    r.fail('hero and Why images need an HTML comment "[PH alt] rewrite for the final photo"');
+  // Task 7D: the Why slot holds the owner's real reception photo; the other 8 stay AI placeholders.
+  if (counts.real !== 1 || counts.ph !== 8) r.fail(`expected 1 real photo + 8 AI placeholders, found ${counts.real} real + ${counts.ph} placeholder`);
+  const whyPhoto = photos.find((p) => kindOf(p) === 'why');
+  if (whyPhoto && whyPhoto.attrs['data-real'] !== 'photo') r.fail('Why photo must be data-real="photo" (owner\'s reception photo, Task 7D)');
+  if (!/<!--\s*\[REAL\][^>]*-->/.test(html)) r.fail('real photo needs a "<!-- [REAL] owner\'s phone photo; pending client sign-off ... -->" comment');
+  if ((visible.match(/\[PH alt\]/g) ?? []).length + (html.match(/<!--[^>]*\[PH alt\][^>]*-->/g) ?? []).length < 1) {
+    r.fail('hero image needs an HTML comment "[PH alt] rewrite for the final photo"');
   }
   // Remaining dashed placeholder panels: only the QR and map slots in the contact block.
   const panels = all((e) => hasClass(e, 'ph-img'));

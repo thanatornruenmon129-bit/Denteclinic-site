@@ -1,6 +1,7 @@
 """Make optimised WebP variants of the Phase 0 AI placeholder photos (Task 7B).
 
-Reads  for-claude/incoming-images/*.png   (gitignored; never modified)
+Reads  for-claude/incoming-images/*.png and, for REAL_PHOTOS slots, for-claude/real-photos/*.jpg
+       (both gitignored; never modified)
 Writes assets/img/{name}-{width}.webp
 
 The client will NOT use AI images on the real site: these files are throwaway [PH] photos.
@@ -43,6 +44,13 @@ SPECS: dict[str, tuple[list[int], int]] = {
     "article-whitening": ([320, 640, 960],        120 * KB),
     "article-kids":      ([320, 640, 960],        120 * KB),
 }
+# Real photos from the owner (Task 7D): these slots read the original from for-claude/real-photos/
+# (gitignored; never modified, cropped or retouched: only resized + re-encoded) instead of the AI PNG.
+# The AI originals stay in for-claude/incoming-images/.
+REAL_PHOTOS: dict[str, str] = {
+    "why-interior": "351626.jpg",  # reception, owner's phone photo, 1477x1108
+}
+REAL_SRC = ROOT / "for-claude" / "real-photos"
 QUALITY_START, QUALITY_STEP, QUALITY_MIN = 82, 4, 50
 # Size check uses 2% headroom so the delivered file stays safely under the budget.
 HEADROOM = 0.98
@@ -80,7 +88,7 @@ def main() -> int:
     total = 0
     print(f"{'file':28s} {'size':>11s} {'KB':>7s}  q")
     for name, (widths, budget) in SPECS.items():
-        src_path = SRC / f"{name}.png"
+        src_path = REAL_SRC / REAL_PHOTOS[name] if name in REAL_PHOTOS else SRC / f"{name}.png"
         if not src_path.exists():
             print(f"STOP: missing {src_path.name}", file=sys.stderr)
             return 1
@@ -102,7 +110,8 @@ def main() -> int:
                 return 1
             (OUT / f"{name}-{w}.webp").write_bytes(data)
             total += len(data)
-            print(f"{name + '-' + str(w) + '.webp':28s} {img.width:>5d}x{img.height:<5d} {len(data) / KB:7.1f}  {quality}")
+            tag = f"  (real: {src_path.name})" if name in REAL_PHOTOS else ""
+            print(f"{name + '-' + str(w) + '.webp':28s} {img.width:>5d}x{img.height:<5d} {len(data) / KB:7.1f}  {quality}{tag}")
     print(f"{len([w for ws, _ in SPECS.values() for w in ws])} files, {total / KB:.1f} KB total")
     return 0
 
