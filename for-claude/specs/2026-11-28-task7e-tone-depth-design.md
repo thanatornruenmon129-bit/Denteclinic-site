@@ -1,5 +1,7 @@
 # Task 7E - Colour and faint blobs (short design, rev 3)
 
+Blob part superseded by Task 7E-fix (2026-11-28); the apricot colour part stands.
+
 Status: DRAFT rev 3, waiting for Pao's approval. Nothing is built until approved.
 Date: 2026-11-28. Phase 0, CSS + SVG masks only. Phase 1 stays paused.
 Rev 3 (Pao 22:27): 7E is ONLY colour + faint blobs. Depth items (rounded panels, raised tiles/cards, --shadow-raised, glow behind service circles, wave dividers) move to a later task (7F, to brainstorm after 7E). Handwriting line and mascot also later.
