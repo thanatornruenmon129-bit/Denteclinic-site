@@ -260,6 +260,62 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 7C: frameless hero cut-out rising from the hero's bottom edge ----------
+  // Widths per the plan: phones in mobile emulation (incl. landscape 740×360), desktop from 768.
+  const T7C = [[320, 740, true], [360, 740, true], [390, 740, true], [740, 360, true], [768, 900, false], [1024, 900, false], [1440, 900, false], [1920, 900, false]];
+  const heroMeasure = (p) => p.evaluate(async () => {
+    await document.fonts.ready;
+    const ph = document.querySelector('.hero .photo'), img = ph.querySelector('img'), hero = document.querySelector('.hero');
+    if (!img.complete) await new Promise((r) => { img.addEventListener('load', r, { once: true }); setTimeout(r, 4000); });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const hb = hero.getBoundingClientRect(), ib = img.getBoundingClientRect();
+    const waveH = parseFloat(getComputedStyle(hero, '::after').height) || 0;
+    return {
+      bg: getComputedStyle(ph).backgroundColor, radius: getComputedStyle(img).borderTopLeftRadius,
+      imgBottom: ib.bottom + scrollY, heroBottom: hb.bottom + scrollY, waveH,
+      waveTop: hb.bottom + scrollY - waveH, imgLeft: ib.left, imgRight: ib.right,
+    };
+  });
+  // A hard horizontal edge above the wave = a row pair where ≥ 60 % of the image's columns step by > 25 luminance.
+  // The screenshot (device pixels) is decoded in the page via <canvas>; band = the 40 CSS px ending 2 px above the wave top.
+  const edgeScan = async (p, h) => {
+    const top = Math.max(0, Math.round(h.waveTop - 42)), bottom = Math.round(h.waveTop - 2);
+    const clip = { x: Math.max(0, Math.floor(h.imgLeft)), y: top, width: Math.floor(h.imgRight - Math.max(0, h.imgLeft)), height: bottom - top };
+    const b64 = (await p.screenshot({ clip, fullPage: true })).toString('base64');
+    return p.evaluate(async (src) => {
+      const im = new Image(); im.src = src; await im.decode();
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data, L = (i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      let worst = 0;
+      for (let y = 0; y + 1 < c.height; y++) {
+        let n = 0;
+        for (let col = 0; col < c.width; col++) { const i = (y * c.width + col) * 4, j = ((y + 1) * c.width + col) * 4; if (Math.abs(L(i) - L(j)) > 25) n++; }
+        worst = Math.max(worst, n / c.width);
+      }
+      return +worst.toFixed(3);
+    }, 'data:image/png;base64,' + b64);
+  };
+  for (const [w, hgt, mobile] of T7C) {
+    const label = `${w}×${hgt}${mobile ? ' mobile' : ''}`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: hgt } });
+    const p = await ctx.newPage();
+    await p.addInitScript(CLS_INIT);
+    await p.goto(BASE);
+    const h = await heroMeasure(p);
+    check(/rgba\(0, 0, 0, 0\)|transparent/.test(h.bg) && h.radius === '0px', `${label}: hero-frameless (photo background ${h.bg}, img radius ${h.radius})`);
+    check(h.imgBottom >= h.heroBottom - h.waveH - 0.5, `${label}: hero-bottom-bleed (img bottom ${h.imgBottom.toFixed(1)} ≥ hero bottom ${h.heroBottom.toFixed(1)} − wave ${h.waveH.toFixed(1)})`);
+    const step = await edgeScan(p, h);
+    check(step < 0.6, `${label}: hero-no-edge-pixels (worst row step covers ${Math.round(step * 100)}% of the image width; < 60%)`);
+    const { cls, img } = await p.evaluate(async () => { await new Promise((r) => setTimeout(r, 300)); return { cls: window.__cls, img: window.__imgShift }; });
+    // Pao (2026-11-28, Task 7C): 0.00 required everywhere except 768–1024, where the pre-existing font swap
+    // (H1 wraps to 3 lines in the system Thai font, 2 in Kanit) is accepted and recorded as a known shift:
+    // there it must still be ≤ 0.1 (MASTER §7.5 "good") with no image-caused part.
+    if (!mobile && w >= 768 && w <= 1024) check(img === 0 && cls <= 0.1, `${label}: hero-cls ${cls.toFixed(4)} (known font-swap shift, accepted by Pao 2026-11-28: ≤ 0.1, image part ${img})`);
+    else check(cls.toFixed(2) === '0.00' && img === 0, `${label}: hero-cls CLS ${cls.toFixed(4)} = 0.00`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
