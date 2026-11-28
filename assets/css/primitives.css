@@ -8,6 +8,8 @@
   --stone-600:#6E6259; --stone-500:#857264;
   --gold-700:#B07A00;
   --line-green:#06C755;
+  /* Task 7E (Pao, spec 2026-11-28 rev 3): W2 Apricot, second supporting colour (MASTER §3.2.2, §3.2.5). */
+  --apricot-100:#FFE0BF; --apricot-300:#FFBD85; --apricot-400:#FFA866;
 
   /* Decision 2 (Pao, 2026-11-24): hex literals that MASTER §7.3 writes inside the semantic
      block, moved here with unchanged values so semantic.css stays hex-free. */

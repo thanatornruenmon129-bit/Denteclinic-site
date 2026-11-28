@@ -68,6 +68,11 @@ for (const option of ['B', 'A']) {
 for (const bg of ['--color-bg', '--color-surface', '--color-surface-tint']) {
   pairs.push({ fg: '--color-display-accent', bg, min: 3.0, option: 'B' });
 }
+// Task 7E: text on the apricot Why band (rendered-pixel checks live in layout-check)
+for (const fg of ['--color-text', '--color-text-strong-2', '--color-text-muted', '--color-text-accent']) {
+  pairs.push({ fg, bg: '--color-surface-apricot', min: 4.5, option: 'B' });
+}
+pairs.push({ fg: '--color-focus', bg: '--color-surface-apricot', min: 3.0, option: 'B' });
 for (const fg of ['--color-border-strong', '--color-focus', '--color-rating']) {
   for (const bg of SURFACES) pairs.push({ fg, bg, min: 3.0, option: 'B' });
 }

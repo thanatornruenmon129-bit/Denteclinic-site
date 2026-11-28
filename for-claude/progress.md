@@ -696,3 +696,10 @@ Plan `for-claude/plans/2026-11-28-phase0-task7c2-hero-blobs.md`. No new images, 
     - The mockup's blobs have soft gradient edges; ours are flat token colours.
     - There is still no second script phrase and no mascot.
 - **Open:** the client to OK the blobs as decoration (inventory, question 16).
+
+## Task 7E — Apricot colour + faint background blobs (2026-11-28, in progress)
+Spec `for-claude/specs/2026-11-28-task7e-tone-depth-design.md` (rev 3, approved 22:31); plan `for-claude/plans/2026-11-28-phase0-task7e-colour-blobs.md`.
+- Ruling: no `.superpowers/` workspace (Pao's session rule wins over the executing-plans skill); this file is the ledger.
+- Ruling: MASTER version bumped 1.1 → 1.2 in §0 alongside the changelog row (MASTER §0.5: "bump version, add a changelog line"). Costs nothing if wrong: one table cell.
+- Ruling: contrast tests on apricot-100 also cover `--color-text-accent` (orange-800, used by the Why quote) and the focus ring, not only the three text colours the plan names. `--color-display-accent` on apricot-100 is 2.78:1, so it is never used there (the H1 accent is hero-only).
+- Task 1: complete — tokens + MASTER 3.2.2/3.2.5/5.2.2 + changelog. Tests RED (6 token + 5 contrast fails) → GREEN; check.mjs 3/3. On apricot-100: brown-900 11.60, brown-600 6.00, stone-600 4.69, orange-800 5.23.

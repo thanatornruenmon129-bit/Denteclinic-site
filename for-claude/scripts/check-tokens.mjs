@@ -47,6 +47,16 @@ for (const file of files) {
   });
 }
 
+// Task 7E: apricot primitives with exact values (hex only in primitives.css) and their semantic roles
+const prim = read(join(CSS_DIR, 'primitives.css')) ?? '';
+const sem = read(join(CSS_DIR, 'semantic.css')) ?? '';
+for (const [name, hex] of [['--apricot-100', '#FFE0BF'], ['--apricot-300', '#FFBD85'], ['--apricot-400', '#FFA866']]) {
+  if (!new RegExp(`${name}\\s*:\\s*${hex}\\s*;`, 'i').test(prim)) r.fail(`primitives.css: ${name} must be ${hex}`);
+}
+for (const [role, ref] of [['--color-surface-apricot', '--apricot-100'], ['--color-decor-apricot', '--apricot-300'], ['--color-chip-apricot', '--apricot-400']]) {
+  if (!new RegExp(`${role}\\s*:\\s*var\\(${ref}\\)\\s*;`).test(sem)) r.fail(`semantic.css: ${role} must be var(${ref})`);
+}
+
 const motion = read(join(CSS_DIR, 'motion.css'));
 if (motion !== null && motion.trim() !== '') r.fail('motion.css must stay empty in Phase 0');
 
