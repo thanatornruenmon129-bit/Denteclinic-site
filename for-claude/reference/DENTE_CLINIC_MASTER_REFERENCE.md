@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Document | `DENTE_CLINIC_MASTER_REFERENCE.md` |
-| Version | **1.10** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight) |
+| Version | **1.11** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight; 8A-2 heading highlight size and colour) |
 | Date | 2026-11-24 |
 | Current phase | **Phase 0 — Mockup** → then **Phase 1 — Foundation build** |
 | Visual reference | Client mockup v1 (peach/cream homepage, received 2026-11-24) — see §3.2 and §13 |
@@ -63,6 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.11 | 2026-11-30 | Task 8A-2 (Pao's review of 8A-1): the section-heading marker highlight is taller and stronger, an apricot-300 swipe from just below the baseline to about two thirds of the x-height (§4.2.2), so it reads as a marker, not an underline. |
 | 1.10 | 2026-11-29 | Task 8A-1 (Pao): the four "view all" links use two alternating types (Type 1 soft pill, Type 2 pen link) with a shared hand-drawn arrow (§6.2.2, §4.4.2); section headings get one hand-drawn marker highlight (§4.2.2). |
 | 1.9 | 2026-11-29 | Plan B 'human touch' (Pao): R1 decoration cap, R2 card tilt, R3 section edge shapes. |
 | 1.8 | 2026-11-29 | Task 7L (Pao, owner's decision after seeing it on desktop): **the Why photo's top edge is straight at the section line again**. The desktop hump tried in 7J-2 (view `#top`, `--why-hump`) and its paper-layer join in 7K-2 (view `#top-back`) are removed; the photo and the paper layer start at the section line and nothing paints into the previous band (§5.2.2, §2.2 table). The edge file has two views again (`#side`, `#bottom`). The 1.6/1.7 hump notes below are history; commits e7a01f7 and b7d3564 keep the hump in git if it is ever wanted back. |
@@ -429,7 +430,7 @@ Final picks `[TBD - designer/client]`. Requirement: heading and body families mu
 - **[G]** Thai body minimum **17px**; nothing readable below **15px** (the mockup's card and review text appears ~11–12px — too small; §13).
 - Sizes in `rem`; `max-inline-size: 68ch` on text blocks.
 - Section title + subtitle pattern (from mockup): H2 in `--color-text-accent` or `--color-text` + one-line subtitle in `--text-sm` `--color-text-muted`.
-- Section headings (v1.10, Pao): one hand-drawn marker highlight per heading, a peach swipe over the lower half of one key word or short phrase (from about the baseline to mid x-height, slightly uneven edges), drawn in CSS/SVG behind the text; Thai upper vowels and tone marks stay on the plain background; text contrast ≥ 4.5:1 on top of it; not counted as a decoration spot under R1; removed in forced colours and print.
+- Section headings (v1.10, Pao): one hand-drawn marker highlight per heading, an apricot-300 swipe from just below the baseline to about two thirds of the x-height of one key word or short phrase (slightly uneven edges), drawn in CSS/SVG behind the text; Thai upper vowels and tone marks stay on the plain background; text contrast ≥ 4.5:1 on top of it; not counted as a decoration spot under R1; removed in forced colours and print.
 
 #### 4.2.3 Thai Line Breaking [S/G]
 
