@@ -209,10 +209,14 @@
     <section id="why" class="section why" aria-labelledby="why-title">
       <div class="container why__inner">
         <div class="why__media">
+          <!-- Task 7I: soft water edge = mask assets/img/shape-why-edge.svg (replaceable); back layer and droplets are separate
+               decorative elements so Phase 2 can move them at different speeds -->
+          <span class="why__edge-back" aria-hidden="true"></span>
           <!-- [REAL] owner's phone photo; pending client sign-off on visible third-party brand displays (Colgate, Oral-B), CCTV cameras and a person-shaped standee in the window -->
           <div class="photo" style="--ph-ratio: 4 / 3" data-real="photo">
-            <img src="assets/img/why-interior-768.webp" srcset="assets/img/why-interior-480.webp 480w, assets/img/why-interior-768.webp 768w, assets/img/why-interior-1024.webp 1024w" sizes="(min-width: 1296px) 480px, (min-width: 1024px) calc((100vw - 144px) * 5 / 12), (min-width: 768px) calc(100vw - 64px), calc(100vw - 32px)" width="1024" height="768" alt="เคาน์เตอร์ต้อนรับ พื้นที่นั่งรอ และต้นไม้ประดับสีชมพูของคลินิก" loading="lazy" decoding="async">
+            <img src="assets/img/why-interior-768.webp" srcset="assets/img/why-interior-480.webp 480w, assets/img/why-interior-768.webp 768w, assets/img/why-interior-1024.webp 1024w" sizes="(min-width: 1024px) 50vw, 100vw" width="1024" height="768" alt="เคาน์เตอร์ต้อนรับ พื้นที่นั่งรอ และต้นไม้ประดับสีชมพูของคลินิก" loading="lazy" decoding="async">
           </div>
+          <span class="why__drops" aria-hidden="true"><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span></span>
         </div>
         <div class="why__body">
           <h2 id="why-title" class="section-head__title"><svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/></svg><span>ทำไมต้อง <span lang="en">Dente Clinic</span>?</span></h2>
