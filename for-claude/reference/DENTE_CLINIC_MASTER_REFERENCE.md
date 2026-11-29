@@ -791,9 +791,7 @@ One recipe so every card set reads as a card against its section:
 | Card | First-visit steps, reviews, articles | `--color-surface` (white) | 1px `--color-card-border` (peach-200) | `--shadow-card` | `--radius-lg` 24px / `--space-5` 24px |
 | Raised | Promotions (the cards people act on) | white | none (1px system colour in forced colours) | `--shadow-raised` (2 layers, brown-900 tint) | `--radius-lg` / `--space-4` body |
 
-Rules: shadows max 2 layers and brown-tinted, never grey or black; cards with an image let it bleed to the card edge and pad the text part; every card keeps a visible border in forced colours; no hover motion (Phase 2).
-
-v1.9 (Pao, Plan B R2): Review cards and promotion badges may be rotated by at most ±1°, and one promotion card may be the featured (larger) one. Unevenness comes from placement, not from a new recipe. Rotated text must never be clipped.
+Rules: shadows max 2 layers and brown-tinted, never grey or black; cards with an image let it bleed to the card edge and pad the text part; every card keeps a visible border in forced colours; no hover motion (Phase 2). v1.9 (Pao): Review cards and promotion badges may be rotated by at most ±1°, and one promotion card may be the featured (larger) one. Each card keeps its own level's recipe; unevenness comes from placement, not from a new recipe. Rotated text must never be clipped.
 
 ### 6.3 Common Pitfalls to Avoid
 
