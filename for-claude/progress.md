@@ -972,3 +972,23 @@ Pao's prompt (Task 8-0c). Inline, no subagents, master. Local server `python -m 
 - Open questions: text-only 200 % horizontal overflow of no-wrap phrases in the Why tiles (already there before 8-0c) — fix now or with F7/F8 in Phase 1?
 - Decisions made: Pao — F6 option B. Claude — `grid-auto-rows: 1fr` on `.feature-list` (not on `.feature-tile`), inside the existing ≥1024 block.
 - Skill conflicts: none (test-driven-development used; no design skill).
+
+## Task 8-0d — sloplint waiver audit (read-only) + screenshot retake (2026-11-29)
+Pao's prompt (Task 8-0d). Inline, no subagents, master. No site file changed. Local server `python -m http.server 8123 --bind 127.0.0.1` (started this session, stopped at the end).
+- Step 0: the 8-0c "after" shots were taken by `for-claude/scratch/8-0c-boxdiff.playwright.js`. Before each #why screenshot it now scrolls #why into view and waits until every `#why img` has `complete && naturalWidth > 0` (15 s timeout). Nothing else changed, and no check limit changed. Retook `task8-0-after-why-{1024,1100,1250,1440}.png`, and I looked at all four: the reception photo shows in every one. 1100 and 1250 had been blank before (49 KB → 264/287 KB). The 1024 file is byte-identical (its photo had already loaded). The box diff in the same run matches 8-0c exactly (379 differ at 1024/1100, 0 at the other widths). The text200 shot and the 8-0b "before" files were not retaken. The script is committed from scratch so the evidence and its script stay together.
+- Step 1: sloplint on a copy in the system temp directory (deleted): **15 FAIL / 14 REFLEX / 2 WARN**, as expected. The render tier did not run (no puppeteer).
+- Step 2: `for-claude/sloplint-waiver-audit.md`, 31 rows. Verdicts: (1) still justified 23, (2) cheap to fix now 0, (3) affected by 8A–8G 8 (promo badges ×4 → 8D; "ดู…ทั้งหมด →" pills ×4 → 8A, Reviews also 8D). Unsure 1 (`--color-surface`, depends on the 8B colour choice). Every finding has a Task 6 waiver entry. The waiver line numbers from Task 6 are out of date; the audit table gives the current ones.
+- Step 3: decisions.md entry "2026-11-29 (night) — text-200% overflow and motion timing".
+- Runs: check.mjs 3/3 PASS.
+- Commits: 1c8e306 (screenshots + script), 83d353c (audit), plus this note and decisions.md (`docs: record text-200 and motion decisions, close task 8-0`).
+
+### Task 8-0 complete
+- 8-0a: 7ba05cf (plan B decisions, MASTER v1.9 R1–R3, human-touch plan), 5a84128 (progress), 6ebcc2e (MASTER v1.9 placement fixes).
+- 8-0b: 8b2bd14 (`minmax(0, 1fr)`, sloplint gate 50 → 0, no layout change), edcc2dd (before shots), a7c5271 + 3cb2c3f (progress).
+- 8-0c: 63223a8 (equal-height Why rows from 1024, F6 option B), bdc30ed (after shots), 894fcd3 (progress).
+- 8-0d: 1c8e306, 83d353c, and the closing docs commit.
+- Next: **8A** (section headers + copy: T1, places for T9, T14 where data exists). Waits for Pao's go.
+- Open questions: colour brightness (a) one vivid accent / (b) more saturated hero orange / (c) a fully saturated brand world, to decide in 8B with swatches (the audit notes that (c) may also touch `--color-surface`). Whether 8A keeps the "→" in the "ดู…ทั้งหมด" pills (MASTER §6.2.2 / §4.4.2 would need an edit). The client's real photos and facts (prices, promotion terms, licence no., hours, FAQ, consents).
+- Accessibility debt before launch (WCAG 1.4.4; Pao: fix in Phase 1 with one site-wide no-wrap rule): F7 article cards, F8 Maps pill, and the Why tile `.nowrap` phrases at text-only 200 % (up to 79px past the tile edge at 1440, from 7J-3).
+- Decisions made: Pao — text-200 option (a); motion stays in Phase 2. Claude — commit the scratch screenshot script with the screenshots (the prompt asked for "screenshots + the script" in one commit).
+- Skill conflicts: none (verification-before-completion used; only hallmark's sloplint script, on a temp copy).

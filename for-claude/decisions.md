@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-11-29 (night) — text-200% overflow and motion timing
+- **Text-200 % overflow in the Why tiles (Pao, option a).** Fix it together with F7/F8 in Phase 1, using one rule for no-wrap phrases across the whole site. The site must not go live before this is fixed (WCAG 1.4.4 Resize text). Details: `for-claude/sloplint-waiver-audit.md`, "Known accessibility debt before launch".
+- **Motion and interaction ideas stay in Phase 2 (Pao, 2026-11-29).** Phase 1 is for real content and data. Approach B (8A–8G) stays static.
+
 ## 2026-11-29 (late night) — Plan B for the human-touch work
 **Pao chose Approach B** of `for-claude/specs/2026-11-29-human-touch-cute-plan.md` (plan §7), approved in chat on 2026-11-29.
 - MASTER rule changes R1, R2, R3 (plan §6) approved → MASTER v1.9. T11 (asymmetric Reviews layout, built in 8D) approved. F6 (Why tile 1 three lines) = option B: equal-height rows for the six Why tiles (done in 8-0c). The sloplint gate 50 fix (`minmax(0, 1fr)`) moves from Phase 1 to Task 8-0 (8-0b).
