@@ -97,6 +97,15 @@ else {
   const { cssFromSvg } = await import(pathToFileURL(genPath).href);
   if (cssFromSvg(edgeSvg) !== edgeCss.replace(/\r\n/g, '\n')) r.fail('why-edge-data: assets/css/why-edge-data.css is stale or hand-edited; run node for-claude/scripts/make-why-edge.mjs --from-svg');
 }
+// Task 7L: why-top-straight (static). The desktop hump (7J-2 #top, 7K-2 #top-back, --why-hump) was removed by the owner;
+// the photo's top edge is straight at the section line. Fail if any of it comes back: a <view>/path id top*, an
+// --why-edge-top* property, or --why-hump in any CSS file. (To bring the hump back on purpose, remove this block.)
+if (edgeSvg !== null && /\bid=["']top(-back)?(-edge)?["']/.test(edgeSvg)) r.fail('why-top-straight: shape-why-edge.svg has a #top / #top-back view or path (the hump was removed in 7L)');
+for (const file of files) {
+  const css = read(join(CSS_DIR, file)) ?? '';
+  if (/--why-edge-top/.test(css)) r.fail(`why-top-straight: ${file} uses --why-edge-top* (the hump was removed in 7L)`);
+  if (/--why-hump/.test(css)) r.fail(`why-top-straight: ${file} uses --why-hump (the hump was removed in 7L)`);
+}
 const mainCss = read(join(CSS_DIR, 'main.css')) ?? '';
 const iData = mainCss.indexOf('why-edge-data.css'), iComp = mainCss.indexOf('components.css');
 if (iData < 0 || iData > iComp) r.fail('main.css must import why-edge-data.css before components.css');
