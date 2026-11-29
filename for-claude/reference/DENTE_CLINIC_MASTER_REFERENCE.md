@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Document | `DENTE_CLINIC_MASTER_REFERENCE.md` |
-| Version | **1.6** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks + desktop hump) |
+| Version | **1.7** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks + desktop hump; 7K footer without operator line) |
 | Date | 2026-11-24 |
 | Current phase | **Phase 0 — Mockup** → then **Phase 1 — Foundation build** |
 | Visual reference | Client mockup v1 (peach/cream homepage, received 2026-11-24) — see §3.2 and §13 |
@@ -63,6 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.7 | 2026-11-29 | Task 7K (the clinic owner, via Pao): the footer no longer shows the operator/legal-name line ("ดำเนินการโดย …"); it keeps the clinic name and the facility licence number (§1.2 row 8, §8.1); a Facebook row (text link, no logo) sits under LINE in the footer. |
 | 1.6 | 2026-11-29 | Task 7J (Pao): Why photo top edge may rise above the section line on desktop (≥ 1024) in a soft hump that rolls into the water edge (§5.2.2, §2.2 table); mask shapes are embedded as data: URIs so the page also works when opened by double-click (file://); footer menu uses the header's section targets. |
 | 1.5 | 2026-11-29 | Task 7H + 7I (Pao): home section order Hero → Promotions → Why → First visit → Services → Reviews → Articles + Contact (§1.2.2); section bands alternate (§3.2.5); header menu jumps to sections; Why photo full-bleed with a soft water edge as the §5.2.2 example of an attached shape (§2.2 table, §5.2.2). |
 | 1.4 | 2026-11-28 | Task 7F (Pao): one card recipe, --shadow-raised, decoration below hero (max 3), section gap 72px >= 1024. |
@@ -125,7 +126,7 @@ Rules:
 | 5 | Promotions | Inform (offer) | 3–4 promo cards in a carousel; "ดูโปรโมชันทั้งหมด" — **approval required** |
 | 6 | Reviews | Social proof | 3 review cards in a carousel; "ดูรีวิวทั้งหมด" — **review policy required** |
 | 7 | Articles + Contact | Educate + act | 3 article cards (left); contact block: address, hours, phone, LINE + map (right) |
-| 8 | Footer (not shown in mockup) | Compliance + utility | Legal name, facility license no., address, contact, privacy link, nav repeat, disclaimer |
+| 8 | Footer (not shown in mockup) | Compliance + utility | Clinic name, facility license no., address, contact (phone, LINE, Facebook), privacy link, nav repeat, disclaimer. v1.7: no operator/legal-name line (owner's request, Task 7K) |
 
 **Recommended addition [G]:** a short "มาครั้งแรก ทำอะไรบ้าง" 3-step strip between §4 and §5 (or in About). The mockup currently has no section that tells a nervous first-timer what will happen.
 

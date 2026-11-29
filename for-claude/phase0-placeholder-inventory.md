@@ -92,8 +92,9 @@ Built from every `[PH]` comment (25) and every `data-ph` attribute (61: 24 page-
 ## Footer
 | What | Where | Real information needed | Who |
 |---|---|---|---|
-| Legal entity name "{ชื่อผู้ประกอบกิจการ}" | footer, lines 524–525 (`sample`) | Registered operator / legal name | Clinic + Legal |
+| ~~Legal entity name "{ชื่อผู้ประกอบกิจการ}"~~ | **removed** (Task 7K, 2026-11-29, the owner's request) | — (see client question 22) | — |
 | Facility licence no. "XXXXXXXXXXX" | footer, lines 524, 526 (`sample`) | 11-digit licence number as on the physical sign (MASTER §8.1) | Clinic + Legal |
+| Facebook in footer | footer row under LINE (no `data-ph`) | **URL CONFIRMED by the client 2026-11-29**: https://www.facebook.com/denteclinic.khon. Open it once on a phone before launch (pre-launch checklist) | Clinic |
 | LINE in footer | footer LINE line (`line-id`) | **ID @dente CONFIRMED** — no badge since Task 7A-fix. Still open: the profile/add-friend link | Clinic |
 | Privacy link | footer, line 549 (`page-todo`) | PDPA privacy notice page | Legal + Dev |
 | Disclaimer (MASTER §8.2, verbatim) | footer | Final wording review | Legal |
@@ -138,11 +139,11 @@ Owner's phone photos, received 2026-11-28. Originals are gitignored (originals +
 2. **Logo file:** a transparent SVG/PNG (the current file has a white background), and a square favicon source.
 3. **LINE:** OA ID **@dente confirmed by Pao (2026-11-25)**. Still open: does the OA accept pre-filled `oaMessage` links (and do staff see them); official icon/QR from LINE OA Manager. Since Task 7A-fix the displayed ID is shown as a fact (no ตัวอย่าง badge); every LINE link keeps `data-ph="line-id"` and the `oaMessage` links keep their [PH] comment until the behaviour is verified.
 4. **Services list:** mockup list vs Facebook list (ฟันปลอม, ครอบฟัน, รักษารากฟัน) — final names and order.
-5. **CTA colour:** Option A (exact orange `#EC844F` + brown text, 5.56:1) or Option B (deeper orange `#B04E1C` + white text, 5.31:1). Preview: add `?cta=a` to the URL. Note: Option A's fill is softer against the hero background (2.38:1).
-6. **Service visuals:** keep the icon circles or commission real photos?
+5. **CTA colour:** Option A (exact orange `#EC844F` + brown text, 5.56:1) or Option B (deeper orange `#B04E1C` + white text, 5.31:1). Preview: add `?cta=a` to the URL. Note: Option A's fill is softer against the hero background (2.38:1). **DECIDED by Pao 2026-11-29 (the client gave him creative control): Option B.** See `for-claude/decisions.md`.
+6. **Service visuals:** keep the icon circles or commission real photos? **DECIDED by Pao 2026-11-29: keep the icon circles until real service photos exist; no AI service images.** See `for-claude/decisions.md`.
 7. **Header button:** keep the header "จองคิว" filled (mockup, MASTER §14.1.2 B) although MASTER §2.2.2/§6.2.2 say one primary per view?
 8. **Address:** re-confirm 175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช (the Facebook URL says "khon").
-9. **Facts still unknown** (confirmed-facts.md): opening hours, LINE `oaMessage` support (the ID @dente is confirmed), map pin, prices, promotions, approved reviews, dentist names and licences.
+9. **Facts still unknown** (confirmed-facts.md): opening hours, LINE `oaMessage` support (the ID @dente is confirmed), map pin, prices, promotions, approved reviews, dentist names and licences. **Facebook page URL confirmed by the client 2026-11-29** (https://www.facebook.com/denteclinic.khon); it is in the footer since Task 7K.
 10. **Advertising approval:** who submits, and which of prices / promotions / reviews may be published (MASTER §8.1, §12 Q3).
 11. **Year system** for dates (พ.ศ. or ค.ศ.) and **price format** ("39,999 บาท" or "฿39,999") (MASTER §4.2.4).
 12. **Decoration:** ANSWERED for hearts, blobs and sparkles (Task 7A, 2026-11-25), updated in Task 7C (2026-11-28): paper-cut AI accents (images) replace the coded outlines; hero + Why Dente only; below 768px only the 2 hero hearts show. **Open: does the client OK the paper-cut accents as decoration?** **Still open: the tooth + crown mascot** (client SVG asset, MASTER §5.2.2; `[PH mascot asset]` comment in the Why section).
@@ -155,6 +156,7 @@ Owner's phone photos, received 2026-11-28. Originals are gitignored (originals +
 19. **Open item: service halos removed (Task 7F-fix, Pao 2026-11-28):** the faint glows behind the service circles read as swollen ovals on the flat peach circles, so they were removed; revisit when the real service photos arrive.
 20. **New section order + soft photo edge (Task 7H + 7I, Pao 2026-11-29):** the page now runs Hero → Promotions → Why Dente → First visit → Services → Reviews → Articles + Contact (the mockup has Services second and Promotions fifth), and the Why clinic photo runs to the screen edge with a soft, water-like edge, an apricot paper layer behind it and a few droplets (the mockup has a framed 4:3 photo). Reason to give: showing promotions and prices first helps people decide and book; the soft edge fits the clinic's friendly tone. Also: the small sparkle beside the Promotions title moved to the Services title (it crowded the hero's accents). OK with these differences from the mockup?
 21. **Footer menu (Task 7H):** the header menu now jumps to the sections (โปรโมชัน, เกี่ยวกับเรา → Why, บริการ, รีวิว, บทความ, ติดต่อ); the footer menu still has dead `#` links in the old order (left unchanged in 7H). Same targets and order there too? **Resolved for the menu (Task 7J, 2026-11-29):** the footer menu links now go to the same sections as the header (its own order kept). Still pending: links to pages that do not exist yet (e.g. นโยบายความเป็นส่วนตัว, `data-ph="page-todo"`).
+22. **Footer operator line and Facebook (Task 7K, 2026-11-29):** the line "ดำเนินการโดย {ชื่อผู้ประกอบกิจการ}" was **removed at the owner's request**. The licence line ("ใบอนุญาตประกอบกิจการสถานพยาบาล เลขที่ XXXXXXXXXXX") stays and is **still a placeholder** with the ตัวอย่าง badge until the real 11-digit number is verified. A Facebook row ("Facebook Dente Clinic", the confirmed page) was added under the LINE row, text only, no logo.
 
 ## Phase 1 tasks recorded in Phase 0
 - **Fallback font metrics (Task 7C, Pao 2026-11-28):** add fallback font faces with size-adjust / ascent-override etc. **after the client picks the font trio**, then restore the CLS cap at 768–1024 to 0.00. Now: a known font-swap shift of 0.037–0.046 at 768–1024 (the H1 wraps to 3 lines in the system Thai font, 2 in Kanit), capped at 0.05 in `layout-check.playwright.js`.

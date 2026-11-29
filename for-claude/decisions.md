@@ -1,0 +1,27 @@
+# Decisions log (Pao, with Claude as tech lead)
+
+Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
+
+## 2026-11-29 (afternoon)
+**Client situation.** The client saw the mockup at 00:30 and liked it ("ชอบมาก"). She told Pao directly that she likes the mood in Pao's head and to build it his way: design calls are Pao's. Facts, legal items and consents still need the clinic's written confirmation (prices and what "เริ่มต้น 6,000" includes, promotion dates and terms, licence number, dentist and patient consents, address, FAQ and review text).
+
+**Money and scope (Pao).** 3,000 baht = the website up to the end of Phase 2 (basic motion). +3,000 baht (6,000 total) = upgrade to the matcha-style animation theme. Friends: no formal contract; Pao decides what to put in writing.
+
+**Phase 2 split (Pao: "ตามนี้").**
+- Phase 2 basic (included): calm, safe motion: content reveals on scroll (fade/slide), hover lift on buttons and cards, smooth promotion/review scrolling, soft mobile menu open/close.
+- Matcha upgrade (paid extra): spring overshoot at the end, staggered entrances, the Why photo wave / paper layer / droplets moving at different speeds, service-select scene change, other signature effects.
+- Code structure: `motion.css` stays linked last. Basic motion goes in it; the matcha layer goes in separate files (e.g. `motion-matcha.css` / one classic deferred JS) that can be switched on or built later without rewriting the basic layer.
+- Always: transform/opacity only, honour `prefers-reduced-motion`, nothing auto-moving > 5 s without a pause control (WCAG 2.2.2), never cover the orange CTA or the LINE button, lighter on phones.
+
+**Design decisions that used to wait for the client (Pao: "ตามนี้").**
+1. CTA colour: Option B (deep orange `#B04E1C`, white text, 5.31:1). Option A is dropped. (Inventory Q5.)
+2. Fonts: keep the current trio (Kanit headings, Noto Sans Thai Looped body, Mali handwriting). Fallback font faces (size-adjust) come later to remove the font-swap shift, then restore the CLS cap to 0.00. A handwriting font from the client replaces Mali only if she sends one.
+3. Service visuals: keep the icon circles until real service photos exist; no AI-generated service images. Halos come back with real photos (Q19). (Inventory Q6.)
+4. Mascot (tooth with crown): ask the client for the file; we do not draw it. Until then use the logo.
+
+**Other decisions today.**
+- Footer: the "ดำเนินการโดย {ชื่อผู้ประกอบกิจการ}" line is removed (the owner's request); the licence line stays until the real number is verified. Facebook row under LINE: https://www.facebook.com/denteclinic.khon (confirmed by the client).
+- FAQ section ("คำถามที่พบบ่อย") goes between Reviews and Articles + Contact, built in Phase 1 from `faq.json`; menu item wanted. Questions and answers come from the clinic, never invented.
+- English only for home, services and contact (client answer). Narrows the 2026-11-28 "every page".
+- Dentist portraits: Pao asked the client for NEW photos in the clinic uniform (1 normal, 1 optional posed). No AI retouching for now.
+- Task 7K queued: footer change + smooth paper-layer join at the hump (desktop).

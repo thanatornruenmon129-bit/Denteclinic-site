@@ -398,7 +398,7 @@ else {
   if (order.indexOf('contact') === -1 || order.indexOf('articles') === -1 || order.indexOf('contact') > order.indexOf('articles')) r.fail('contact block must come before #articles in the DOM');
 }
 
-// Footer: full §8.2 disclaimer (verbatim), privacy link, licence + legal-name placeholders, nav repeat, contact.
+// Footer: full §8.2 disclaimer (verbatim), privacy link, licence placeholder (operator line removed, 7K), nav repeat, contact.
 const footer = all((e) => e.tag === 'footer' && hasClass(e, 'site-footer'))[0];
 if (!footer) r.fail('no <footer class="site-footer">');
 else {
@@ -410,11 +410,12 @@ else {
   if (!fnav || within(fnav, (e) => e.tag === 'a').length !== 7) r.fail('footer needs a <nav> repeating the 7 menu links');
   if (!within(footer, (e) => e.tag === 'a' && e.attrs.href === 'tel:+66918242256' && text(e).includes('091 824 2256')).length) r.fail('footer needs the visible tel link');
   if (!within(footer, (e) => e.tag === 'address').length) r.fail('footer needs an <address>');
-  for (const cls of ['site-footer__legal-name', 'site-footer__licence']) {
-    const el = byClass(footer, cls)[0];
-    if (!el) r.fail(`footer has no .${cls}`);
-    else if (el.attrs['data-ph'] !== 'sample') r.fail(`.${cls} must be data-ph="sample" (placeholder + ตัวอย่าง badge)`);
-  }
+  // Task 7K: the operator line ("ดำเนินการโดย …", .site-footer__legal-name) was removed at the owner's request; it must
+  // not come back. The licence line stays a placeholder until the real number is verified.
+  const lic = byClass(footer, 'site-footer__licence')[0];
+  if (!lic) r.fail('footer has no .site-footer__licence');
+  else if (lic.attrs['data-ph'] !== 'sample') r.fail('.site-footer__licence must be data-ph="sample" (placeholder + ตัวอย่าง badge)');
+  if (byClass(footer, 'site-footer__legal-name').length || ft.includes('ดำเนินการโดย')) r.fail('footer must not show the operator line (removed at the owner request, Task 7K)');
 }
 
 // Every <nav> has a distinct aria-label (MASTER §7.2 rule 2).

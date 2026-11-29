@@ -1388,6 +1388,55 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 7K-1: footer without the operator line, Facebook row (spec 2026-11-29 task7k) ----------
+  // footer-no-operator: no "ดำเนินการโดย" in the footer and no .site-footer__legal-name; the licence line stays.
+  // footer-facebook: the row right after the LINE row holds one link with exactly the confirmed href, same markup and
+  // look as the LINE row (label span lang="en", link class nowrap, same font size / line height / row spacing),
+  // rel="noopener", no data-ph, visible, on one line, inside the footer column, at 320/360 (phones) to 1920.
+  const FB = 'https://www.facebook.com/denteclinic.khon';
+  for (const w of [320, 360, 768, 1024, 1440, 1920]) {
+    const mobile = w < 768, label = `${w}${mobile ? ' mobile' : ''} 7K`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    const r = await p.evaluate(async (FB) => {
+      await document.fonts.ready;
+      const f = document.querySelector('.site-footer');
+      const op = { text: f.textContent.includes('ดำเนินการโดย'), cls: !!f.querySelector('.site-footer__legal-name'), licence: !!f.querySelector('.site-footer__licence') };
+      const lineA = [...f.querySelectorAll('a')].find((a) => a.getAttribute('href').startsWith('https://line.me/R/ti/p/'));
+      const lineP = lineA && lineA.closest('p');
+      const fbP = lineP && lineP.nextElementSibling;
+      const fbs = [...f.querySelectorAll('a')].filter((a) => /facebook\.com/.test(a.getAttribute('href')));
+      const fbA = fbP && fbP.querySelector('a');
+      if (!fbA) return { op, fb: null, fbCount: fbs.length };
+      const cs = (e) => getComputedStyle(e);
+      const box = (e) => e.getBoundingClientRect();
+      const rects = fbA.getClientRects();
+      const col = box(fbP.parentElement), fa = box(fbA);
+      const label = fbP.querySelector(':scope > span');
+      return {
+        op, fbCount: fbs.length,
+        fb: {
+          tag: fbP.tagName, href: fbA.getAttribute('href'), rel: fbA.getAttribute('rel'), ph: fbA.hasAttribute('data-ph') || fbP.hasAttribute('data-ph'),
+          text: fbA.textContent.trim(), label: label ? label.textContent.trim() : null, lang: label ? label.getAttribute('lang') : null,
+          cls: fbA.className, lineCls: lineA.className, links: fbP.querySelectorAll('a').length, imgs: fbP.querySelectorAll('img, svg').length,
+          same: ['fontSize', 'lineHeight', 'fontFamily', 'color'].every((k) => cs(fbA)[k] === cs(lineA)[k]) && ['marginBlockStart', 'marginBlockEnd', 'fontSize', 'lineHeight'].every((k) => cs(fbP)[k] === cs(lineP)[k]),
+          gapLine: +(box(fbP).top - box(lineP).bottom).toFixed(1), gapPrev: lineP.previousElementSibling ? +(box(lineP).top - box(lineP.previousElementSibling).bottom).toFixed(1) : null,
+          hLine: +box(lineP).height.toFixed(1), hFb: +box(fbP).height.toFixed(1),
+          oneLine: rects.length === 1, inCol: fa.left >= col.left - 0.5 && fa.right <= col.right + 0.5,
+          visible: fa.width > 0 && fa.height > 0 && cs(fbA).visibility === 'visible' && cs(fbP).display !== 'none',
+        },
+      };
+    }, FB);
+    check(!r.op.text && !r.op.cls && r.op.licence, `${label} footer-no-operator: no "ดำเนินการโดย", no .site-footer__legal-name, licence line kept (text ${r.op.text}, class ${r.op.cls}, licence ${r.op.licence})`);
+    const fb = r.fb;
+    check(!!fb && fb.href === FB && r.fbCount === 1, `${label} footer-facebook: row right after the LINE row has the confirmed link, one Facebook link in the footer (${fb ? fb.href : 'no row/link after LINE'}; ${r.fbCount} found)`);
+    if (!fb) { await ctx.close(); continue; }
+    check(fb.tag === 'P' && fb.label === 'Facebook' && fb.lang === 'en' && fb.text === 'Dente Clinic' && fb.links === 1 && fb.imgs === 0, `${label} footer-facebook: markup like LINE (<p>, label "${fb.label}" lang=${fb.lang}, text "${fb.text}", ${fb.links} link, ${fb.imgs} icon)`);
+    check(fb.rel === 'noopener' && !fb.ph && fb.cls === fb.lineCls, `${label} footer-facebook: rel="${fb.rel}", no data-ph (${!fb.ph}), class "${fb.cls}" = LINE "${fb.lineCls}"`);
+    check(fb.same && fb.hFb === fb.hLine && (fb.gapPrev === null || Math.abs(fb.gapLine - fb.gapPrev) <= 0.5), `${label} footer-facebook: same type and spacing as the LINE row (styles ${fb.same}, height ${fb.hFb}/${fb.hLine}, gap ${fb.gapLine}/${fb.gapPrev})`);
+    check(fb.visible && fb.oneLine && fb.inCol, `${label} footer-facebook: visible, link on one line, inside its column (visible ${fb.visible}, one line ${fb.oneLine}, in column ${fb.inCol})`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
