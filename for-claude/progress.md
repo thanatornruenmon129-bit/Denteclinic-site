@@ -943,3 +943,17 @@ Pao's prompt (Task 8-0a). Inline, no subagents, master. No site file changed.
 - Open questions: colour brightness (a/b/c), to be decided in 8B with swatches. Note: the plan's §8 table lists 8B as Services; the colour decision is recorded as "Task 8B" as Pao wrote it.
 - Decisions made: none by Claude (all recorded decisions are Pao's).
 - Skill conflicts: none (no design skill used).
+- 8-0a follow-up (6ebcc2e): R2 moved to the end of the §6.2.14 Rules line; change-log row and R3 row were already correctly placed.
+
+## Task 8-0b — baseline measurements + sloplint gate 50 (no visible change) (2026-11-29)
+Pao's prompt (Task 8-0b). Inline, no subagents, master. Local server .
+- Done: baseline box dump (7J/7K method, every element in <body>, paired by tag+class in DOM order, page coords 0.1px) at 320m/360m/390m/768/1024/1100/1250/1440/1920 →  (617 elements per width; kept for 8-0c). Control run vs itself: 0 differ. Before shots of #why at 1024/1100/1250/1440 → . New tool  (MODE 'save' writes the JSON through a browser download, the MCP sandbox has no fs; MODE 'diff' = exact match, no tolerance).
+- Sloplint gate 50 before: 8 findings, same 5 selectors as the prompt but a different split (.hero__inner ×2 at layout.css:47/66, .article-card__link ×3 at components.css:898/928/944; prompt said ×1/×4). Stopped and asked; Pao: fix these 8.
+- Fix (commit 8b2bd14): only the fr tracks → minmax(0, Nfr): layout.css:47, 66, 78 ; components.css:610 , 898 , 928 , 942 , 944  (rem tracks unchanged). Gaps, counts, media queries untouched.
+- Proof: box diff vs baseline 0 differ at all 9 widths. Fix live and effective: a 3000px probe in the first column at 1440 grows .hero/.info columns to 3000px on a HEAD export, stays 584/576px on the fixed tree (the .why__media probe did not grow on either). No selector reverted.
+- Runs: sloplint (scratchpad copy, deleted) 23 FAIL / 14 REFLEX / 2 WARN → 15 / 14 / 2, gate 50 = 0, no other difference. check.mjs 3/3 PASS. Full layout check 968 PASS / 0 FAIL / 20 INFO (= 7M).
+- Note: Git Bash sed rewrote components.css to LF in the working tree; restored to CRLF (index is LF, commit unaffected).
+- Next: 8-0c (F6 equal Why rows; reuse task8-0-baseline.json and the before shots).
+- Open questions: none new (colour brightness a/b/c still for 8B).
+- Decisions made: Pao — fix the 8 findings as sloplint lists them. Claude — none.
+- Skill conflicts: none (only verification-before-completion used; no design skill).
