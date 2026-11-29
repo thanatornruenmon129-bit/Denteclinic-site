@@ -437,14 +437,16 @@ async (page) => {
   });
   const heroShot = async (p) => {
     const b = await p.evaluate(() => { window.scrollTo(0, 0); const r = document.querySelector('.hero').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, tall: r.bottom > innerHeight }; });
-    // full-page capture only when the hero is taller than the screen (phones: overlay scrollbars). On desktop a
-    // full-page capture drops the classic scrollbar, re-lays the page out 15px wider and shifts it between shots.
-    // stable capture (Task 7E): capture until two consecutive shots are identical (at most 6 tries). Reduces, but
-    // does not remove, an intermittent 740×360 blob-girl failure (the girl differs across the whole cut-out between
-    // shots; seen with and without the 7E CSS, passes on isolated re-runs). Open item, see progress.md (Task 7E).
+    // Task 7G: never a full-page capture here. In mobile emulation Playwright's full-page capture resizes the window
+    // (logged: resize to 6×6 and back), the hero <img> re-picks its srcset file mid-capture (hero-480 loads, then
+    // hero-768/1440 again), and a shot could paint the girl from the wrong file: the intermittent "whole girl differs"
+    // blob-girl failure. The caller makes the viewport tall enough for the hero first (heroFit), so this is a plain clip.
+    // On desktop a full-page capture would also drop the classic scrollbar and shift the page 15px.
+    // stable capture (Task 7E): capture until two consecutive shots are identical (at most 6 tries).
+    if (b.tall) throw new Error('heroShot: hero taller than the viewport; call heroFit first (Task 7G)');
     let prev = null;
     for (let i = 0; i < 6; i++) {
-      const cur = (await p.screenshot({ clip: { x: b.x, y: b.y, width: b.w, height: b.h }, fullPage: b.tall })).toString('base64');
+      const cur = (await p.screenshot({ clip: { x: b.x, y: b.y, width: b.w, height: b.h } })).toString('base64');
       if (cur === prev) return cur;
       prev = cur;
     }
@@ -504,15 +506,27 @@ async (page) => {
     check(out.length === 0, `${label}: blob-overflow, every blob inside the viewport (${out.join(', ') || 'none'})`);
     if (WAVE_BASE[w]) check(g.wave === WAVE_BASE[w], `${label}: wave-unchanged (computed .hero::after = baseline)`);
     const t = await heroTextRuns(p);
+    // Task 7G heroFit: a taller viewport (same width, so the same `sizes` and srcset file) lets heroShot use a plain
+    // clip. The hero has no height-dependent CSS; heroState proves the settled page and every shot match.
+    const heroState = () => p.evaluate(() => { const img = document.querySelector('.hero .photo img:not([data-decor])'), r = img.getBoundingClientRect(), h = document.querySelector('.hero').getBoundingClientRect(); return `${img.currentSrc.split('/').pop()} nw=${img.naturalWidth} girl=${[r.left, r.top + scrollY, r.width, r.height].map((v) => v.toFixed(2))} hero=${[h.left, h.top + scrollY, h.width, h.height].map((v) => v.toFixed(2))}`; });
+    const settled = await heroState();
+    const heroBottom = await p.evaluate(() => { window.scrollTo(0, 0); return document.querySelector('.hero').getBoundingClientRect().bottom; });
+    if (heroBottom > hgt) { await p.setViewportSize({ width: w, height: Math.ceil(heroBottom) + 1 }); await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 100))))); }
+    const states = [await heroState()];
     const style = await p.addStyleTag({ content: TEXT_OFF });
     await p.waitForTimeout(50);
     const on = await heroShot(p);
+    states.push(await heroState());
     await p.addStyleTag({ content: ".hero__media .photo::before { display: none !important; }" });
     await p.waitForTimeout(50);
     const mainOff = await heroShot(p);
+    states.push(await heroState());
     await p.addStyleTag({ content: BLOBS_OFF });
     await p.waitForTimeout(50);
     const off = await heroShot(p);
+    states.push(await heroState());
+    const drift = states.filter((s) => s !== settled);
+    check(drift.length === 0, `${label}: blob-capture-stable, hero file + girl/hero boxes identical to the settled page in all shots (${drift.length ? 'settled ' + settled + ' / drifted ' + drift.join(' | ') : settled})`);
     const r = await blobPixels(p, on, mainOff, off, t);
     check(r.textHits.length === 0, `${label}: blob-text-clear, no blob within 4px of any text (${r.textHits.join(', ') || 'clear'}; main ${r.mainPx} / extra ${r.extraPx} px painted, 1-in-4 sample)`);
     check(r.ctaHits.length === 0, `${label}: blob-cta-edge, nothing behind CTAs/chips or within 4px of their edges (${r.ctaHits.join(', ') || 'clear'})`);

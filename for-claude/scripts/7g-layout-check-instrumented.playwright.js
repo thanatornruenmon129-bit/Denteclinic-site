@@ -1,0 +1,916 @@
+// 7G INSTRUMENTED COPY (diagnostics only, not the check). Logs resize/img-load events per hero shot and saves frames on a blob-girl failure.
+// Layout assertions that need a real browser (the Node checks cannot measure layout).
+// Run with Playwright MCP: browser_run_code_unsafe { filename: "for-claude/scripts/layout-check.playwright.js" }
+// Needs the local server on http://127.0.0.1:8123/. Returns a PASS/FAIL report string.
+// Method (Pao, Task 5): every width below 768 runs in mobile emulation (isMobile + hasTouch,
+// overlay scrollbars) so results match a real phone; 768 and up run in desktop Chromium.
+async (page) => {
+  const BASE = 'http://127.0.0.1:8123/';
+  const lines = [];
+  let failures = 0;
+  const check = (ok, msg) => { lines.push(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); if (!ok) failures++; };
+
+  const measure = (p) => p.evaluate(() => {
+    const lineCount = (el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+    const h1 = document.querySelector('h1');
+    const bar = document.querySelector('.action-bar');
+    const barVisible = getComputedStyle(bar).display !== 'none';
+    const whyImg = document.querySelector('.why__media .photo, .why__media .ph-img').getBoundingClientRect();
+    const containers = [...document.querySelectorAll('.container')].map((c) => c.getBoundingClientRect());
+    const widest = Math.max(...containers.map((b) => b.width));
+    // centre within the content width (desktop Chromium reserves a classic scrollbar inside innerWidth)
+    const cw = document.documentElement.clientWidth;
+    const centred = containers.every((b) => Math.abs(b.left - (cw - b.right)) <= 1);
+    // html/body use overflow-x: clip (Task 6), so scrollWidth can no longer reveal overflow on its own:
+    // find any element reaching past the content width that is not inside a scroll/clip container.
+    const inScroller = (el) => { for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) { if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(n).overflowX)) return true; } return false; };
+    const overflowing = [...document.body.querySelectorAll('*')].filter((e) => {
+      const b = e.getBoundingClientRect();
+      return b.width > 0 && (b.right > cw + 1 || b.left < -1) && !inScroller(e) && !e.closest('.skip-link, .visually-hidden') && getComputedStyle(e).position !== 'fixed';
+    }).map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`);
+    return {
+      overflowing,
+      vw: innerWidth,
+      h1Lines: lineCount(h1),
+      h1Px: +parseFloat(getComputedStyle(h1).fontSize).toFixed(1),
+      scrollOk: document.documentElement.scrollWidth <= innerWidth,
+      headerH: +document.querySelector('.site-header').getBoundingClientRect().height.toFixed(1),
+      barH: barVisible ? +bar.getBoundingClientRect().height.toFixed(1) : null,
+      titleLines: [...document.querySelectorAll('.section-head__title > span')].map(lineCount),
+      articleTitleLines: [...document.querySelectorAll('.article-card h3')].map(lineCount),
+      whyRatio: +(whyImg.width / whyImg.height).toFixed(2),
+      containerMax: Math.round(widest),
+      containersCentred: centred,
+    };
+  });
+
+  // Scroll to the very bottom: the footer's last line must sit fully above the action bar,
+  // and its last link must be focusable without being covered.
+  const footerEnd = (p) => p.evaluate(async () => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const bar = document.querySelector('.action-bar');
+    const barTop = getComputedStyle(bar).display === 'none' ? innerHeight : bar.getBoundingClientRect().top;
+    const footer = document.querySelector('.site-footer');
+    const leaves = [...footer.querySelectorAll('*')].filter((e) => !e.children.length && e.textContent.trim() && e.getBoundingClientRect().height > 0);
+    const last = leaves.reduce((a, b) => (b.getBoundingClientRect().bottom > a.getBoundingClientRect().bottom ? b : a));
+    const links = [...footer.querySelectorAll('a')];
+    const lastLink = links[links.length - 1];
+    lastLink.focus();
+    const lr = lastLink.getBoundingClientRect();
+    return { lastBottom: Math.round(last.getBoundingClientRect().bottom), barTop: Math.round(barTop), lastText: last.textContent.trim().slice(0, 20), linkVisible: lr.top >= 0 && lr.bottom <= barTop + 0.5, linkText: lastLink.textContent.trim() };
+  });
+
+  const assertAll = (m, label) => {
+    check(m.h1Lines === 2, `${label}: H1 is 2 lines (got ${m.h1Lines}, ${m.h1Px}px)`);
+    check(m.scrollOk, `${label}: no horizontal page scroll`);
+    check(m.overflowing.length === 0, `${label}: no element overflows the viewport (${m.overflowing.slice(0, 3).join(', ') || 'none'})`);
+    const maxHeader = m.vw >= 1024 ? 72 : 60;
+    check(m.headerH <= maxHeader + 0.1, `${label}: header ${m.headerH}px ≤ ${maxHeader}px`);
+    if (m.barH !== null) check(m.barH <= 64.1, `${label}: action bar ${m.barH}px ≤ 64px`);
+    check(m.titleLines.every((n) => n === 1), `${label}: section titles 1 line each (${m.titleLines.join(',')})`);
+    if (m.articleTitleLines.length) check(m.articleTitleLines.every((n) => n <= 2), `${label}: article titles ≤ 2 lines (${m.articleTitleLines.join(',')})`);
+    const wantRatio = m.vw >= 768 && m.vw < 1024 ? 1.78 : 1.33;
+    check(Math.abs(m.whyRatio - wantRatio) < 0.02, `${label}: Why photo ratio ${m.whyRatio} (want ${wantRatio})`);
+    check(m.containerMax <= 1200 && m.containersCentred, `${label}: containers ≤ 1200px and centred (widest ${m.containerMax}px)`);
+  };
+
+  // ---------- Task 7A: decoration layer (MASTER §2.2.3, §5.2.2, §7.4) ----------
+  // Accents are [data-decor] SVGs; blobs are .ph-img::before in .hero__media / .why__media; the wave is .hero::after.
+  // Pseudo-element boxes are rebuilt from computed insets (resolved to px by the browser) and the host's padding box.
+  const decorMeasure = (p) => p.evaluate(() => {
+    const box = (r) => ({ left: r.left, top: r.top + scrollY, right: r.right, bottom: r.bottom + scrollY });
+    const pseudo = (el, which) => {
+      if (!el) return null;
+      const s = getComputedStyle(el, which);
+      if (s.content === 'none' || s.content === 'normal' || s.display === 'none') return null;
+      const h = getComputedStyle(el), b = el.getBoundingClientRect();
+      const pad = { left: b.left + parseFloat(h.borderLeftWidth), top: b.top + parseFloat(h.borderTopWidth), right: b.right - parseFloat(h.borderRightWidth), bottom: b.bottom - parseFloat(h.borderBottomWidth) };
+      return box({ left: pad.left + parseFloat(s.left), top: pad.top + parseFloat(s.top), right: pad.right - parseFloat(s.right), bottom: pad.bottom - parseFloat(s.bottom) });
+    };
+    const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none'; };
+    const accents = [...document.querySelectorAll('[data-decor]')];
+    const accentBoxes = accents.filter(shown).map((e) => ({ kind: e.dataset.decor, ...box(e.getBoundingClientRect()) }));
+    const blobs = [
+      { kind: 'hero-blob', b: pseudo(document.querySelector('.hero__media .photo'), '::before') },
+      { kind: 'why-blob', b: pseudo(document.querySelector('.why__media .photo'), '::before') },
+      { kind: 'wave', b: pseudo(document.querySelector('.hero'), '::after') },
+    ];
+    // text boxes: headings, paragraphs, links, list items, buttons, chips, and any element with its own text.
+    // Exemption: the placeholder label inside a photo slot (the blob sits behind the slot by design).
+    const texts = [...document.querySelectorAll('body *')].filter((e) => {
+      // the fixed action bar has no fixed page position (its relation to content is covered by the focus tests)
+      if (e.closest('[data-decor], .ph-img, .visually-hidden, script, style, svg, .action-bar')) return false;
+      const ownText = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      return (ownText || e.matches('h1, h2, h3, p, a, li, button, .chip')) && shown(e);
+    }).map((e) => ({ name: `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''}`, inPhoto: !!e.closest('.photo'), ...box(e.getBoundingClientRect()) }));
+    const meets = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+    const dist = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
+    const decor = [...accentBoxes, ...blobs.filter((x) => x.b).map((x) => ({ kind: x.kind, ...x.b }))];
+    const hits = [];
+    // a blob sits behind its photo by design, so the photo's own ตัวอย่าง badge is exempt for blobs (never for hearts/sparkles)
+    for (const d of decor) for (const t of texts) if (!(t.inPhoto && /blob/.test(d.kind)) && meets(d, t)) hits.push(`${d.kind}×${t.name}`);
+    // fractional layout width: on scaled displays clientWidth is rounded down (e.g. 805 vs a 805.56px body)
+    const cw = Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width);
+    const overflow = decor.filter((d) => d.left < -0.5 || d.right > cw + 0.5).map((d) => `${d.kind} [${Math.round(d.left)}…${Math.round(d.right)}]`);
+    const cta = box(document.querySelector('.hero .btn-primary').getBoundingClientRect());
+    const lead = box(document.querySelector('.hero__lead').getBoundingClientRect());
+    const leadToCta = dist(lead, cta);
+    const nearest = decor.filter((d) => d.kind !== 'wave' && d.kind !== 'why-blob').map((d) => ({ kind: d.kind, d: dist(d, cta) }));
+    let maxInWindow = 0;
+    for (const a of accentBoxes) maxInWindow = Math.max(maxInWindow, accentBoxes.filter((x) => x.top >= a.top && x.top < a.top + innerHeight).length);
+    return {
+      vw: innerWidth, accentsShown: accentBoxes.length, accentsTotal: accents.length,
+      blobs: Object.fromEntries(blobs.map((x) => [x.kind, !!x.b])),
+      hits: [...new Set(hits)], overflow, leadToCta: +leadToCta.toFixed(1),
+      ctaDistances: nearest.map((n) => `${n.kind} ${n.d.toFixed(1)}`), ctaOk: nearest.every((n) => n.d >= leadToCta - 0.5),
+      maxInWindow,
+    };
+  });
+  const assertDecor = (d, label) => {
+    check(d.blobs['hero-blob'] && d.blobs['why-blob'] && d.blobs.wave, `${label}: hero blob, Why blob and wave present (${JSON.stringify(d.blobs)})`);
+    check(d.hits.length === 0, `${label}: no decoration overlaps text (${d.hits.slice(0, 4).join(', ') || 'none'})`);
+    check(d.overflow.length === 0, `${label}: no decoration overflows the viewport (${d.overflow.join(', ') || 'none'})`);
+    check(d.maxInWindow <= 3, `${label}: ≤ 3 accents in any viewport-height window (max ${d.maxInWindow})`);
+    check(d.ctaOk, `${label}: decoration ≥ sub-copy distance from the CTA (sub-copy ${d.leadToCta}px; ${d.ctaDistances.join('; ')})`);
+    // Task 7C (spec): below 768 the 2 hero hearts show (sparkles hidden); 7A hid every accent there.
+    if (d.vw < 768) check(d.accentsShown === 2, `${label}: below 768px only the 2 hero hearts show (shown ${d.accentsShown})`);
+    // Task 7F (MASTER v1.4): + 2 accents below the hero (Promotions and Reviews headers), so 6 in all from 768px
+    else check(d.accentsShown === d.accentsTotal && d.accentsTotal === 6, `${label}: all 6 accents shown from 768px (shown ${d.accentsShown}/${d.accentsTotal})`);
+  };
+
+  // ---------- Task 7B: placeholder photos (CLS, weight, srcset choice, badge vs face) ----------
+  // CLS observer is installed before navigation (init script) so load-time shifts are counted.
+  const CLS_INIT = () => {
+    window.__cls = 0; window.__shifts = []; window.__imgShift = 0;
+    try {
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) {
+          if (e.hadRecentInput) continue;
+          window.__cls += e.value;
+          // a shift whose source is an image or a photo wrapper is image-caused (must never happen)
+          if ((e.sources || []).some((s) => { const n = s.node && (s.node.nodeType === 1 ? s.node : s.node.parentElement); return n && (n.tagName === 'IMG' || n.closest('.photo')); })) window.__imgShift += e.value;
+          window.__shifts.push({ v: +e.value.toFixed(4), src: (e.sources || []).map((s) => s.node && s.node.nodeName + (s.node.className ? '.' + String(s.node.className).split(' ')[0] : '')).join(',') });
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    } catch (err) { window.__clsError = String(err); }
+  };
+  const imageMeasure = (p) => p.evaluate(async () => {
+    const settle = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150))));
+    // never hang: an image that does not load within 4 s is reported as not loaded (FAIL line), not awaited forever
+    const loaded = (i) => (i.complete ? Promise.resolve() : Promise.race([new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }), new Promise((r) => setTimeout(r, 4000))]));
+    await document.fonts.ready; await settle();
+    const imgsDone = () => Promise.all([...document.querySelectorAll('.photo img:not([data-decor])')].filter((i) => i.loading !== 'lazy' || i.getBoundingClientRect().top < innerHeight).map(loaded));
+    await imgsDone(); await settle();
+    const res = () => performance.getEntriesByType('resource').filter((e) => /\/assets\/img\/.+\.webp/.test(e.name));
+    const firstView = res().map((e) => ({ file: e.name.split('/').pop(), kb: +(e.encodedBodySize / 1024).toFixed(1) }));
+    const clsFirstView = window.__cls;
+    // scroll the whole page so every lazy image loads, then measure again
+    // carousel cards off to the right never enter the viewport by vertical scrolling: sweep each track horizontally too
+    const tracks = [...document.querySelectorAll('.carousel__track')];
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += Math.round(innerHeight * 0.6)) {
+      window.scrollTo(0, y); await settle();
+      for (const t of tracks) { const b = t.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight && t.scrollWidth > t.clientWidth) { t.scrollLeft = t.scrollWidth; await settle(); t.scrollLeft = 0; await settle(); } }
+    }
+    await Promise.all([...document.querySelectorAll('.photo img:not([data-decor])')].map(loaded));
+    await settle();
+    window.scrollTo(0, 0); await settle();
+    const dpr = devicePixelRatio;
+    const imgs = [...document.querySelectorAll('.photo img:not([data-decor])')].map((i) => {
+      const card = i.closest('.promo-card, .article-card, .hero, .why');
+      const kind = card ? (card.classList.contains('hero') ? 'hero' : card.classList.contains('why') ? 'why' : card.classList.contains('promo-card') ? 'promo' : 'article') : '?';
+      const chosen = +((i.currentSrc.match(/-(\d+)\.webp/) || [])[1] || 0);
+      const widths = i.srcset.split(',').map((s) => +s.trim().split(/\s+/)[1].replace('w', ''));
+      const need = i.getBoundingClientRect().width * dpr;
+      return { kind, file: i.currentSrc.split('/').pop(), rendered: +i.getBoundingClientRect().width.toFixed(1), chosen, enough: chosen >= need - 1 || chosen === Math.max(...widths), loaded: i.complete && i.naturalWidth > 0 };
+    });
+    // hero badge vs face (face + hands box in image coordinates, mapped through object-fit: cover + object-position)
+    const hero = document.querySelector('.hero .photo img:not([data-decor])'), badge = document.querySelector('.hero .photo .sample-badge');
+    let badgeClearOfFace = null;
+    if (hero && badge) {
+      const R = hero.getBoundingClientRect(), s = Math.max(R.width / hero.naturalWidth, R.height / hero.naturalHeight);
+      const dw = hero.naturalWidth * s, dh = hero.naturalHeight * s;
+      const [px, py] = getComputedStyle(hero).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      const ox = R.left + (R.width - dw) * px, oy = R.top + (R.height - dh) * py;
+      const face = { left: ox + 0.38 * dw, right: ox + 0.76 * dw, top: oy + 0.12 * dh, bottom: oy + 0.68 * dh };
+      const b = badge.getBoundingClientRect();
+      badgeClearOfFace = b.right <= face.left || b.left >= face.right || b.bottom <= face.top || b.top >= face.bottom;
+    }
+    // Task 7D: Why = owner's real reception photo. No badge rendered; the counter stays in view when cropped.
+    // Counter box in image fractions (351626.jpg, measured by eye): x 0.34–0.89, y 0.51–0.94.
+    const whyBlock = document.querySelector('.why .photo'), whyImg = whyBlock && whyBlock.querySelector('img:not([data-decor])');
+    let why = null;
+    if (whyImg) {
+      const R = whyImg.getBoundingClientRect(), s = Math.max(R.width / whyImg.naturalWidth, R.height / whyImg.naturalHeight);
+      const dw = whyImg.naturalWidth * s, dh = whyImg.naturalHeight * s;
+      const op = getComputedStyle(whyImg).objectPosition;
+      const [px, py] = op.split(' ').map((v) => parseFloat(v) / 100);
+      const ox = R.left + (R.width - dw) * px, oy = R.top + (R.height - dh) * py;
+      const c = { left: ox + 0.34 * dw, right: ox + 0.89 * dw, top: oy + 0.51 * dh, bottom: oy + 0.94 * dh };
+      const vis = (Math.max(0, Math.min(c.right, R.right) - Math.max(c.left, R.left)) * Math.max(0, Math.min(c.bottom, R.bottom) - Math.max(c.top, R.top))) / ((c.right - c.left) * (c.bottom - c.top));
+      why = { real: whyBlock.dataset.real === 'photo', badges: whyBlock.querySelectorAll('.sample-badge').length, ratio: +(R.width / R.height).toFixed(3), objectPosition: op, counterVisible: +vis.toFixed(3), counterTopIn: c.top >= R.top };
+    }
+    const all = res().map((e) => e.encodedBodySize);
+    return {
+      why,
+      clsFirstView: +clsFirstView.toFixed(4), clsAfterScroll: +window.__cls.toFixed(4), imgShift: +window.__imgShift.toFixed(4), shifts: window.__shifts.slice(0, 4), clsError: window.__clsError || null,
+      firstView, firstViewKb: +(firstView.reduce((a, b) => a + b.kb, 0)).toFixed(1), allKbAfterScroll: +(all.reduce((a, b) => a + b, 0) / 1024).toFixed(1),
+      imgs, badgeClearOfFace, photos: document.querySelectorAll('.photo').length,
+    };
+  });
+  const assertImages = (m, label) => {
+    check(m.photos === 9, `${label}: 9 photos present (found ${m.photos})`);
+    // Pao (Task 7B): total CLS must be 0.00 at 360 (phone) and 1440. Everywhere: no shift may come from an image.
+    const detail = `first view ${m.clsFirstView}, after full scroll ${m.clsAfterScroll}${m.shifts.length ? '; ' + JSON.stringify(m.shifts) : ''}`;
+    check(!m.clsError && m.imgShift === 0, `${label}: no layout shift caused by images (image CLS ${m.imgShift})`);
+    if (label === '360 mobile' || label === '1440 desktop') check(!m.clsError && m.clsAfterScroll.toFixed(2) === '0.00', `${label}: total CLS 0.00 (${detail})`);
+    else lines.push(`INFO  ${label}: total CLS ${m.clsAfterScroll.toFixed(4)} (${detail})`);
+    check(m.imgs.length === 9 && m.imgs.every((i) => i.loaded), `${label}: all 9 images loaded after scrolling`);
+    check(m.imgs.every((i) => i.enough), `${label}: srcset choice ≥ rendered width × DPR (${m.imgs.map((i) => `${i.kind} ${i.rendered}px→${i.chosen}w`).join('; ')})`);
+    check(m.badgeClearOfFace === true, `${label}: hero ตัวอย่าง badge clear of the face`);
+    const y = m.why || {};
+    check(y.real === true && y.badges === 0, `${label}: Why photo is the real photo (data-real="photo") with no ตัวอย่าง badge (badges ${y.badges})`);
+    check(y.counterTopIn === true && y.counterVisible >= 0.85, `${label}: Why reception counter in view (${Math.round((y.counterVisible || 0) * 100)}% visible, top edge in: ${y.counterTopIn}; ratio ${y.ratio}, object-position ${y.objectPosition})`);
+    lines.push(`INFO  ${label}: first view loads ${m.firstView.length} image file(s), ${m.firstViewKb} KB (${m.firstView.map((f) => `${f.file} ${f.kb}`).join(', ') || 'none'}); after full scroll ${m.allKbAfterScroll} KB`);
+  };
+
+  const browser = page.context().browser();
+  for (const w of [320, 360, 390]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const p = await ctx.newPage();
+    await p.addInitScript(CLS_INIT);
+    await p.goto(BASE);
+    await p.evaluate(() => document.fonts.ready);
+    assertAll(await measure(p), `${w} mobile`);
+    assertDecor(await decorMeasure(p), `${w} mobile`);
+    assertImages(await imageMeasure(p), `${w} mobile`);
+    if (await p.$('.site-footer *')) {
+      const f = await footerEnd(p);
+      check(f.lastBottom <= f.barTop, `${w} mobile: footer last line ("${f.lastText}") bottom ${f.lastBottom} ≤ bar top ${f.barTop}`);
+      check(f.linkVisible, `${w} mobile: last footer link "${f.linkText}" focusable and not covered`);
+    }
+    await ctx.close();
+  }
+  for (const w of [768, 820, 1024, 1440, 1920]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
+    const dp = await ctx.newPage();
+    await dp.addInitScript(CLS_INIT);
+    await dp.goto(BASE);
+    await dp.evaluate(() => document.fonts.ready);
+    assertAll(await measure(dp), `${w} desktop`);
+    assertDecor(await decorMeasure(dp), `${w} desktop`);
+    assertImages(await imageMeasure(dp), `${w} desktop`);
+    await ctx.close();
+  }
+
+  // ---------- Task 7C: frameless hero cut-out rising from the hero's bottom edge ----------
+  // Widths per the plan: phones in mobile emulation (incl. landscape 740×360), desktop from 768.
+  const T7C = [[320, 740, true], [360, 740, true], [390, 740, true], [740, 360, true], [768, 900, false], [1024, 900, false], [1440, 900, false], [1920, 900, false]];
+  const heroMeasure = (p) => p.evaluate(async () => {
+    await document.fonts.ready;
+    const ph = document.querySelector('.hero .photo'), img = ph.querySelector('img:not([data-decor])'), hero = document.querySelector('.hero');
+    if (!img.complete) await new Promise((r) => { img.addEventListener('load', r, { once: true }); setTimeout(r, 4000); });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const hb = hero.getBoundingClientRect(), ib = img.getBoundingClientRect();
+    const waveH = parseFloat(getComputedStyle(hero, '::after').height) || 0;
+    return {
+      bg: getComputedStyle(ph).backgroundColor, radius: getComputedStyle(img).borderTopLeftRadius,
+      imgBottom: ib.bottom + scrollY, heroBottom: hb.bottom + scrollY, waveH,
+      waveTop: hb.bottom + scrollY - waveH, imgLeft: ib.left, imgRight: ib.right,
+    };
+  });
+  // A hard horizontal edge above the wave = a row pair where ≥ 60 % of the image's columns step by > 25 luminance.
+  // The screenshot (device pixels) is decoded in the page via <canvas>; band = the 40 CSS px ending 2 px above the wave top.
+  const edgeScan = async (p, h) => {
+    const top = Math.max(0, Math.round(h.waveTop - 42)), bottom = Math.round(h.waveTop - 2);
+    const clip = { x: Math.max(0, Math.floor(h.imgLeft)), y: top, width: Math.floor(h.imgRight - Math.max(0, h.imgLeft)), height: bottom - top };
+    const b64 = (await p.screenshot({ clip, fullPage: true })).toString('base64');
+    return p.evaluate(async (src) => {
+      const im = new Image(); im.src = src; await im.decode();
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data, L = (i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      let worst = 0;
+      for (let y = 0; y + 1 < c.height; y++) {
+        let n = 0;
+        for (let col = 0; col < c.width; col++) { const i = (y * c.width + col) * 4, j = ((y + 1) * c.width + col) * 4; if (Math.abs(L(i) - L(j)) > 25) n++; }
+        worst = Math.max(worst, n / c.width);
+      }
+      return +worst.toFixed(3);
+    }, 'data:image/png;base64,' + b64);
+  };
+  for (const [w, hgt, mobile] of T7C) {
+    const label = `${w}×${hgt}${mobile ? ' mobile' : ''}`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: hgt } });
+    const p = await ctx.newPage();
+    await p.addInitScript(CLS_INIT);
+    await p.goto(BASE);
+    const h = await heroMeasure(p);
+    check(/rgba\(0, 0, 0, 0\)|transparent/.test(h.bg) && h.radius === '0px', `${label}: hero-frameless (photo background ${h.bg}, img radius ${h.radius})`);
+    check(h.imgBottom >= h.heroBottom - h.waveH - 0.5, `${label}: hero-bottom-bleed (img bottom ${h.imgBottom.toFixed(1)} ≥ hero bottom ${h.heroBottom.toFixed(1)} − wave ${h.waveH.toFixed(1)})`);
+    const step = await edgeScan(p, h);
+    check(step < 0.6, `${label}: hero-no-edge-pixels (worst row step covers ${Math.round(step * 100)}% of the image width; < 60%)`);
+    const { cls, img } = await p.evaluate(async () => { await new Promise((r) => setTimeout(r, 300)); return { cls: window.__cls, img: window.__imgShift }; });
+    // Pao (2026-11-28, Task 7C): 0.00 required at every phone width, 1440 and 1920; image-caused CLS 0 everywhere.
+    // 768–1024 only: the pre-existing font swap
+    // (H1 wraps to 3 lines in the system Thai font, 2 in Kanit) is accepted and recorded as a known shift:
+    // capped at 0.05 so it cannot grow unnoticed. Phase 1 item: fallback font metrics (size-adjust etc.) after the
+    // client picks the font trio; then restore the cap to 0.00.
+    if (!mobile && w >= 768 && w <= 1024) check(img === 0 && cls <= 0.05, `${label}: hero-cls ${cls.toFixed(4)} ≤ 0.05 (known font-swap shift, Phase 1 item; image part ${img})`);
+    else check(cls.toFixed(2) === '0.00' && img === 0, `${label}: hero-cls CLS ${cls.toFixed(4)} = 0.00`);
+    await ctx.close();
+  }
+
+  // ---------- Task 7C: paper-cut accents (one "Accent positions" CSS block) ----------
+  // Keep-out zone (spec): x 30–80 %, y 5–75 % of the hero image box. Accents also stay off the hero text column,
+  // CTAs, chips, the accent phrase and every ตัวอย่าง badge, are not clipped by the viewport, and (stricter than the
+  // spec's box) never cover the girl herself: max alpha of the cut-out under each accent must stay ≤ 32.
+  const accentMeasure = (p, zoom) => p.evaluate(async (zoom) => {
+    if (zoom) document.documentElement.style.fontSize = zoom;   // browser text zoom: every rem scales
+    await document.fonts.ready;
+    const ph = document.querySelector('.hero .photo'), img = ph.querySelector('img:not([data-decor])');
+    if (!img.complete) await new Promise((r) => { img.addEventListener('load', r, { once: true }); setTimeout(r, 4000); });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 100))));
+    const R = img.getBoundingClientRect(), cw = document.documentElement.clientWidth;
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const k = img.naturalWidth / R.width;   // object-fit: contain, 4:3 file in a 4:3 box → the image fills the box
+    const keep = { left: R.left + 0.3 * R.width, right: R.left + 0.8 * R.width, top: R.top + 0.05 * R.height, bottom: R.top + 0.75 * R.height };
+    const meets = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+    const avoid = [['hero__text', document.querySelector('.hero__text')], ['accent-phrase', document.querySelector('.hero .accent-phrase')],
+      ...[...document.querySelectorAll('.hero .btn')].map((e) => ['cta', e]), ...[...document.querySelectorAll('.hero .chip')].map((e) => ['chip', e]),
+      ...[...document.querySelectorAll('.hero .sample-badge')].map((e) => ['badge', e])].map(([n, e]) => [n, e.getBoundingClientRect()]);
+    const shown = (e) => { const b = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && b.width > 0; };
+    const acc = [...document.querySelectorAll('.hero [data-decor]')].filter(shown).map((e) => {
+      const b = e.getBoundingClientRect();
+      const x0 = Math.max(0, Math.floor((b.left - R.left) * k)), y0 = Math.max(0, Math.floor((b.top - R.top) * k));
+      const x1 = Math.min(c.width, Math.ceil((b.right - R.left) * k)), y1 = Math.min(c.height, Math.ceil((b.bottom - R.top) * k));
+      let alpha = 0;
+      if (x1 > x0 && y1 > y0) { const d = g.getImageData(x0, y0, x1 - x0, y1 - y0).data; for (let i = 3; i < d.length; i += 4) alpha = Math.max(alpha, d[i]); }
+      return { cls: [...e.classList].find((x) => x.startsWith('decor-accent--')), kind: e.dataset.decor, w: e.offsetWidth /* own width, not the rotated bounding box */,
+        keep: meets(b, keep), hits: avoid.filter(([, a]) => meets(b, a)).map(([n]) => n), clipped: b.left < -0.5 || b.right > cw + 0.5, alpha,
+        rot: Math.abs(Math.round(Math.atan2(...(() => { const m = new DOMMatrix(getComputedStyle(e).transform === 'none' ? undefined : getComputedStyle(e).transform); return [m.b, m.a]; })()) * 180 / Math.PI)) };
+    });
+    const whySparkle = document.querySelector('.why [data-decor]');
+    return { acc, whyShown: whySparkle ? shown(whySparkle) : null };
+  }, zoom || null);
+  const assertAccents = (m, label, wide) => {
+    const hearts = m.acc.filter((a) => a.kind === 'heart'), sparkles = m.acc.filter((a) => a.kind === 'sparkle');
+    if (wide) check(hearts.length === 2 && sparkles.length === 1, `${label}: accent set ≥768 = 2 hearts + 1 sparkle (shown ${hearts.length} + ${sparkles.length})`);
+    else {
+      check(hearts.length === 2 && sparkles.length === 0, `${label}: accent set <768 = 2 hearts, sparkle hidden (shown ${hearts.length} + ${sparkles.length})`);
+      check(hearts.every((a) => a.w >= 28 - 0.5 && a.w <= 36 + 0.5), `${label}: phone hearts 28–36px wide (${hearts.map((a) => a.w).join(', ')})`);
+    }
+    for (const a of m.acc) {
+      check(!a.keep && a.hits.length === 0 && !a.clipped && a.alpha <= 32 && a.rot <= 20, `${label}: ${a.cls} clear (keep-out ${a.keep ? 'HIT' : 'clear'}; text/CTA/chips/phrase/badge ${a.hits.join('+') || 'clear'}; viewport ${a.clipped ? 'CLIPPED' : 'ok'}; girl alpha ${a.alpha} ≤ 32; rotation ${a.rot}° ≤ 20)`);
+    }
+  };
+  const T7C_WIDE = [[768, 900], [1023, 900], [1024, 900], [1440, 900], [1920, 900], [1440, 900, '200%']];
+  const T7C_PHONE = [[320, 740], [360, 740], [390, 740], [430, 740], [767, 740], [740, 360]];
+  for (const [w, hgt, zoom] of T7C_WIDE) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: hgt } });
+    const p = await ctx.newPage(); await p.goto(BASE);
+    assertAccents(await accentMeasure(p, zoom), `${w}×${hgt}${zoom ? ' text ' + zoom : ''} accents`, true);
+    await ctx.close();
+  }
+  for (const [w, hgt] of T7C_PHONE) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const p = await ctx.newPage(); await p.goto(BASE);
+    assertAccents(await accentMeasure(p), `${w}×${hgt} mobile accents`, false);
+    await ctx.close();
+  }
+  // forced colours: no accent and no blob visible (hearts, sparkles, both blobs, wave)
+  for (const [w, hgt, mobile] of [[360, 740, true], [1440, 900, false]]) {
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: hgt } });
+    const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
+    const f = await p.evaluate(() => ({
+      accents: [...document.querySelectorAll('[data-decor]')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0).length,
+      blobs: ['.hero__media .photo', '.why__media .photo'].filter((s) => getComputedStyle(document.querySelector(s), '::before').display !== 'none').length,
+    }));
+    check(f.accents === 0 && f.blobs === 0, `${w}×${hgt} forced colours: no accent and no blob visible (accents ${f.accents}, blobs ${f.blobs})`);
+    await ctx.close();
+  }
+
+  // ---------- Task 7C-2: organic hero blobs (main + left + corner), never behind text ----------
+  // Pixel method: two screenshots of the hero with all hero text made transparent, blobs ON and blobs OFF.
+  // Their difference is exactly where the blobs paint. Contrast is sampled on the blobs-ON shot under every
+  // rendered text line (Range client rects), against each element's computed text colour.
+  const WAVE_BASE = {   // .hero::after computed style recorded before Task 7C-2 (the wave must not change)
+    360: 'content="" | position=absolute | left=0px | right=0px | bottom=0px | height=23.9955px | backgroundColor=rgb(252, 251, 246) | maskImage=url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1440 40\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z\' fill=\'black\'/%3E%3C/svg%3E") | maskSize=100% 100% | maskPosition=50% 100% | maskRepeat=no-repeat | zIndex=auto',
+    1440: 'content="" | position=absolute | left=0px | right=0px | bottom=0px | height=39.9926px | backgroundColor=rgb(252, 251, 246) | maskImage=url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1440 40\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z\' fill=\'black\'/%3E%3C/svg%3E") | maskSize=100% 100% | maskPosition=50% 100% | maskRepeat=no-repeat | zIndex=auto',
+  };
+  const BLOBS_OFF = '.hero::before, .hero__inner::after, .hero__media::before, .hero__media .photo::before { display: none !important; }';
+  const TEXT_OFF = '.hero, .hero * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .hero svg { visibility: hidden !important; } .site-header, .action-bar { visibility: hidden !important; }';   // fixed bars would be painted over the hero in a full-page shot
+  const blobGeometry = (p) => p.evaluate(() => {
+    const cb = (el) => { let n = el; while (n && getComputedStyle(n).position === 'static') n = n.parentElement; return n || document.documentElement; };
+    const box = (host, which) => {
+      const s = getComputedStyle(host, which);
+      if (s.content === 'none' || s.content === 'normal' || s.display === 'none') return null;
+      const c = cb(host), r = c.getBoundingClientRect(), cs = getComputedStyle(c);
+      const left = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(s.left), top = r.top + parseFloat(cs.borderTopWidth) + parseFloat(s.top);
+      return { left, right: left + parseFloat(s.width), top, bottom: top + parseFloat(s.height), mask: s.maskImage || s.webkitMaskImage, bg: s.backgroundColor };
+    };
+    const q = (s) => document.querySelector(s);
+    const wave = getComputedStyle(q('.hero'), '::after');
+    return {
+      // fractional layout width, as in the 7A decoration test (clientWidth rounds a 1009.6px page down to 1009)
+      cw: Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width),
+      main: box(q('.hero__media .photo'), '::before'),
+      leftWide: box(q('.hero'), '::before'), leftPhone: box(q('.hero__media'), '::before'), corner: box(q('.hero__inner'), '::after'),
+      wave: ['content', 'position', 'left', 'right', 'bottom', 'height', 'backgroundColor', 'maskImage', 'maskSize', 'maskPosition', 'maskRepeat', 'zIndex'].map((k) => k + '=' + wave[k]).join(' | '),
+    };
+  });
+  // text runs: every visible text node in the hero → line rects + its element's colour + "large" flag
+  const heroTextRuns = (p) => p.evaluate(() => {
+    const hero = document.querySelector('.hero'), hb = hero.getBoundingClientRect(), runs = [];
+    const walker = document.createTreeWalker(hero, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement, s = getComputedStyle(el);
+      if (s.visibility === 'hidden' || s.display === 'none' || el.closest('.visually-hidden')) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      const px = parseFloat(s.fontSize), bold = parseInt(s.fontWeight, 10) >= 700;
+      const name = (el.closest('.btn, .chip, .sample-badge, .accent-phrase, .eyebrow, .hero__line, .hero__lead, .cta-note') || el).className.split(' ')[0] || el.tagName;
+      for (const r of rg.getClientRects()) if (r.width > 1 && r.height > 1) runs.push({ name, inPhoto: !!el.closest('.photo'), color: s.color, large: px >= 24 || (px >= 18.66 && bold), x: r.left - hb.left, y: r.top - hb.top, w: r.width, h: r.height });
+    }
+    const rel = (e) => { const r = e.getBoundingClientRect(); return { x: r.left - hb.left, y: r.top - hb.top, w: r.width, h: r.height }; };
+    const img = document.querySelector('.hero .photo img:not([data-decor])');
+    return { runs, ctas: [...hero.querySelectorAll('.btn')].map(rel), chips: [...hero.querySelectorAll('.chip')].map(rel), girl: rel(img), heroW: hb.width, heroH: hb.height };
+  });
+  const heroShot = async (p) => {
+    const b = await p.evaluate(() => { window.scrollTo(0, 0); const r = document.querySelector('.hero').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, tall: r.bottom > innerHeight }; });
+    // full-page capture only when the hero is taller than the screen (phones: overlay scrollbars). On desktop a
+    // full-page capture drops the classic scrollbar, re-lays the page out 15px wider and shifts it between shots.
+    // stable capture (Task 7E): capture until two consecutive shots are identical (at most 6 tries). Reduces, but
+    // does not remove, an intermittent 740×360 blob-girl failure (the girl differs across the whole cut-out between
+    // shots; seen with and without the 7E CSS, passes on isolated re-runs). Open item, see progress.md (Task 7E).
+    let prev = null; const evs = [];
+    for (let i = 0; i < 6; i++) {
+      await p.evaluate(() => { window.__ev7g = window.__ev7g || []; window.__ev7g.length = 0; });
+      const cur = (await p.screenshot({ clip: { x: b.x, y: b.y, width: b.w, height: b.h }, fullPage: b.tall })).toString('base64');
+      evs.push(await p.evaluate(() => window.__ev7g.join(' ')));
+      if (cur === prev) { p.__evs7g = (p.__evs7g || []).concat([evs.map((e, j) => 'try' + (j + 1) + '[' + e + ']').join(' ')]); return cur; }
+      prev = cur;
+    }
+    p.__evs7g = (p.__evs7g || []).concat([evs.map((e, j) => 'try' + (j + 1) + '[' + e + ']').join(' ')]);
+    return prev;
+  };
+  // three shots (text hidden): ON = all blobs, MAINOFF = main blob hidden, OFF = all blobs hidden.
+  // main-blob pixels = ON vs MAINOFF; extra-blob pixels (left + corner) = MAINOFF vs OFF.
+  const blobPixels = (p, on, mainOff, off, t) => p.evaluate(async ({ on, mainOff, off, t }) => {
+    const load = async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }; };
+    const A = await load(on), M = await load(mainOff), B = await load(off), k = A.w / t.heroW;
+    const dif = (P, Q) => (x, y) => { const i = (y * A.w + x) * 4; return Math.abs(P.d[i] - Q.d[i]) + Math.abs(P.d[i + 1] - Q.d[i + 1]) + Math.abs(P.d[i + 2] - Q.d[i + 2]) > 6; };
+    const dMain = dif(A, M), dExtra = dif(M, B), diff = (x, y) => dMain(x, y) || dExtra(x, y);
+    const inRect = (r, pad, fn) => { const x0 = Math.max(0, Math.floor((r.x - pad) * k)), y0 = Math.max(0, Math.floor((r.y - pad) * k)), x1 = Math.min(A.w, Math.ceil((r.x + r.w + pad) * k)), y1 = Math.min(A.h, Math.ceil((r.y + r.h + pad) * k)); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) fn(x, y); };
+    let mainPx = 0, extraPx = 0; for (let y = 0; y < A.h; y += 2) for (let x = 0; x < A.w; x += 2) { if (dMain(x, y)) mainPx++; if (dExtra(x, y)) extraPx++; }
+    // 1. text clear (Pao 2026-11-28: blobs never behind text): no blob pixel within 4 px of any text run.
+    //    The main blob sits behind the photo by design (MASTER §5.2.2), so the photo's own ตัวอย่าง badge is exempt
+    //    for the main blob only (as in 7A); the left and corner blobs must clear every run, that badge included.
+    const textHits = new Set(), ctaHits = new Set();
+    for (const r of t.runs) inRect(r, 4, (x, y) => { if (dExtra(x, y) || (!r.inPhoto && dMain(x, y))) textHits.add(r.name + (dExtra(x, y) ? '(extra)' : '(main)')); });
+    t.ctas.forEach((r, i) => inRect(r, 4, (x, y) => { if (diff(x, y)) ctaHits.add('cta' + (i + 1)); }));
+    t.chips.forEach((r, i) => inRect(r, 4, (x, y) => { if (diff(x, y)) ctaHits.add('chip' + (i + 1)); }));
+    // 2. girl: where the cut-out is opaque, the pixels must not change with the blobs (blobs are behind her)
+    const img = document.querySelector('.hero .photo img:not([data-decor])'); const gc = document.createElement('canvas'); gc.width = img.naturalWidth; gc.height = img.naturalHeight;
+    const gg = gc.getContext('2d'); gg.drawImage(img, 0, 0); const gd = gg.getImageData(0, 0, gc.width, gc.height).data, gk = gc.width / t.girl.w;
+    // "opaque" = alpha ≥ 250 at the pixel AND 5 image px around it in 8 directions: at her hair edge the browser's
+    // own resampling of the srcset file differs from this canvas copy, so edge pixels are not a fair test
+    const opaque = (ix, iy) => [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5], [4, 4], [-4, 4], [4, -4], [-4, -4]].every(([dx, dy]) => { const a = ix + dx, b = iy + dy; return a >= 0 && b >= 0 && a < gc.width && b < gc.height && gd[(b * gc.width + a) * 4 + 3] >= 250; });
+    let girlHits = 0;
+    inRect(t.girl, 0, (x, y) => { const ix = Math.floor((x / k - t.girl.x) * gk), iy = Math.floor((y / k - t.girl.y) * gk); if (opaque(ix, iy) && diff(x, y)) girlHits++; });
+    // 3. contrast (Pao's brief): wherever a blob lies behind text, the rendered pixel (text hidden, blobs on) must
+    //    give ≥ 4.5:1 (≥ 3:1 large) against the text colour. Sampled 2 px inside each line box (a badge's 0.8px dashed
+    //    border is not a background). Also reported: the lowest 2nd-percentile ratio over ALL text, blob or not.
+    const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    const ratio = (l1, l2) => (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    let worst = null, info = null;
+    for (const r of t.runs) {
+      const m = r.color.match(/[\d.]+/g).map(Number); const lt = lum(m[0], m[1], m[2]); let low = Infinity; const all = [];
+      inRect({ x: r.x + 2, y: r.y + 2, w: r.w - 4, h: r.h - 4 }, 0, (x, y) => { if ((x + y) % 3) return; const i = (y * A.w + x) * 4; const c = ratio(lt, lum(A.d[i], A.d[i + 1], A.d[i + 2])); all.push(c); if (diff(x, y)) low = Math.min(low, c); });
+      const need = r.large ? 3 : 4.5;
+      if (low !== Infinity && (!worst || low / need < worst.low / worst.need)) worst = { name: r.name, low, need };
+      if (all.length) { all.sort((a, b) => a - b); const p2 = all[Math.floor(all.length * 0.02)]; if (!info || p2 / need < info.low / info.need) info = { name: r.name, low: p2, need }; }
+    }
+    return { mainPx, extraPx, textHits: [...textHits], ctaHits: [...ctaHits], girlHits, worst, info };
+  }, { on, mainOff, off, t });
+  const contrastTable = [];
+  for (const [w, hgt, mobile] of [[320, 740, true], [360, 740, true], [390, 740, true], [740, 360, true], [768, 900, false], [1024, 900, false], [1440, 900, false], [1920, 900, false]]) {
+    const label = `${w}×${hgt}${mobile ? ' mobile' : ''} blobs`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: hgt } });
+    const p = await ctx.newPage(); await p.goto(BASE);
+    // settle: at 768–1024 the late font swap can still move the hero after fonts.ready (the known shift);
+    // measuring text before it lands and shooting after would compare two different layouts
+    await p.evaluate(async () => { await document.fonts.ready; for (const i of document.querySelectorAll('.hero img')) await i.decode().catch(() => {}); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 400)))); });
+    await p.evaluate(() => { window.__ev7g = []; const img = document.querySelector('.hero .photo img:not([data-decor])'); img.addEventListener('load', () => window.__ev7g.push('load:' + img.currentSrc.split('/').pop())); addEventListener('resize', () => window.__ev7g.push('resize:' + innerWidth + 'x' + innerHeight)); });
+    const g = await blobGeometry(p);
+    const leftBlob = w < 768 ? g.leftPhone : g.leftWide;
+    check(!!leftBlob && !!g.corner && !!g.main && g.main.mask && g.main.mask !== 'none', `${label}: blob-present (left ${leftBlob ? 'yes' : 'NO'}, corner ${g.corner ? 'yes' : 'NO'}, main blob organic mask ${g.main && g.main.mask && g.main.mask !== 'none' ? 'yes' : 'NO'})`);
+    const out = [['main', g.main], ['left', leftBlob], ['corner', g.corner]].filter(([, b]) => b && (b.left < -0.5 || b.right > g.cw + 0.5)).map(([n, b]) => `${n} [${Math.round(b.left)}…${Math.round(b.right)}]`);
+    check(out.length === 0, `${label}: blob-overflow, every blob inside the viewport (${out.join(', ') || 'none'})`);
+    if (WAVE_BASE[w]) check(g.wave === WAVE_BASE[w], `${label}: wave-unchanged (computed .hero::after = baseline)`);
+    const t = await heroTextRuns(p);
+    const style = await p.addStyleTag({ content: TEXT_OFF });
+    await p.waitForTimeout(50);
+    const on = await heroShot(p);
+    await p.addStyleTag({ content: ".hero__media .photo::before { display: none !important; }" });
+    await p.waitForTimeout(50);
+    const mainOff = await heroShot(p);
+    await p.addStyleTag({ content: BLOBS_OFF });
+    await p.waitForTimeout(50);
+    const off = await heroShot(p);
+    const r = await blobPixels(p, on, mainOff, off, t);
+    check(r.textHits.length === 0, `${label}: blob-text-clear, no blob within 4px of any text (${r.textHits.join(', ') || 'clear'}; main ${r.mainPx} / extra ${r.extraPx} px painted, 1-in-4 sample)`);
+    check(r.ctaHits.length === 0, `${label}: blob-cta-edge, nothing behind CTAs/chips or within 4px of their edges (${r.ctaHits.join(', ') || 'clear'})`);
+    check(r.girlHits === 0, `${label}: blob-girl, no blob over the girl's opaque pixels (${r.girlHits})`);
+    lines.push(`INFO7G ${label}: events per shot on/mainoff/off: ${(p.__evs7g || []).join(' || ')}`);
+    if (r.girlHits) {
+      const OUT = 'C:/Users/hp/Desktop/dente web/for-claude/screenshots/7g-debug/', stamp = Date.now().toString(36);
+      for (const [b64, nm] of [[on, 'on'], [mainOff, 'mainoff'], [off, 'off']]) { const c = await browser.newContext({ viewport: { width: 800, height: 600 } }); const q = await c.newPage(); await q.setContent('<html><body style="margin:0"><img id="i" src="data:image/png;base64,' + b64 + '"></body></html>'); await q.evaluate(() => document.getElementById('i').decode()); await q.locator('#i').screenshot({ path: OUT + 'fail-' + stamp + '-' + w + 'x' + hgt + '-' + nm + '.png' }); await c.close(); }
+      lines.push(`INFO7G ${label}: saved fail-${stamp}-${w}x${hgt}-{on,mainoff,off}.png`);
+    }
+    check(!r.worst || r.worst.low >= r.worst.need, `${label}: hero-contrast where a blob lies behind text: ${r.worst ? r.worst.low.toFixed(2) + ':1 on "' + r.worst.name + '" (needs ' + r.worst.need + ':1)' : 'no blob behind any text'}`);
+    contrastTable.push(`${w}${mobile ? 'm' : ''}: behind-blob ${r.worst ? r.worst.low.toFixed(2) + ' ' + r.worst.name : 'none'}; all text 2nd-pct ${r.info ? r.info.low.toFixed(2) + ' ' + r.info.name : '?'}`);
+    await ctx.close();
+  }
+  lines.push(`INFO  contrast table (lowest ratio per width, element): ${contrastTable.join(' · ')}`);
+  // forced colours: the two new blobs hidden too
+  for (const [w, hgt, mobile] of [[360, 740, true], [1440, 900, false]]) {
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: hgt }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: hgt } });
+    const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
+    const g = await blobGeometry(p);
+    const shown = ['main', 'leftWide', 'leftPhone', 'corner'].filter((k) => g[k]);
+    check(shown.length === 0, `${w}×${hgt} forced colours: all 4 blob pseudo-elements hidden (${shown.join(', ') || 'none shown'})`);
+    await ctx.close();
+  }
+
+
+  // ---------- Task 7E: apricot Why band (spec 2026-11-28 rev 3) + Task 7E-fix: no free blobs below the hero ----------
+  // Text contrast is measured on rendered pixels: every lower section is shot with its text made transparent, and the
+  // background under each text line (Range rects, 2px inside) is compared with that line's computed colour.
+  // 7E-fix (Pao, 2026-11-28, option C): the five 7E section blobs were removed; no-stray-blob keeps them out. Shapes
+  // attached to content come back in Task 7F (MASTER §5.2.2 v1.3). The Why photo blob (7A) is checked in the 7A block.
+  const E_SECTIONS = ['services', 'why', 'first-visit', 'promotions', 'reviews', 'info'];
+  const E_STRAY_HOSTS = ['.services', '.why', '.promotions', '.reviews', '.contact-map'];
+  const E_TEXT_OFF = 'main > .section:not(.hero) * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .site-header, .action-bar { visibility: hidden !important; }';
+  const APRICOT_100 = 'rgb(255, 224, 191)', PEACH_100 = 'rgb(253, 231, 214)';
+  const eGeometry = (p, hosts) => p.evaluate((hosts) => {
+    const sec = (name) => document.querySelector(`main > .section.${name}`);
+    const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
+    const why = sec('why');
+    const sections = {};
+    for (const name of ['services', 'why', 'first-visit', 'promotions', 'reviews', 'info']) { const r = sec(name).getBoundingClientRect(); sections[name] = { top: r.top + scrollY, bottom: r.bottom + scrollY, h: r.height }; }
+    // a decorative ::before shape on one of the 7E hosts = any ::before that renders (content set, not display: none)
+    const stray = hosts.filter((h) => { const e = document.querySelector(h); if (!e) return false; const s = getComputedStyle(e, '::before'); return s.content !== 'none' && s.content !== 'normal' && s.display !== 'none'; });
+    return {
+      scrollOk: document.documentElement.scrollWidth <= innerWidth,
+      whyBg: getComputedStyle(why).backgroundColor,
+      whyPrev: effBg(why.previousElementSibling), whyNext: effBg(why.nextElementSibling),
+      cta: getComputedStyle(document.querySelector('.btn-primary')).backgroundColor,
+      sections, stray,
+    };
+  }, hosts);
+  // text runs in the lower sections, page coordinates
+  const eTextRuns = (p) => p.evaluate((names) => {
+    const runs = [];
+    for (const name of names) {
+      const s = document.querySelector(`main > .section.${name}`);
+      const walker = document.createTreeWalker(s, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement, st = getComputedStyle(el);
+        if (st.visibility === 'hidden' || st.display === 'none' || el.closest('.visually-hidden, [hidden]')) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        const px = parseFloat(st.fontSize), bold = parseInt(st.fontWeight, 10) >= 700;
+        const label = (el.closest('[class]') || el).className.split(' ')[0] || el.tagName.toLowerCase();
+        // Task 7F-fix: clip each line to its element's inside-the-border box. A badge's dashed border is not the text's
+        // background; at fractional positions (e.g. the Contact badge at 768 after the 3.4px shift) it fell into the samples.
+        const eb = el.getBoundingClientRect(), bx = { l: eb.left + parseFloat(st.borderLeftWidth), t: eb.top + parseFloat(st.borderTopWidth), r: eb.right - parseFloat(st.borderRightWidth), b: eb.bottom - parseFloat(st.borderBottomWidth) };
+        const hasBorder = ['Top', 'Right', 'Bottom', 'Left'].some((side) => parseFloat(st[`border${side}Width`]) > 0 && st[`border${side}Style`] !== 'none');
+        for (const q of rg.getClientRects()) {
+          const r = hasBorder ? { left: Math.max(q.left, bx.l), top: Math.max(q.top, bx.t), right: Math.min(q.right, bx.r), bottom: Math.min(q.bottom, bx.b) } : q;
+          const rw = r.right - r.left, rh = r.bottom - r.top;
+          if (rw > 4 && rh > 4 && r.right > 0 && r.left < innerWidth) runs.push({ section: name, name: label, color: st.color, large: px >= 24 || (px >= 18.66 && bold), x: r.left, y: r.top + scrollY, w: rw, h: rh });
+        }
+      }
+    }
+    return runs;
+  }, E_SECTIONS);
+  // one shot of a section (page coords). Phones: full-page capture (overlay scrollbars, no re-layout).
+  // Desktop: the viewport is made taller than the tallest section, the section scrolled to the top, no full page.
+  const eShot = async (p, sec, mobile) => {
+    if (mobile) return (await p.screenshot({ clip: { x: 0, y: sec.top, width: p.viewportSize().width, height: sec.h }, fullPage: true })).toString('base64');
+    await p.evaluate((y) => window.scrollTo(0, y), sec.top);
+    await p.waitForTimeout(30);
+    const sy = await p.evaluate(() => scrollY);
+    const cw = await p.evaluate(() => document.documentElement.clientWidth);
+    return (await p.screenshot({ clip: { x: 0, y: sec.top - sy, width: cw, height: sec.h } })).toString('base64');
+  };
+  // contrast under every text line: 2nd percentile of the sampled pixels (stray decoration and anti-aliasing aside)
+  const eContrast = (p, shot, sec, runs) => p.evaluate(async ({ shot, sec, runs }) => {
+    const im = new Image(); im.src = 'data:image/png;base64,' + shot; await im.decode();
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const A = { w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }, k = A.w / document.documentElement.clientWidth;
+    const inRect = (r, fn) => { const x0 = Math.max(0, Math.floor(r.x * k)), y0 = Math.max(0, Math.floor((r.y - sec.top) * k)), x1 = Math.min(A.w, Math.ceil((r.x + r.w) * k)), y1 = Math.min(A.h, Math.ceil((r.y - sec.top + r.h) * k)); for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) fn(x, y); };
+    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    const ratio = (l1, l2) => (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    let worst = null;
+    for (const r of runs) {
+      const m = r.color.match(/[\d.]+/g).map(Number); const lt = lum(m[0], m[1], m[2]); const all = [];
+      inRect({ x: r.x + 2, y: r.y + 2, w: r.w - 4, h: r.h - 4 }, (x, y) => { if ((x + y) % 3) return; const i = (y * A.w + x) * 4; all.push(ratio(lt, lum(A.d[i], A.d[i + 1], A.d[i + 2]))); });
+      const need = r.large ? 3 : 4.5;
+      if (all.length) { all.sort((a, b) => a - b); const p2 = all[Math.floor(all.length * 0.02)]; if (!worst || p2 / need < worst.low / worst.need) worst = { name: r.name, low: p2, need }; }
+    }
+    return { worst };
+  }, { shot, sec, runs });
+  // CIE Lab (D65) chroma, for "the CTA stays the most saturated colour"
+  const lab = (rgb) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; const [R, G, B] = rgb.map(f); const t = (v) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116); const X = t((R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047), Y = t(R * 0.2126 + G * 0.7152 + B * 0.0722), Z = t((R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
+  const chroma = (rgb) => { const l = lab(rgb); return Math.hypot(l[1], l[2]); };
+  const nums = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+
+  const eTable = [];
+  for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7E`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.goto(BASE);
+    const settle = () => p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; await document.fonts.ready; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 400)))); });
+    await settle();
+    if (!mobile) {   // taller viewport so each section fits on screen (the page still scrolls: the scrollbar stays)
+      const tallest = await p.evaluate(() => Math.max(...[...document.querySelectorAll('main > .section:not(.hero)')].map((s) => s.getBoundingClientRect().height)));
+      await p.setViewportSize({ width: w, height: Math.max(900, Math.ceil(tallest) + 20) });
+      await settle();
+    }
+    const g = await eGeometry(p, E_STRAY_HOSTS);
+    // Why band (Task 7E-2): apricot-100, and no peach-100 band directly above or below it
+    check(g.whyBg === APRICOT_100, `${label}: Why band is apricot-100 (${g.whyBg})`);
+    check(g.whyPrev !== PEACH_100 && g.whyNext !== PEACH_100, `${label}: no peach-100 band next to the apricot Why band (above ${g.whyPrev}, below ${g.whyNext})`);
+    check(chroma(nums(g.whyBg)) <= chroma(nums(g.cta)), `${label}: Why band chroma ${chroma(nums(g.whyBg)).toFixed(1)} ≤ CTA ${chroma(nums(g.cta)).toFixed(1)}`);
+    check(g.scrollOk, `${label}: no horizontal page scroll`);
+    // Task 7E-fix: no free blob below the hero
+    check(g.stray.length === 0, `${label}: no-stray-blob, no decorative ::before shape on services, why, promotions, reviews, contact-map (${g.stray.join(', ') || 'none'})`);
+    const runs = await eTextRuns(p);
+    await p.addStyleTag({ content: E_TEXT_OFF }); await p.waitForTimeout(50);
+    const row = [];
+    for (const name of E_SECTIONS) {
+      const sec = g.sections[name];
+      const r = await eContrast(p, await eShot(p, sec, mobile), sec, runs.filter((x) => x.section === name));
+      check(!r.worst || r.worst.low >= r.worst.need, `${label} ${name}: text contrast on rendered pixels ${r.worst ? r.worst.low.toFixed(2) + ':1 on "' + r.worst.name + '" (needs ' + r.worst.need + ':1)' : 'no text'}`);
+      row.push(`${name} ${r.worst ? r.worst.low.toFixed(2) + ' ' + r.worst.name : '-'}`);
+    }
+    eTable.push(`${w}${mobile ? 'm' : ''}: ${row.join(', ')}`);
+    await ctx.close();
+  }
+  lines.push(`INFO  7E lowest text contrast per section (2nd percentile, element): ${eTable.join(' · ')}`);
+
+  // ---------- Task 7F: one card recipe + attached depth (spec 2026-11-28 task7f) ----------
+  // Recipe: white surface, 1px --color-card-border, --shadow-card, one radius, one inner padding, for steps, reviews and
+  // articles (articles: the image bleeds to the card edge, so the inline padding sits on the title). Promotions: --shadow-raised.
+  // Expected values come from probe elements styled with the tokens, so the test follows the tokens, not hard-coded px.
+  const F_RECIPE = ['.step', '.review-card', '.article-card'];
+  const cardStyle = (p) => p.evaluate((sels) => {
+    const probe = (css) => { const d = document.createElement('div'); d.style.cssText = css; document.body.append(d); const s = getComputedStyle(d); const o = { bg: s.backgroundColor, border: s.borderTopColor, bw: s.borderTopWidth, shadow: s.boxShadow, radius: s.borderTopLeftRadius, pad: s.paddingTop }; d.remove(); return o; };
+    const want = probe('background-color: var(--color-surface); border: 1px solid var(--color-card-border); box-shadow: var(--shadow-card); border-radius: var(--radius-lg); padding: var(--space-5)');
+    // articles pad only their text part, inline: --space-5 from 768px, --space-4 on phones (MASTER §2.2.1 card padding mobile/desktop)
+    const artPad = probe(innerWidth >= 768 ? 'padding: var(--space-5)' : 'padding: var(--space-4)').pad;
+    const raised = probe('box-shadow: var(--shadow-raised)').shadow;
+    const style = (el, padEl) => { const s = getComputedStyle(el), ps = getComputedStyle(padEl || el); return { bg: s.backgroundColor, borders: [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth].join(' '), border: [s.borderTopColor, s.borderRightColor, s.borderBottomColor, s.borderLeftColor], shadow: s.boxShadow, radius: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius], pad: padEl ? [ps.paddingRight, ps.paddingLeft] : [ps.paddingTop, ps.paddingRight, ps.paddingBottom, ps.paddingLeft] }; };
+    const cards = {};
+    for (const sel of sels) { const el = document.querySelector(sel); cards[sel] = el ? style(el, sel === '.article-card' ? el.querySelector('.article-card__title') : null) : null; }
+    const promo = getComputedStyle(document.querySelector('.promo-card')).boxShadow;
+    // what each card set sits on: the nearest ancestor with a painted background
+    const effBg = (el) => { for (let n = el.parentElement; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
+    const pairs = ['.step', '.review-card', '.article-card', '.promo-card'].map((sel) => { const el = document.querySelector(sel); return [sel, getComputedStyle(el).backgroundColor, effBg(el)]; });
+    return { want, raised, cards, promo, pairs, artPad };
+  }, F_RECIPE);
+  const recipeMisses = (c, w) => {
+    if (!c) return ['missing'];
+    const m = [];
+    if (c.bg !== w.bg) m.push(`bg ${c.bg}`);
+    if (c.borders !== [w.bw, w.bw, w.bw, w.bw].join(' ')) m.push(`border widths ${c.borders}`);   // 1px as this display computes it (0.79px at 126 % scaling)
+    if (c.border.some((x) => x !== w.border)) m.push(`border ${c.border[0]}`);
+    if (c.shadow !== w.shadow) m.push('shadow');
+    if (c.radius.some((x) => x !== w.radius)) m.push(`radius ${c.radius.join('/')}`);
+    if (c.pad.some((x) => x !== w.pad)) m.push(`padding ${c.pad.join('/')}`);
+    return m;
+  };
+  for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7F`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate(async () => { await document.fonts.ready; });
+    const cs = await cardStyle(p);
+    for (const sel of F_RECIPE) { const m = recipeMisses(cs.cards[sel], sel === '.article-card' ? { ...cs.want, pad: cs.artPad } : cs.want); check(m.length === 0, `${label}: card-recipe ${sel} (${m.join(', ') || 'white, 1px card border, shadow-card, radius ' + cs.want.radius + ', padding ' + cs.want.pad})`); }
+    check(cs.promo === cs.raised && cs.raised !== 'none', `${label}: promo cards use --shadow-raised (${cs.promo === cs.raised ? 'yes' : cs.promo})`);
+    // articles (Task 7F-3): the whole card is one link that fills it, ≥ 44px target, focus ring ≥ 3:1 on card and section,
+    // titles never cut off by the 2-line clamp
+    await p.keyboard.press('Tab');   // keyboard modality, so .focus() below matches :focus-visible
+    const art = await p.evaluate(() => {
+      const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+      const effBg = (el) => { for (let n = el.parentElement; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
+      return [...document.querySelectorAll('.article-card')].map((card) => {
+        const links = card.querySelectorAll('a'), a = links[0], cr = card.getBoundingClientRect(), lr = a.getBoundingClientRect(), cs = getComputedStyle(card);
+        const bw = parseFloat(cs.borderTopWidth) || 0;
+        a.focus(); const fs = getComputedStyle(a); const ring = fs.outlineColor, ringW = parseFloat(fs.outlineWidth); a.blur();
+        const cardBg = cs.backgroundColor.includes('rgba(0, 0, 0, 0)') ? effBg(card) : cs.backgroundColor;
+        const t = card.querySelector('.article-card__title');
+        return { links: links.length, fills: Math.abs(lr.width - (cr.width - 2 * bw)) <= 1.5 && Math.abs(lr.height - (cr.height - 2 * bw)) <= 1.5, h: +lr.height.toFixed(1), ringW, onCard: +ratio(ring, cardBg).toFixed(2), onSection: +ratio(ring, effBg(card)).toFixed(2), cut: t.scrollHeight > t.clientHeight + 1 };
+      });
+    });
+    check(art.every((x) => x.links === 1 && x.fills), `${label}: article card = one link that fills the card (${art.map((x) => x.links + (x.fills ? ' fills' : ' SHORT')).join(', ')})`);
+    check(art.every((x) => x.h >= 44), `${label}: article link target ≥ 44px (${art.map((x) => x.h).join(', ')})`);
+    check(art.every((x) => x.ringW >= 2 && x.onCard >= 3 && x.onSection >= 3), `${label}: article focus ring ≥ 3:1 on card and section (${art.map((x) => x.ringW + 'px ' + x.onCard + '/' + x.onSection).join(', ')})`);
+    check(art.every((x) => !x.cut), `${label}: article titles not cut off (${art.map((x) => (x.cut ? 'CUT' : 'ok')).join(', ')})`);
+    if (w === 360 || w === 1440) lines.push(`INFO  ${label}: card vs what it sits on, ΔE76: ${cs.pairs.map(([sel, c, b]) => `${sel} ${c.includes('rgba(0, 0, 0, 0)') ? 'no surface' : Math.hypot(...lab(nums(c)).map((v, i) => v - lab(nums(b))[i])).toFixed(1)}`).join(', ')}`);
+    await ctx.close();
+  }
+  // Attached shapes (Task 7F-4, MASTER §5.2.2 v1.3): a panel behind the reviews row, halos behind alternate service
+  // circles. Each is attached to one element, rounded, z-index −1, no pointer events, clear of text by ≥ 4px (cards
+  // cover the panel, so text inside cards does not count), faint (ΔE76 6–12 vs its section), chroma ≤ CTA.
+  const shapeInfo = (p) => p.evaluate(() => {
+    const box = (host, which) => {
+      const s = getComputedStyle(host, which);
+      if (s.content === 'none' || s.content === 'normal' || s.display === 'none') return null;
+      const r = host.getBoundingClientRect(), hs = getComputedStyle(host);
+      const left = r.left + parseFloat(hs.borderLeftWidth) + parseFloat(s.left), top = r.top + scrollY + parseFloat(hs.borderTopWidth) + parseFloat(s.top);
+      const w = parseFloat(s.width), h = parseFloat(s.height);
+      return { left, top, right: left + w, bottom: top + h, w, h, z: s.zIndex, pe: s.pointerEvents, radius: s.borderTopLeftRadius, radiusAll: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius], bg: s.backgroundColor };
+    };
+    const rect = (e) => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top + scrollY, right: r.right, bottom: r.bottom + scrollY, w: r.width, h: r.height }; };
+    const runsIn = (root, skip) => { const out = []; const wk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) }); for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (skip && el.closest(skip)) continue; const st = getComputedStyle(el); if (st.visibility === 'hidden' || st.display === 'none' || el.closest('[hidden], .visually-hidden')) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const r of rg.getClientRects()) if (r.width > 1 && r.height > 1 && r.right > 0 && r.left < innerWidth) out.push({ left: r.left, top: r.top + scrollY, right: r.right, bottom: r.bottom + scrollY, t: el.className.split(' ')[0] || el.tagName }); } return out; };
+    const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
+    const car = document.querySelector('.carousel--reviews'), track = car.querySelector('.carousel__track'), tr = rect(track);
+    const cards = [...track.querySelectorAll('.review-card')].map(rect).filter((c) => c.right > tr.left + 1 && c.left < tr.right - 1);
+    const row = cards.length ? { left: Math.max(tr.left, Math.min(...cards.map((c) => c.left))), right: Math.min(tr.right, Math.max(...cards.map((c) => c.right))), top: Math.min(...cards.map((c) => c.top)), bottom: Math.max(...cards.map((c) => c.bottom)) } : null;
+    const items = [...document.querySelectorAll('.service-list > li')];
+    const halos = items.map((li) => { const c = li.querySelector('.service-item__circle'); const h = box(c, '::before'); const cr = rect(c); return h && { ...h, dx: (h.left + h.right) / 2 - (cr.left + cr.right) / 2, dy: (h.top + h.bottom) / 2 - (cr.top + cr.bottom) / 2, onScreen: cr.left >= 0 && cr.right <= innerWidth }; });
+    return {
+      cw: Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width),
+      panel: box(car, '::before'), row, reviewsBg: effBg(document.querySelector('.reviews')), servicesBg: effBg(document.querySelector('.services')),
+      reviewText: runsIn(document.querySelector('.reviews'), '.review-card'), serviceText: runsIn(document.querySelector('.services')),
+      halos, items: items.length,
+      reviewsSec: rect(document.querySelector('.reviews')), servicesSec: rect(document.querySelector('.services')),
+    };
+  });
+  // composite a computed colour (rgb/rgba/color(srgb …)) over an opaque background
+  const over = (c, bg) => { const b = nums(bg); let r, g, bl, a = 1; const m = c.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/); if (m) { [r, g, bl] = [m[1], m[2], m[3]].map((v) => +v * 255); a = m[4] === undefined ? 1 : +m[4]; } else { const v = c.match(/[\d.]+/g).map(Number); [r, g, bl] = v; a = v[3] === undefined ? 1 : v[3]; } return [r, g, bl].map((v, i) => v * a + b[i] * (1 - a)); };
+  const dE76 = (a, b) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
+  const gap = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
+  const shapeChecks = (label, sh, ctaRgb) => {
+    const pn = sh.panel, row = sh.row;
+    // Task 7F-fix (Pao): on phones the row bleeds to the screen edge (the track reaches it so shadows are not cut);
+    // where the cards run off-screen, the panel may end at the screen edge instead of 16px past the cards
+    const phone = sh.cw < 768, edgeL = phone && row && row.left <= 0.5 && pn && pn.left <= 0.5, edgeR = phone && row && row.right >= sh.cw - 0.5 && pn && pn.right >= sh.cw - 0.5;
+    check(!!pn && !!row && (pn.left <= row.left - 16 + 0.5 || edgeL) && (pn.right >= row.right + 16 - 0.5 || edgeR) && pn.top <= row.top - 16 + 0.5 && pn.bottom >= row.bottom + 16 - 0.5, `${label}: reviews panel holds the card row + ≥ 16px each side${phone ? ' (or the screen edge where cards run off-screen)' : ''} (${pn && row ? [row.left - pn.left, pn.right - row.right, row.top - pn.top, pn.bottom - row.bottom].map((v) => v.toFixed(1)).join('/') : 'no panel'})`);
+    check(!!pn && pn.radiusAll.every((r) => parseFloat(r) >= 24) && pn.z === '-1' && pn.pe === 'none', `${label}: reviews panel rounded ≥ 24px, z-index −1, no pointer events (${pn ? pn.radius + ' ' + pn.z + ' ' + pn.pe : '-'})`);
+    check(!!pn && pn.left >= -0.5 && pn.right <= sh.cw + 0.5 && pn.top > sh.reviewsSec.top && pn.bottom < sh.reviewsSec.bottom, `${label}: reviews panel inside the screen and clear of the section edges`);
+    const pText = pn ? sh.reviewText.filter((t) => gap(pn, t) < 4) : [];
+    check(pText.length === 0, `${label}: reviews panel ≥ 4px from all text outside the cards (${pText.map((t) => t.t).join(', ') || 'clear'})`);
+    // Task 7F-fix (Pao): service halos removed (they read as swollen ovals); they return with real service photos
+    const halos = sh.halos.filter(Boolean);
+    check(halos.length === 0, `${label}: no ::before shape on .service-item__circle (${halos.length} found)`);
+    const cc = chroma(ctaRgb), faint = [];
+    if (pn) faint.push(['panel', over(pn.bg, sh.reviewsBg), nums(sh.reviewsBg)]);
+    for (const [n, c, b] of faint) {
+      const d = dE76(c, b);
+      check(d >= 6 && d <= 12 && chroma(c) <= cc, `${label}: ${n} reads faint, ΔE76 ${d.toFixed(1)} vs its section (6–12), chroma ${chroma(c).toFixed(1)} ≤ CTA ${cc.toFixed(1)}`);
+    }
+  };
+  for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(async () => { await document.fonts.ready; await new Promise((r) => setTimeout(r, 200)); });
+    const cta = await p.evaluate(() => getComputedStyle(document.querySelector('.btn-primary')).backgroundColor);
+    shapeChecks(`${w}${mobile ? ' mobile' : ''} 7F shapes`, await shapeInfo(p), nums(cta));
+    await ctx.close();
+  }
+  for (const [w, mobile, mode] of [[360, true, 'forced'], [1440, false, 'forced'], [1440, false, 'print']]) {
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
+    const sh = await shapeInfo(p);
+    check(!sh.panel && sh.halos.every((h) => !h), `${w} ${mode === 'forced' ? 'forced colours' : 'print'}: reviews panel hidden, no service halos`);
+    await ctx.close();
+  }
+  // Carousel shadows (Task 7F-fix): a scroll container clips at its padding box, so every card's full shadow
+  // (offset + blur + spread, every layer) must lie inside its track's padding box. Only the part on screen is judged:
+  // past the screen edge everything is cut anyway. Cards only partly in view (phone peek) are judged top and bottom.
+  // Keyboard: focusing the last card's first link scrolls that card fully into view.
+  const shadowBox = (r, shadow) => {
+    if (!shadow || shadow === 'none') return { ...r };
+    const layers = []; let depth = 0, cur = '';
+    for (const ch of shadow) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && depth === 0) { layers.push(cur); cur = ''; } else cur += ch; }
+    layers.push(cur);
+    const b = { ...r };
+    for (const l of layers) {
+      const px = (l.replace(/[a-z-]+\([^)]*\)/gi, '').match(/-?[\d.]+px/g) || []).map(parseFloat);
+      const [x = 0, y = 0, blur = 0, spread = 0] = px, e = blur + spread;
+      b.left = Math.min(b.left, r.left + x - e); b.right = Math.max(b.right, r.right + x + e);
+      b.top = Math.min(b.top, r.top + y - e); b.bottom = Math.max(b.bottom, r.bottom + y + e);
+    }
+    return b;
+  };
+  for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7F-fix`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(async () => { await document.fonts.ready; });
+    const tracks = await p.evaluate(() => [...document.querySelectorAll('.carousel__track')].map((t) => {
+      const tr = t.getBoundingClientRect(), ts = getComputedStyle(t);
+      const pad = { left: tr.left + parseFloat(ts.borderLeftWidth), right: tr.right - parseFloat(ts.borderRightWidth), top: tr.top + parseFloat(ts.borderTopWidth), bottom: tr.bottom - parseFloat(ts.borderBottomWidth) };
+      const cards = [...t.querySelectorAll(':scope > li > *')].map((c) => { const r = c.getBoundingClientRect(); return { r: { left: r.left, right: r.right, top: r.top, bottom: r.bottom }, shadow: getComputedStyle(c).boxShadow }; });
+      return { name: t.parentElement.className.split(' ').pop(), pad, cards, cw: document.documentElement.clientWidth };
+    }));
+    for (const t of tracks) {
+      const bad = [];
+      t.cards.forEach((c, i) => {
+        const full = c.r.left >= t.pad.left - 0.5 && c.r.right <= t.pad.right + 0.5;
+        if (c.r.right <= t.pad.left || c.r.left >= t.pad.right) return;   // scrolled out of view
+        const s = shadowBox(c.r, c.shadow);
+        const vis = { left: Math.max(s.left, 0), right: Math.min(s.right, t.cw), top: s.top, bottom: s.bottom };
+        const miss = [];
+        if (vis.top < t.pad.top - 0.5) miss.push(`top ${(t.pad.top - vis.top).toFixed(1)}`);
+        if (vis.bottom > t.pad.bottom + 0.5) miss.push(`bottom ${(vis.bottom - t.pad.bottom).toFixed(1)}`);
+        if (full && vis.left < t.pad.left - 0.5) miss.push(`left ${(t.pad.left - vis.left).toFixed(1)}`);
+        if (full && vis.right > t.pad.right + 0.5) miss.push(`right ${(vis.right - t.pad.right).toFixed(1)}`);
+        if (miss.length) bad.push(`card ${i + 1}: ${miss.join('/')}px cut`);
+      });
+      check(bad.length === 0, `${label}: ${t.name} card shadows inside the track (${bad.slice(0, 3).join('; ') || 'all'})`);
+    }
+    // keyboard: focus the last card's first link; the card must end fully inside the track
+    await p.keyboard.press('Tab');
+    for (const sel of ['.carousel--promos', '.carousel--reviews']) {
+      const r = await p.evaluate(async (sel) => {
+        const t = document.querySelector(`${sel} .carousel__track`), li = [...t.children].pop(), a = li.querySelector('a, button');
+        a.focus(); await new Promise((res) => setTimeout(res, 400));
+        const tr = t.getBoundingClientRect(), c = li.firstElementChild.getBoundingClientRect();
+        return { ok: c.left >= tr.left - 0.5 && c.right <= tr.right + 0.5, c: [c.left, c.right].map(Math.round), t: [tr.left, tr.right].map(Math.round), focused: document.activeElement === a };
+      }, sel);
+      check(r.focused && r.ok, `${label}: ${sel.slice(11)} keyboard focus scrolls the last card fully into view (card ${r.c.join('…')} in track ${r.t.join('…')})`);
+    }
+    await ctx.close();
+  }
+  // Section gaps (Task 7F-5): the space between two lower sections' content is 2 × the section padding:
+  // phones 96px and 768–1023 128px (unchanged), from 1024 144px (72px a side, was 192px).
+  // Decoration below the hero (MASTER §5.2.2 v1.4): max 3, one each in the Promotions and Reviews headers (≥ 768),
+  // ≥ 4px from text, ≥ 48px from the orange CTA and the LINE button, inside the screen, hidden on phones and in forced colours.
+  const F_GAP = (w) => (w >= 1024 ? 144 : w >= 768 ? 128 : 96);
+  for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7F`;
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(async () => { await document.fonts.ready; for (const i of document.querySelectorAll('img')) i.loading = 'eager'; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
+    const r = await p.evaluate(() => {
+      const secs = [...document.querySelectorAll('main > .section')];
+      const gaps = []; for (let i = 0; i + 1 < secs.length; i++) { const a = secs[i].querySelector(':scope > .container').getBoundingClientRect(), b = secs[i + 1].querySelector(':scope > .container').getBoundingClientRect(); gaps.push(+(b.top - a.bottom).toFixed(1)); }
+      const rect = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top + scrollY, right: q.right, bottom: q.bottom + scrollY }; };
+      const gap = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
+      const shown = (e) => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && getComputedStyle(e).display !== 'none'; };
+      const hero = document.querySelector('.hero');
+      const below = [...document.querySelectorAll('[data-decor]')].filter((e) => !hero.contains(e));
+      const vis = below.filter(shown);
+      const texts = []; const wk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) });
+      for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (el.closest('[hidden], .visually-hidden') || getComputedStyle(el).visibility === 'hidden') continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) texts.push({ left: q.left, top: q.top + scrollY, right: q.right, bottom: q.bottom + scrollY, t: el.className.split(' ')[0] || el.tagName }); }
+      const ctas = [...document.querySelectorAll('.btn-primary, .btn-line')].filter((e) => shown(e) && getComputedStyle(e).position !== 'fixed' && !e.closest('.action-bar, .site-header')).map(rect);
+      const cw = Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width);
+      return {
+        gaps,
+        total: below.length, shown: vis.length,
+        promo: vis.filter((e) => e.closest('.promotions .section-head')).length, reviews: vis.filter((e) => e.closest('.reviews .section-head')).length,
+        nearText: vis.flatMap((e) => texts.filter((t) => gap(rect(e), t) < 4).map((t) => `${e.className.split(' ').pop()}×${t.t}`)),
+        nearCta: vis.flatMap((e) => ctas.filter((c) => gap(rect(e), c) < 48).map(() => e.className.split(' ').pop())),
+        out: vis.filter((e) => { const q = e.getBoundingClientRect(); return q.left < -0.5 || q.right > cw + 0.5; }).length,
+      };
+    });
+    const want = F_GAP(w);
+    check(r.gaps.every((g) => Math.abs(g - want) <= 8), `${label}: section gap ${want}px ± 8 between lower sections (${r.gaps.join(', ')})`);
+    check(r.total <= 3, `${label}: ≤ 3 decorations below the hero in the page (${r.total})`);
+    if (mobile) check(r.shown === 0, `${label}: decorations below the hero hidden on phones (${r.shown} shown)`);
+    else check(r.promo === 1 && r.reviews === 1 && r.shown <= 3, `${label}: one decoration in the Promotions header and one in the Reviews header (${r.promo} / ${r.reviews}; ${r.shown} shown below the hero)`);
+    check(r.nearText.length === 0, `${label}: decorations below the hero ≥ 4px from text (${[...new Set(r.nearText)].join(', ') || 'clear'})`);
+    check(r.nearCta.length === 0, `${label}: decorations below the hero ≥ 48px from the orange CTA and the LINE button (${r.nearCta.join(', ') || 'clear'})`);
+    check(r.out === 0, `${label}: decorations below the hero inside the screen`);
+    await ctx.close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
+    const n = await p.evaluate(() => { const hero = document.querySelector('.hero'); return [...document.querySelectorAll('[data-decor]')].filter((e) => !hero.contains(e) && getComputedStyle(e).display !== 'none').length; });
+    check(n === 0, `1440 forced colours: decorations below the hero hidden (${n} shown)`);
+    await ctx.close();
+  }
+  // 320px phone: cards stay inside the screen, no horizontal page scroll
+  {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(async () => { await document.fonts.ready; });
+    const r = await p.evaluate(() => ({ scroll: document.documentElement.scrollWidth <= innerWidth, out: [...document.querySelectorAll('.step, .article-card')].filter((e) => { const b = e.getBoundingClientRect(); return b.left < -0.5 || b.right > document.documentElement.clientWidth + 0.5; }).length }));
+    check(r.scroll && r.out === 0, `320 mobile 7F: no horizontal scroll, steps and article cards inside the screen (${r.out} outside)`);
+    await ctx.close();
+  }
+  // forced colours: every card keeps a visible border (shadows are dropped in forced colours)
+  for (const [w, mobile] of [[360, true], [1440, false]]) {
+    const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
+    const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
+    const bad = await p.evaluate(() => ['.step', '.review-card', '.article-card', '.promo-card'].filter((sel) => { const s = getComputedStyle(document.querySelector(sel)); return !(parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none'); }));
+    check(bad.length === 0, `${w} forced colours: every card keeps a border (${bad.join(', ') || 'all'})`);
+    await ctx.close();
+  }
+
+  lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
+  return lines.join('\n');
+}
