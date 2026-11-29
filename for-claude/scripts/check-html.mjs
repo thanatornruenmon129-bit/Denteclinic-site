@@ -468,7 +468,7 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     }
     const s = sectionOf(d);
     // Task 7F (MASTER §5.2.2 v1.4): below the hero only in Why, Promotions and Reviews (max 3 in all, checked below)
-    if (!s || !['hero', 'why', 'promotions', 'reviews'].some((c) => hasClass(s, c))) r.fail(`${what} found outside the hero, Why, Promotions and Reviews sections`);
+    if (!s || !['hero', 'why', 'services', 'reviews'].some((c) => hasClass(s, c))) r.fail(`${what} found outside the hero, Why, Services and Reviews sections`);
     // hero accents are positioned in % of the photo box: they must live inside .hero .photo
     if (s && hasClass(s, 'hero')) { let n = d.parent; while (n && !hasClass(n, 'photo')) n = n.parent; if (!n) r.fail(`${what} in the hero must sit inside .photo (its positioning box)`); }
   }
@@ -482,13 +482,15 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   const isWhy = (e) => e.tag === 'section' && hasClass(e, 'why');
   if (count(isHero, 'heart') !== 2 || count(isHero, 'sparkle') !== 1) r.fail(`hero needs exactly 2 hearts + 1 sparkle (found ${count(isHero, 'heart')} + ${count(isHero, 'sparkle')})`);
   if (count(isWhy, 'sparkle') !== 1 || count(isWhy, 'heart') !== 0) r.fail(`Why section needs exactly 1 sparkle and no hearts (found ${count(isWhy, 'sparkle')} + ${count(isWhy, 'heart')})`);
-  // Task 7F: one sparkle in the Promotions header, one heart in the Reviews header; ≤ 3 below the hero in all
+  // Task 7F: one sparkle in the Services header (Task 7H, Pao 2026-11-29: moved from Promotions, which now sits under
+  // the hero's accents), one heart in the Reviews header; ≤ 3 below the hero in all
   const isSec = (c) => (e) => e.tag === 'section' && hasClass(e, c);
-  if (count(isSec('promotions'), 'sparkle') !== 1 || count(isSec('promotions'), 'heart') !== 0) r.fail(`Promotions needs exactly 1 sparkle in its header (found ${count(isSec('promotions'), 'sparkle')} + ${count(isSec('promotions'), 'heart')} hearts)`);
+  if (count(isSec('services'), 'sparkle') !== 1 || count(isSec('services'), 'heart') !== 0) r.fail(`Services needs exactly 1 sparkle in its header (found ${count(isSec('services'), 'sparkle')} + ${count(isSec('services'), 'heart')} hearts)`);
+  if (count(isSec('promotions'), 'sparkle') + count(isSec('promotions'), 'heart') !== 0) r.fail('Promotions has no decoration (Task 7H: it sits right under the hero accents)');
   if (count(isSec('reviews'), 'heart') !== 1 || count(isSec('reviews'), 'sparkle') !== 0) r.fail(`Reviews needs exactly 1 heart in its header (found ${count(isSec('reviews'), 'heart')} + ${count(isSec('reviews'), 'sparkle')} sparkles)`);
   const belowHero = decor.filter((d) => { const s = sectionOf(d); return !(s && hasClass(s, 'hero')); }).length;
   if (belowHero > 3) r.fail(`${belowHero} decorations below the hero (max 3, MASTER §5.2.2 v1.4)`);
-  for (const d of decor) { const s = sectionOf(d); if (s && (hasClass(s, 'promotions') || hasClass(s, 'reviews'))) { let n = d.parent; while (n && !hasClass(n, 'section-head')) n = n.parent; if (!n) r.fail(`[data-decor] in ${s.attrs.class} must sit in its .section-head`); } }
+  for (const d of decor) { const s = sectionOf(d); if (s && (hasClass(s, 'services') || hasClass(s, 'reviews'))) { let n = d.parent; while (n && !hasClass(n, 'section-head')) n = n.parent; if (!n) r.fail(`[data-decor] in ${s.attrs.class} must sit in its .section-head`); } }
 }
 
 // ---------- Task 7A-fix: LINE ID @dente is CONFIRMED (confirmed-facts.md, Pao 2026-11-25) ----------

@@ -450,6 +450,10 @@
 }
 
 /* ---------- Services (MASTER §6.2.4, §2.2.4; Pao: scroll list < 768) ---------- */
+/* Task 7H (Pao, 2026-11-29): bands alternate down the page. Hero peach-50 → promotions cream-50 → why apricot-100 →
+   first visit cream-50 → services cream-100 → reviews cream-50 → info (articles + contact) cream-100 → footer peach-50. */
+.services { background-color: var(--color-surface-warm); }
+.info { background-color: var(--color-surface-warm); }
 .service-list {
   /* < 768: horizontal scroll-snap list, ~2.15 items visible → next item peeks ~15% */
   --svc-gap: var(--space-4);
@@ -546,7 +550,7 @@
 }
 
 /* ---------- Why Dente (MASTER §6.2.5, §2.2.4) ---------- */
-.why { background-color: var(--color-surface-apricot); }   /* Task 7E: apricot band (neighbours Services + First visit are cream-50) */
+.why { background-color: var(--color-surface-apricot); }   /* Task 7E: apricot band (Task 7H neighbours: Promotions + First visit, both cream-50) */
 .why__inner {
   display: grid;
   gap: var(--space-6);
@@ -713,7 +717,7 @@
 }
 
 /* ---------- Promotions (MASTER §6.2.6, §14.3.2 B/C) ---------- */
-.promotions { background-color: var(--color-surface-warm); }
+.promotions { background-color: var(--color-bg); }   /* Task 7H: first band after the hero, cream-50 (was cream-100) */
 .promo-card {
   display: flex;
   flex-direction: column;
@@ -1085,7 +1089,7 @@
   inset-inline: 0;
   inset-block-end: 0;
   block-size: clamp(1.5rem, 3vw, 2.5rem);        /* 24–40px < the 48px bottom padding */
-  background-color: var(--color-bg);             /* the Services background */
+  background-color: var(--color-bg);             /* the Promotions background (Task 7H: Promotions follows the hero) */
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z' fill='black'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z' fill='black'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
   pointer-events: none;
@@ -1312,9 +1316,9 @@
 }
 .decor-accent--sparkle-a,
 .decor-accent--sparkle-b,
-.decor-accent--promo,
+.decor-accent--services,
 .decor-accent--reviews { display: none; }       /* below 768 only the 2 hero hearts show */
-.promotions .section-head > div,
+.services .section-head > div,
 .reviews .section-head > div { position: relative; }   /* positioning box for the header accents */
 @media (min-width: 768px) {
   .decor-accent--heart-a {                       /* upper-left of her head */
@@ -1339,13 +1343,13 @@
     inset-inline-start: 0.25rem;
     inline-size: 1rem;                           /* 16px */
   }
-  .decor-accent--promo,
+  .decor-accent--services,
   .decor-accent--reviews {                       /* Task 7F: next to the section title, in the header's empty space */
     display: block;
     inset-block-start: calc(-1 * var(--space-2));
     inset-inline-start: calc(100% + var(--space-3));
   }
-  .decor-accent--promo { inline-size: 1.5rem; transform: rotate(-8deg); }    /* 24px */
+  .decor-accent--services { inline-size: 1.5rem; transform: rotate(-8deg); }    /* 24px; Task 7H: moved from Promotions (Pao) */
   .decor-accent--reviews { inline-size: 1.75rem; transform: rotate(10deg); } /* 28px */
 }
 .why__quote { position: relative; }

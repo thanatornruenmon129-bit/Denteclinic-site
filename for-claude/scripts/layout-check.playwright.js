@@ -874,7 +874,7 @@ async (page) => {
       return {
         gaps,
         total: below.length, shown: vis.length,
-        promo: vis.filter((e) => e.closest('.promotions .section-head')).length, reviews: vis.filter((e) => e.closest('.reviews .section-head')).length,
+        promo: vis.filter((e) => e.closest('.services .section-head')).length, reviews: vis.filter((e) => e.closest('.reviews .section-head')).length,
         nearText: vis.flatMap((e) => texts.filter((t) => gap(rect(e), t) < 4).map((t) => `${e.className.split(' ').pop()}×${t.t}`)),
         nearCta: vis.flatMap((e) => ctas.filter((c) => gap(rect(e), c) < 48).map(() => e.className.split(' ').pop())),
         out: vis.filter((e) => { const q = e.getBoundingClientRect(); return q.left < -0.5 || q.right > cw + 0.5; }).length,
@@ -884,7 +884,7 @@ async (page) => {
     check(r.gaps.every((g) => Math.abs(g - want) <= 8), `${label}: section gap ${want}px ± 8 between lower sections (${r.gaps.join(', ')})`);
     check(r.total <= 3, `${label}: ≤ 3 decorations below the hero in the page (${r.total})`);
     if (mobile) check(r.shown === 0, `${label}: decorations below the hero hidden on phones (${r.shown} shown)`);
-    else check(r.promo === 1 && r.reviews === 1 && r.shown <= 3, `${label}: one decoration in the Promotions header and one in the Reviews header (${r.promo} / ${r.reviews}; ${r.shown} shown below the hero)`);
+    else check(r.promo === 1 && r.reviews === 1 && r.shown <= 3, `${label}: one decoration in the Services header (Task 7H: moved from Promotions) and one in the Reviews header (${r.promo} / ${r.reviews}; ${r.shown} shown below the hero)`);
     check(r.nearText.length === 0, `${label}: decorations below the hero ≥ 4px from text (${[...new Set(r.nearText)].join(', ') || 'clear'})`);
     check(r.nearCta.length === 0, `${label}: decorations below the hero ≥ 48px from the orange CTA and the LINE button (${r.nearCta.join(', ') || 'clear'})`);
     check(r.out === 0, `${label}: decorations below the hero inside the screen`);
@@ -911,6 +911,39 @@ async (page) => {
     const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
     const bad = await p.evaluate(() => ['.step', '.review-card', '.article-card', '.promo-card'].filter((sel) => { const s = getComputedStyle(document.querySelector(sel)); return !(parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none'); }));
     check(bad.length === 0, `${w} forced colours: every card keeps a border (${bad.join(', ') || 'all'})`);
+    await ctx.close();
+  }
+
+  // ---------- Task 7H-1: section order + alternating backgrounds (spec 2026-11-29 task7h-7i) ----------
+  // Order: Hero, Promotions, Why, First visit, Services, Reviews, Articles + Contact (one .info band), then the footer.
+  // Each band's computed background must equal its token (probe element), and no two neighbours (hero … footer) match.
+  const H_ORDER = ['promotions', 'why', 'first-visit', 'services', 'reviews', 'info'];
+  const H_BG = { promotions: '--color-bg', why: '--color-surface-apricot', 'first-visit': '--color-bg', services: '--color-surface-warm', reviews: '--color-bg', info: '--color-surface-warm' };
+  const H_WIDTHS = [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]];
+  const hCtx = (w, mobile, hgt) => browser.newContext(mobile ? { viewport: { width: w, height: hgt || 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: hgt || 900 } });
+  for (const [w, mobile] of H_WIDTHS) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7H`;
+    const ctx = await hCtx(w, mobile);
+    const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
+    const r = await p.evaluate(({ names, bgs }) => {
+      const probe = (tok) => { const d = document.createElement('div'); d.style.backgroundColor = `var(${tok})`; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; };
+      const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
+      const main = document.querySelector('main');
+      const first = main.firstElementChild;
+      const lower = [...main.querySelectorAll(':scope > .section')];
+      const order = lower.map((s) => names.find((n) => s.classList.contains(n)) || s.className);
+      const bands = [first, ...lower, document.querySelector('.site-footer')].map((e) => ({ name: e.classList[e.classList.length - 1] || e.tagName, bg: effBg(e) }));
+      const want = Object.fromEntries(Object.entries(bgs).map(([k, t]) => [k, probe(t)]));
+      const got = Object.fromEntries(lower.map((s, i) => [order[i], getComputedStyle(s).backgroundColor === 'rgba(0, 0, 0, 0)' ? effBg(s) : getComputedStyle(s).backgroundColor]));
+      return { heroFirst: first.classList.contains('hero'), order, bands, want, got, peach100: probe('--color-surface-soft'), apricot: probe('--color-surface-apricot') };
+    }, { names: H_ORDER, bgs: H_BG });
+    check(r.heroFirst && r.order.join(',') === H_ORDER.join(','), `${label}: section order hero,${H_ORDER.join(',')} (got ${r.heroFirst ? 'hero' : 'NO HERO FIRST'},${r.order.join(',')})`);
+    const bad = H_ORDER.filter((n) => r.got[n] !== r.want[n]);
+    check(bad.length === 0, `${label}: section backgrounds per the table (${bad.map((n) => `${n} ${r.got[n]} ≠ ${H_BG[n]} ${r.want[n]}`).join('; ') || 'all match'})`);
+    const same = []; for (let i = 0; i + 1 < r.bands.length; i++) if (r.bands[i].bg === r.bands[i + 1].bg) same.push(`${r.bands[i].name}/${r.bands[i + 1].name}`);
+    check(same.length === 0, `${label}: no two neighbouring bands share a background, hero … footer (${same.join(', ') || 'all alternate'})`);
+    const ai = r.bands.findIndex((b) => b.bg === r.apricot);
+    check(ai > 0 && r.bands[ai - 1].bg !== r.peach100 && r.bands[ai + 1].bg !== r.peach100, `${label}: apricot band not next to a peach-100 band (${ai > 0 ? r.bands[ai - 1].name + ' / ' + r.bands[ai + 1].name : 'no apricot'})`);
     await ctx.close();
   }
 
