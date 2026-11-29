@@ -129,8 +129,8 @@ async (page) => {
     };
   });
   const assertDecor = (d, label) => {
-    // Task 7I: Why back layer from 1024px (Task 7I-1); phones/tablet join in Task 7I-2
-    check(d.blobs['hero-blob'] && (d.vw < 1024 || d.blobs['why-back']) && d.blobs.wave, `${label}: hero blob, Why back layer and wave present (${JSON.stringify(d.blobs)})`);
+    // Task 7I: the Why back layer (paper under the water edge) at every width
+    check(d.blobs['hero-blob'] && d.blobs['why-back'] && d.blobs.wave, `${label}: hero blob, Why back layer and wave present (${JSON.stringify(d.blobs)})`);
     check(d.hits.length === 0, `${label}: no decoration overlaps text (${d.hits.slice(0, 4).join(', ') || 'none'})`);
     check(d.overflow.length === 0, `${label}: no decoration overflows the viewport (${d.overflow.join(', ') || 'none'})`);
     check(d.maxInWindow <= 3, `${label}: ≤ 3 accents in any viewport-height window (max ${d.maxInWindow})`);
@@ -1061,9 +1061,10 @@ async (page) => {
     }
     return [...hits];
   };
-  const strayPaint = (grid) => {
+  // skipRight: on phones (mobile emulation) the overlay scrollbar paints a grey bar in the last ~6px after a scroll; it is not page paint
+  const strayPaint = (grid, skipRight = 0) => {
     let n = 0, fx = -1, fy = -1;
-    for (let y = 0; y < grid.H; y++) for (let x = 0; x < grid.W; x++) {
+    for (let y = 0; y < grid.H; y++) for (let x = 0; x < grid.W - skipRight; x++) {
       if (grid.rows[y][x] !== '4') continue;
       let near = false;
       for (let dy = -3; dy <= 3 && !near; dy++) { const row = grid.rows[y + dy]; if (!row) continue; for (let dx = -3; dx <= 3; dx++) { const v = row[x + dx]; if (v === '1' || v === '2' || v === '3') { near = true; break; } } }
@@ -1119,6 +1120,51 @@ async (page) => {
     const stray = strayPaint(grid);
     check(stray.n === 0, `${label}: no stray paint away from the shapes, e.g. a mask bleeding a straight line (${stray.n} px${stray.n ? ', first at x ' + stray.x + ' y ' + stray.y : ''})`);
     if (w === 1440) lines.push(`INFO  ${label}: photo ${ph.w.toFixed(0)}×${ph.h.toFixed(0)}, edge x ${Math.min(...edge.filter((e) => e >= 0))}…${Math.max(...edge)}, mean back peek ${meanPeek.toFixed(1)}px, tightest bend ${minR.toFixed(1)}px, least bend per 25% window ${worstDev.toFixed(1)}px`);
+    await ctx.close();
+  }
+  // Task 7I-2: phones and tablet (< 1024): photo on top, full width, from the section's top edge; the same soft wave along
+  // its BOTTOM (#bottom view of the same file), depth 12–16% of the photo height; paper layer below it; 2–4 droplets
+  // between the wave and the title; title and tiles ≥ 24px below the lowest painted point.
+  for (const [w, mobile] of [[320, true], [360, true], [768, false], [900, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7I`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    const { geo, grid } = await whyPaint(p);
+    const s = geo.sec, ph = geo.photo;
+    check(ph.left <= 0.5 && ph.right >= geo.cw - 0.5 && Math.abs(ph.top - s.top) <= 1, `${label}: photo full width from the section's top edge (${ph.left.toFixed(1)}…${ph.right.toFixed(1)} of ${geo.cw.toFixed(1)}, top ${(ph.top - s.top).toFixed(1)})`);
+    check(/shape-why-edge\.svg#bottom/.test(geo.mask), `${label}: photo masked by assets/img/shape-why-edge.svg#bottom (${geo.mask.slice(0, 80)})`);
+    // wave per column: lowest photo pixel, lowest back-or-photo pixel
+    const edge = [], backEdge = [];
+    for (let x = 0; x < grid.W; x++) { let e = -1, b = -1; for (let y = grid.H - 1; y >= 0; y--) { const v = grid.rows[y][x]; if (b < 0 && (v === '1' || v === '2')) b = y; if (v === '1') { e = y; break; } } edge.push(e); backEdge.push(b); }
+    const cols = edge.filter((e) => e >= 0), lo = Math.max(...cols), hi = Math.min(...cols), depth = (lo - hi + 1) / ph.h;
+    check(depth >= 0.12 && depth <= 0.16 && Math.abs(lo + 1 - (ph.bottom - s.top)) <= 2, `${label}: wave along the photo's bottom, depth ${(depth * 100).toFixed(1)}% of the photo height (12–16%)`);
+    const L = Math.ceil(grid.W * 0.25); let straight = 0, worstDev = Infinity;
+    for (let x0 = 0; x0 + L < grid.W; x0 += 4) { const a = edge[x0], b = edge[x0 + L]; let dev = 0; for (let x = x0; x <= x0 + L; x++) dev = Math.max(dev, Math.abs(edge[x] - (a + ((b - a) * (x - x0)) / L))); worstDev = Math.min(worstDev, dev); if (dev < 3) straight++; }
+    check(straight === 0, `${label}: no straight stretch of the wave ≥ 25% of the width (least bend in any window ${worstDev.toFixed(1)}px, need ≥ 3)`);
+    let minR = Infinity, at = -1;
+    for (let x = 8; x + 8 < grid.W; x += 2) { const A = [x - 8, edge[x - 8]], B = [x, edge[x]], C = [x + 8, edge[x + 8]]; const ab = Math.hypot(A[0] - B[0], A[1] - B[1]), bc = Math.hypot(B[0] - C[0], B[1] - C[1]), ca = Math.hypot(C[0] - A[0], C[1] - A[1]); const area2 = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])); const rr = area2 < 1e-6 ? Infinity : (ab * bc * ca) / (2 * area2); if (rr < minR) { minR = rr; at = x; } }
+    check(minR >= 12, `${label}: no sharp tip on the wave, tightest bend radius ${minR === Infinity ? '∞' : minR.toFixed(1)}px at x ${at} (need ≥ 12px)`);
+    const peeks = []; for (let x = 0; x < grid.W; x++) if (edge[x] >= 0) peeks.push(Math.max(0, backEdge[x] - edge[x]));
+    const meanPeek = peeks.reduce((a, b) => a + b, 0) / (peeks.length || 1);
+    check(!!geo.back && geo.back.bg === geo.backToken && geo.back.aria === 'true' && geo.back.pe === 'none' && meanPeek >= 14 && meanPeek <= 24, `${label}: paper layer below the wave, --color-decor-apricot, aria-hidden, peeks ${meanPeek.toFixed(1)}px on average (14–24)`);
+    const dr = geo.drops, title = geo.boxes.find((b) => b.name === 'section-head__title');
+    check(dr.length >= 2 && dr.length <= 4 && dr.every((d) => d.top >= s.top + hi && d.bottom <= title.top - 24), `${label}: 2–4 droplets between the wave and the title (${dr.length}: ${dr.map((d) => `${(d.top - s.top).toFixed(0)}…${(d.bottom - s.top).toFixed(0)}`).join(', ')}; wave top ${hi}, title ${(title.top - s.top).toFixed(0)})`);
+    const lowest = Math.max(lo, ...backEdge, ...dr.map((d) => d.bottom - s.top));
+    const firstText = Math.min(...geo.boxes.map((b) => b.top - s.top), ...geo.runs.map((r) => r.top - s.top));
+    check(firstText - lowest >= 24, `${label}: title and tiles ≥ 24px below the lowest wave/paper/droplet point (${(firstText - lowest).toFixed(1)}px)`);
+    const near = nearShapes(geo, grid, 24);
+    check(near.length === 0, `${label}: text, tiles, quote and title ≥ 24px from every shape (${near.join(', ') || 'clear'})`);
+    // safe zone: ≥ 70% of the photo's central 60% opaque; this photo's counter ≥ 85% visible
+    let cN = 0, cIn = 0;
+    for (let y = Math.ceil(ph.top - s.top + ph.h * 0.2); y < ph.top - s.top + ph.h * 0.8; y += 2) for (let x = Math.ceil(ph.left + ph.w * 0.2); x < ph.left + ph.w * 0.8; x += 2) { cN++; if (grid.rows[y][x] === '1') cIn++; }
+    check(cIn / cN >= 0.7, `${label}: mask leaves ${((cIn / cN) * 100).toFixed(0)}% of the photo's central 60% opaque (≥ 70%)`);
+    const c = geo.counter; let kIn = 0;
+    for (let y = Math.max(0, Math.ceil(c.top - s.top)); y < Math.min(grid.H, Math.floor(c.bottom - s.top)); y += 2) for (let x = Math.max(0, Math.ceil(c.left)); x < Math.min(grid.W, Math.floor(c.right)); x += 2) if (grid.rows[y][x] === '1') kIn++;
+    const kTotal = ((c.right - c.left) * (c.bottom - c.top)) / 4;
+    check(kIn / kTotal >= 0.85, `${label}: reception counter ${((kIn / kTotal) * 100).toFixed(0)}% visible through the mask (≥ 85%)`);
+    check(geo.scrollOk, `${label}: no horizontal scroll`);
+    const stray = strayPaint(grid, mobile ? 8 : 0);
+    check(stray.n === 0, `${label}: no stray paint away from the shapes${mobile ? ' (overlay scrollbar strip skipped)' : ''} (${stray.n} px${stray.n ? ', first at x ' + stray.x + ' y ' + stray.y : ''})`);
+    if (w === 360) lines.push(`INFO  ${label}: photo ${ph.w.toFixed(0)}×${ph.h.toFixed(0)}, wave depth ${(depth * 100).toFixed(1)}%, mean paper peek ${meanPeek.toFixed(1)}px, tightest bend ${minR.toFixed(1)}px, gap to text ${(firstText - lowest).toFixed(1)}px`);
     await ctx.close();
   }
   // forced colours and print: no back layer, no droplets, the photo shows unmasked with a normal radius

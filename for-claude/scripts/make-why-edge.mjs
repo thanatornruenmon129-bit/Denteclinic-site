@@ -32,7 +32,7 @@ const SIDE = [[470, 0], [588, 150], [604, 272], [812, 420], [800, 600], [850, 72
 // Bottom wave, right → left (x offset +1100 for the second view: a 100-unit gap keeps one drawing's anti-aliasing
 // from bleeding into the other view's edge, seen as a 1px line at 1024 before the gap). Crests reach the bottom; the deepest dip (y 868)
 // sits at the left, over the waiting chairs, not over the counter (image x 0.34–0.89).
-const BOTTOM = [[1000, 962], [862, 994], [744, 934], [598, 984], [452, 948], [318, 990], [176, 868], [70, 930], [0, 906]];
+const BOTTOM = [[1000, 962], [862, 998], [744, 934], [598, 984], [452, 948], [318, 990], [176, 868], [70, 930], [0, 906]];
 
 const side = `M0 0H${SIDE[0][0]}${spline(SIDE, [0, 1], [0, 1])}H0Z`;
 const bottomPts = BOTTOM.map(([x, y]) => [x + 1100, y]);

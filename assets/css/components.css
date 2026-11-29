@@ -1352,7 +1352,7 @@
    piece          | element            | look
    photo edge     | .why__media .photo | CSS mask: assets/img/shape-why-edge.svg (#side ≥ 1024, #bottom below; ONE file, replaceable)
    paper layer    | .why__edge-back    | --color-decor-apricot, the same mask shifted and stretched a little (a different rhythm)
-   droplets       | .why__drop × 4     | --color-chip-apricot, round, in the empty band beside the edge
+   droplets       | .why__drop × 4     | --color-chip-apricot, round, in the empty band beside the edge (3 under the wave < 1024)
    Decorative only: aria-hidden, pointer-events: none, never under text (text ≥ 24px away, layout-check 7I). */
 .why__edge-back,
 .why__drops { display: none; }
@@ -1407,6 +1407,52 @@
   .why__drop:nth-child(2) { inset-block-start: 17%; inset-inline-start: 88%; inline-size: 0.75rem;  block-size: 0.75rem; }   /* 12 */
   .why__drop:nth-child(3) { inset-block-start: 26%; inset-inline-start: 80%; inline-size: 1rem;     block-size: 0.9375rem; } /* 16×15 */
   .why__drop:nth-child(4) { inset-block-start: 4%;  inset-inline-start: 91%; inline-size: 0.5625rem; block-size: 0.5625rem; } /* 9 */
+}
+@media (max-width: 1023.98px) {
+  /* photo on top, full bleed: out to the screen edges (the container's side margin) and up to the section's top edge
+     (its padding: 48px, 64px from 768), so no straight photo edge shows against the apricot band */
+  .why__media {
+    margin-inline: calc(-1 * var(--container-pad));
+    margin-block-start: calc(-1 * var(--space-7));
+    padding-block-end: 3rem;                      /* 48px under the photo: the paper layer (20px) + the droplets */
+  }
+  .why__media .photo {
+    z-index: 1;
+    border-radius: 0;
+    -webkit-mask: url("../img/shape-why-edge.svg#bottom") 0 0 / 100% 100% no-repeat;
+    mask: url("../img/shape-why-edge.svg#bottom") 0 0 / 100% 100% no-repeat;
+  }
+  .why__edge-back {
+    display: block;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: calc(100% - 1.75rem);             /* the photo + 20px */
+    background-color: var(--color-decor-apricot);
+    -webkit-mask: url("../img/shape-why-edge.svg#bottom") 40% 0 / 112% 100% no-repeat;
+    mask: url("../img/shape-why-edge.svg#bottom") 40% 0 / 112% 100% no-repeat;
+    pointer-events: none;
+  }
+  .why__drops {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .why__drop {
+    position: absolute;
+    border-radius: 50%;
+    background-color: var(--color-chip-apricot);
+  }
+  .why__drop:nth-child(1) { inset-block-end: 0.75rem; inset-inline-start: 22%; inline-size: 0.875rem; block-size: 0.8125rem; } /* 14×13 */
+  .why__drop:nth-child(2) { inset-block-end: 0.5rem;  inset-inline-start: 57%; inline-size: 0.5625rem; block-size: 0.5625rem; } /* 9 */
+  .why__drop:nth-child(3) { inset-block-end: 0.875rem; inset-inline-start: 83%; inline-size: 0.6875rem; block-size: 0.625rem; } /* 11×10 */
+  .why__drop:nth-child(4) { display: none; }     /* phones and tablet: 3 droplets */
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .why__media { margin-block-start: calc(-1 * var(--space-8)); }   /* section padding 64px here */
+  .why__media .photo img { object-position: 50% 75%; }              /* 16:9 crop: keep the counter's base above the wave */
 }
 @media (forced-colors: active), print {
   .why__edge-back,
