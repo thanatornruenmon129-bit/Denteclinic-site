@@ -121,7 +121,7 @@ async (page) => {
     let maxInWindow = 0;
     for (const a of accentBoxes) maxInWindow = Math.max(maxInWindow, accentBoxes.filter((x) => x.top >= a.top && x.top < a.top + innerHeight).length);
     return {
-      vw: innerWidth, accentsShown: accentBoxes.length, accentsTotal: accents.length,
+      vw: innerWidth, accentsShown: accentBoxes.length, accentsTotal: accents.length, heroAccents: accents.filter((e) => e.closest('.hero')).length,
       blobs: Object.fromEntries(blobs.map((x) => [x.kind, !!x.b])),
       hits: [...new Set(hits)], overflow, leadToCta: +leadToCta.toFixed(1),
       ctaDistances: nearest.map((n) => `${n.kind} ${n.d.toFixed(1)}`), ctaOk: nearest.every((n) => n.d >= leadToCta - 0.5),
@@ -137,8 +137,8 @@ async (page) => {
     check(d.ctaOk, `${label}: decoration ≥ sub-copy distance from the CTA (sub-copy ${d.leadToCta}px; ${d.ctaDistances.join('; ')})`);
     // Task 7C (spec): below 768 the 2 hero hearts show (sparkles hidden); 7A hid every accent there.
     if (d.vw < 768) check(d.accentsShown === 2, `${label}: below 768px only the 2 hero hearts show (shown ${d.accentsShown})`);
-    // Task 7F (MASTER v1.4): + 2 accents below the hero (Promotions and Reviews headers), so 6 in all from 768px
-    else check(d.accentsShown === d.accentsTotal && d.accentsTotal === 6, `${label}: all 6 accents shown from 768px (shown ${d.accentsShown}/${d.accentsTotal})`);
+    // Task 7F (MASTER v1.4): + accents below the hero; Task 8A-2 (MASTER v1.9 R1): 3 in the hero + at most 6 below, all shown from 768px
+    else check(d.accentsShown === d.accentsTotal && d.heroAccents === 3 && d.accentsTotal - d.heroAccents <= 6, `${label}: all accents shown from 768px, 3 in the hero + ≤ 6 below (shown ${d.accentsShown}/${d.accentsTotal}, hero ${d.heroAccents})`);
   };
 
   // ---------- Task 7B: placeholder photos (CLS, weight, srcset choice, badge vs face) ----------
@@ -854,8 +854,10 @@ async (page) => {
   }
   // Section gaps (Task 7F-5): the space between two lower sections' content is 2 × the section padding:
   // phones 96px and 768–1023 128px (unchanged), from 1024 144px (72px a side, was 192px).
-  // Decoration below the hero (MASTER §5.2.2 v1.4): max 3, one each in the Promotions and Reviews headers (≥ 768),
-  // ≥ 4px from text, ≥ 48px from the orange CTA and the LINE button, inside the screen, hidden on phones and in forced colours.
+  // Decoration below the hero (MASTER §5.2.2 v1.9 R1, Task 8A-2): max 6 spots on the page and max 1 per section, ≤ 3 in any
+  // viewport-height window (hero accents included), one each in the Services and Reviews headers (Task 7F/7H) and one next
+  // to the Why, First visit and Contact headings (≥ 768), aria-hidden, ≥ 4px from text, ≥ 48px from the orange CTA and the
+  // LINE button, inside the screen, hidden on phones (Pao 2026-11-30: kept) and in forced colours.
   const F_GAP = (w) => (w >= 1024 ? 144 : w >= 768 ? 128 : 96);
   for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 7F`;
@@ -874,20 +876,35 @@ async (page) => {
       for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (el.closest('[hidden], .visually-hidden') || getComputedStyle(el).visibility === 'hidden') continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) texts.push({ left: q.left, top: q.top + scrollY, right: q.right, bottom: q.bottom + scrollY, t: el.className.split(' ')[0] || el.tagName }); }
       const ctas = [...document.querySelectorAll('.btn-primary, .btn-line')].filter((e) => shown(e) && getComputedStyle(e).position !== 'fixed' && !e.closest('.action-bar, .site-header')).map(rect);
       const cw = Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width);
+      // R1 (8A-2): per section = the nearest <section> (Contact and Articles are their own sections inside .info)
+      const perSec = {}; for (const e of below) { const id = e.closest('section') ? e.closest('section').id : 'none'; perSec[id] = (perSec[id] || 0) + 1; }
+      // "next to the heading": the spot is ≤ 32px from its section's h2 box (never on it: the ≥ 4px text rule below)
+      const nextTo = (id) => vis.filter((e) => e.closest('section') && e.closest('section').id === id && gap(rect(e), rect(e.closest('section').querySelector('h2'))) <= 32).length;
+      const allAcc = [...document.querySelectorAll('[data-decor]')].filter(shown).map(rect);
+      let maxInWindow = 0; for (const a of allAcc) maxInWindow = Math.max(maxInWindow, allAcc.filter((x) => x.top >= a.top && x.top < a.top + innerHeight).length);
       return {
         gaps,
-        total: below.length, shown: vis.length,
+        total: below.length, shown: vis.length, perSec, maxInWindow,
+        heads: { why: nextTo('why'), 'first-visit': nextTo('first-visit'), contact: nextTo('contact') },
+        hidden: below.filter((e) => e.getAttribute('aria-hidden') !== 'true').map((e) => e.getAttribute('class')),
         promo: vis.filter((e) => e.closest('.services .section-head')).length, reviews: vis.filter((e) => e.closest('.reviews .section-head')).length,
-        nearText: vis.flatMap((e) => texts.filter((t) => gap(rect(e), t) < 4).map((t) => `${e.className.split(' ').pop()}×${t.t}`)),
-        nearCta: vis.flatMap((e) => ctas.filter((c) => gap(rect(e), c) < 48).map(() => e.className.split(' ').pop())),
+        // getAttribute('class'): Task 8A-2 stickers are <svg> (their className is not a string)
+        nearText: vis.flatMap((e) => texts.filter((t) => gap(rect(e), t) < 4).map((t) => `${e.getAttribute('class').split(' ').pop()}×${t.t}`)),
+        nearCta: vis.flatMap((e) => ctas.filter((c) => gap(rect(e), c) < 48).map(() => e.getAttribute('class').split(' ').pop())),
         out: vis.filter((e) => { const q = e.getBoundingClientRect(); return q.left < -0.5 || q.right > cw + 0.5; }).length,
       };
     });
     const want = F_GAP(w);
     check(r.gaps.every((g) => Math.abs(g - want) <= 8), `${label}: section gap ${want}px ± 8 between lower sections (${r.gaps.join(', ')})`);
-    check(r.total <= 3, `${label}: ≤ 3 decorations below the hero in the page (${r.total})`);
+    check(r.total <= 6, `${label}: R1 ≤ 6 decoration spots below the hero in the page (${r.total})`);
+    check(Object.values(r.perSec).every((n) => n <= 1), `${label}: R1 ≤ 1 decoration spot per section (${Object.entries(r.perSec).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'})`);
+    check(r.maxInWindow <= 3, `${label}: R1 ≤ 3 decorations in any viewport-height window, hero included (max ${r.maxInWindow})`);
+    check(r.hidden.length === 0, `${label}: every decoration below the hero is aria-hidden (${r.hidden.join(', ') || 'all'})`);
     if (mobile) check(r.shown === 0, `${label}: decorations below the hero hidden on phones (${r.shown} shown)`);
-    else check(r.promo === 1 && r.reviews === 1 && r.shown <= 3, `${label}: one decoration in the Services header (Task 7H: moved from Promotions) and one in the Reviews header (${r.promo} / ${r.reviews}; ${r.shown} shown below the hero)`);
+    else {
+      check(r.promo === 1 && r.reviews === 1, `${label}: one decoration in the Services header (Task 7H: moved from Promotions) and one in the Reviews header (${r.promo} / ${r.reviews}; ${r.shown} shown below the hero)`);
+      check(Object.values(r.heads).every((n) => n === 1), `${label}: R1 (8A-2) exactly one decoration next to the Why, First visit and Contact headings (${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
+    }
     check(r.nearText.length === 0, `${label}: decorations below the hero ≥ 4px from text (${[...new Set(r.nearText)].join(', ') || 'clear'})`);
     check(r.nearCta.length === 0, `${label}: decorations below the hero ≥ 48px from the orange CTA and the LINE button (${r.nearCta.join(', ') || 'clear'})`);
     check(r.out === 0, `${label}: decorations below the hero inside the screen`);

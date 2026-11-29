@@ -459,8 +459,13 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     const what = `[data-decor="${d.attrs['data-decor']}"]`;
     if (d.attrs['aria-hidden'] !== 'true') r.fail(`${what} must be aria-hidden="true"`);
     if ('tabindex' in d.attrs || d.tag === 'a' || d.tag === 'button') r.fail(`${what} must not be focusable`);
-    // Task 7C: paper-cut accents are decorative <img>s (alt="", aria-hidden, intrinsic size), never SVG outlines
-    if (d.tag !== 'img') r.fail(`${what} must be a paper-cut <img> (Task 7C), found <${d.tag}>`);
+    // Task 7C: paper-cut accents (heart, sparkle) are decorative <img>s (alt="", aria-hidden, intrinsic size), never SVG outlines.
+    // Task 8A-2 (MASTER v1.9 R1): heading stickers (star, bubble, tape) are inline <svg class="decor-sticker">, the last child of an h2.
+    const sticker = ['star', 'bubble', 'tape'].includes(d.attrs['data-decor']);
+    if (sticker) {
+      if (d.tag !== 'svg' || !hasClass(d, 'decor-sticker') || d.attrs.focusable !== 'false') r.fail(`${what} must be an inline <svg class="decor-sticker" focusable="false"> (Task 8A-2), found <${d.tag}>`);
+      if (!d.parent || d.parent.tag !== 'h2') r.fail(`${what} must sit inside its section's <h2> (next to the heading)`);
+    } else if (d.tag !== 'img') r.fail(`${what} must be a paper-cut <img> (Task 7C), found <${d.tag}>`);
     else {
       if (d.attrs.alt !== '') r.fail(`${what} <img> needs alt=""`);
       for (const a of ['width', 'height']) if (!(a in d.attrs)) r.fail(`${what} <img> missing ${a}`);
@@ -468,8 +473,8 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
       if (!hasClass(d, 'decor-accent')) r.fail(`${what} <img> needs class decor-accent`);
     }
     const s = sectionOf(d);
-    // Task 7F (MASTER §5.2.2 v1.4): below the hero only in Why, Promotions and Reviews (max 3 in all, checked below)
-    if (!s || !['hero', 'why', 'services', 'reviews'].some((c) => hasClass(s, c))) r.fail(`${what} found outside the hero, Why, Services and Reviews sections`);
+    // Task 7F (MASTER §5.2.2 v1.4) + Task 8A-2 (v1.9 R1): below the hero only in Why, Services, Reviews, First visit, Contact
+    if (!s || !['hero', 'why', 'services', 'reviews', 'first-visit', 'contact-block'].some((c) => hasClass(s, c))) r.fail(`${what} found outside the hero, Why, Services, Reviews, First visit and Contact sections`);
     // hero accents are positioned in % of the photo box: they must live inside .hero .photo
     if (s && hasClass(s, 'hero')) { let n = d.parent; while (n && !hasClass(n, 'photo')) n = n.parent; if (!n) r.fail(`${what} in the hero must sit inside .photo (its positioning box)`); }
   }
@@ -482,7 +487,11 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   const isHero = (e) => e.tag === 'section' && hasClass(e, 'hero');
   const isWhy = (e) => e.tag === 'section' && hasClass(e, 'why');
   if (count(isHero, 'heart') !== 2 || count(isHero, 'sparkle') !== 1) r.fail(`hero needs exactly 2 hearts + 1 sparkle (found ${count(isHero, 'heart')} + ${count(isHero, 'sparkle')})`);
-  if (count(isWhy, 'sparkle') !== 1 || count(isWhy, 'heart') !== 0) r.fail(`Why section needs exactly 1 sparkle and no hearts (found ${count(isWhy, 'sparkle')} + ${count(isWhy, 'heart')})`);
+  // Task 8A-2 (Pao 2026-11-30): the Why tagline sparkle is replaced by a star next to the Why heading
+  if (count(isWhy, 'star') !== 1 || count(isWhy, 'sparkle') + count(isWhy, 'heart') !== 0) r.fail(`Why section needs exactly 1 heading star and no sparkle/heart (found ${count(isWhy, 'star')} star, ${count(isWhy, 'sparkle')} sparkle, ${count(isWhy, 'heart')} heart)`);
+  // Task 8A-2: First visit = speech bubble, Contact = washi tape (different shapes)
+  if (count((e) => e.tag === 'section' && e.attrs.id === 'first-visit', 'bubble') !== 1) r.fail('First visit needs exactly 1 speech-bubble sticker next to its heading');
+  if (count((e) => e.tag === 'section' && e.attrs.id === 'contact', 'tape') !== 1) r.fail('Contact needs exactly 1 washi-tape sticker next to its heading');
   // Task 7F: one sparkle in the Services header (Task 7H, Pao 2026-11-29: moved from Promotions, which now sits under
   // the hero's accents), one heart in the Reviews header; ≤ 3 below the hero in all
   const isSec = (c) => (e) => e.tag === 'section' && hasClass(e, c);
@@ -490,7 +499,12 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   if (count(isSec('promotions'), 'sparkle') + count(isSec('promotions'), 'heart') !== 0) r.fail('Promotions has no decoration (Task 7H: it sits right under the hero accents)');
   if (count(isSec('reviews'), 'heart') !== 1 || count(isSec('reviews'), 'sparkle') !== 0) r.fail(`Reviews needs exactly 1 heart in its header (found ${count(isSec('reviews'), 'heart')} + ${count(isSec('reviews'), 'sparkle')} sparkles)`);
   const belowHero = decor.filter((d) => { const s = sectionOf(d); return !(s && hasClass(s, 'hero')); }).length;
-  if (belowHero > 3) r.fail(`${belowHero} decorations below the hero (max 3, MASTER §5.2.2 v1.4)`);
+  if (belowHero > 6) r.fail(`${belowHero} decorations below the hero (max 6, MASTER §5.2.2 v1.9 R1)`);
+  // R1: max 1 spot per section below the hero
+  for (const s of all((e) => e.tag === 'section' && !hasClass(e, 'hero'))) {
+    const n = within(s, (e) => 'data-decor' in e.attrs).length;
+    if (n > 1) r.fail(`section "${s.attrs.id ?? s.attrs.class}" has ${n} decoration spots (max 1 per section, MASTER §5.2.2 v1.9 R1)`);
+  }
   for (const d of decor) { const s = sectionOf(d); if (s && (hasClass(s, 'services') || hasClass(s, 'reviews'))) { let n = d.parent; while (n && !hasClass(n, 'section-head')) n = n.parent; if (!n) r.fail(`[data-decor] in ${s.attrs.class} must sit in its .section-head`); } }
 }
 
