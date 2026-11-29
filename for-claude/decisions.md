@@ -2,6 +2,9 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-11-29 (evening)
+**Why photo hump removed (Pao, owner's decision; Task 7L).** After seeing it on desktop, Pao does not want the raised hump at the top of the Why clinic photo. The photo's top edge is straight at the section line again, as at the end of 7H/7I (commit a6e491c): the photo and the apricot paper layer start at the section line and nothing sticks up into the Promotions band. Removed: the 7J-2 hump (`--why-hump`, view `#top`) and the 7K-2 paper join (view `#top-back`), with their checks. Kept: 7J-1 file-open-safe masks, 7J-3 footer links and Thai phrase spans, 7K-1 footer (no operator line, Facebook row). Commits e7a01f7 (7J-2) and b7d3564 (7K-2) stay in git history if he wants the hump back.
+
 ## 2026-11-29 (afternoon)
 **Client situation.** The client saw the mockup at 00:30 and liked it ("ชอบมาก"). She told Pao directly that she likes the mood in Pao's head and to build it his way: design calls are Pao's. Facts, legal items and consents still need the clinic's written confirmation (prices and what "เริ่มต้น 6,000" includes, promotion dates and terms, licence number, dentist and patient consents, address, FAQ and review text).
 
