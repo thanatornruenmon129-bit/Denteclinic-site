@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-11-29 (late night) — Plan B for the human-touch work
+**Pao chose Approach B** of `for-claude/specs/2026-11-29-human-touch-cute-plan.md` (plan §7), approved in chat on 2026-11-29.
+- MASTER rule changes R1, R2, R3 (plan §6) approved → MASTER v1.9. T11 (asymmetric Reviews layout, built in 8D) approved. F6 (Why tile 1 three lines) = option B: equal-height rows for the six Why tiles (done in 8-0c). The sloplint gate 50 fix (`minmax(0, 1fr)`) moves from Phase 1 to Task 8-0 (8-0b).
+- Task 8-0 is split into four sessions, reviewed between sessions: 8-0a (documents), 8-0b (baseline + sloplint gate 50), 8-0c (F6 equal Why rows), 8-0d (sloplint waiver audit).
+- The client liked the current mood and told Pao to build it his way (see the 2026-11-29 afternoon entry, "Client situation"). No deadline: quality over speed, one section per task, screenshots reviewed between tasks.
+
+**Still OPEN (not decided): how bright/vivid the colours become.** Pao wants "cute and bright". Options: (a) keep apricot and add one vivid accent colour for small spots; (b) raise the saturation of the main orange in the hero only; (c) a fully saturated brand world. Tech lead recommends (a) or (b). To be decided in Task 8B using swatches. Contrast rules (text 4.5:1, icons 3:1) apply to any new colour; white text on a vivid orange usually fails.
+
+**Style references from Pao** (inspiration for principles only; never copy layouts or brands): three Instagram reels by the Japanese creator m.ndgn_y: a LIP POP! cosmetics demo site, a half-and-half pizza order site, a "Tongari Berry" strawberry stand site (fictional brands made by showing a reference to Claude). Principles noted: very large rounded display type with an outline-only echo behind; a real subject overlapping big type; sticker/doodle details (dashed circles, speech-bubble tags, step pills, dashed-border cards); one dominant colour world; dense–sparse–dense rhythm. Motion ideas (marquee strip, confetti, colour change on scroll, colour switcher) belong to the paid Phase 2 matcha upgrade, not to Approach B.
+
+**Skills.** taste-skill (design-taste-frontend) must not be used in this project (conflicts with MASTER: motion before Phase 2, forbids tilt, one section per screen). hallmark: sloplint script only, on a scratch copy. ui-ux-pro-max: reference only from 8A, MASTER wins.
+
 ## 2026-11-29 (night) — Task 7M final Phase 0 QA
 **Small QA fixes made by Claude (rules already in MASTER; no design change).** Report: `for-claude/qa-final-report.md`.
 - The Why tagline and the service name ทันตกรรมความงาม keep whole words (no-wrap spans on ความใส่ใจ, ทุกขั้นตอน, ความงาม), as MASTER §4.2.3 and 7J-3. Text unchanged.
