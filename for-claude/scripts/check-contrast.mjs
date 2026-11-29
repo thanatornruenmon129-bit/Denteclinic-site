@@ -77,6 +77,8 @@ pairs.push({ fg: '--color-focus', bg: '--color-surface-apricot', min: 3.0, optio
 pairs.push({ fg: '--color-text', bg: '--color-highlight', min: 4.5, option: 'B' });
 pairs.push({ fg: '--color-text-accent', bg: '--color-highlight', min: 4.5, option: 'B' });
 pairs.push({ fg: '--color-focus', bg: '--color-highlight', min: 3.0, option: 'B' });
+// Task 8A-2: heading text on the apricot-300 heading marker (MASTER v1.11 §4.2.2)
+pairs.push({ fg: '--color-text', bg: '--color-heading-mark', min: 4.5, option: 'B' });
 for (const fg of ['--color-border-strong', '--color-focus', '--color-rating']) {
   for (const bg of SURFACES) pairs.push({ fg, bg, min: 3.0, option: 'B' });
 }

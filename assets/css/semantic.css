@@ -19,7 +19,8 @@
   --color-border-subtle: var(--peach-200);
   --color-card-border: var(--peach-200);       /* Task 7F card recipe: 1px warm edge on white cards (decorative; the shadow carries the lift) */
   --color-decor-soft: var(--peach-200);        /* blobs behind photo slots (MASTER §5.2.2 fill palette); never behind text */
-  --color-highlight: var(--peach-200);         /* Task 8A-1 (MASTER v1.10 §4.2.2): heading marker swipe + soft-pill hover; text on it ≥ 4.5:1 */
+  --color-heading-mark: var(--apricot-300);    /* Task 8A-2 (MASTER v1.11 §4.2.2): heading marker swipe; heading text on it ≥ 4.5:1 */
+  --color-highlight: var(--peach-200);         /* Task 8A-1 (MASTER v1.10 §6.2.2): soft-pill hover/active fill; text on it ≥ 4.5:1 */
   /* Task 7E: W2 Apricot (MASTER §3.2.2, §3.2.5). Bigger area = paler. Text on apricot stays brown. */
   --color-surface-apricot: var(--apricot-100); /* Why band; never directly next to a peach-100 band */
   --color-decor-apricot: var(--apricot-300);   /* faint background blobs; never behind text */

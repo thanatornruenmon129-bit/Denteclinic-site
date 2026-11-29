@@ -1534,20 +1534,28 @@ async (page) => {
       const base = b.getBoundingClientRect().top; b.remove();
       const cv = document.createElement('canvas').getContext('2d'); cv.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
       const xh = cv.measureText('น').actualBoundingBoxAscent;
+      // Task 8A-2: the h2 line box that holds the mark's baseline (h2 top + whole line-heights)
+      const hq = h.getBoundingClientRect(), lh = parseFloat(getComputedStyle(h).lineHeight), lineTop = hq.top + Math.floor((base - hq.top) / lh) * lh;
       return {
         sec, n: 1, word: m.textContent, top: q.top, mid: q.top + q.height / 2, base, xh: +xh.toFixed(1), stack: s.position !== 'static' && s.zIndex !== 'auto',
+        lineTop, lh,
         hl: hl ? { top: hl.top, bottom: hl.bottom, cover: +((hl.right - hl.left) / q.width).toFixed(2), z: hl.z, cr: ratio(s.color, hl.bg), bg: hl.bg } : null,
       };
     });
-    return { vas, heads };
+    return { vas, heads, apricot300: probe('var(--apricot-300)') };
   });
   for (const [w, mobile] of [[390, true], [768, false], [1024, false], [1440, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 8A-1`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
-    const { vas, heads } = await vaMeasure(p);
+    const { vas, heads, apricot300 } = await vaMeasure(p);
     check(vas.length === 4 && vas.every((v) => v.type === VA_TYPE[v.sec]), `${label} view-all-types: 4 "ดู…ทั้งหมด" links, Promotions + Reviews Type 1 pill, Services + Articles Type 2 pen (${vas.map((v) => `${v.sec}=${v.type}`).join(', ')})`);
     check(vas.length === 4 && vas.every((v) => v.w >= 44 && v.h >= 44), `${label} view-all-target: every link box ≥ 44×44 (${vas.map((v) => `${v.w}×${v.h}`).join(', ')})`);
     check(vas.length === 4 && vas.every((v) => v.svg && v.svgHidden && v.svg === vas[0].svg), `${label} view-all-arrow: same doodle arrow svg in every link, aria-hidden, no "→" text (${vas.map((v) => (v.svg ? (v.svgHidden ? 'svg' : 'svg not hidden') : 'no svg')).join(', ')})`);
+    // Task 8A-2 (Pao's 8A-1 review): hand-drawn arrow = a wavy shaft (first path, ≥ 2 curve segments) and an open head
+    // (no closed path, no fill), round caps
+    const arrowPaths = vas.length ? [...(vas[0].svg || '').matchAll(/ d="([^"]+)"/g)].map((x) => x[1]) : [];
+    const shaftCurves = arrowPaths.length ? (arrowPaths[0].match(/[cCsSqQtT]/g) || []).length : 0;
+    check(arrowPaths.length >= 2 && shaftCurves >= 2 && arrowPaths.every((d) => !/[zZ]/.test(d)), `${label} view-all-arrow-drawn: wavy shaft (${shaftCurves} curve segments, want ≥ 2) and an open head (${arrowPaths.length} paths, closed: ${arrowPaths.some((d) => /[zZ]/.test(d))})`);
     check(vas.length === 4 && vas.every((v) => v.textCr >= 4.5), `${label} view-all-contrast: link text ≥ 4.5:1 on what is behind it (${vas.map((v) => v.textCr).join(', ')})`);
     const pills = vas.filter((v) => v.type === 'pill'), pens = vas.filter((v) => v.type === 'pen');
     check(pills.length === 2 && pills.every((v) => !v.bgClear && !v.border && v.radiusOk), `${label} view-all-pill: Type 1 has a fill, no border, pill radius (${pills.map((v) => `${v.sec} fill ${!v.bgClear} border ${v.border} round ${v.radiusOk}`).join('; ') || 'none'})`);
@@ -1556,10 +1564,12 @@ async (page) => {
     check(heads.every((h) => h.n <= 1) && ['promotions', 'services', 'reviews', 'articles'].every((s) => (heads.find((h) => h.sec === s) || {}).n === 1), `${label} heading-mark-count: one highlight in each of the 4 view-all headings, ≤ 1 in every h2 (${heads.map((h) => `${h.sec} ${h.n}`).join(', ')})`);
     const marked = heads.filter((h) => h.n === 1);
     check(marked.length === 4 && marked.every((h) => h.hl && h.stack && parseInt(h.hl.z, 10) < 0 && h.hl.cr >= 4.5), `${label} heading-mark-contrast: drawn behind the text, heading text ≥ 4.5:1 on the highlight (${marked.map((h) => `${h.word} ${h.hl ? h.hl.cr : 'none'}`).join(', ') || 'none'})`);
-    // lower part only: top below the middle of the text box, and between mid x-height (0.3–0.6 × consonant height above the
-    // baseline, so Thai upper vowels and tone marks above the x-height stay on the plain band); bottom near the baseline.
-    check(marked.length === 4 && marked.every((h) => h.hl && h.hl.top > h.mid && h.hl.top >= h.base - 0.6 * h.xh && h.hl.top <= h.base - 0.3 * h.xh && h.hl.bottom >= h.base - 0.05 * h.xh && h.hl.bottom <= h.base + 0.45 * h.xh && h.hl.cover >= 0.9),
-      `${label} heading-mark-lower: swipe from ~mid x-height to ~baseline, top below the line middle (${marked.map((h) => (h.hl ? `${h.word} top ${(h.base - h.hl.top).toFixed(1)}/bottom ${(h.base - h.hl.bottom).toFixed(1)}px above baseline, xh ${h.xh}, mid ${(h.base - h.mid).toFixed(1)}, cover ${h.hl.cover}` : `${h.word} none`)).join('; ') || 'none'})`);
+    // Task 8A-2 (Pao's 8A-1 review, MASTER v1.11): a marker, not an underline. The top edge is at or above 50 % of the h2
+    // line box measured from its bottom (covers the lower half) and still below the top of the x-height (Thai upper vowels
+    // and tone marks stay on the plain band); the bottom starts just below the baseline (≤ 0.45 × x-height under it).
+    check(marked.length === 4 && marked.every((h) => h.hl && (h.lineTop + h.lh - h.hl.top) / h.lh >= 0.5 && h.hl.top > h.base - h.xh && h.hl.bottom > h.base && h.hl.bottom <= h.base + 0.45 * h.xh && h.hl.cover >= 0.9),
+      `${label} heading-mark-lower: swipe from just below the baseline up past the line-box middle, below the x-height top (${marked.map((h) => (h.hl ? `${h.word} top at ${(100 * (h.lineTop + h.lh - h.hl.top) / h.lh).toFixed(1)}% of the line box from the bottom, ${(h.base - h.hl.top).toFixed(1)}px above baseline (xh ${h.xh}), bottom ${(h.hl.bottom - h.base).toFixed(1)}px below baseline, cover ${h.hl.cover}` : `${h.word} none`)).join('; ') || 'none'})`);
+    check(marked.length === 4 && marked.every((h) => h.hl && h.hl.bg === apricot300), `${label} heading-mark-colour: swipe is apricot-300 (${marked.map((h) => `${h.word} ${h.hl ? h.hl.bg : 'none'}`).join(', ')}; want ${apricot300})`);
     await ctx.close();
   }
   for (const [w, mobile] of [[390, true], [1440, false]]) {
