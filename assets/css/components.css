@@ -1350,7 +1350,8 @@
    THE ONLY PLACE these shapes are positioned, sized or coloured. Three separate pieces (Phase 2 moves them at
    different speeds; no motion now):
    piece          | element            | look
-   photo edge     | .why__media .photo | CSS mask: var(--why-edge-side) ≥ 1024, var(--why-edge-bottom) below = the #side/#bottom views of
+   photo edge     | .why__media .photo | CSS mask: var(--why-edge-top) + var(--why-edge-side) ≥ 1024 (7J: top hump + water edge),
+                  |                    | var(--why-edge-bottom) below = the #top/#side/#bottom views of
                   |                    | assets/img/shape-why-edge.svg (ONE replaceable file), embedded as data: URIs in why-edge-data.css
                   |                    | (Task 7J: file:// safe). After editing the SVG: node for-claude/scripts/make-why-edge.mjs --from-svg
    paper layer    | .why__edge-back    | --color-decor-apricot, the same mask shifted and stretched a little (a different rhythm)

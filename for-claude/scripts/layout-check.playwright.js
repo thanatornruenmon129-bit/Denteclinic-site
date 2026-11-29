@@ -1336,6 +1336,58 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 7J-3: footer links + Thai tile phrases ----------
+  // footer-links: every footer menu link goes where the header menu link with the same label goes; every "#id" exists;
+  // no bare "#"; links to pages that do not exist yet (only outside the menu) keep data-ph="page-todo".
+  {
+    const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.goto(BASE);
+    const r = await p.evaluate(() => {
+      const map = (sel) => [...document.querySelectorAll(sel)].map((a) => ({ t: a.textContent.trim(), h: a.getAttribute('href') }));
+      const head = map('.site-header nav a'), foot = map('.site-footer nav a');
+      const bad = foot.filter((f) => { const hd = head.find((x) => x.t === f.t); return !hd || hd.h !== f.h || f.h === '#' || (f.h.startsWith('#') && !document.getElementById(f.h.slice(1))); }).map((f) => `${f.t} → ${f.h}`);
+      const todo = [...document.querySelectorAll('.site-footer a[href="#"]')].filter((a) => a.getAttribute('data-ph') !== 'page-todo').map((a) => a.textContent.trim());
+      return { n: foot.length, bad, todo };
+    });
+    check(r.n === 7 && r.bad.length === 0, `1440 7J footer-links: 7 footer menu links match the header menu targets (${r.bad.join(', ') || 'all match'})`);
+    check(r.todo.length === 0, `1440 7J footer-links: every remaining "#" link in the footer is marked data-ph="page-todo" (${r.todo.join(', ') || 'ok'})`);
+    await ctx.close();
+  }
+  // tile-phrases: in the six Why tiles no line starts or ends inside a listed phrase (320/360/390/412, phones), the
+  // tile text is unchanged, no tile text is clipped, and tiles in one row keep one height
+  const PHRASES = ['ทุกเมื่อ', 'ทุกครั้ง', 'ก่อนเริ่มรักษา', 'ผู้ใหญ่', 'หรือโทร'];
+  const TILE_TEXT = ['อธิบายก่อนเริ่มรักษาทุกครั้ง', 'ยกมือขอพักได้ทุกเมื่อ', 'ฆ่าเชื้ออุปกรณ์ทุกครั้ง', 'แจ้งค่าใช้จ่ายก่อนเริ่มรักษา', 'ดูแลทั้งเด็กและผู้ใหญ่', 'นัดหมายผ่าน LINE หรือโทร'];
+  for (const w of [320, 360, 390, 412, 1024, 1440]) {
+    const mobile = w < 768, label = `${w}${mobile ? ' mobile' : ''} 7J tile-phrases`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    const r = await p.evaluate(async (PHRASES) => {
+      await document.fonts.ready;
+      return [...document.querySelectorAll('.feature-tile')].map((tile) => {
+        // line index of every character of the tile text (text nodes in order, by the top of each character's box)
+        const chars = []; const wk = document.createTreeWalker(tile, NodeFilter.SHOW_TEXT);
+        for (let n = wk.nextNode(); n; n = wk.nextNode()) for (let i = 0; i < n.length; i++) { const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1); const q = rg.getClientRects()[0]; chars.push({ c: n.data[i], y: q ? q.top + q.height / 2 : null }); }
+        const vis = chars.filter((c) => c.y !== null && c.c.trim() !== '' || c.c === ' ');
+        const text = chars.map((c) => c.c).join('').replace(/\s+/g, ' ').trim();
+        const ys = [...new Set(vis.filter((c) => c.c.trim()).map((c) => Math.round(c.y)))].sort((a, b) => a - b);
+        const lineOf = (y) => ys.findIndex((v) => Math.abs(v - y) < 6);
+        const flat = chars.filter((c) => c.c.trim()).map((c) => ({ c: c.c, l: lineOf(c.y) }));
+        const s = flat.map((c) => c.c).join('');
+        const cut = [];
+        for (const ph of PHRASES) { const k = ph.replace(/\s/g, ''); let i = s.indexOf(k); while (i >= 0) { const ls = new Set(flat.slice(i, i + k.length).map((c) => c.l)); if (ls.size > 1) cut.push(ph); i = s.indexOf(k, i + 1); } }
+        const span = tile.querySelector(':scope > span'); const tb = tile.getBoundingClientRect();
+        const clipped = [...tile.querySelectorAll('span')].some((e) => { const b = e.getBoundingClientRect(); return b.right > tb.right + 0.5 || b.left < tb.left - 0.5; });
+        return { text, cut, lines: ys.length, clipped, top: Math.round(tb.top), h: +tb.height.toFixed(1) };
+      });
+    }, PHRASES);
+    const cuts = r.flatMap((t, i) => t.cut.map((c) => `tile ${i + 1}: ${c}`));
+    check(cuts.length === 0, `${label}: no line break inside ${PHRASES.join(' / ')} (${cuts.join(', ') || 'none'}; lines ${r.map((t) => t.lines).join(',')})`);
+    check(r.length === 6 && r.every((t, i) => t.text === TILE_TEXT[i]), `${label}: tile text unchanged (${r.filter((t, i) => t.text !== TILE_TEXT[i]).map((t) => t.text).join(' | ') || 'same'})`);
+    check(r.every((t) => !t.clipped), `${label}: no tile text sticks out of its tile`);
+    const rows = {}; for (const t of r) (rows[t.top] = rows[t.top] || []).push(t.h);
+    const uneven = Object.values(rows).filter((hs) => Math.max(...hs) - Math.min(...hs) > 0.5);
+    check(uneven.length === 0, `${label}: tiles in one row keep one height (${Object.values(rows).map((hs) => hs.join('/')).join(' · ')})`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
