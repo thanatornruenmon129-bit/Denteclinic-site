@@ -957,3 +957,18 @@ Pao's prompt (Task 8-0b). Inline, no subagents, master. Local server `python -m 
 - Open questions: none new (colour brightness a/b/c still for 8B).
 - Decisions made: Pao — fix the 8 findings as sloplint lists them. Claude — none.
 - Skill conflicts: none (only verification-before-completion used; no design skill).
+
+## Task 8-0c — F6 option B: equal-height Why tile rows from 1024 (2026-11-29)
+Pao's prompt (Task 8-0c). Inline, no subagents, master. Local server `python -m http.server 8123 --bind 127.0.0.1` (started this session, stopped at the end).
+- Step 0: 3cb2c3f = progress.md only; a7c5271 = progress.md + 8-0b-boxdiff script; 8b2bd14 = only the fr track lines (8+/8−, no rewrite). components.css i/lf w/crlf, layout.css i/lf w/lf. Port 8123 was free.
+- Check first: layout-check block "Task 8-0c" — `why-rows-equal` at 1024/1100/1250/1440/1920 (2 rows of 3, same height in a row ±1px; row 1 = row 2 ±1px) and `why-tiles-unchanged` at 320m/360m/390m/768 (each tile height = task8-0-baseline.json ±1px). lc-block.mjs accepts `8-0c`. RED: 2 FAIL — 1024 and 1100 row 1 104 vs row 2 80. 1250 already 80/80 (tile 1 is 2 lines there; the 3-line range ends before 1250, not "~1250" as in F6).
+- Fix (commit 63223a8): components.css ≥1024 block `.feature-list { grid-auto-rows: 1fr; }` (class used only in Why). Tiles keep `align-items: center`, so text stays centred. GREEN 14/14: 1024 and 1100 now 104/104; 1250/1440/1920 80/80; below 1024 unchanged.
+- Box diff vs baseline: 0 differ at 320m/360m/390m/768/1250/1440/1920. 1024 and 1100: 379 differ each, all one pattern: the 3 row-2 tiles +24px tall, their content +12px down (centring), Why section/inner/body/tiles/list/media/photo/paper +24px tall, the 4 droplets move (they are placed in % of the taller box), the tagline + sparkle-b +24px down, everything below Why +24px down (some +24.1 = 0.1px rounding). No x, width or other height change.
+- Text-only 200 % at 1440 (7M method, `html{font-size:200% !important}`): no tile text cut off at the top or bottom (row 1 256 → 304px). The no-wrap phrases (ก่อนเริ่มรักษา, อุปกรณ์…) run 79px / 11px past the tile edge in 4 tiles. Same numbers with the new rule turned off, so this is not from 8-0c (same family as F7/F8). Left for Pao.
+- Screenshots: `for-claude/screenshots/task8-0-after-why-{1024,1100,1250,1440}.png`, `task8-0-after-why-text200-1440.png` (commit bdc30ed). Before: `task8-0-before-why-*.png` (8-0b).
+- Runs: check.mjs 3/3 PASS. Full layout check 982 PASS / 0 FAIL / 20 INFO (968 + 14 new; INFO lines unchanged).
+- Scratch (not committed): `for-claude/scratch/8-0c-boxdiff.playwright.js`, `8-0c-boxdiff-classify.playwright.js`.
+- Next: 8-0d (sloplint waiver audit).
+- Open questions: text-only 200 % horizontal overflow of no-wrap phrases in the Why tiles (already there before 8-0c) — fix now or with F7/F8 in Phase 1?
+- Decisions made: Pao — F6 option B. Claude — `grid-auto-rows: 1fr` on `.feature-list` (not on `.feature-tile`), inside the existing ≥1024 block.
+- Skill conflicts: none (test-driven-development used; no design skill).
