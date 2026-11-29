@@ -1486,6 +1486,91 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 8A-1: heading marker highlight + two "view all" link types (MASTER v1.10 §4.2.2, §6.2.2, §4.4.2) ----------
+  // Pao 2026-11-29: the 4 headers with a "ดู…ทั้งหมด" link (Promotions, Services, Reviews, Articles) each get ONE marker
+  // highlight (.heading-mark, a ::before swipe behind the lower half of the text). Links alternate in page order:
+  // Type 1 soft pill (.view-all-pill: peach fill, no border) for Promotions + Reviews, Type 2 pen link (.view-all-pen:
+  // text + hand-drawn wavy underline ::after) for Services + Articles; same doodle arrow svg (aria-hidden) in all 4.
+  const VA_TYPE = { promotions: 'pill', services: 'pen', reviews: 'pill', articles: 'pen' };
+  const vaMeasure = (p) => p.evaluate(() => {
+    const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+    const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    const ratio = (a, b) => { const A = parse(a), B = parse(b); if (!A || !B) return 0; const [hi, lo] = [lum(A), lum(B)].sort((x, y) => y - x); return +((hi + 0.05) / (lo + 0.05)).toFixed(2); };
+    const clear = (c) => c === 'transparent' || /^rgba\(.*,\s*0\)$/.test(c);   // any alpha-0 colour (forced colours gives rgba(255, 255, 255, 0))
+    const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (!clear(c)) return c; } return 'rgb(255, 255, 255)'; };
+    const probe = (tok) => { const d = document.createElement('div'); d.style.backgroundColor = tok; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; };
+    const action = [probe('var(--color-action)'), probe('var(--color-action-hover)')], canvas = probe('Canvas');
+    const shown = (e) => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && getComputedStyle(e).display !== 'none'; };
+    const pseudo = (el, which) => {   // box of an absolutely positioned pseudo-element (resolved insets on the host's padding box)
+      const s = getComputedStyle(el, which);
+      if (s.content === 'none' || s.content === 'normal' || s.display === 'none') return null;
+      const h = getComputedStyle(el), b = el.getBoundingClientRect();
+      const pad = { left: b.left + parseFloat(h.borderLeftWidth), top: b.top + parseFloat(h.borderTopWidth), right: b.right - parseFloat(h.borderRightWidth), bottom: b.bottom - parseFloat(h.borderBottomWidth) };
+      return { left: pad.left + parseFloat(s.left), top: pad.top + parseFloat(s.top), right: pad.right - parseFloat(s.right), bottom: pad.bottom - parseFloat(s.bottom), bg: s.backgroundColor, z: s.zIndex };
+    };
+    const links = [...document.querySelectorAll('main a')].filter((a) => shown(a) && /^ดู\S*ทั้งหมด→?$/.test(a.textContent.replace(/\s+/g, '')));
+    const vas = links.map((a) => {
+      const s = getComputedStyle(a), q = a.getBoundingClientRect(), svg = a.querySelector('svg');
+      const type = a.classList.contains('view-all-pill') ? 'pill' : a.classList.contains('view-all-pen') ? 'pen' : 'none';
+      const behind = clear(s.backgroundColor) ? effBg(a.parentElement) : s.backgroundColor;
+      const ul = pseudo(a, '::after');
+      return {
+        sec: a.closest('section').id, type, text: a.textContent.replace(/\s+/g, ' ').trim(), w: +q.width.toFixed(1), h: +q.height.toFixed(1),
+        svg: svg ? svg.outerHTML : null, svgHidden: !!svg && svg.getAttribute('aria-hidden') === 'true' && !a.textContent.includes('→'),
+        bg: s.backgroundColor, color: s.color, bgClear: clear(s.backgroundColor), canvas, border: parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none' && !clear(s.borderTopColor),
+        radiusOk: parseFloat(s.borderTopLeftRadius) >= q.height / 2 - 0.5, textCr: ratio(s.color, behind),
+        ul: ul ? { h: +(ul.bottom - ul.top).toFixed(1), w: +(ul.right - ul.left).toFixed(1), cr: ratio(ul.bg, behind) } : null,
+        // CTA colour = the action fill (orange-750) and its hover fill as a background, or orange-750 as text. orange-800
+        // (--color-action-hover) is also --color-text-accent, MASTER's link text colour (§3.2.3), so it is allowed as text.
+        deco: s.textDecorationLine, usesAction: action.includes(s.backgroundColor) || s.color === action[0],
+      };
+    });
+    const heads = [...document.querySelectorAll('main h2')].map((h) => {
+      const marks = [...h.querySelectorAll('.heading-mark')];
+      const sec = h.closest('section').id;
+      if (marks.length !== 1) return { sec, n: marks.length };
+      const m = marks[0], q = m.getBoundingClientRect(), s = getComputedStyle(m), hl = pseudo(m, '::before');
+      const b = document.createElement('span'); b.style.cssText = 'display:inline-block;inline-size:0;block-size:0;vertical-align:baseline'; m.append(b);
+      const base = b.getBoundingClientRect().top; b.remove();
+      const cv = document.createElement('canvas').getContext('2d'); cv.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+      const xh = cv.measureText('น').actualBoundingBoxAscent;
+      return {
+        sec, n: 1, word: m.textContent, top: q.top, mid: q.top + q.height / 2, base, xh: +xh.toFixed(1), stack: s.position !== 'static' && s.zIndex !== 'auto',
+        hl: hl ? { top: hl.top, bottom: hl.bottom, cover: +((hl.right - hl.left) / q.width).toFixed(2), z: hl.z, cr: ratio(s.color, hl.bg), bg: hl.bg } : null,
+      };
+    });
+    return { vas, heads };
+  });
+  for (const [w, mobile] of [[390, true], [768, false], [1024, false], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8A-1`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
+    const { vas, heads } = await vaMeasure(p);
+    check(vas.length === 4 && vas.every((v) => v.type === VA_TYPE[v.sec]), `${label} view-all-types: 4 "ดู…ทั้งหมด" links, Promotions + Reviews Type 1 pill, Services + Articles Type 2 pen (${vas.map((v) => `${v.sec}=${v.type}`).join(', ')})`);
+    check(vas.length === 4 && vas.every((v) => v.w >= 44 && v.h >= 44), `${label} view-all-target: every link box ≥ 44×44 (${vas.map((v) => `${v.w}×${v.h}`).join(', ')})`);
+    check(vas.length === 4 && vas.every((v) => v.svg && v.svgHidden && v.svg === vas[0].svg), `${label} view-all-arrow: same doodle arrow svg in every link, aria-hidden, no "→" text (${vas.map((v) => (v.svg ? (v.svgHidden ? 'svg' : 'svg not hidden') : 'no svg')).join(', ')})`);
+    check(vas.length === 4 && vas.every((v) => v.textCr >= 4.5), `${label} view-all-contrast: link text ≥ 4.5:1 on what is behind it (${vas.map((v) => v.textCr).join(', ')})`);
+    const pills = vas.filter((v) => v.type === 'pill'), pens = vas.filter((v) => v.type === 'pen');
+    check(pills.length === 2 && pills.every((v) => !v.bgClear && !v.border && v.radiusOk), `${label} view-all-pill: Type 1 has a fill, no border, pill radius (${pills.map((v) => `${v.sec} fill ${!v.bgClear} border ${v.border} round ${v.radiusOk}`).join('; ') || 'none'})`);
+    check(pens.length === 2 && pens.every((v) => v.bgClear && !v.border && v.ul && v.ul.h >= 3 && v.ul.w >= 0.8 * v.w - 44 && v.ul.cr >= 3), `${label} view-all-pen: Type 2 is plain text with a drawn underline ≥ 3:1 (${pens.map((v) => `${v.sec} ${v.ul ? `${v.ul.w}×${v.ul.h} ${v.ul.cr}:1` : 'no underline'}`).join('; ') || 'none'})`);
+    check(vas.length === 4 && vas.every((v) => !v.usesAction), `${label} view-all-not-cta: no link uses the main CTA colour (${vas.filter((v) => v.usesAction).map((v) => v.sec).join(', ') || 'none'})`);
+    check(heads.every((h) => h.n <= 1) && ['promotions', 'services', 'reviews', 'articles'].every((s) => (heads.find((h) => h.sec === s) || {}).n === 1), `${label} heading-mark-count: one highlight in each of the 4 view-all headings, ≤ 1 in every h2 (${heads.map((h) => `${h.sec} ${h.n}`).join(', ')})`);
+    const marked = heads.filter((h) => h.n === 1);
+    check(marked.length === 4 && marked.every((h) => h.hl && h.stack && parseInt(h.hl.z, 10) < 0 && h.hl.cr >= 4.5), `${label} heading-mark-contrast: drawn behind the text, heading text ≥ 4.5:1 on the highlight (${marked.map((h) => `${h.word} ${h.hl ? h.hl.cr : 'none'}`).join(', ') || 'none'})`);
+    // lower part only: top below the middle of the text box, and between mid x-height (0.3–0.6 × consonant height above the
+    // baseline, so Thai upper vowels and tone marks above the x-height stay on the plain band); bottom near the baseline.
+    check(marked.length === 4 && marked.every((h) => h.hl && h.hl.top > h.mid && h.hl.top >= h.base - 0.6 * h.xh && h.hl.top <= h.base - 0.3 * h.xh && h.hl.bottom >= h.base - 0.05 * h.xh && h.hl.bottom <= h.base + 0.45 * h.xh && h.hl.cover >= 0.9),
+      `${label} heading-mark-lower: swipe from ~mid x-height to ~baseline, top below the line middle (${marked.map((h) => (h.hl ? `${h.word} top ${(h.base - h.hl.top).toFixed(1)}/bottom ${(h.base - h.hl.bottom).toFixed(1)}px above baseline, xh ${h.xh}, mid ${(h.base - h.mid).toFixed(1)}, cover ${h.hl.cover}` : `${h.word} none`)).join('; ') || 'none'})`);
+    await ctx.close();
+  }
+  for (const [w, mobile] of [[390, true], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} forced colours 8A-1`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
+    const { vas, heads } = await vaMeasure(p);
+    check(heads.every((h) => h.n === 0 || !h.hl), `${label}: no highlight drawn (${heads.filter((h) => h.hl).map((h) => h.word).join(', ') || 'none'})`);
+    check(vas.length === 4 && vas.every((v) => (v.bgClear || v.bg === v.canvas) && !v.ul && /underline/.test(v.deco)), `${label}: pill fill and drawn underline gone, all 4 links plainly underlined (${vas.map((v) => `${v.sec} bg ${v.bgClear ? 'none' : v.bg === v.canvas ? 'Canvas' : v.bg} ul ${v.ul ? 'drawn' : 'none'} ${v.deco}`).join('; ')})`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }

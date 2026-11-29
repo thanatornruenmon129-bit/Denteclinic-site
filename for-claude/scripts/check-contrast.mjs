@@ -73,6 +73,10 @@ for (const fg of ['--color-text', '--color-text-strong-2', '--color-text-muted',
   pairs.push({ fg, bg: '--color-surface-apricot', min: 4.5, option: 'B' });
 }
 pairs.push({ fg: '--color-focus', bg: '--color-surface-apricot', min: 3.0, option: 'B' });
+// Task 8A-1: heading text on the marker highlight, soft-pill text on its hover fill, focus ring next to the pill
+pairs.push({ fg: '--color-text', bg: '--color-highlight', min: 4.5, option: 'B' });
+pairs.push({ fg: '--color-text-accent', bg: '--color-highlight', min: 4.5, option: 'B' });
+pairs.push({ fg: '--color-focus', bg: '--color-highlight', min: 3.0, option: 'B' });
 for (const fg of ['--color-border-strong', '--color-focus', '--color-rating']) {
   for (const bg of SURFACES) pairs.push({ fg, bg, min: 3.0, option: 'B' });
 }

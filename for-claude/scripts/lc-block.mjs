@@ -1,7 +1,9 @@
 // Builds for-claude/scratch/lc-block.playwright.js: the layout-check preamble + only the Task 7H/7I blocks
 // (they are self-contained), for quick RED/GREEN loops. The full layout-check stays the contract.
-// Usage: node for-claude/scripts/lc-block.mjs [7I|7J3|7K1|7L|7M|8-0c]   (7I = the Why-edge block to the end; 7J3 = only the 7J-3 footer/tile
+// Usage: node for-claude/scripts/lc-block.mjs [7I|7J3|7K1|7L|7M|8-0c|8A-1|<from>..<to>]   (7I = the Why-edge block to the end; 7J3 = only the 7J-3 footer/tile
 //        checks; 7K1 / 7L = that block to the end; both plus the shared hCtx helper)
+//        <from>..<to> (8A-1): from the 'Task <from>:' block up to, not including, the 'Task <to>:' block, plus the shared
+//        helpers (measure/assertAll/footerEnd, hCtx); e.g. 7A..7C (7A decoration + 7B main loop), 7F..7H-1, 7M..8-0c
 //   then browser_run_code_unsafe { filename: "for-claude/scratch/lc-block.playwright.js" }
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -11,10 +13,21 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'layout-check.playwright.js'), 'utf8');
 const head = src.slice(0, src.indexOf('  const measure ='));
 const only = process.argv[2];
-const start = src.indexOf(only === '7I' ? '  // ---------- Task 7I' : only === '7J3' ? '  // ---------- Task 7J-3' : only === '7K1' ? '  // ---------- Task 7K-1' : only === '7L' ? '  // ---------- Task 7L' : only === '7M' ? '  // ---------- Task 7M' : only === '8-0c' ? '  // ---------- Task 8-0c' : '  // ---------- Task 7H-1');
+const start = src.indexOf(only === '7I' ? '  // ---------- Task 7I' : only === '7J3' ? '  // ---------- Task 7J-3' : only === '7K1' ? '  // ---------- Task 7K-1' : only === '7L' ? '  // ---------- Task 7L' : only === '7M' ? '  // ---------- Task 7M' : only === '8-0c' ? '  // ---------- Task 8-0c' : only === '8A-1' ? '  // ---------- Task 8A-1' : '  // ---------- Task 7H-1');
 const end = src.indexOf('  lines.push(failures ?');
+if (only && only.includes('..')) {   // 8A-1: one block range
+  const [a, b] = only.split('..');
+  const from = src.indexOf(`  // ---------- Task ${a}:`), to = src.indexOf(`  // ---------- Task ${b}:`);
+  if (from < 0 || to <= from || end < 0) throw new Error('block markers not found');
+  const body = src.slice(from, to);
+  const common = src.slice(src.indexOf('  const measure ='), src.indexOf('  // ---------- Task 7A:'));
+  const hc = body.includes('  const hCtx =') ? '' : `${src.match(/^  const hCtx = .*$/m)[0]}\n`;
+  writeFileSync(join(here, '..', 'scratch', 'lc-block.playwright.js'), `${head}${body.includes('  const browser =') ? '' : '  const browser = page.context().browser();\n'}${hc}${common}${body}${src.slice(end)}`);
+  console.log(`lc-block ${only}: ${body.split('\n').length} lines of checks`);
+  process.exit(0);
+}
 if (start < 0 || end < 0) throw new Error('block markers not found');
-const hCtx = ['7I', '7J3', '7K1', '7L', '7M', '8-0c'].includes(only) ? `${src.match(/^  const hCtx = .*$/m)[0]}\n` : '';
+const hCtx = ['7I', '7J3', '7K1', '7L', '7M', '8-0c', '8A-1'].includes(only) ? `${src.match(/^  const hCtx = .*$/m)[0]}\n` : '';
 const iStyle = only === '7L' ? `${src.match(/^  const I_STYLE = .*$/m)[0]}\n` : '';   // 7L paints with the 7I colours
 const out = `${head}  const browser = page.context().browser();\n${hCtx}${iStyle}${src.slice(start)}`;
 mkdirSync(join(here, '..', 'scratch'), { recursive: true });
