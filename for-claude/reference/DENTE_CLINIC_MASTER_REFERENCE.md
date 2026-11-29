@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Document | `DENTE_CLINIC_MASTER_REFERENCE.md` |
-| Version | **1.9** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes) |
+| Version | **1.10** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight) |
 | Date | 2026-11-24 |
 | Current phase | **Phase 0 — Mockup** → then **Phase 1 — Foundation build** |
 | Visual reference | Client mockup v1 (peach/cream homepage, received 2026-11-24) — see §3.2 and §13 |
@@ -63,6 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.10 | 2026-11-29 | Task 8A-1 (Pao): the four "view all" links use two alternating types (Type 1 soft pill, Type 2 pen link) with a shared hand-drawn arrow (§6.2.2, §4.4.2); section headings get one hand-drawn marker highlight (§4.2.2). |
 | 1.9 | 2026-11-29 | Plan B 'human touch' (Pao): R1 decoration cap, R2 card tilt, R3 section edge shapes. |
 | 1.8 | 2026-11-29 | Task 7L (Pao, owner's decision after seeing it on desktop): **the Why photo's top edge is straight at the section line again**. The desktop hump tried in 7J-2 (view `#top`, `--why-hump`) and its paper-layer join in 7K-2 (view `#top-back`) are removed; the photo and the paper layer start at the section line and nothing paints into the previous band (§5.2.2, §2.2 table). The edge file has two views again (`#side`, `#bottom`). The 1.6/1.7 hump notes below are history; commits e7a01f7 and b7d3564 keep the hump in git if it is ever wanted back. |
 | 1.7 | 2026-11-29 | Task 7K (the clinic owner, via Pao): the footer no longer shows the operator/legal-name line ("ดำเนินการโดย …"); it keeps the clinic name and the facility licence number (§1.2 row 8, §8.1); a Facebook row (text link, no logo) sits under LINE in the footer. Task 7K-2 (§5.2.2): the paper layer's top uses its own optional view `#top-back` (same crest, a rounder shoulder that turns straight down before it meets the water edge, so the paper outline has no step at the join); a drawing without it falls back to `#top`. |
@@ -428,6 +429,7 @@ Final picks `[TBD - designer/client]`. Requirement: heading and body families mu
 - **[G]** Thai body minimum **17px**; nothing readable below **15px** (the mockup's card and review text appears ~11–12px — too small; §13).
 - Sizes in `rem`; `max-inline-size: 68ch` on text blocks.
 - Section title + subtitle pattern (from mockup): H2 in `--color-text-accent` or `--color-text` + one-line subtitle in `--text-sm` `--color-text-muted`.
+- Section headings (v1.10, Pao): one hand-drawn marker highlight per heading, a peach swipe over the lower half of one key word or short phrase (from about the baseline to mid x-height, slightly uneven edges), drawn in CSS/SVG behind the text; Thai upper vowels and tone marks stay on the plain background; text contrast ≥ 4.5:1 on top of it; not counted as a decoration spot under R1; removed in forced colours and print.
 
 #### 4.2.3 Thai Line Breaking [S/G]
 
@@ -472,7 +474,7 @@ Politeness particle (ค่ะ / ครับ / neutral) `[TBD]`. Recommendation
 | Call | โทรหาคลินิก | Call the clinic | Show number as text |
 | Directions | ดูเส้นทาง | Get directions | Opens maps |
 | Secondary | ดูบริการของเรา | See our services | Outline style |
-| Section "see all" | ดูบริการทั้งหมด / ดูโปรโมชันทั้งหมด / ดูรีวิวทั้งหมด / ดูบทความทั้งหมด | — | Always include the object |
+| Section "see all" | ดูบริการทั้งหมด / ดูโปรโมชันทั้งหมด / ดูรีวิวทั้งหมด / ดูบทความทั้งหมด | — | Always include the object. 'View all' links (v1.10, Pao): two types, alternating in page order: Type 1 soft pill (peach fill, no border) for Promotions and Reviews; Type 2 pen link (text with a hand-drawn wavy underline) for Services and Articles. Both share the 'ดู…ทั้งหมด' label pattern, the same hand-drawn arrow (aria-hidden), the same position, a ≥ 44px target and a visible focus ring, and never use the main CTA colour. In forced colours both show as a normal underlined link. |
 | Promo card | ดูรายละเอียดโปรโมชัน | Promotion details | Card button "ดูรายละเอียด" needs accessible name with promo title |
 | First visit | มาครั้งแรก ทำอะไรบ้าง | Your first visit | Anxiety path |
 
@@ -676,7 +678,7 @@ Rules:
 |---|---|---|
 | Primary | One per view: booking/LINE | Fill `--color-action`, text `--color-on-action`, pill radius (`--radius-pill`), optional leading icon |
 | Secondary | Alternate action ("ดูบริการของเรา") | 2px border `--color-text-accent`, text `--color-text-accent`, white fill |
-| Small pill link | Section "ดู…ทั้งหมด →" (top-right of sections, as mockup) | 1.5px border `--color-border-strong` or `--color-text-accent`, text `--color-text-accent`, min height 44px hit area |
+| "View all" link (v1.10) | Section "ดู…ทั้งหมด" + arrow (top-right of sections, as mockup) | 'View all' links (v1.10, Pao): two types, alternating in page order: Type 1 soft pill (peach fill, no border) for Promotions and Reviews; Type 2 pen link (text with a hand-drawn wavy underline) for Services and Articles. Both share the 'ดู…ทั้งหมด' label pattern, the same hand-drawn arrow (aria-hidden), the same position, a ≥ 44px target and a visible focus ring, and never use the main CTA colour. In forced colours both show as a normal underlined link. |
 | Icon button | LINE, carousel arrows, menu | 44×44 hit area, accessible name |
 
 States:
