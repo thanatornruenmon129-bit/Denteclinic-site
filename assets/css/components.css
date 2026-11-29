@@ -607,7 +607,7 @@
 }
 @media (min-width: 1024px) {
   .why__inner {
-    grid-template-columns: 5fr 7fr;              /* photo 5/12 + content 7/12 */
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);              /* photo 5/12 + content 7/12 */
     gap: var(--space-7);
     align-items: center;
   }
@@ -895,7 +895,7 @@
 .article-list > li { display: flex; }           /* equal-height cards */
 .article-card__link {
   display: grid;
-  grid-template-columns: 7.5rem 1fr;            /* mobile: compact row, 4:3 image left */
+  grid-template-columns: 7.5rem minmax(0, 1fr);            /* mobile: compact row, 4:3 image left */
   align-items: center;
   block-size: 100%;                             /* the link fills the card: one target, focus ring on the card edge */
   border-radius: calc(var(--radius-lg) - 1px);
@@ -925,7 +925,7 @@
 @media (min-width: 768px) {
   .article-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .article-card__link {
-    grid-template-columns: 1fr;                  /* image on top */
+    grid-template-columns: minmax(0, 1fr);                  /* image on top */
     align-items: start;
     gap: var(--space-3);
     padding-block-end: var(--space-5);           /* on the link, not the clamped title (a padded clamp box can show a cut line) */
@@ -939,9 +939,9 @@
 /* from 1024px the articles share a half-width column: three cards across would leave ~130px for the title and cut it
    (it was already cut at 1024 before Task 7F). One card per row, image left, keeps titles to 1–2 lines (MASTER §6.2.9). */
 @media (min-width: 1024px) {
-  .article-list { grid-template-columns: 1fr; }
+  .article-list { grid-template-columns: minmax(0, 1fr); }
   .article-card__link {
-    grid-template-columns: 10rem 1fr;            /* 160px 4:3 image */
+    grid-template-columns: 10rem minmax(0, 1fr);            /* 160px 4:3 image */
     align-items: center;
     gap: 0;
     padding-block-end: 0;
