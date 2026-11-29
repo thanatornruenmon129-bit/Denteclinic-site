@@ -1034,6 +1034,8 @@ async (page) => {
         mask: ps.maskImage || ps.webkitMaskImage || 'none',
         back: back ? { ...R(back), display: bs.display, bg: bs.backgroundColor, pe: bs.pointerEvents, aria: back.getAttribute('aria-hidden'), z: bs.zIndex } : null,
         dropsAria: sec.querySelector('.why__drops') ? sec.querySelector('.why__drops').getAttribute('aria-hidden') : null,
+        // Task 7J: the desktop hump height (custom property --why-hump on .why__media, 0 where it is not set)
+        hump: (() => { const d = document.createElement('div'); d.style.cssText = 'position: absolute; inline-size: 1px; block-size: var(--why-hump, 0px)'; sec.querySelector('.why__media').append(d); const h = d.getBoundingClientRect().height; d.remove(); return h; })(),
         backToken: (() => { const d = document.createElement('div'); d.style.backgroundColor = 'var(--color-decor-apricot)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })(),
       };
     });
@@ -1077,8 +1079,11 @@ async (page) => {
     const label = `${w} 7I`;
     const ctx = await hCtx(w, false); const p = await ctx.newPage(); await p.goto(BASE);
     const { geo, grid } = await whyPaint(p);
-    const s = geo.sec, ph = geo.photo;
-    check(ph.left <= 0.5 && Math.abs(ph.top - s.top) <= 1 && Math.abs(ph.bottom - s.bottom) <= 1, `${label}: photo touches the viewport's left edge and spans the section's full height (photo ${ph.left.toFixed(1)}, ${(ph.top - s.top).toFixed(1)}…${(ph.bottom - s.top).toFixed(1)} of ${s.h.toFixed(1)})`);
+    const s = geo.sec, phFull = geo.photo;
+    // Task 7J: from 1024 the photo box also rises --why-hump above the section (the hump is checked in 7J why-top-hump);
+    // the 7I measurements below use the part inside the section, where the #side mask layer sits exactly as before.
+    check(phFull.left <= 0.5 && Math.abs(phFull.top - (s.top - geo.hump)) <= 1 && Math.abs(phFull.bottom - s.bottom) <= 1, `${label}: photo touches the viewport's left edge and spans the section's full height plus the hump (photo ${phFull.left.toFixed(1)}, ${(phFull.top - s.top).toFixed(1)}…${(phFull.bottom - s.top).toFixed(1)} of ${s.h.toFixed(1)}, hump ${geo.hump.toFixed(1)})`);
+    const ph = { ...phFull, top: Math.max(phFull.top, s.top), h: phFull.bottom - Math.max(phFull.top, s.top) };
     check(/^url\("data:image\/svg\+xml,.*data-view='side'/.test(geo.mask), `${label}: photo masked by the #side view of shape-why-edge.svg, embedded as a data: URI (Task 7J) (${geo.mask.slice(0, 80)})`);
     // photo edge per row (rightmost photo pixel) and back edge (rightmost back-or-photo pixel)
     const edge = [], backEdge = [];
@@ -1201,6 +1206,133 @@ async (page) => {
     check(back >= 100, `${label}: paper layer visible (${back} sampled px)`);
     const blocked = errs.filter((e) => /CORS|ERR_FAILED|blocked/i.test(e));
     check(blocked.length === 0, `${label}: no blocked-resource console errors (${blocked.join(' | ') || 'none'})`);
+    await ctx.close();
+  }
+
+  // why-top-hump (7J-2, ≥ 1024 only): the photo's top edge rises in a soft convex hump above the section's top edge
+  // (peak --why-hump = clamp(16px, 1.9vw, 30px), ≈ 10px at the screen's left edge, peak near the left fifth) and rolls
+  // without a corner into the water edge; the paper layer follows it; it paints over Promotions' background only, ≥ 24px
+  // from any Promotions content, and no ancestor clips it. Pixel method as 7I, on a band from 80px above to 80px below
+  // the section top, with Promotions' content hidden and its band white (its content boxes come from the DOM first).
+  const J_STYLE = `${I_STYLE} .promotions { background: #fff !important; } .promotions * { visibility: hidden !important; } body, main { background: #fff !important; }`;
+  const humpPaint = async (p) => {
+    await p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; await document.fonts.ready; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
+    await p.evaluate(async () => { window.scrollTo(0, document.querySelector('.why').getBoundingClientRect().top + scrollY - 200); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))); });
+    const geo = await p.evaluate(() => {
+      const R = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom, w: q.width, h: q.height }; };
+      const sec = document.querySelector('.why'), photo = sec.querySelector('.photo'), promo = document.querySelector('#promotions');
+      const content = [];
+      const wk = document.createTreeWalker(promo, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) });
+      for (let n = wk.nextNode(); n; n = wk.nextNode()) { const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) content.push({ name: 'text', left: q.left, top: q.top, right: q.right, bottom: q.bottom }); }
+      for (const e of promo.querySelectorAll('a, button, img, svg, input, [class*="card"], [class*="badge"]')) { const q = e.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && getComputedStyle(e).visibility !== 'hidden') content.push({ name: e.className && typeof e.className === 'string' ? e.className.split(' ')[0] : e.tagName.toLowerCase(), left: q.left, top: q.top, right: q.right, bottom: q.bottom }); }
+      const clips = [];
+      for (let n = photo.parentElement; n; n = n.parentElement) { const cs = getComputedStyle(n); const root = n === document.documentElement || n === document.body; if (cs.overflowY !== 'visible' || (!root && cs.overflowX !== 'visible') || (root && !['visible', 'clip'].includes(cs.overflowX)) || cs.contain.includes('paint') || cs.clipPath !== 'none') clips.push(`${n.tagName.toLowerCase()}.${[...n.classList].join('.')} ${cs.overflowX}/${cs.overflowY}`); }
+      const d = document.createElement('div'); d.style.cssText = 'position: absolute; inline-size: 1px; block-size: var(--why-hump, 0px)'; sec.querySelector('.why__media').append(d); const hump = d.getBoundingClientRect().height; d.remove();
+      return { cw: Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width), vw: innerWidth, sec: R(sec), photo: R(photo), back: R(sec.querySelector('.why__edge-back')), content, clips, hump };
+    });
+    const style = await p.addStyleTag({ content: J_STYLE }); await p.waitForTimeout(80);
+    const top = geo.sec.top - 80, H = 160;
+    const shot = (await p.screenshot({ clip: { x: 0, y: top, width: Math.floor(geo.cw), height: H } })).toString('base64');
+    await style.evaluate((e) => e.remove());
+    const grid = await p.evaluate(async ({ shot }) => {
+      const im = new Image(); im.src = 'data:image/png;base64,' + shot; await im.decode();
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data, k = c.width / Math.floor(Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width));
+      const W = Math.floor(c.width / k), Hh = Math.floor(c.height / k); const out = [];
+      for (let y = 0; y < Hh; y++) { let row = ''; for (let x = 0; x < W; x++) { const i = (Math.floor(y * k + k / 2) * c.width + Math.floor(x * k + k / 2)) * 4; const r = d[i], gg = d[i + 1], b = d[i + 2]; row += r < 90 && gg < 90 && b < 90 ? '1' : r > 160 && gg < 90 && b < 90 ? '2' : b > 160 && r < 90 && gg < 90 ? '3' : r < 250 || gg < 250 || b < 250 ? '4' : '0'; } out.push(row); }
+      return { W, H: Hh, rows: out };
+    }, { shot });
+    return { geo, grid, y0: top };
+  };
+  // longest run of equal values (a flat ledge in a per-column top edge)
+  const longestRun = (arr) => { let best = 0, run = 1; for (let i = 1; i < arr.length; i++) { if (arr[i] === arr[i - 1]) run++; else run = 1; best = Math.max(best, run); } return arr.length ? Math.max(best, 1) : 0; };
+  // tightest bend along a polyline, resampled every 1px of arc, circumradius through points ±span px of arc apart
+  const tightestBend = (pts, span) => {
+    const rs = [pts[0]]; let carry = 0;
+    for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; const L = Math.hypot(bx - ax, by - ay); let t = 1 - carry; while (t <= L) { rs.push([ax + ((bx - ax) * t) / L, ay + ((by - ay) * t) / L]); t += 1; } carry = L - (t - 1); }
+    let minR = Infinity, at = null;
+    for (let i = span; i + span < rs.length; i++) { const A = rs[i - span], B = rs[i], C = rs[i + span]; const ab = Math.hypot(A[0] - B[0], A[1] - B[1]), bc = Math.hypot(B[0] - C[0], B[1] - C[1]), ca = Math.hypot(C[0] - A[0], C[1] - A[1]); const a2 = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])); const rr = a2 < 1e-6 ? Infinity : (ab * bc * ca) / (2 * a2); if (rr < minR) { minR = rr; at = B; } }
+    return { minR, at };
+  };
+  for (const w of [1024, 1100, 1280, 1440, 1920]) {
+    const label = `${w} 7J why-top-hump`;
+    const ctx = await hCtx(w, false); const p = await ctx.newPage(); await p.goto(BASE);
+    const { geo, grid, y0 } = await humpPaint(p);
+    const secRow = Math.round(geo.sec.top - y0), want = Math.min(30, Math.max(16, w * 0.019));
+    const pw = geo.photo.w;
+    // per column: first photo row, first photo-or-paper row
+    const topRow = [], backTop = [];
+    for (let x = 0; x < grid.W; x++) { let t = -1, b = -1; for (let y = 0; y < grid.H; y++) { const v = grid.rows[y][x]; if (b < 0 && (v === '1' || v === '2')) b = y; if (v === '1') { t = y; break; } } topRow.push(t); backTop.push(b); }
+    const humpCols = []; for (let x = 0; x < grid.W; x++) if (topRow[x] >= 0 && topRow[x] < secRow) humpCols.push(x);
+    const xc = humpCols.length ? humpCols[humpCols.length - 1] : -1;
+    const peakRow = humpCols.length ? Math.min(...humpCols.map((x) => topRow[x])) : secRow;
+    const peakXs = humpCols.filter((x) => topRow[x] === peakRow), peakX = peakXs.length ? (peakXs[0] + peakXs[peakXs.length - 1]) / 2 : -1;
+    check(Math.abs(geo.hump - want) <= 0.5 && (w > 1024 || geo.hump >= 14), `${label}: --why-hump ${geo.hump.toFixed(1)}px = clamp(16px, 1.9vw, 30px) → ${want.toFixed(1)}px (≥ 14 at 1024)`);
+    check(Math.abs(secRow - peakRow - geo.hump) <= 1.5, `${label}: topmost photo pixel ${secRow - peakRow}px above the section top (hump ${geo.hump.toFixed(1)} ± 1.5)`);
+    check(geo.clips.length === 0, `${label}: no ancestor clips the hump (${geo.clips.join(', ') || 'none'})`);
+    const leftUp = topRow[0] >= 0 ? secRow - topRow[0] : -1;
+    check(leftUp >= 5 && leftUp <= 14 && leftUp < secRow - peakRow, `${label}: at the screen's left edge the top is ${leftUp}px above the section line (≈ 10, 5–14) and below the peak`);
+    check(peakX / pw >= 0.1 && peakX / pw <= 0.3, `${label}: peak at x ${peakX.toFixed(0)} = ${((peakX / pw) * 100).toFixed(0)}% of the photo width (left fifth, 10–30%)`);
+    const flat = longestRun(humpCols.map((x) => topRow[x]));
+    check(flat <= 40, `${label}: no straight horizontal run on the top edge longer than 40px (longest ${flat}px)`);
+    // outline: top edge per column up to where it turns steep, then the right edge per row down to 60px below the section top
+    const rightEdge = (y) => grid.rows[y].lastIndexOf('1');
+    const pts = []; let turnX = xc;
+    for (let x = 1; x <= xc; x++) { if (x + 2 <= xc && Math.abs(topRow[x + 2] - topRow[x]) > 2) { turnX = x; break; } pts.push([x, topRow[x]]); }
+    for (let y = topRow[turnX] + 1; y < Math.min(grid.H, secRow + 60); y++) { const e = rightEdge(y); if (e >= turnX) pts.push([e, y]); }
+    const bend = tightestBend(pts, 8);
+    check(bend.minR >= 12, `${label}: no corner from the hump into the water edge, tightest bend radius ${bend.minR === Infinity ? '∞' : bend.minR.toFixed(1)}px${bend.at ? ' at x ' + bend.at[0].toFixed(0) + ' y ' + (bend.at[1] - secRow).toFixed(0) : ''} (need ≥ 12px)`);
+    // paper layer follows the curve: a 3–16px rim above the photo's top edge from the screen's left edge to the hump's end,
+    // measured where the photo edge is gentle (|slope| ≤ 0.5; on the steep shoulder the 18px sideways offset shows instead,
+    // as along the whole water edge); its own outline has no flat run > 40px and no corner (bend ≥ 12px)
+    const rim = []; for (let x = 1; x <= xc - 4; x++) if (topRow[x] >= 0 && backTop[x] >= 0 && x >= 4 && Math.abs(topRow[x + 4] - topRow[x - 4]) <= 4) rim.push(topRow[x] - backTop[x]);
+    const rimOk = rim.length > 0 && rim.every((v) => v >= 3 && v <= 16);
+    const backFlat = longestRun(humpCols.map((x) => backTop[x]));
+    const backEdge = (y) => Math.max(grid.rows[y].lastIndexOf('1'), grid.rows[y].lastIndexOf('2'));
+    const bpts = []; let bTurn = xc;
+    for (let x = 1; x < grid.W; x++) { if (backTop[x] < 0 || backTop[x] >= secRow) { bTurn = x - 1; break; } if (x + 2 < grid.W && backTop[x + 2] >= 0 && Math.abs(backTop[x + 2] - backTop[x]) > 2) { bTurn = x; break; } bpts.push([x, backTop[x]]); }
+    for (let y = backTop[bTurn] + 1; y < Math.min(grid.H, secRow + 60); y++) { const e = backEdge(y); if (e >= bTurn) bpts.push([e, y]); }
+    const bBend = tightestBend(bpts, 8);
+    check(rimOk && backFlat <= 40 && bBend.minR >= 12, `${label}: paper layer follows the hump (rim ${rim.length ? Math.min(...rim) + '…' + Math.max(...rim) : 'none'}px above the photo edge, 3–16; longest flat run ${backFlat}px ≤ 40; tightest bend ${bBend.minR === Infinity ? '∞' : bBend.minR.toFixed(1)}px${bBend.at ? ' at x ' + bBend.at[0].toFixed(0) + ' y ' + (bBend.at[1] - secRow).toFixed(0) : ''} ≥ 12)`);
+    // clearance: no painted shape pixel inside any Promotions content box grown by 24px
+    const hits = new Set();
+    for (const b of geo.content) {
+      const xa = Math.max(0, Math.floor(b.left - 24)), xb = Math.min(grid.W, Math.ceil(b.right + 24)), ya = Math.max(0, Math.floor(b.top - y0 - 24)), yb = Math.min(grid.H, Math.ceil(b.bottom - y0 + 24));
+      for (let y = ya; y < yb && !hits.has(b.name); y++) for (let x = xa; x < xb; x++) { const v = grid.rows[y][x]; if (v === '1' || v === '2' || v === '3') { hits.add(b.name); break; } }
+    }
+    const promoGap = Math.min(...geo.content.map((b) => secRow - (b.bottom - y0))) - Math.max(geo.hump, ...humpCols.map((x) => secRow - backTop[x]));
+    check(hits.size === 0, `${label}: hump and paper ≥ 24px from every Promotions text, card and button (${[...hits].join(', ') || 'clear'}; vertical gap ${promoGap.toFixed(1)}px)`);
+    const stray = strayPaint(grid);
+    check(stray.n === 0, `${label}: no stray paint around the new top edge (${stray.n} px${stray.n ? ', first at x ' + stray.x + ' y ' + (stray.y - secRow) : ''})`);
+    if (w === 1440 || w === 1024) lines.push(`INFO  ${label}: hump ${geo.hump.toFixed(1)}px, left edge ${leftUp}px, peak x ${((peakX / pw) * 100).toFixed(0)}%, hump ends x ${xc} (${((xc / pw) * 100).toFixed(0)}%), tightest bend ${bend.minR.toFixed(1)}px, longest flat ${flat}px, paper rim ${rim.length ? Math.min(...rim) + '…' + Math.max(...rim) : '-'}px, gap to Promotions content ${promoGap.toFixed(1)}px`);
+    await ctx.close();
+  }
+  // forced colours and print at 1440: no hump (the photo box starts at the section top, as before 7J)
+  for (const mode of ['forced', 'print']) {
+    const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
+    const d = await p.evaluate(() => document.querySelector('.why .photo').getBoundingClientRect().top - document.querySelector('.why').getBoundingClientRect().top);
+    check(Math.abs(d) <= 0.5, `1440 ${mode === 'forced' ? 'forced colours' : 'print'} 7J why-top-hump: no hump, photo starts at the section top (${d.toFixed(1)}px)`);
+    await ctx.close();
+  }
+  // why-top-unchanged (< 1024): Why media, photo, paper layer and droplets keep the boxes of commit a6e491c (relative to the
+  // section, px, ±0.15), and the photo's mask is the single #bottom layer (no hump below 1024)
+  const BASE_7J = {
+    320: { media: [0, 0, 320.6, 288.5], photo: [0, 0, 320.6, 240.5], back: [0, 0, 320.6, 260.5], drops: [[70.5, 263.5, 14, 13], [182.8, 271.5, 9, 9], [266.1, 264.5, 11, 10]] },
+    768: { media: [0, 0, 753.2, 471.6], photo: [0, 0, 753.2, 423.6], back: [0, 0, 753.2, 443.6], drops: [[165.7, 446.7, 14, 13], [429.3, 454.7, 9, 9], [625.1, 447.7, 11, 10]] },
+    1023: { media: [0, 0, 1007.9, 614.9], photo: [0, 0, 1007.9, 567], back: [0, 0, 1007.9, 586.9], drops: [[221.7, 590, 14, 13], [574.5, 598, 9, 9], [836.6, 591, 11, 10]] },
+  };
+  for (const [w, mobile] of [[320, true], [768, false], [1023, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7J why-top-unchanged`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    const r = await p.evaluate(async () => { await document.fonts.ready; const sec = document.querySelector('.why').getBoundingClientRect(); const f = (v) => Math.round(v * 10) / 10;
+      const rel = (sel) => [...document.querySelectorAll(sel)].map((e) => { const q = e.getBoundingClientRect(); return [f(q.left - sec.left), f(q.top - sec.top), f(q.width), f(q.height)]; });
+      const m = getComputedStyle(document.querySelector('.why .photo')).maskImage;
+      return { media: rel('.why__media')[0], photo: rel('.why .photo')[0], back: rel('.why__edge-back')[0], drops: rel('.why__drop').filter((d) => d[2] > 0), layers: (m.match(/url\(/g) || []).length, bottom: /data-view='bottom'/.test(m) }; });
+    const e = BASE_7J[w], same = (a, b) => !!a && !!b && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 0.15);
+    const bad = ['media', 'photo', 'back'].filter((k) => !same(r[k], e[k]));
+    if (r.drops.length !== e.drops.length || r.drops.some((d, i) => !same(d, e.drops[i]))) bad.push('drops');
+    check(bad.length === 0, `${label}: media, photo, paper and droplet boxes equal commit a6e491c (${bad.map((k) => `${k} ${JSON.stringify(r[k])}`).join('; ') || 'all equal'})`);
+    check(r.layers === 1 && r.bottom, `${label}: photo mask is the single #bottom layer (${r.layers} layer(s))`);
     await ctx.close();
   }
 

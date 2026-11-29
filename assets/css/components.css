@@ -1364,33 +1364,53 @@
   .why { position: relative; }
   .why__media {
     --why-c: min(100% - 2 * var(--space-7), var(--container-max));   /* the container width (100% = the section) */
+    --why-hump: clamp(1rem, 1.9vw, 1.875rem);   /* Task 7J: the photo's top rises 16–30px above the section (≈ 19 at 1024, 27 at 1440) */
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
     inline-size: calc((100% - var(--why-c)) / 2 + (var(--why-c) - var(--space-7)) * 5 / 12 + var(--space-7) - var(--space-5));
   }
   .why__body { grid-column: 2; }
+  /* Task 7J: photo and paper layer rise above the section top in a soft hump (over Promotions' band only; its content is
+     ≥ 24px away, layout-check 7J why-top-hump). Two mask layers each: the #top cap (--why-hump tall + 2px overlap, so no
+     seam at the section line) and the #side edge, which stays exactly where 7I put it, inside the section. The cap's end
+     runs straight down into the side edge's start, so the outline has no corner at any width. Droplets do not move. */
   .why__media .photo {
     position: absolute;
-    inset-block: 0;
+    inset-block: calc(-1 * var(--why-hump)) 0;
     inset-inline-start: 0;
     z-index: 1;
     inline-size: calc(100% - var(--space-5));     /* the paper layer may show up to 24px further right */
     aspect-ratio: auto;
     border-radius: 0;
-    -webkit-mask: var(--why-edge-side) 0 0 / 100% 100% no-repeat;
-    mask: var(--why-edge-side) 0 0 / 100% 100% no-repeat;
+    -webkit-mask:
+      var(--why-edge-top) 0 0 / 100% calc(var(--why-hump) + 0.125rem) no-repeat,
+      var(--why-edge-side) 0 100% / 100% calc(100% - var(--why-hump)) no-repeat;
+    mask:
+      var(--why-edge-top) 0 0 / 100% calc(var(--why-hump) + 0.125rem) no-repeat,
+      var(--why-edge-side) 0 100% / 100% calc(100% - var(--why-hump)) no-repeat;
   }
   .why__media .photo img { object-position: 80% 80%; }   /* counter + sign inside the opaque part: tall boxes crop the sides, wide ones the ceiling */
+  /* Paper layer: its box starts --why-hump + 16px above the section (E). The side layer keeps the 7I placement (104 % of
+     the SECTION height h, shifted 18px right, top 0.016·h above the section): size (100% − E)·1.04, y 40% + 0.6·E.
+     The cap sits on top of it (its bottom 2px overlap the side layer): y = 16px − 0.016·h, written for a box of h + E and
+     a cap of --why-hump + 2px as 1rem + (1rem − 0.125rem)·0.016 − 1.6%. The cap starts at the screen edge (x 0, no hard
+     end) and is 18px / 0.47 wider than the photo, so its shoulder (at 47 % of its width) lands on the side layer's start,
+     18px right of the photo's. Net: the paper follows the hump ~8px higher, its shoulder 18px further right, the same
+     offset it has along the whole water edge. */
   .why__edge-back {
     display: block;
     position: absolute;
-    inset-block: 0;
+    inset-block: calc(-1 * (var(--why-hump) + 1rem)) 0;
     inset-inline-start: 0;
     inline-size: 100%;
     background-color: var(--color-decor-apricot);
-    -webkit-mask: var(--why-edge-side) 1.125rem 40% / calc(100% - var(--space-5)) 104% no-repeat;
-    mask: var(--why-edge-side) 1.125rem 40% / calc(100% - var(--space-5)) 104% no-repeat;
+    -webkit-mask:
+      var(--why-edge-top) 0 calc(1rem + (1rem - 0.125rem) * 0.016 - 1.6%) / calc(100% - var(--space-5) + 1.125rem / 0.47) calc(var(--why-hump) + 0.125rem) no-repeat,
+      var(--why-edge-side) 1.125rem calc(40% + 0.6 * (var(--why-hump) + 1rem)) / calc(100% - var(--space-5)) calc((100% - var(--why-hump) - 1rem) * 1.04) no-repeat;
+    mask:
+      var(--why-edge-top) 0 calc(1rem + (1rem - 0.125rem) * 0.016 - 1.6%) / calc(100% - var(--space-5) + 1.125rem / 0.47) calc(var(--why-hump) + 0.125rem) no-repeat,
+      var(--why-edge-side) 1.125rem calc(40% + 0.6 * (var(--why-hump) + 1rem)) / calc(100% - var(--space-5)) calc((100% - var(--why-hump) - 1rem) * 1.04) no-repeat;
     pointer-events: none;
   }
   .why__drops {
@@ -1457,6 +1477,7 @@
   .why__media .photo img { object-position: 50% 75%; }              /* 16:9 crop: keep the counter's base above the wave */
 }
 @media (forced-colors: active), print {
+  .why__media { --why-hump: 0rem; }             /* Task 7J: no hump; the photo box stays inside the section */
   .why__edge-back,
   .why__drops { display: none; }
   .why__media .photo {
