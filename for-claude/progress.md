@@ -933,3 +933,13 @@ Pao's prompt (Task 7M). Inline, no subagents, master, this section is the ledger
 - Skill conflicts: ui-ux-pro-max "heading line balance" advises against blanket non-breaking spans; MASTER §4.2.3 (Thai: keep phrases unbroken with `.nowrap`) wins — the spans are per phrase, not blanket. superpowers:executing-plans workspace/worktree/reviewer rules overridden by CLAUDE.md as before.
 - Next: Pao reads the report, picks an option for (b), decides on F7–F12; real-device checks (pre-launch checklist, new 7M item).
 - Open questions: (b) tile option; whether the 200 % text issues (F7, F8) are fixed now or in Phase 1; still open from 7J: footer menu order.
+
+## Task 8-0a — record Plan B decisions (documents only) (2026-11-29)
+Pao's prompt (Task 8-0a). Inline, no subagents, master. No site file changed.
+- Done: decisions.md new top entry "2026-11-29 (late night) — Plan B for the human-touch work" (Approach B, R1–R3, T11, F6 = B, gate-50 fix moved to 8-0, 8-0 split a/b/c/d, open colour question, m.ndgn_y style references, skill rules). MASTER v1.9: Version line, changelog row (placed above 1.8, as 1.8 was placed above 1.7; 0.1/1.1 stay first), §5.2.2 Hearts/sparkles "Below the hero" sentence (R1: max 6 per page, max 1 per section), §6.2.14 card recipe addition (R2: ±1° tilt on review cards and promotion badges, one featured promotion card), §5.2.2 new row "Section edge shapes" (R3). Plan file `for-claude/specs/2026-11-29-human-touch-cute-plan.md` committed. Commit 7ba05cf.
+- Runs: check.mjs 3/3 PASS (no site change).
+- Not changed (as instructed): no check script or limit; the layout check still caps decorations at 3 until 8A raises it with the first decoration.
+- Next: 8-0b (baseline + sloplint gate 50).
+- Open questions: colour brightness (a/b/c), to be decided in 8B with swatches. Note: the plan's §8 table lists 8B as Services; the colour decision is recorded as "Task 8B" as Pao wrote it.
+- Decisions made: none by Claude (all recorded decisions are Pao's).
+- Skill conflicts: none (no design skill used).
