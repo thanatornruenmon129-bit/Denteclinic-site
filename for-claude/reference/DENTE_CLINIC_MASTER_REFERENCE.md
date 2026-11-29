@@ -63,6 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.5 | 2026-11-29 | Task 7H + 7I (Pao): home section order Hero → Promotions → Why → First visit → Services → Reviews → Articles + Contact (§1.2.2); section bands alternate (§3.2.5); header menu jumps to sections; Why photo full-bleed with a soft water edge as the §5.2.2 example of an attached shape (§2.2 table, §5.2.2). |
 | 1.4 | 2026-11-28 | Task 7F (Pao): one card recipe, --shadow-raised, decoration below hero (max 3), section gap 72px >= 1024. |
 | 1.3 | 2026-11-28 | Task 7E-fix (Pao): free section blobs removed; blob rule tightened. |
 | 1.2 | 2026-11-28 | Task 7E (Pao): W2 Apricot added as second supporting colour (§3.2.2 primitives, §3.2.5 proportion); §5.2.2 blobs allowed as background shapes in any section, never under text, max 2 per section (1 on phones); hero blob note from Task 7C-2 recorded. |
@@ -111,6 +112,8 @@ Rules:
 5. **[G]** Articles: launch only with at least 3 real, dentist-reviewed articles `[TBD]`. An empty or stale article section damages trust more than having none.
 
 #### 1.2.2 Home Page Section Order (Reading order = DOM order; follows mockup)
+
+**v1.5 (Task 7H, Pao 2026-11-29) — the built order differs from the mockup table below:** Header → Hero → **Promotions** → Why Dente → First visit (3 steps) → **Services** → Reviews → Articles + Contact → Footer. Reason: prices and offers first help people decide and book. The header menu follows the page: หน้าแรก, โปรโมชัน (#promotions), เกี่ยวกับเรา (#why), บริการของเรา (#services), รีวิวจากผู้ใช้บริการ (#reviews), บทความ (#articles), ติดต่อเรา (#contact). The table below is the mockup's order, kept for reference.
 
 | # | Section (mockup) | Job | Required content |
 |---|---|---|---|
@@ -230,7 +233,7 @@ Rules [G]:
 |---|---|---|---|
 | Hero | 2 columns: text 6/12 left, photo 6/12 right (Z-pattern) | 2 columns 4/4 | 1 column: text → CTAs → chips → photo |
 | Services (7 items) | 7 in one row (or 4+3) | 4 per row | 4 per row (small circles) or horizontal scroll list with visible next-item peek |
-| Why Dente | photo 5/12 + 6 tiles in 3×2 | photo on top, tiles 3×2 | photo on top, tiles 2×3 |
+| Why Dente | photo full-bleed from the screen's left edge, full section height, soft water edge (v1.5); 6 tiles in 3×2 in the 7/12 column | photo on top, full width, soft wave along its bottom; tiles 3×2 | photo on top, full width, soft wave along its bottom; tiles 2×3 |
 | Promotions | 4 cards visible, carousel controls | 2 visible | 1.15 visible (peek) |
 | Reviews | 3 cards visible | 2 visible | 1.15 visible (peek) |
 | Articles + Contact | 6/12 + 6/12 | stacked | stacked; contact before articles |
@@ -350,6 +353,7 @@ Both pass. Option B keeps white text; Option A keeps the exact hue. Switching be
 
 - **60%** — cream-50, white, cream-100 (backgrounds, cards).
 - **30%** — peach-50 / peach-100 / peach-200 tints + apricot-100 / apricot-300 tints (hero, section bands, chips, blobs) + brown text mass. Bigger area = paler. apricot-400 is for small decorative bits only, and its chroma stays ≤ the CTA's (the action orange stays the most saturated colour on screen).
+- **Section bands (v1.5, Task 7H):** bands alternate down the home page, no new colour: hero peach-50 → promotions cream-50 → Why apricot-100 → first visit cream-50 → services cream-100 → reviews cream-50 → articles + contact cream-100 → footer peach-50. No two neighbouring bands match; apricot never touches peach-100.
 - **10%** — action orange: "จองคิว" buttons and the single most important action per view. Brand-decor orange in illustrations counts toward this 10%; if a section has lots of orange decoration, reduce it so the CTA still stands out.
 
 #### 3.2.6 LINE Button Color [V]
@@ -570,7 +574,7 @@ The mockup uses a tooth mascot with a crown (logo + "Why Dente" section), hearts
 | Line style | One stroke weight family (e.g., 2px at 24px icon scale), rounded caps/joins, matching the mascot outline |
 | Fill palette | `--peach-200`, `--orange-500`, `--cream-50`, `--brown-900` outlines only |
 | Hearts / sparkles | Decorative only, `aria-hidden="true"`, max 3 per viewport, never on top of text or faces. Below the hero (Task 7F): max 3 spots on the whole page, existing heart/sparkle files only, next to section headers, never on text, never within 48px of the orange CTA or the LINE button, hidden in forced colours. |
-| Blobs | Background shapes behind photos. Outside the hero, a background shape is allowed only if it is attached to one named element (a halo behind a photo circle, a panel behind a card row), rounded on every visible side (no straight visible edge), and clear of the hero curve and of section boundaries. No free-floating blobs at section corners or edges (Task 7E-fix, Pao 2026-11-28). **Never under text** at any width. Max 2 per section (≥ 768px), max 1 on phones (< 768px). Fill: peach-200 or apricot-300, lightened so they read faint. Decorative only (pseudo-elements, no pointer events), hidden in forced colours. Hero (Task 7C-2, Pao 2026-11-28): main blob behind the photo + left and corner blobs, same never-under-text rule. |
+| Blobs | Background shapes behind photos. Outside the hero, a background shape is allowed only if it is attached to one named element (a halo behind a photo circle, a panel behind a card row), rounded on every visible side (no straight visible edge), and clear of the hero curve and of section boundaries. No free-floating blobs at section corners or edges (Task 7E-fix, Pao 2026-11-28). **Never under text** at any width. Max 2 per section (≥ 768px), max 1 on phones (< 768px). Fill: peach-200 or apricot-300, lightened so they read faint. Decorative only (pseudo-elements, no pointer events), hidden in forced colours. Hero (Task 7C-2, Pao 2026-11-28): main blob behind the photo + left and corner blobs, same never-under-text rule. **Example of an attached shape (v1.5, Task 7I): the Why photo edge** — the photo itself carries the shape (CSS mask from ONE replaceable file, `assets/img/shape-why-edge.svg`, views `#side` ≥ 1024 and `#bottom` below), every tip rounded, no straight visible stretch, an apricot-300 paper layer and 3–5 apricot-400 droplets as separate elements (Phase 2 moves them at different speeds), text ≥ 24px away, hidden in forced colours and print (photo then shows with a normal radius). Its straight sides only coincide with the screen edge and the band boundaries. |
 | Section icons (title icons) | Same set and style for all section titles; size 32px; `aria-hidden` (title text carries meaning) |
 | Feature icons (Why Dente tiles) | Outline icons from **one** family, 24–32px, color `--color-text-accent` (passes 3:1 as non-text) |
 
