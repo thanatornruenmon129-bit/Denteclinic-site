@@ -1454,6 +1454,38 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 8-0c: equal-height Why tile rows from 1024 (F6 option B, Pao 2026-11-29) ----------
+  // At 1024–1250 tile 1 wraps to 3 lines (accepted), so row 1 was ~104px and row 2 ~80px. From 1024 every tile in a row
+  // has the same height and row 1 = row 2 (±1px). Below 1024 each tile keeps its 8-0b height
+  // (for-claude/scratch/task8-0-baseline.json, ±1px), i.e. nothing changes there.
+  const tileRows = (p) => p.evaluate(() => {
+    const rows = [];
+    for (const t of document.querySelectorAll('.why .feature-tile')) {
+      const b = t.getBoundingClientRect(), h = +b.height.toFixed(1);
+      const row = rows.find((r) => Math.abs(r.top - b.top) <= 1);
+      if (row) row.h.push(h); else rows.push({ top: b.top, h: [h] });
+    }
+    return rows.sort((a, b) => a.top - b.top).map((r) => r.h);
+  });
+  for (const w of [1024, 1100, 1250, 1440, 1920]) {
+    const label = `${w} 8-0c why-rows-equal`;
+    const ctx = await hCtx(w, false); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
+    const rows = await tileRows(p);
+    const all = rows.flat(), spread = (a) => Math.max(...a) - Math.min(...a);
+    check(rows.length === 2 && rows.every((r) => r.length === 3 && spread(r) <= 1), `${label}: 6 tiles in 2 rows of 3, same height within each row (${rows.map((r) => r.join('/')).join(' | ')})`);
+    check(rows.length === 2 && all.length === 6 && spread(all) <= 1, `${label}: row 1 height = row 2 height ±1px (${rows.map((r) => Math.max(...r)).join(' vs ')})`);
+    await ctx.close();
+  }
+  const base80 = (await (await page.request.get(`${BASE}for-claude/scratch/task8-0-baseline.json?t=${Date.now()}`)).json()).data;
+  for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8-0c why-tiles-unchanged`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
+    const now = (await tileRows(p)).flat();
+    const was = base80[`${w}${mobile ? 'm' : ''}`].filter((e) => e.k === 'li.feature-tile').map((e) => e.b[3]);
+    check(now.length === 6 && was.length === 6 && now.every((h, i) => Math.abs(h - was[i]) <= 1), `${label}: each tile height = 8-0b baseline ±1px (now ${now.join('/')}; baseline ${was.join('/')})`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }

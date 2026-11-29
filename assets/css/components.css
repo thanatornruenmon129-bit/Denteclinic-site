@@ -611,6 +611,7 @@
     gap: var(--space-7);
     align-items: center;
   }
+  .feature-list { grid-auto-rows: 1fr; }         /* F6 option B (Pao, 8-0c): both tile rows as tall as the tallest tile */
   .feature-tile {
     flex-direction: row;
     align-items: center;
