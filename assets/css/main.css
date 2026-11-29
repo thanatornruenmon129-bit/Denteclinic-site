@@ -4,6 +4,7 @@
 
 @import url("primitives.css") layer(tokens);
 @import url("semantic.css") layer(tokens);
+@import url("why-edge-data.css") layer(tokens);   /* generated: Why photo edge masks as data: URIs (Task 7J) */
 @import url("base.css");            /* declares its own reset / base / utilities layers */
 @import url("layout.css") layer(layout);
 @import url("components.css") layer(components);

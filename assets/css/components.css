@@ -1350,7 +1350,9 @@
    THE ONLY PLACE these shapes are positioned, sized or coloured. Three separate pieces (Phase 2 moves them at
    different speeds; no motion now):
    piece          | element            | look
-   photo edge     | .why__media .photo | CSS mask: assets/img/shape-why-edge.svg (#side ≥ 1024, #bottom below; ONE file, replaceable)
+   photo edge     | .why__media .photo | CSS mask: var(--why-edge-side) ≥ 1024, var(--why-edge-bottom) below = the #side/#bottom views of
+                  |                    | assets/img/shape-why-edge.svg (ONE replaceable file), embedded as data: URIs in why-edge-data.css
+                  |                    | (Task 7J: file:// safe). After editing the SVG: node for-claude/scripts/make-why-edge.mjs --from-svg
    paper layer    | .why__edge-back    | --color-decor-apricot, the same mask shifted and stretched a little (a different rhythm)
    droplets       | .why__drop × 4     | --color-chip-apricot, round, in the empty band beside the edge (3 under the wave < 1024)
    Decorative only: aria-hidden, pointer-events: none, never under text (text ≥ 24px away, layout-check 7I). */
@@ -1376,8 +1378,8 @@
     inline-size: calc(100% - var(--space-5));     /* the paper layer may show up to 24px further right */
     aspect-ratio: auto;
     border-radius: 0;
-    -webkit-mask: url("../img/shape-why-edge.svg#side") 0 0 / 100% 100% no-repeat;
-    mask: url("../img/shape-why-edge.svg#side") 0 0 / 100% 100% no-repeat;
+    -webkit-mask: var(--why-edge-side) 0 0 / 100% 100% no-repeat;
+    mask: var(--why-edge-side) 0 0 / 100% 100% no-repeat;
   }
   .why__media .photo img { object-position: 80% 80%; }   /* counter + sign inside the opaque part: tall boxes crop the sides, wide ones the ceiling */
   .why__edge-back {
@@ -1387,8 +1389,8 @@
     inset-inline-start: 0;
     inline-size: 100%;
     background-color: var(--color-decor-apricot);
-    -webkit-mask: url("../img/shape-why-edge.svg#side") 1.125rem 40% / calc(100% - var(--space-5)) 104% no-repeat;
-    mask: url("../img/shape-why-edge.svg#side") 1.125rem 40% / calc(100% - var(--space-5)) 104% no-repeat;
+    -webkit-mask: var(--why-edge-side) 1.125rem 40% / calc(100% - var(--space-5)) 104% no-repeat;
+    mask: var(--why-edge-side) 1.125rem 40% / calc(100% - var(--space-5)) 104% no-repeat;
     pointer-events: none;
   }
   .why__drops {
@@ -1419,8 +1421,8 @@
   .why__media .photo {
     z-index: 1;
     border-radius: 0;
-    -webkit-mask: url("../img/shape-why-edge.svg#bottom") 0 0 / 100% 100% no-repeat;
-    mask: url("../img/shape-why-edge.svg#bottom") 0 0 / 100% 100% no-repeat;
+    -webkit-mask: var(--why-edge-bottom) 0 0 / 100% 100% no-repeat;
+    mask: var(--why-edge-bottom) 0 0 / 100% 100% no-repeat;
   }
   .why__edge-back {
     display: block;
@@ -1429,8 +1431,8 @@
     inset-block-start: 0;
     block-size: calc(100% - 1.75rem);             /* the photo + 20px */
     background-color: var(--color-decor-apricot);
-    -webkit-mask: url("../img/shape-why-edge.svg#bottom") 40% 0 / 112% 100% no-repeat;
-    mask: url("../img/shape-why-edge.svg#bottom") 40% 0 / 112% 100% no-repeat;
+    -webkit-mask: var(--why-edge-bottom) 40% 0 / 112% 100% no-repeat;
+    mask: var(--why-edge-bottom) 40% 0 / 112% 100% no-repeat;
     pointer-events: none;
   }
   .why__drops {

@@ -1,7 +1,8 @@
 // check-tokens: no raw colors outside primitives.css, no literal font families
 // outside semantic.css, never `transition: all`. (Plan Task 1 Step 3; MASTER §7.3 rule 1.)
-import { join } from 'node:path';
-import { CSS_DIR, cssFiles, read, reporter } from './lib.mjs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { CSS_DIR, ROOT, cssFiles, read, reporter } from './lib.mjs';
 
 const r = reporter('check-tokens');
 const files = cssFiles();
@@ -71,6 +72,34 @@ else {
   if (layers.length > 2) r.fail(`semantic.css: --shadow-raised has ${layers.length} layers (max 2)`);
   for (const l of layers) if (!/var\(--brown-900\)|rgb\(59 35 20/.test(l)) r.fail(`semantic.css: --shadow-raised layer not brown-tinted: ${l}`);
 }
+
+// Task 7J: no-external-mask. Chrome blocks mask images from other files on file:// (a failed mask = fully transparent),
+// so every url() inside a mask declaration, and every --why-edge-* value, must be a data: URI (or the mask uses var()).
+const MASK_DECL = /(?:^|[;{\s])((?:-webkit-)?mask(?:-image)?|--why-edge-[\w-]+)\s*:\s*([^;}]*)/g;
+for (const file of files) {
+  const css = (read(join(CSS_DIR, file)) ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const m of css.matchAll(MASK_DECL)) {
+    for (const u of m[2].matchAll(/url\(\s*(['"]?)([^'")\s]*)/g)) {
+      if (!u[2].startsWith('data:')) r.fail(`no-external-mask: ${file} ${m[1]} loads an external file (${u[2].slice(0, 60)}); use the data-URI properties from why-edge-data.css`);
+    }
+    if (m[1].startsWith('--why-edge-') && !/^url\(\s*"data:image\/svg\+xml,/.test(m[2].trim())) r.fail(`no-external-mask: ${file} ${m[1]} is not a data:image/svg+xml URI`);
+  }
+}
+// Task 7J: regenerate-and-diff. why-edge-data.css must equal what make-why-edge.mjs builds from assets/img/shape-why-edge.svg
+// (the generated shape or Pao's own drawing). Fix: node for-claude/scripts/make-why-edge.mjs --from-svg
+const genPath = join(dirname(fileURLToPath(import.meta.url)), 'make-why-edge.mjs');
+const edgeSvg = read(join(ROOT, 'assets', 'img', 'shape-why-edge.svg'));
+const edgeCss = read(join(CSS_DIR, 'why-edge-data.css'));
+if (!/export function cssFromSvg\b/.test(read(genPath) ?? '')) r.fail('why-edge-data: make-why-edge.mjs exports no cssFromSvg()');
+else if (edgeSvg === null) r.fail('why-edge-data: assets/img/shape-why-edge.svg missing');
+else if (edgeCss === null) r.fail('why-edge-data: assets/css/why-edge-data.css missing (run make-why-edge.mjs)');
+else {
+  const { cssFromSvg } = await import(pathToFileURL(genPath).href);
+  if (cssFromSvg(edgeSvg) !== edgeCss.replace(/\r\n/g, '\n')) r.fail('why-edge-data: assets/css/why-edge-data.css is stale or hand-edited; run node for-claude/scripts/make-why-edge.mjs --from-svg');
+}
+const mainCss = read(join(CSS_DIR, 'main.css')) ?? '';
+const iData = mainCss.indexOf('why-edge-data.css'), iComp = mainCss.indexOf('components.css');
+if (iData < 0 || iData > iComp) r.fail('main.css must import why-edge-data.css before components.css');
 
 const motion = read(join(CSS_DIR, 'motion.css'));
 if (motion !== null && motion.trim() !== '') r.fail('motion.css must stay empty in Phase 0');

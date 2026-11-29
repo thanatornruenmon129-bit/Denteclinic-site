@@ -1079,7 +1079,7 @@ async (page) => {
     const { geo, grid } = await whyPaint(p);
     const s = geo.sec, ph = geo.photo;
     check(ph.left <= 0.5 && Math.abs(ph.top - s.top) <= 1 && Math.abs(ph.bottom - s.bottom) <= 1, `${label}: photo touches the viewport's left edge and spans the section's full height (photo ${ph.left.toFixed(1)}, ${(ph.top - s.top).toFixed(1)}…${(ph.bottom - s.top).toFixed(1)} of ${s.h.toFixed(1)})`);
-    check(/shape-why-edge\.svg#side/.test(geo.mask), `${label}: photo masked by assets/img/shape-why-edge.svg#side (${geo.mask.slice(0, 80)})`);
+    check(/^url\("data:image\/svg\+xml,.*data-view='side'/.test(geo.mask), `${label}: photo masked by the #side view of shape-why-edge.svg, embedded as a data: URI (Task 7J) (${geo.mask.slice(0, 80)})`);
     // photo edge per row (rightmost photo pixel) and back edge (rightmost back-or-photo pixel)
     const edge = [], backEdge = [];
     for (let y = 0; y < grid.H; y++) { const row = grid.rows[y]; edge.push(row.lastIndexOf('1')); backEdge.push(Math.max(row.lastIndexOf('2'), row.lastIndexOf('1'))); }
@@ -1131,7 +1131,7 @@ async (page) => {
     const { geo, grid } = await whyPaint(p);
     const s = geo.sec, ph = geo.photo;
     check(ph.left <= 0.5 && ph.right >= geo.cw - 0.5 && Math.abs(ph.top - s.top) <= 1, `${label}: photo full width from the section's top edge (${ph.left.toFixed(1)}…${ph.right.toFixed(1)} of ${geo.cw.toFixed(1)}, top ${(ph.top - s.top).toFixed(1)})`);
-    check(/shape-why-edge\.svg#bottom/.test(geo.mask), `${label}: photo masked by assets/img/shape-why-edge.svg#bottom (${geo.mask.slice(0, 80)})`);
+    check(/^url\("data:image\/svg\+xml,.*data-view='bottom'/.test(geo.mask), `${label}: photo masked by the #bottom view of shape-why-edge.svg, embedded as a data: URI (Task 7J) (${geo.mask.slice(0, 80)})`);
     // wave per column: lowest photo pixel, lowest back-or-photo pixel
     const edge = [], backEdge = [];
     for (let x = 0; x < grid.W; x++) { let e = -1, b = -1; for (let y = grid.H - 1; y >= 0; y--) { const v = grid.rows[y][x]; if (b < 0 && (v === '1' || v === '2')) b = y; if (v === '1') { e = y; break; } } edge.push(e); backEdge.push(b); }
@@ -1176,6 +1176,31 @@ async (page) => {
       return { shown, mask: s.maskImage || s.webkitMaskImage, radius: s.borderTopLeftRadius, w: ph.getBoundingClientRect().width, hasBack: !!sec.querySelector('.why__edge-back') };
     });
     check(r.hasBack && r.shown === 0 && (r.mask === 'none' || !r.mask) && parseFloat(r.radius) >= 24 && r.w > 0, `${w} ${mode === 'forced' ? 'forced colours' : 'print'} 7I: back layer and droplets hidden, photo unmasked with a ${r.radius} radius (shapes shown ${r.shown}, mask ${r.mask})`);
+    await ctx.close();
+  }
+
+  // ---------- Task 7J: file-open-safe masks (spec 2026-11-29 task7j) ----------
+  // file-open-why: opened by double-click (file://), Chrome blocks mask images from other files and a failed mask hides
+  // the whole element. Same pixel method as 7I: the photo box must paint (black) over its safe zone, the paper layer
+  // (red) must paint, both masks are data: URIs, and the console has no blocked-resource error.
+  const FILE_URL = 'file:///C:/Users/hp/Desktop/dente%20web/index.html';
+  for (const [w, mobile] of [[1440, false], [360, true]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7J file-open-why`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); const errs = [];
+    p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 120)); });
+    await p.goto(FILE_URL);
+    const masks = await p.evaluate(() => { const m = (e) => { const s = getComputedStyle(e); return (s.maskImage || s.webkitMaskImage || 'none').slice(0, 60); }; return { photo: m(document.querySelector('.why .photo')), back: m(document.querySelector('.why__edge-back')) }; });
+    const { geo, grid } = await whyPaint(p);
+    const s = geo.sec, ph = geo.photo;
+    check(/^url\("data:image\/svg\+xml,/.test(masks.photo) && /^url\("data:image\/svg\+xml,/.test(masks.back), `${label}: photo and paper masks are data: URIs (${masks.photo.slice(0, 40)} / ${masks.back.slice(0, 40)})`);
+    let n = 0, inn = 0, back = 0;
+    for (let y = Math.max(0, Math.ceil(ph.top - s.top)); y < Math.min(grid.H, Math.floor(ph.bottom - s.top)); y += 2) {
+      for (let x = Math.ceil(Math.max(0, ph.left)); x < grid.W; x += 2) { const v = grid.rows[y][x]; if (v === '2') back++; if (x < ph.left + ph.w * 0.4 && y > (ph.top - s.top) + ph.h * 0.1 && y < (ph.top - s.top) + ph.h * 0.9) { n++; if (v === '1') inn++; } }
+    }
+    check(n > 0 && inn / n >= 0.99, `${label}: photo visible over its safe zone (${n ? ((inn / n) * 100).toFixed(1) : 0}% painted)`);
+    check(back >= 100, `${label}: paper layer visible (${back} sampled px)`);
+    const blocked = errs.filter((e) => /CORS|ERR_FAILED|blocked/i.test(e));
+    check(blocked.length === 0, `${label}: no blocked-resource console errors (${blocked.join(' | ') || 'none'})`);
     await ctx.close();
   }
 
