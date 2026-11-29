@@ -918,3 +918,18 @@ Pao's prompt (owner's decision after seeing the hump on desktop) + `for-claude/s
 - Final review: self-review only (no subagents). Commits: 7ddf8ac (removal) + this one (docs, screenshots). Not pushed.
 - Next / open: Pao looks at the 7L screenshots. Still open from earlier: footer menu order (7J Q3). The 7K open questions about the hump join are void now.
 - Skill conflicts: none new (executing-plans workspace/worktree/reviewer rules overridden by CLAUDE.md, as before).
+
+## Task 7M — final Phase 0 QA pass (2026-11-29)
+Pao's prompt (Task 7M). Inline, no subagents, master, this section is the ledger. Full report: `for-claude/qa-final-report.md`; screenshots `for-claude/screenshots/qa-final/` (`qa-before-*` = before the fixes, `qa-<width>.png` = final).
+- Done: Part 1 shots at 320/360/390/768/1024/1440/1920/740×360 (http) + 360/1440 (file://), text scan for overflow / text outside boxes / short last lines; Part 2 keyboard walk at 390 and 1440, menu by keyboard, anchors, touch targets; Part 3 JS disabled at 360 and 1440; Part 4 zoom 200 % (640) / 400 % (320) and text-only 200 % at 390 and 1440; Part 5 check.mjs, full layout check, sloplint (copy in the session scratchpad, deleted; nothing in the repo root), ui-ux-pro-max lookups, Mockup Gate, private-folder check.
+- Fixed (commit 24761a7, checks added in layout-check block "Task 7M", RED on a 170abb4 export → GREEN): (a) Why tagline no longer splits "ทุกขั้น/ตอน" (also "ความ/ใส่ใจ" at 320); "ทันตกรรมความ/งาม" split; #articles/#contact anchors landed with tone marks under the header at ≥ 1024; Tab past the open mobile menu focused content hidden under it; "อ่านต่อ" 43px wide. Box diff vs 170abb4 at 10 widths: only the "อ่านต่อ" link box changed.
+- Left for Pao (report F6–F14): (b) tile 1 three lines at 1024–1250 — cause measured (88px text column vs 83px phrase), options A–E with numbers, recommendation C or A; text-only 200 % (article cards, Maps pill, phone step cards); 1024 Articles/Contact imbalance; 768 footer gap; sloplint gate 50 `minmax(0, 1fr)`; single-word last lines in placeholder copy (text-wrap pretty/balance tested — both create new mid-word splits); review date split at 320.
+- Runs: check.mjs 3/3 PASS; full layout check 968 PASS / 0 FAIL / 20 INFO (910 + 58 new 7M checks). Self-review only (no subagents)..
+- Sloplint: 23 FAIL / 14 REFLEX / 2 WARN = Task 6 waived set + 8 × gate 50 (new rule; tracks unchanged since Task 2/7I).
+- Ruling: the menu closes on focus leaving instead of trapping focus (disclosure, not modal). Cost if wrong: swap 5 lines for a trap.
+- Ruling: scroll-margin applied by selector `section[id]:not(.section)` (the in-section targets) rather than by id, so Phase 1 pages get it too. Cost if wrong: one selector.
+- Ruling: MASTER not changed (all fixes follow existing rules) → stays v1.8.
+- Ruling: the 7M quote/service no-wrap spans touch markup only; the services list is `[PH - confirm list]` but its text is unchanged (same as 7J-3 on the placeholder tiles).
+- Skill conflicts: ui-ux-pro-max "heading line balance" advises against blanket non-breaking spans; MASTER §4.2.3 (Thai: keep phrases unbroken with `.nowrap`) wins — the spans are per phrase, not blanket. superpowers:executing-plans workspace/worktree/reviewer rules overridden by CLAUDE.md as before.
+- Next: Pao reads the report, picks an option for (b), decides on F7–F12; real-device checks (pre-launch checklist, new 7M item).
+- Open questions: (b) tile option; whether the 200 % text issues (F7, F8) are fixed now or in Phase 1; still open from 7J: footer menu order.

@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-11-29 (night) — Task 7M final Phase 0 QA
+**Small QA fixes made by Claude (rules already in MASTER; no design change).** Report: `for-claude/qa-final-report.md`.
+- The Why tagline and the service name ทันตกรรมความงาม keep whole words (no-wrap spans on ความใส่ใจ, ทุกขั้นตอน, ความงาม), as MASTER §4.2.3 and 7J-3. Text unchanged.
+- The mobile menu closes when keyboard focus leaves it (Tab past the last item). Chosen instead of a focus trap: the menu is a disclosure panel, not a modal, and MASTER §6.2.1 rule 4 asks only for Esc + focus in/out. Tap and mouse behaviour unchanged.
+- Menu targets that start at their heading (#articles, #contact) land 24px (`--space-5`) under the sticky header, so Thai tone marks are never under it (MASTER §6.2.1 rule 2).
+- Review "อ่านต่อ" link at least 44px wide (MASTER §6.2).
+**Left for Pao (design decisions, options in the report):** Why tile 1 is three lines at 1024–1250 (known issue b; options A keep / B equal rows / C icon on top at 1024–1279 / D different phrase / E grid 4fr 8fr — Claude recommends C if small laptops/iPad landscape matter, else A); large-text (200 %) layout of article cards and the Maps pill; Articles/Contact balance at 1024; footer at 768; `minmax(0, 1fr)` grid tracks (sloplint gate 50). MASTER unchanged (stays v1.8).
+
 ## 2026-11-29 (evening)
 **Why photo hump removed (Pao, owner's decision; Task 7L).** After seeing it on desktop, Pao does not want the raised hump at the top of the Why clinic photo. The photo's top edge is straight at the section line again, as at the end of 7H/7I (commit a6e491c): the photo and the apricot paper layer start at the section line and nothing sticks up into the Promotions band. Removed: the 7J-2 hump (`--why-hump`, view `#top`) and the 7K-2 paper join (view `#top-back`), with their checks. Kept: 7J-1 file-open-safe masks, 7J-3 footer links and Thai phrase spans, 7K-1 footer (no operator line, Facebook row). Commits e7a01f7 (7J-2) and b7d3564 (7K-2) stay in git history if he wants the hump back.
 
