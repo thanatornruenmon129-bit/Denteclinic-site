@@ -947,6 +947,58 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 7H-2: header menu in-page links ----------
+  // Menu order follows the page; every link but Home is "#id" of an existing section; the hero button stays #services.
+  // Tapping each link (phones: through the open mobile menu) lands with the section heading below the sticky header and
+  // above the action bar, closes the mobile menu, and the next Tab goes into (or past) that section, never back up the page.
+  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', '#promotions'], ['เกี่ยวกับเรา', '#why'], ['บริการของเรา', '#services'], ['รีวิวจากผู้ใช้บริการ', '#reviews'], ['บทความ', '#articles'], ['ติดต่อเรา', '#contact']];
+  {
+    const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.goto(BASE);
+    const r = await p.evaluate(() => ({
+      nav: [...document.querySelectorAll('.site-header nav a')].map((a) => [a.textContent.trim(), a.getAttribute('href'), a.getAttribute('aria-current')]),
+      hero: document.querySelector('.hero .btn-secondary').getAttribute('href'),
+      ids: [...document.querySelectorAll('[id]')].map((e) => e.id),
+    }));
+    check(JSON.stringify(r.nav.map(([t, h]) => [t, h])) === JSON.stringify(H_NAV), `7H-2: header menu order + targets (${r.nav.map(([t, h]) => `${t}→${h}`).join(', ')})`);
+    const missing = r.nav.filter(([, h]) => h.startsWith('#') && (h === '#' || !r.ids.includes(h.slice(1)))).map(([t, h]) => `${t}→${h}`);
+    check(missing.length === 0 && !r.nav.some(([, h]) => h === '#'), `7H-2: every header menu hash is an existing id, no bare "#" (${missing.join(', ') || 'all resolve'})`);
+    check(r.nav.filter(([, , c]) => c === 'page').length === 1 && r.nav[0][2] === 'page', `7H-2: aria-current="page" stays on หน้าแรก only`);
+    check(r.hero === '#services', `7H-2: hero button "ดูบริการของเรา" still → #services (${r.hero})`);
+    await ctx.close();
+  }
+  for (const [w, mobile] of [[360, true], [768, false], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7H-2`;
+    for (const [, href] of H_NAV.slice(1)) {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+      await p.evaluate(async () => { await document.fonts.ready; for (const i of document.querySelectorAll('img')) i.loading = 'eager'; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
+      const toggle = await p.$('.menu-toggle');
+      const usesMenu = toggle && await toggle.isVisible();
+      if (usesMenu) await toggle.click();
+      const link = p.locator(`.site-header nav a[href="${href}"]`);
+      if (!(await link.count())) { check(false, `${label} ${href}: no header link`); await ctx.close(); continue; }
+      await link.click();
+      await p.waitForTimeout(150);
+      const r = await p.evaluate((href) => {
+        const t = document.querySelector(href), hd = t.querySelector('h2') || t;
+        const head = document.querySelector('.site-header').getBoundingClientRect(), bar = document.querySelector('.action-bar');
+        const barTop = getComputedStyle(bar).display === 'none' ? innerHeight : bar.getBoundingClientRect().top;
+        const hr = hd.getBoundingClientRect();
+        return { hash: location.hash, top: +hr.top.toFixed(1), bottom: +hr.bottom.toFixed(1), headBottom: +head.bottom.toFixed(1), barTop: +barTop.toFixed(1), expanded: document.querySelector('.menu-toggle') ? document.querySelector('.menu-toggle').getAttribute('aria-expanded') : null, menu: document.documentElement.dataset.menu || null };
+      }, href);
+      check(r.hash === href && r.top >= r.headBottom - 0.5 && r.bottom <= r.barTop + 0.5, `${label} ${href}: heading visible under the header and above the action bar (heading ${r.top}…${r.bottom}, header bottom ${r.headBottom}, bar top ${r.barTop})`);
+      if (usesMenu) check(r.expanded === 'false' && !r.menu, `${label} ${href}: mobile menu closed after the tap (aria-expanded ${r.expanded})`);
+      await p.keyboard.press('Tab');
+      const f = await p.evaluate((href) => {
+        const t = document.querySelector(href), a = document.activeElement;
+        if (!a || a === document.body) return { ok: false, what: 'body' };
+        const inside = t.contains(a), after = !!(t.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
+        return { ok: inside || after, what: `${a.tagName.toLowerCase()} "${(a.textContent || '').trim().slice(0, 16)}" ${inside ? 'inside' : after ? 'after' : 'BEFORE'}` };
+      }, href);
+      check(f.ok, `${label} ${href}: next Tab goes into or past the section (${f.what})`);
+      await ctx.close();
+    }
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
