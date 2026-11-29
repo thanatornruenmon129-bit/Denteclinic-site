@@ -2,7 +2,8 @@
 // at 9 widths. MODE 'save' writes the dump to SAVE_TO (via a browser download, the MCP sandbox has no fs);
 // MODE 'diff' compares the live page against the saved baseline served at BASE_URL (tolerance 0 = exact match).
 // Also SHOTS: element screenshots of #why at the listed widths to SHOT_DIR/<prefix>-<width>.png.
-// Usage: browser_run_code_unsafe { filename: "for-claude/scripts/8-0b-boxdiff.playwright.js" } after setting MODE.
+// Usage: browser_run_code_unsafe { filename: "for-claude/scripts/8-0c-boxdiff.playwright.js" } after setting MODE.
+// (8-0c/8-0d copy of 8-0b-boxdiff with the #why screenshots; moved here from for-claude/scratch/ in 8A-1.)
 async (page) => {
   const MODE = 'diff';                       // 'save' | 'diff'
   const SHOT_PREFIX = 'task8-0-after-why';              // null = no screenshots
