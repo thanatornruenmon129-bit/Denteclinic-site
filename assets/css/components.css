@@ -1350,6 +1350,7 @@
    different speeds; no motion now):
    piece          | element            | look
    photo edge     | .why__media .photo | CSS mask: var(--why-edge-top) + var(--why-edge-side) ≥ 1024 (7J: top hump + water edge),
+                  |                    | (7K: the paper layer's cap is var(--why-edge-top-back), view #top-back)
                   |                    | var(--why-edge-bottom) below = the #top/#side/#bottom views of
                   |                    | assets/img/shape-why-edge.svg (ONE replaceable file), embedded as data: URIs in why-edge-data.css
                   |                    | (Task 7J: file:// safe). After editing the SVG: node for-claude/scripts/make-why-edge.mjs --from-svg
@@ -1397,7 +1398,10 @@
      a cap of --why-hump + 2px as 1rem + (1rem − 0.125rem)·0.016 − 1.6%. The cap starts at the screen edge (x 0, no hard
      end) and is 18px / 0.47 wider than the photo, so its shoulder (at 47 % of its width) lands on the side layer's start,
      18px right of the photo's. Net: the paper follows the hump ~8px higher, its shoulder 18px further right, the same
-     offset it has along the whole water edge. */
+     offset it has along the whole water edge.
+     Task 7K: the paper's cap is its own view (#top-back): the same crest, but its shoulder turns down sooner and runs
+     straight down through the 2px overlap, so its outer edge meets the side layer without the small step #top left there
+     (layout-check why-join-smooth). The photo keeps #top. */
   .why__edge-back {
     display: block;
     position: absolute;
@@ -1406,10 +1410,10 @@
     inline-size: 100%;
     background-color: var(--color-decor-apricot);
     -webkit-mask:
-      var(--why-edge-top) 0 calc(1rem + (1rem - 0.125rem) * 0.016 - 1.6%) / calc(100% - var(--space-5) + 1.125rem / 0.47) calc(var(--why-hump) + 0.125rem) no-repeat,
+      var(--why-edge-top-back) 0 calc(1rem + (1rem - 0.125rem) * 0.016 - 1.6%) / calc(100% - var(--space-5) + 1.125rem / 0.47) calc(var(--why-hump) + 0.125rem) no-repeat,
       var(--why-edge-side) 1.125rem calc(40% + 0.6 * (var(--why-hump) + 1rem)) / calc(100% - var(--space-5)) calc((100% - var(--why-hump) - 1rem) * 1.04) no-repeat;
     mask:
-      var(--why-edge-top) 0 calc(1rem + (1rem - 0.125rem) * 0.016 - 1.6%) / calc(100% - var(--space-5) + 1.125rem / 0.47) calc(var(--why-hump) + 0.125rem) no-repeat,
+      var(--why-edge-top-back) 0 calc(1rem + (1rem - 0.125rem) * 0.016 - 1.6%) / calc(100% - var(--space-5) + 1.125rem / 0.47) calc(var(--why-hump) + 0.125rem) no-repeat,
       var(--why-edge-side) 1.125rem calc(40% + 0.6 * (var(--why-hump) + 1rem)) / calc(100% - var(--space-5)) calc((100% - var(--why-hump) - 1rem) * 1.04) no-repeat;
     pointer-events: none;
   }

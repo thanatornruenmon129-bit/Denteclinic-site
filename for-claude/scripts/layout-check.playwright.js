@@ -1437,6 +1437,59 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 7K-2: smooth paper-layer join (spec 2026-11-29 task7k) ----------
+  // why-join-smooth (≥ 1024): walk the OUTER edge of the paper layer (paper ∪ photo, painted solid on white, everything
+  // else hidden) row by row at 4x, sub-pixel by coverage, around where the hump's shoulder meets the water edge: from the
+  // first row where the edge is steeper than 45° down to 30px below the section line. Two limits:
+  //   step  — no jump larger than 2px between neighbouring CSS rows;
+  //   turn  — resampled every 1px of arc, the direction of the 3px chord before a point and the 3px chord after it differ
+  //           by ≤ 15° (a smooth curve of radius R turns ≈ 3/R rad there: 15° ⇔ R ≳ 11.5px, the 7J bend limit is 12px).
+  // 7J geometry (commits 5d7067b..ab60671): the paper cap reaches vertical only in its last pixel and its 2px overlap meets
+  // the side layer's vertical start, a ~25–37° kink ≈ 8px above the section line → FAIL there.
+  const K_STYLE = '.why, .promotions, body, main { background: #fff !important; } .promotions *, .why__body, .why__drops, .why .photo img, .site-header, .action-bar { visibility: hidden !important; } .why .photo { background: #000 !important; } .why__edge-back { background: #f00 !important; }';
+  for (const w of [1024, 1280, 1440, 1920]) {
+    const label = `${w} 7K why-join-smooth`, DPR = 4;
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: DPR }); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate(async () => { await document.fonts.ready; window.scrollTo(0, document.querySelector('.why').getBoundingClientRect().top + scrollY - 200); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))); });
+    await p.addStyleTag({ content: K_STYLE }); await p.waitForTimeout(80);
+    const g = await p.evaluate(() => { const s = document.querySelector('.why').getBoundingClientRect(), ph = document.querySelector('.why .photo').getBoundingClientRect(); const d = document.createElement('div'); d.style.cssText = 'position: absolute; inline-size: 1px; block-size: var(--why-hump, 0px)'; document.querySelector('.why__media').append(d); const hump = d.getBoundingClientRect().height; d.remove(); return { secTop: s.top, pw: ph.width, left: ph.left, hump }; });
+    // the paper's join sits near x = 18px + 0.47 · photo width (7J); look 60px either side
+    const jx = g.left + 18 + 0.47 * g.pw, X0 = Math.max(0, Math.floor(jx - 60)), Y0 = Math.floor(g.secTop - g.hump - 24), CW = 120, CH = Math.ceil(g.hump + 24 + 30);
+    const shot = (await p.screenshot({ clip: { x: X0, y: Y0, width: CW, height: CH } })).toString('base64');
+    const edge = await p.evaluate(async ({ shot }) => {
+      const im = new Image(); im.src = 'data:image/png;base64,' + shot; await im.decode();
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const gg = c.getContext('2d', { willReadFrequently: true }); gg.drawImage(im, 0, 0);
+      const d = gg.getImageData(0, 0, c.width, c.height).data; const out = [];
+      // coverage of the shape: the green channel is 0 on red/black, 255 on white
+      for (let y = 0; y < c.height; y++) {
+        const cov = (x) => 1 - d[(y * c.width + x) * 4 + 1] / 255;
+        let i = -1; for (let x = c.width - 1; x >= 0; x--) if (cov(x) > 0.02) { i = x; break; }
+        if (i < 0) { out.push(null); continue; }
+        let j = i; while (j > 0 && cov(j) < 0.98) j--;
+        if (cov(j) < 0.98) { out.push(null); continue; }
+        // edge = last full pixel's right side + the partial coverage after it
+        out.push(j + 1 + [...Array(i - j).keys()].reduce((a, k) => a + cov(j + 1 + k), 0));
+      }
+      return { rows: out, W: c.width };
+    }, { shot });
+    // CSS coordinates relative to the section line; rows every 0.25px
+    const pts = []; for (let r = 0; r < edge.rows.length; r++) if (edge.rows[r] !== null) pts.push([X0 + edge.rows[r] / DPR, Y0 + r / DPR - g.secTop]);
+    // start where the edge gets steeper than 45° (|dx| ≤ 1 over the next 1px), so the gentle top of the hump is excluded
+    let s0 = pts.findIndex((q, k) => k + 4 < pts.length && Math.abs(pts[k + 4][0] - q[0]) <= 1 && Math.abs(pts[k + 4][1] - q[1] - 1) < 0.01);
+    const win = s0 < 0 ? [] : pts.slice(s0).filter((q) => q[1] <= 30);
+    let step = 0, stepAt = null;
+    for (let k = 4; k < win.length; k++) { const dx = Math.abs(win[k][0] - win[k - 4][0]); if (dx > step) { step = dx; stepAt = win[k]; } }
+    // resample by arc length every 1px, then the turn between the 3px chord before and the 3px chord after each point
+    const rs = []; if (win.length) { rs.push(win[0]); let carry = 0; for (let k = 1; k < win.length; k++) { const [ax, ay] = win[k - 1], [bx, by] = win[k]; const L = Math.hypot(bx - ax, by - ay); let t = 1 - carry; while (t <= L) { rs.push([ax + ((bx - ax) * t) / L, ay + ((by - ay) * t) / L]); t += 1; } carry = L - (t - 1); } }
+    let turn = 0, turnAt = null;
+    for (let k = 3; k + 3 < rs.length; k++) { const a = Math.atan2(rs[k][1] - rs[k - 3][1], rs[k][0] - rs[k - 3][0]), b = Math.atan2(rs[k + 3][1] - rs[k][1], rs[k + 3][0] - rs[k][0]); let dA = Math.abs(b - a) * 180 / Math.PI; if (dA > 180) dA = 360 - dA; if (dA > turn) { turn = dA; turnAt = rs[k]; } }
+    const at = (q) => (q ? ` at x ${q[0].toFixed(1)} y ${q[1].toFixed(1)}` : '');
+    check(win.length > 40, `${label}: paper outer edge traced around the join (${win.length} rows from y ${win.length ? win[0][1].toFixed(1) : '-'} to ${win.length ? win[win.length - 1][1].toFixed(1) : '-'}px of the section line)`);
+    check(step <= 2, `${label}: no step between neighbouring rows of the paper's outer edge (largest ${step.toFixed(2)}px${at(stepAt)}, limit 2)`);
+    check(turn <= 15, `${label}: no corner in the paper's outer edge at the join (sharpest turn ${turn.toFixed(1)}° per 3px + 3px of arc${at(turnAt)}, limit 15°)`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
