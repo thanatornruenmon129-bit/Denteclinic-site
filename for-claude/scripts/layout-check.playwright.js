@@ -1363,6 +1363,97 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 7M: final Phase 0 QA fixes (report for-claude/qa-final-report.md) ----------
+  // Shared helper: line index of every non-space character of an element (by the vertical centre of each character box).
+  const charLines = (p, sel) => p.evaluate((sel) => [...document.querySelectorAll(sel)].map((el) => {
+    const chars = []; const wk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = wk.nextNode(); n; n = wk.nextNode()) for (let i = 0; i < n.length; i++) { if (!n.data[i].trim()) continue; const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1); const q = rg.getClientRects()[0]; if (q) chars.push({ c: n.data[i], y: q.top + q.height / 2, r: q.right }); }
+    const ys = []; for (const c of chars) if (!ys.some((v) => Math.abs(v - c.y) < 8)) ys.push(c.y);
+    ys.sort((a, b) => a - b);
+    const b = el.getBoundingClientRect();
+    return { s: chars.map((c) => c.c).join(''), l: chars.map((c) => ys.findIndex((v) => Math.abs(v - c.y) < 8)), text: el.textContent.replace(/\s+/g, ' ').trim(), lines: ys.length, over: chars.some((c) => c.r > b.right + 0.5), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+  }), sel);
+  const cutIn = (t, phrases) => phrases.filter((ph) => { const k = ph.replace(/\s/g, ''); const i = t.s.indexOf(k); return i >= 0 && new Set(t.l.slice(i, i + k.length)).size > 1; });
+
+  // quote-phrases (7M finding a): the Why tagline never breaks inside ความใส่ใจ or ทุกขั้นตอน (the 1024 "ทุกขั้น / ตอน"
+  // split), text unchanged, no character past the quote box, no horizontal scroll, 320 → 1920.
+  const QUOTE = 'มากกว่าการรักษา คือความใส่ใจในทุกขั้นตอน', Q_PHRASES = ['ความใส่ใจ', 'ทุกขั้นตอน'];
+  for (const w of [320, 340, 360, 390, 412, 430, 600, 768, 1023, 1024, 1060, 1100, 1280, 1440, 1920]) {
+    const mobile = w < 768, label = `${w}${mobile ? ' mobile' : ''} 7M quote-phrases`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
+    const [t] = await charLines(p, '.why__quote');
+    const cut = cutIn(t, Q_PHRASES);
+    check(cut.length === 0, `${label}: no line break inside ${Q_PHRASES.join(' / ')} (${cut.join(', ') || 'none'}; ${t.lines} line${t.lines > 1 ? 's' : ''})`);
+    check(t.text === QUOTE && !t.over && t.sw <= t.cw, `${label}: text unchanged, nothing past the quote box, no horizontal scroll (${t.text === QUOTE ? 'same text' : t.text}; scroll ${t.sw}/${t.cw})`);
+    await ctx.close();
+  }
+
+  // service-names (7M): no service name breaks inside ความงาม / ทันตกรรม (1024 and 320 showed "ทันตกรรมความ / งาม"), names unchanged.
+  const SVC_NAMES = ['ทันตกรรมทั่วไป', 'ทันตกรรมเด็ก', 'จัดฟัน', 'รากฟันเทียม', 'จัดฟันใส', 'ฟอกสีฟัน', 'ทันตกรรมความงาม'];
+  for (const w of [320, 360, 390, 768, 1024, 1100, 1440]) {
+    const mobile = w < 768, label = `${w}${mobile ? ' mobile' : ''} 7M service-names`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
+    const r = await charLines(p, '.service-item__name');
+    const cuts = r.flatMap((t) => cutIn(t, ['ความงาม', 'ทันตกรรม']).map((c) => `${t.text}: ${c}`));
+    check(cuts.length === 0, `${label}: no line break inside ความงาม / ทันตกรรม (${cuts.join(', ') || 'none'})`);
+    check(r.length === 7 && r.every((t, i) => t.text === SVC_NAMES[i] && !t.over), `${label}: names unchanged and inside their boxes`);
+    await ctx.close();
+  }
+
+  // anchor-glyphs (7M, MASTER §6.2.1 rule 2): after a header menu link, the target heading's TEXT (glyph box, Thai tone
+  // marks included) starts ≥ 8px below the sticky header and above the action bar. 1440 showed #articles / #contact with
+  // the h2 box 0.3px and the tone marks 4.3px under the header.
+  for (const [w, mobile] of [[390, true], [768, false], [1024, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7M anchor-glyphs`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
+    const hrefs = await p.evaluate(() => [...document.querySelectorAll('#site-nav a[href^="#"]')].map((a) => a.getAttribute('href')));
+    const res = [];
+    for (const href of hrefs) {
+      await p.evaluate(() => window.scrollTo(0, 0));
+      if (await p.isVisible('.menu-toggle')) await p.click('.menu-toggle');
+      await p.click(`#site-nav a[href="${href}"]`); await p.waitForTimeout(80);
+      res.push(await p.evaluate((href) => {
+        const h = document.querySelector(`${href} h2`) || document.querySelector(href);
+        const rg = document.createRange(); rg.selectNodeContents(h); const g = rg.getBoundingClientRect();
+        const hb = document.querySelector('.site-header').getBoundingClientRect().bottom;
+        const bar = document.querySelector('.action-bar'); const bt = getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
+        return { href, gap: +(g.top - hb).toFixed(1), ok: g.top >= hb + 8 && g.bottom <= bt };
+      }, href));
+    }
+    check(res.every((r) => r.ok), `${label}: every menu target's heading text lands ≥ 8px under the header (${res.map((r) => `${r.href} ${r.gap}`).join(', ')})`);
+    await ctx.close();
+  }
+
+  // menu-focus-leaves (7M, SC 2.4.11): with the mobile menu open, Tab past the last item closes the menu, so the next
+  // focused element is not under the menu panel; Shift+Tab from the first item to the menu button keeps it open; Esc still
+  // closes and returns focus to the button.
+  for (const [w, mobile] of [[390, true], [768, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7M menu-focus-leaves`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
+    const state = () => p.evaluate(() => { const e = document.activeElement; const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return { open: document.querySelector('.menu-toggle').getAttribute('aria-expanded') === 'true', name: (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 24), visible: !!top && (top === e || e.contains(top)), toggle: e.classList.contains('menu-toggle') }; });
+    await p.focus('.menu-toggle'); await p.keyboard.press('Enter');
+    for (let i = 0; i < 7; i++) await p.keyboard.press('Tab');
+    const a = await state();
+    check(!a.open && a.visible, `${label}: Tab past the 7th item closes the menu and the next focus ("${a.name}") is visible (open ${a.open}, visible ${a.visible})`);
+    await p.keyboard.press('Escape'); await p.focus('.menu-toggle'); await p.keyboard.press('Enter'); await p.keyboard.press('Shift+Tab');
+    const b = await state();
+    check(b.open && b.toggle, `${label}: Shift+Tab from the first item to the menu button keeps the menu open (open ${b.open}, on button ${b.toggle})`);
+    await p.keyboard.press('Tab'); await p.keyboard.press('Escape');
+    const c = await state();
+    check(!c.open && c.toggle, `${label}: Esc closes and focus returns to the menu button`);
+    await ctx.close();
+  }
+
+  // touch-targets (7M, MASTER §6.2 / §15.1.2 B1): on phones every visible link and button outside the closed menu is at
+  // least 44×44 CSS px (the review "อ่านต่อ" link was 43px wide).
+  for (const w of [320, 360, 390]) {
+    const label = `${w} mobile 7M touch-targets`;
+    const ctx = await hCtx(w, true); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
+    const small = await p.evaluate(() => [...document.querySelectorAll('a[href], button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('#site-nav') && !e.matches('.skip-link'); }).map((e) => { const r = e.getBoundingClientRect(); return { n: (e.getAttribute('aria-label') || e.textContent).replace(/\s+/g, ' ').trim().slice(0, 24), w: +r.width.toFixed(1), h: +r.height.toFixed(1) }; }).filter((x) => x.w < 44 || x.h < 44));
+    check(small.length === 0, `${label}: every visible link/button ≥ 44×44 (${small.map((s) => `${s.n} ${s.w}×${s.h}`).join(', ') || 'all'})`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }

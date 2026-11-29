@@ -52,6 +52,13 @@
       if (isOpen() && event.target.closest('a')) setOpen(false, false);
     });
 
+    // Tab past the last item would otherwise focus page content hidden under the open panel (SC 2.4.11; Task 7M).
+    // Only a move to another focusable element closes it: back to the menu button keeps it open.
+    nav.addEventListener('focusout', function (event) {
+      var next = event.relatedTarget;
+      if (isOpen() && next && next !== toggle && !nav.contains(next)) setOpen(false, false);
+    });
+
     desktop.addEventListener('change', function (event) {
       if (event.matches && isOpen()) setOpen(false, false);
     });

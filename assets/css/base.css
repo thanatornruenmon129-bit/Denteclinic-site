@@ -20,6 +20,9 @@
     color-scheme: light;
     scroll-padding-block-start: var(--header-h);
   }
+  /* Anchor targets that start AT their heading (no section padding above it, e.g. #articles, #contact inside .info):
+     land 24px under the sticky header so Thai tone marks are not under it (MASTER §6.2.1 rule 2; Task 7M). */
+  section[id]:not(.section) { scroll-margin-block-start: var(--space-5); }
 
   body {
     background-color: var(--color-bg);

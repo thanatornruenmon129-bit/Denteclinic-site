@@ -841,6 +841,7 @@
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
 }
+.review-card__more { min-inline-size: var(--target-min); }   /* "อ่านต่อ" was 43px wide (Task 7M; MASTER §6.2 44×44) */
 .review-card__footer {
   display: flex;
   align-items: center;
