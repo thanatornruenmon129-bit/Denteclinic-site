@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-11-30 — Task 8A-2 heading highlight and decorations
+- **Heading highlight (Pao, review of 8A-1, option b).** Taller and stronger: apricot-300 from just below the baseline to about two thirds of the x-height (MASTER v1.11). The arrow in the 4 "view all" links is hand-drawn (wavy shaft, open head).
+- **Why decoration (Pao).** The tagline sparkle is replaced by a star next to the Why heading (R1: max 1 per section).
+- **Phones (Pao).** Decorations below the hero stay hidden below 768px; phones keep only the 2 hero hearts.
+
 ## 2026-11-29 (night) — text-200% overflow and motion timing
 - **Text-200 % overflow in the Why tiles (Pao, option a).** Fix it together with F7/F8 in Phase 1, using one rule for no-wrap phrases across the whole site. The site must not go live before this is fixed (WCAG 1.4.4 Resize text). Details: `for-claude/sloplint-waiver-audit.md`, "Known accessibility debt before launch".
 - **Motion and interaction ideas stay in Phase 2 (Pao, 2026-11-29).** Phase 1 is for real content and data. Approach B (8A–8G) stays static.
