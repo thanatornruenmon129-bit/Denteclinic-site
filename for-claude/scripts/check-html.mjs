@@ -172,6 +172,23 @@ for (const part of ['ทำฟันกับเดนเต้', 'ใช้ป�
   for (const [what, el, s] of want) if (!el || norm(text(el)) !== s) r.fail(`${what} must be "${s}" (Task 8A-3), found "${el ? norm(text(el)) : 'nothing'}"`);
   // Task 8A-3: 7 dentists (confirmed-facts.md 2026-11-30) in the hero trust row
   if (!hero || !within(hero, (e) => e.tag === 'span' && norm(text(e)) === 'ทันตแพทย์ 7 ท่าน').length) r.fail('hero trust row must say "ทันตแพทย์ 7 ท่าน" (Task 8A-3)');
+  // Task 8A-5 (Pao 2026-11-30): "ใช้สิทธิได้" stays whole in the hero lead; contact heading in Thai
+  const lead = all((e) => hasClass(e, 'hero__lead'))[0];
+  if (!lead || !byClass(lead, 'nowrap').some((e) => norm(text(e)) === 'ใช้สิทธิได้')) r.fail('hero lead must keep "ใช้สิทธิได้" in a <span class="nowrap"> (Task 8A-5)');
+  const ct = all((e) => e.attrs.id === 'contact-title')[0];
+  const ctText = ct ? norm(ct.children.filter((c) => c.tag !== 'svg').map((c) => text(c)).join('')) : '';
+  if (ctText !== 'ติดต่อเดนเต้') r.fail(`contact heading must be "ติดต่อเดนเต้" (Task 8A-5), found "${ctText}"`);
+  // Task 8A-5: the social-security frame (decorative, alt="") around the unchanged logo, 1x/2x like the logo
+  const badge = hero ? byClass(hero, 'sso-badge')[0] : undefined;
+  const frame = badge ? within(badge, (e) => e.tag === 'img' && hasClass(e, 'sso-badge__frame'))[0] : undefined;
+  if (!frame) r.fail('.sso-badge needs an <img class="sso-badge__frame"> (Task 8A-5)');
+  else {
+    if (frame.attrs.alt !== '') r.fail('sso frame image must have alt="" (decorative)');
+    if (frame.attrs.src !== 'assets/img/sso-frame.webp' || !/assets\/img\/sso-frame\.webp 1x,\s*assets\/img\/sso-frame-2x\.webp 2x/.test(frame.attrs.srcset || '')) r.fail('sso frame must use assets/img/sso-frame.webp 1x / sso-frame-2x.webp 2x');
+    for (const f of ['sso-frame.webp', 'sso-frame-2x.webp']) if (!existsSync(join(ROOT, 'assets', 'img', f))) r.fail(`assets/img/${f} missing`);
+  }
+  const logoImg = badge ? within(badge, (e) => e.tag === 'img' && hasClass(e, 'sso-badge__logo'))[0] : undefined;
+  if (!logoImg || logoImg.attrs.alt !== '') r.fail('sso logo <img class="sso-badge__logo" alt=""> must stay in the badge');
 }
 
 // Exactly one .btn-primary inside .hero.

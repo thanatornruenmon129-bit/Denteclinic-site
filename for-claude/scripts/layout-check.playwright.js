@@ -1724,6 +1724,123 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 8A-5: lead nowrap, readable Thai eyebrow, Thai contact heading, SSO logo in a kraft paper frame (Pao 2026-11-30) ----------
+  // Fix 1: "ใช้สิทธิได้" whole. Fix 2: eyebrow one step up the type scale (--text-sm 15px → --text-body 17→18px), one line,
+  // ≥ 4.5:1, no tracking. Fix 3: contact h2 "ติดต่อเดนเต้", washi tape sticker kept.
+  // Fix 4: the frame (assets/img/sso-frame*.webp from for-claude/reference/sso-frame-kraft.png 1228×1266; inner window
+  // measured x 231–1022, y 233–1020) holds the unchanged logo, upright, ≥ 4px inside the window. The frame may tilt ≤ 1°
+  // (R2). Below 1280 (Pao 2026-11-30: 1024–1279 has no room beside the H1) one row under the H1: frame 96px, text right,
+  // vertically centred; from 1280 the badge sits right of the H1, frame 140px, text centred under it.
+  const F85 = { lead: 'ใช้สิทธิได้', contact: 'ติดต่อเดนเต้', beside: 1280, heroMax1440: 655.6,   // 655.6 = Step 0 hero height at 1440
+    win: { l: 231 / 1228, t: 233 / 1266, r: 1023 / 1228, b: 1021 / 1266 }, frameRatio: 1228 / 1266, logoRatio: 3840 / 4041 };
+  const m85 = (p) => p.evaluate(async () => {
+    await document.fonts.ready;
+    for (const i of document.querySelectorAll('.hero img')) i.loading = 'eager';
+    await Promise.all([...document.querySelectorAll('.hero img')].map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+    const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
+    const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+    const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    const ratio = (a, b) => { const A = parse(a), B = parse(b); if (!A || !B) return 0; const [hi, lo] = [lum(A), lum(B)].sort((x, y) => y - x); return +((hi + 0.05) / (lo + 0.05)).toFixed(2); };
+    const clear = (c) => c === 'transparent' || /^rgba\(.*,\s*0\)$/.test(c);
+    const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (!clear(c)) return c; } return 'rgb(255, 255, 255)'; };
+    const angle = (t) => { const m = t.match(/matrix\(([^)]+)\)/); if (!m) return 0; const [a, b] = m[1].split(',').map(Number); return +(Math.atan2(b, a) * 180 / Math.PI).toFixed(3); };
+    const textRects = (el) => { const g = document.createRange(); g.selectNodeContents(el); return [...g.getClientRects()].filter((q) => q.width > 0); };
+    const lineCount = (el) => new Set(textRects(el).map((q) => Math.round(q.bottom))).size;
+    const R = (q) => ({ l: +q.left.toFixed(1), t: +q.top.toFixed(1), r: +q.right.toFixed(1), b: +q.bottom.toFixed(1), w: +q.width.toFixed(1), h: +q.height.toFixed(1) });
+    const hero = document.querySelector('.hero');
+    const nw = [...hero.querySelectorAll('.hero__lead .nowrap')].map((e) => ({ t: norm(e.textContent), n: e.getClientRects().length }));
+    const eb = hero.querySelector('.eyebrow'), es = getComputedStyle(eb);
+    const eyebrow = { px: parseFloat(es.fontSize), weight: parseInt(es.fontWeight, 10), track: es.letterSpacing, lines: lineCount(eb), cr: ratio(es.color, effBg(eb)), rect: R(textRects(eb).reduce((a, q) => ({ left: Math.min(a.left, q.left), top: Math.min(a.top, q.top), right: Math.max(a.right, q.right), bottom: Math.max(a.bottom, q.bottom), width: 0, height: 0 }), { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 })) };
+    const ch = document.getElementById('contact-title');
+    const contact = ch ? { t: norm([...ch.childNodes].filter((n) => !(n.nodeType === 1 && n.tagName.toLowerCase() === 'svg')).map((n) => n.textContent).join('')), tape: !!ch.querySelector('svg.decor-sticker--tape[data-decor="tape"]') } : null;
+    // frame + logo
+    const badge = hero.querySelector('.sso-badge'), h1 = hero.querySelector('h1');
+    let f = null;
+    if (badge) {
+      const fr = badge.querySelector('img.sso-badge__frame'), lg = badge.querySelector('img.sso-badge__logo'), tx = badge.querySelector('.sso-badge__text');
+      const bs = getComputedStyle(badge), bb = getComputedStyle(badge, '::before');
+      const rot = []; let net = 0;
+      for (let n = lg; n && n !== document.body; n = n.parentElement) { const a = angle(getComputedStyle(n).transform); if (a) { rot.push(`${n.tagName.toLowerCase()}.${n.className} ${a}°`); net += a; } }
+      let inside = null, frameTilt = null;
+      if (fr && lg) {
+        frameTilt = angle(getComputedStyle(fr).transform);
+        const q = fr.getBoundingClientRect(), cx = q.left + q.width / 2, cy = q.top + q.height / 2, W = fr.offsetWidth, H = fr.offsetHeight, a = frameTilt * Math.PI / 180;
+        const pt = (u, v) => { const x = (u - 0.5) * W, y = (v - 0.5) * H; return [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]; };
+        const w = window.__F85win;
+        const quad = [pt(w.l, w.t), pt(w.r, w.t), pt(w.r, w.b), pt(w.l, w.b)];
+        const lq = lg.getBoundingClientRect(), corners = [[lq.left, lq.top], [lq.right, lq.top], [lq.right, lq.bottom], [lq.left, lq.bottom]];
+        let min = Infinity;   // signed distance of each logo corner to each window edge (inside > 0; clockwise quad on screen)
+        for (let i = 0; i < 4; i++) { const [x1, y1] = quad[i], [x2, y2] = quad[(i + 1) % 4], L = Math.hypot(x2 - x1, y2 - y1); for (const [x, y] of corners) min = Math.min(min, ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / L); }
+        inside = +min.toFixed(2);
+      }
+      const h1Right = Math.max(...[...h1.querySelectorAll('.hero__line')].map((l) => Math.max(...textRects(l).map((q) => q.right))));
+      const tq = tx ? tx.getBoundingClientRect() : null, fq = fr ? fr.getBoundingClientRect() : null;
+      const media = hero.querySelector('.hero__media').getBoundingClientRect(), col = hero.querySelector('.hero__text').getBoundingClientRect();
+      // blob boxes from the pseudo-elements' used sizes (each is absolutely positioned inside its host)
+      const blobs = [['.hero__inner', '::after'], ['.hero', '::before'], ['.hero__media', '::before'], ['.hero__media .photo', '::before']].map(([s, ps]) => {
+        const host = hero.matches(s) ? hero : hero.querySelector(s); if (!host) return null; const c = getComputedStyle(host, ps); if (c.content === 'none' || c.display === 'none') return null;
+        const hq = host.getBoundingClientRect(), wd = parseFloat(c.width), ht = parseFloat(c.height);
+        const l = c.left !== 'auto' ? hq.left + parseFloat(c.left) : hq.right - parseFloat(c.right) - wd, t = c.top !== 'auto' ? hq.top + parseFloat(c.top) : hq.bottom - parseFloat(c.bottom) - ht;
+        return { n: `${s}${ps}`, l, t, r: l + wd, b: t + ht };
+      }).filter(Boolean);
+      const bq = badge.getBoundingClientRect();
+      const gap = (a, b) => Math.max(a.l - b.r, b.l - a.r, a.t - b.b, b.t - a.b);
+      const B = { l: bq.left, t: bq.top, r: bq.right, b: bq.bottom };
+      f = {
+        frame: fr ? { loaded: fr.complete && fr.naturalWidth > 0, src: fr.currentSrc.split('/').pop(), nat: fr.naturalWidth, w: fr.offsetWidth, h: fr.offsetHeight, alt: fr.getAttribute('alt'), shown: getComputedStyle(fr).display !== 'none' } : null,
+        logo: lg ? { loaded: lg.complete && lg.naturalWidth > 0, w: +lg.getBoundingClientRect().width.toFixed(2), h: +lg.getBoundingClientRect().height.toFixed(2), alt: lg.getAttribute('alt'), border: (() => { const s = getComputedStyle(lg); return { w: parseFloat(s.borderTopWidth), st: s.borderTopStyle, c: s.borderTopColor }; })() } : null,
+        frameTilt, rot, net: +net.toFixed(3), inside,
+        oldSticker: { border: bs.borderTopStyle !== 'none' && parseFloat(bs.borderTopWidth) > 0, shadow: bs.boxShadow !== 'none', bg: !clear(bs.backgroundColor), before: bb.content !== 'none' && bb.content !== 'normal' },
+        frameBox: fq ? R(fq) : null, textBox: tq ? R(tq) : null, h1: R(h1.getBoundingClientRect()), h1Right: +h1Right.toFixed(1), badge: R(bq), media: R(media), col: R(col),
+        textCentred: tx && fq ? [...tx.children].every((e) => { const r = textRects(e); const l = Math.min(...r.map((q) => q.left)), rr = Math.max(...r.map((q) => q.right)); return Math.abs((l + rr) / 2 - (fq.left + fq.width / 2)) <= 1.5; }) : false,
+        blobGap: blobs.map((x) => ({ n: x.n, g: +gap(B, x).toFixed(1) })),
+      };
+    }
+    return { nw, eyebrow, contact, f, hero: +hero.getBoundingClientRect().height.toFixed(1), vw: document.documentElement.clientWidth };
+  });
+  for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1280, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8A-5`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate((win) => { window.__F85win = win; }, F85.win);
+    const m = await m85(p);
+    // fix 1
+    check(m.nw.some((x) => x.t === F85.lead && x.n === 1), `${label} lead-nowrap: "${F85.lead}" in one .nowrap span on one line (${m.nw.map((x) => `${x.t}:${x.n}`).join(', ') || 'none'})`);
+    // fix 2
+    const e = m.eyebrow;
+    check(e.px >= 17 && e.weight >= 500, `${label} eyebrow-size: ${e.px}px weight ${e.weight} (want ≥ 17px, one step up from --text-sm 15px)`);
+    check(e.lines === 1 && (e.track === 'normal' || parseFloat(e.track) === 0) && e.cr >= 4.5, `${label} eyebrow-readable: ${e.lines} line, letter-spacing ${e.track}, ${e.cr}:1`);
+    // fix 3
+    check(!!(m.contact && m.contact.t === F85.contact && m.contact.tape), `${label} contact-heading: "${m.contact ? m.contact.t : '-'}" (want "${F85.contact}"), tape sticker ${m.contact ? m.contact.tape : '-'}`);
+    // fix 4
+    const f = m.f, wide = w >= F85.beside, fw = wide ? 140 : 96;
+    check(!!(f && f.frame && f.frame.loaded && /^sso-frame(-2x)?\.webp$/.test(f.frame.src) && [140, 280].includes(f.frame.nat) && f.frame.alt === ''), `${label} sso-frame-loaded: ${f && f.frame ? `${f.frame.src} natural ${f.frame.nat}px loaded ${f.frame.loaded} alt="${f.frame.alt}"` : 'no frame img'}`);
+    check(!!(f && f.frame && Math.abs(f.frame.w - fw) <= 0.5 && Math.abs(f.frame.w / f.frame.h / F85.frameRatio - 1) <= 0.01), `${label} sso-frame-width: ${f && f.frame ? `${f.frame.w}×${f.frame.h}` : '-'} (want ${fw}px wide, source ratio)`);
+    check(!!(f && f.logo && f.logo.loaded && f.logo.alt === '' && Math.abs(f.logo.w / f.logo.h / F85.logoRatio - 1) <= 0.01), `${label} sso-logo-in-frame: logo loaded, alt="", ratio ${f && f.logo ? (f.logo.w / f.logo.h).toFixed(4) : '-'} vs ${F85.logoRatio.toFixed(4)} ±1 %`);
+    check(!!(f && f.inside !== null && f.inside >= 4), `${label} sso-logo-inside-window: logo ≥ 4px inside the frame's measured window (min ${f ? f.inside : '-'}px)`);
+    check(!!(f && f.net === 0 && f.frameTilt !== null && Math.abs(f.frameTilt) <= 1), `${label} sso-rotation: logo net rotation ${f ? f.net : '-'}° (${f && f.rot.length ? f.rot.join(', ') : 'no transform on logo or ancestors'}), frame tilt ${f ? f.frameTilt : '-'}° (≤ 1°)`);
+    check(!!(f && !Object.values(f.oldSticker).some(Boolean)), `${label} sso-no-old-sticker: badge has no border/shadow/surface/::before (${f ? JSON.stringify(f.oldSticker) : '-'})`);
+    if (f && f.frameBox && f.textBox) {
+      if (wide) {
+        check(f.badge.t < f.h1.b && f.badge.l >= f.h1Right + 16 && f.badge.r <= f.col.r + 0.5 && f.badge.r + 16 <= f.media.l, `${label} sso-beside-h1: badge ${f.badge.l}–${f.badge.r} × ${f.badge.t}–${f.badge.b}, H1 text right ${f.h1Right} (+16), H1 bottom ${f.h1.b}, column right ${f.col.r}, photo column left ${f.media.l} (−16)`);
+        check(f.textBox.t >= f.frameBox.t + f.frame.h - 1 && f.textCentred, `${label} sso-text-under-frame: text top ${f.textBox.t} under frame (${(f.frameBox.t + f.frame.h).toFixed(1)}), each line centred under the frame ${f.textCentred}`);
+      } else {
+        check(f.badge.t >= f.h1.b - 0.5 && f.frameBox.r <= f.textBox.l && Math.abs((f.textBox.t + f.textBox.b) / 2 - (f.frameBox.t + f.frameBox.b) / 2) <= 2, `${label} sso-row: badge under the H1 (${f.badge.t} ≥ ${f.h1.b}), frame left of the text (${f.frameBox.r} ≤ ${f.textBox.l}), text centred on the frame (${((f.textBox.t + f.textBox.b) / 2).toFixed(1)} vs ${((f.frameBox.t + f.frameBox.b) / 2).toFixed(1)})`);
+      }
+      check(f.badge.r <= m.vw && f.blobGap.every((x) => x.g >= 16), `${label} sso-clear: inside the screen, ≥ 16px from every hero blob (${f.blobGap.map((x) => `${x.n} ${x.g}`).join(', ')})`);
+    } else check(false, `${label} sso-layout: frame or text missing`);
+    if (w === 1440) check(m.hero <= F85.heroMax1440, `${label} hero-not-taller: hero ${m.hero}px ≤ Step 0 ${F85.heroMax1440}px`);
+    await ctx.close();
+  }
+  for (const [w, mobile] of [[390, true], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} forced colours 8A-5`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
+    await p.evaluate((win) => { window.__F85win = win; }, F85.win);
+    const f = (await m85(p)).f;
+    check(!!(f && f.frame && !f.frame.shown), `${label}: frame image hidden (${f && f.frame ? f.frame.shown : 'no frame'})`);
+    check(!!(f && f.logo && f.logo.loaded && f.logo.border.w >= 1 && f.logo.border.st === 'solid' && !/^rgba\(.*,\s*0\)$/.test(f.logo.border.c)), `${label}: logo shown with a 1px system-colour border (${f && f.logo ? `${f.logo.border.w}px ${f.logo.border.st} ${f.logo.border.c}` : '-'})`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
