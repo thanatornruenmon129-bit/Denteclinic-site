@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-11-30 — Task 8A-3 copy, stickers, dentists (Pao)
+- **Dentists: 7** (stated by Pao, from the client). Recorded in `reference/confirmed-facts.md`; names and licences stay unknown.
+- **Stickers bigger.** The 8A-2 stickers were too small: 32–36px tall, the washi tape longer (about 2.5 × its height).
+- **Services and Reviews keep both** their heading highlight and their sticker (5 R1 spots in total stays).
+- **Phones.** Decorations below the hero stay hidden on phones for now; a separate phone-decoration task is added before 8G.
+- **Later, not now.** Stories about children, and the client's confirmation of the six Why promises.
+- **Draft copy (Phase 0).** Hero "มาหาหมอฟัน / แบบค่อยเป็นค่อยไป", hero lead with "ทันตแพทย์ 7 ท่าน …", Why phrase "ไม่ต้องกล้า แค่มาก่อนก็พอ", new First visit / Services / Articles subtitles. Finalised with real client facts in Phase 1.
+
 ## 2026-11-30 — Task 8A-2 heading highlight and decorations
 - **Heading highlight (Pao, review of 8A-1, option b).** Taller and stronger: apricot-300 from just below the baseline to about two thirds of the x-height (MASTER v1.11). The arrow in the 4 "view all" links is hand-drawn (wavy shaft, open head).
 - **Why decoration (Pao).** The tagline sparkle is replaced by a star next to the Why heading (R1: max 1 per section).
