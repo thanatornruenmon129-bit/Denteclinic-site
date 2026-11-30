@@ -11,6 +11,7 @@ Rule: where this file and MASTER disagree on a FACT, this file wins. On design r
   (Pao to re-confirm before launch: the Facebook URL says "khon")
 - Logo: white tooth, gold crown, winking smile, pink cheeks (file not yet in this folder)
 - Facebook page: https://www.facebook.com/denteclinic.khon (URL confirmed by the client 2026-11-29; shown in the footer since Task 7K)
+- Dentists: 7 (stated by Pao 2026-11-30, from the client)
 - LINE Official Account ID: @dente (stated by Pao 2026-11-25). Still unverified: whether the OA accepts prefilled `oaMessage` links and staff see them; the official LINE icon/QR.
 
 ## Services — CONFLICT, not yet resolved
