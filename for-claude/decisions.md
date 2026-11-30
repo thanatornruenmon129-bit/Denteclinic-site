@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-11-30 — Task 8B colour (Pao, with the tech lead's call on the action orange)
+- **Pao chose "a + b"** from the 8B-1 previews: option (a)'s sunny yellow for small spots (heading highlight, the three code-drawn heading stickers, Type 1 "view all" pill, promotion badges; pill hover paler yellow), option (b)'s stronger orange, and option (b)'s **warm** pastel tints for the seven service circles (not (a)'s mixed rainbow tints). Option (c) (saturated world, ivory surface) was not chosen, so the white surfaces stay.
+- **One action orange site-wide (tech lead's call; Pao may override).** The stronger orange `#BF4A0A` (hover `#A0400C`) goes on every main booking button (header, hero, mobile action bar), so the header and hero buttons never show two different oranges. The H1 line 2 colour `#DC5A10` and the hero blobs `#FFC197` change in the hero only, as in preview (b).
+- **Heart and sparkle files keep their colours.** They are raster images; preview (a) did not recolour them either. Only the three code-drawn stickers turned yellow.
+- **MASTER v1.14** written in this task.
+
 ## 2026-11-30 — Task 8A-4 social security, hours, map (Pao)
 - **The hero leads with social-security dental coverage**, with the official SSO logo (scaled only). Facts from the clinic's Facebook page, to confirm with the client before launch. Main audience still open; hero photo kept.
 - **Copy:** H1 line 2 is "ใช้ประกันสังคมได้" (shortened from "ใช้สิทธิประกันสังคมได้", which wrapped at 320–335px).
