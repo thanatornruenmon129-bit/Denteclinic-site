@@ -31,6 +31,10 @@ for (const b of [...parseBlocks(primCss), ...parseBlocks(semCss)]) {
 const optionABlock = parseBlocks(semCss).find((b) => b.selector.includes('data-cta="a"'));
 if (!optionABlock) r.fail('semantic.css has no [data-cta="a"] override block');
 const optionAMap = new Map([...rootMap, ...(optionABlock ? optionABlock.props : [])]);
+// Task 8B-2 (MASTER v1.14): hero-only overrides live in a `.hero` block of semantic.css ([H] = :root overlaid with it)
+const heroBlock = parseBlocks(semCss).find((b) => b.selector === '.hero');
+if (!heroBlock) r.fail('semantic.css has no .hero override block (Task 8B-2: hero display accent + blobs)');
+const heroMap = new Map([...rootMap, ...(heroBlock ? heroBlock.props : [])]);
 
 function resolveHex(map, token, seen = new Set()) {
   if (seen.has(token)) return null;
@@ -79,13 +83,28 @@ pairs.push({ fg: '--color-text-accent', bg: '--color-highlight', min: 4.5, optio
 pairs.push({ fg: '--color-focus', bg: '--color-highlight', min: 3.0, option: 'B' });
 // Task 8A-2: heading text on the apricot-300 heading marker (MASTER v1.11 §4.2.2)
 pairs.push({ fg: '--color-text', bg: '--color-heading-mark', min: 4.5, option: 'B' });
+// Task 8B-2 (MASTER v1.14): orange-800 text on the yellow pill / promotion badge, brown text on it, focus ring next to it;
+// the hero display line on the hero band; the service icons on each warm tint (non-text ≥ 3:1)
+pairs.push({ fg: '--color-text-accent', bg: '--color-accent-spot', min: 4.5, option: 'B' });
+pairs.push({ fg: '--color-text', bg: '--color-accent-spot', min: 4.5, option: 'B' });
+pairs.push({ fg: '--color-focus', bg: '--color-accent-spot', min: 3.0, option: 'B' });
+for (const bg of ['--color-surface-tint', '--color-bg', '--color-surface']) pairs.push({ fg: '--color-display-accent', bg, min: 3.0, option: 'H' });
+pairs.push({ fg: '--color-on-action', bg: '--color-action', min: 4.5, option: 'H' });
+for (let i = 1; i <= 7; i++) pairs.push({ fg: '--color-text-accent', bg: `--color-service-tint-${i}`, min: 3.0, option: 'B' });
+// pinned values (MASTER v1.14 §3.2.2): the chosen colours, so a token typo cannot pass on contrast alone
+for (const [token, map, hex] of [['--color-action', rootMap, '#BF4A0A'], ['--color-action-hover', rootMap, '#A0400C'], ['--color-heading-mark', rootMap, '#FFDA5C'],
+  ['--color-accent-spot', rootMap, '#FFDA5C'], ['--color-highlight', rootMap, '#FFE58F'], ['--color-display-accent', heroMap, '#DC5A10'], ['--color-decor-soft', heroMap, '#FFC197'],
+  ...['#FFDFC8', '#FFEAB0', '#FFD6C8', '#FFE3D3', '#FFE2A8', '#FFD8E0', '#F8E2C6'].map((h, i) => [`--color-service-tint-${i + 1}`, rootMap, h])]) {
+  const got = resolveHex(map, token);
+  if (!got || got.toUpperCase() !== hex) r.fail(`8B-2 value: ${token}${map === heroMap ? ' (.hero)' : ''} = ${got ?? 'unresolved'} (want ${hex})`);
+}
 for (const fg of ['--color-border-strong', '--color-focus', '--color-rating']) {
   for (const bg of SURFACES) pairs.push({ fg, bg, min: 3.0, option: 'B' });
 }
 
 let lowest = null;
 for (const p of pairs) {
-  const map = p.option === 'A' ? optionAMap : rootMap;
+  const map = p.option === 'A' ? optionAMap : p.option === 'H' ? heroMap : rootMap;
   const fgHex = resolveHex(map, p.fg);
   const bgHex = resolveHex(map, p.bg);
   const label = `[${p.option}] ${p.fg} on ${p.bg}`;

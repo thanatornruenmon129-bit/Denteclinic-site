@@ -10,6 +10,13 @@
   --line-green:#06C755;
   /* Task 7E (Pao, spec 2026-11-28 rev 3): W2 Apricot, second supporting colour (MASTER §3.2.2, §3.2.5). */
   --apricot-100:#FFE0BF; --apricot-300:#FFBD85; --apricot-400:#FFA866;
+  /* Task 8B-2 (Pao 2026-11-30, "a + b"; MASTER v1.14 §3.2.2). Sun = small yellow spots only, never text.
+     Flame = the stronger action orange (site-wide) and the hero display line. peach-300 = hero blobs.
+     Service tints: one warm pastel per service circle, in service order. */
+  --sun-200:#FFE58F; --sun-400:#FFDA5C;
+  --flame-600:#DC5A10; --flame-750:#BF4A0A; --flame-800:#A0400C;
+  --peach-150:#FFDFC8; --peach-300:#FFC197;
+  --honey-100:#FFEAB0; --coral-100:#FFD6C8; --blush-100:#FFE3D3; --marigold-100:#FFE2A8; --rose-100:#FFD8E0; --sand-100:#F8E2C6;
 
   /* Decision 2 (Pao, 2026-11-24): hex literals that MASTER §7.3 writes inside the semantic
      block, moved here with unchanged values so semantic.css stays hex-free. */

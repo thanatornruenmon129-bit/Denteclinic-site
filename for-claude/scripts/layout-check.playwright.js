@@ -1566,12 +1566,12 @@ async (page) => {
         hl: hl ? { top: hl.top, bottom: hl.bottom, cover: +((hl.right - hl.left) / q.width).toFixed(2), z: hl.z, cr: ratio(s.color, hl.bg), bg: hl.bg } : null,
       };
     });
-    return { vas, heads, apricot300: probe('var(--apricot-300)') };
+    return { vas, heads, markColour: probe('var(--sun-400)') };   // Task 8B-2 (MASTER v1.14 §4.2.2): sun-400, was apricot-300
   });
   for (const [w, mobile] of [[390, true], [768, false], [1024, false], [1440, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 8A-1`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
-    const { vas, heads, apricot300 } = await vaMeasure(p);
+    const { vas, heads, markColour } = await vaMeasure(p);
     check(vas.length === 4 && vas.every((v) => v.type === VA_TYPE[v.sec]), `${label} view-all-types: 4 "ดู…ทั้งหมด" links, Promotions + Reviews Type 1 pill, Services + Articles Type 2 pen (${vas.map((v) => `${v.sec}=${v.type}`).join(', ')})`);
     check(vas.length === 4 && vas.every((v) => v.w >= 44 && v.h >= 44), `${label} view-all-target: every link box ≥ 44×44 (${vas.map((v) => `${v.w}×${v.h}`).join(', ')})`);
     check(vas.length === 4 && vas.every((v) => v.svg && v.svgHidden && v.svg === vas[0].svg), `${label} view-all-arrow: same doodle arrow svg in every link, aria-hidden, no "→" text (${vas.map((v) => (v.svg ? (v.svgHidden ? 'svg' : 'svg not hidden') : 'no svg')).join(', ')})`);
@@ -1593,7 +1593,7 @@ async (page) => {
     // and tone marks stay on the plain band); the bottom starts just below the baseline (≤ 0.45 × x-height under it).
     check(marked.length === 4 && marked.every((h) => h.hl && (h.lineTop + h.lh - h.hl.top) / h.lh >= 0.5 && h.hl.top > h.base - h.xh && h.hl.bottom > h.base && h.hl.bottom <= h.base + 0.45 * h.xh && h.hl.cover >= 0.9),
       `${label} heading-mark-lower: swipe from just below the baseline up past the line-box middle, below the x-height top (${marked.map((h) => (h.hl ? `${h.word} top at ${(100 * (h.lineTop + h.lh - h.hl.top) / h.lh).toFixed(1)}% of the line box from the bottom, ${(h.base - h.hl.top).toFixed(1)}px above baseline (xh ${h.xh}), bottom ${(h.hl.bottom - h.base).toFixed(1)}px below baseline, cover ${h.hl.cover}` : `${h.word} none`)).join('; ') || 'none'})`);
-    check(marked.length === 4 && marked.every((h) => h.hl && h.hl.bg === apricot300), `${label} heading-mark-colour: swipe is apricot-300 (${marked.map((h) => `${h.word} ${h.hl ? h.hl.bg : 'none'}`).join(', ')}; want ${apricot300})`);
+    check(marked.length === 4 && marked.every((h) => h.hl && h.hl.bg === markColour), `${label} heading-mark-colour: swipe is sun-400 (MASTER v1.14) (${marked.map((h) => `${h.word} ${h.hl ? h.hl.bg : 'none'}`).join(', ')}; want ${markColour})`);
     await ctx.close();
   }
   for (const [w, mobile] of [[390, true], [1440, false]]) {
@@ -1870,6 +1870,85 @@ async (page) => {
     check(!!(f && f.frame && !f.frame.shown), `${label}: frame image hidden (${f && f.frame ? f.frame.shown : 'no frame'})`);
     check(!!(f && f.logo && f.logo.loaded && f.logo.border.w >= mf.onePx && f.logo.border.st === 'solid' && !/^rgba\(.*,\s*0\)$/.test(f.logo.border.c)), `${label}: logo shown with a 1px system-colour border (${f && f.logo ? `${f.logo.border.w}px ${f.logo.border.st} ${f.logo.border.c}; 1px computes ${mf.onePx}px` : '-'})`);
     check(!!(f && f.logo && Math.abs(f.logo.w / f.logo.h / F85.logoRatio - 1) <= 0.01), `${label}: logo ratio kept (${f && f.logo ? `${f.logo.w}×${f.logo.h}` : '-'})`);
+    await ctx.close();
+  }
+
+  // ---------- Task 8B-2: yellow accent spots, stronger orange, warm service tints (Pao 2026-11-30 "a + b", MASTER v1.14) ----------
+  // Yellow sun-400 only on the listed small spots (heading highlight, the 3 heading stickers, Type 1 pill, promotion badge;
+  // pill hover sun-200); never as text colour; any other sun-400 background no larger than a promotion badge. One action
+  // orange site-wide (header = hero = action bar). Hero only: display line and blobs. One warm tint per service circle.
+  const C82 = {
+    sun400: 'rgb(255, 218, 92)', sun200: 'rgb(255, 229, 143)', action: 'rgb(191, 74, 10)', hover: 'rgb(160, 64, 12)',
+    display: 'rgb(220, 90, 16)', blob: 'rgb(255, 193, 151)',
+    tints: ['rgb(255, 223, 200)', 'rgb(255, 234, 176)', 'rgb(255, 214, 200)', 'rgb(255, 227, 211)', 'rgb(255, 226, 168)', 'rgb(255, 216, 224)', 'rgb(248, 226, 198)'],
+  };
+  const m82 = (p, c) => p.evaluate((C) => {
+    const cs = (el, ps) => getComputedStyle(el, ps || null);
+    const all = (s) => [...document.querySelectorAll(s)];
+    const area = (q) => q.width * q.height;
+    const tag = (e) => `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : ''}`;
+    const marks = all('.heading-mark').map((e) => cs(e, '::before').backgroundColor);
+    const stickers = all('svg.decor-sticker').map((e) => `${e.dataset.decor}:${cs(e).fill}`);
+    const pills = all('.view-all-pill').map((e) => cs(e).backgroundColor);
+    const badges = all('.promo-badge').map((e) => cs(e).backgroundColor);
+    const badgeArea = Math.max(...all('.promo-badge').map((e) => area(e.getBoundingClientRect())));
+    const hdr = document.querySelector('.site-header .btn-primary'), hero = document.querySelector('.hero .btn-primary'), bar = document.querySelector('.action-bar .btn-primary');
+    const ctas = { header: hdr ? cs(hdr).backgroundColor : null, hero: hero ? cs(hero).backgroundColor : null, bar: bar ? cs(bar).backgroundColor : null };
+    const others = all('.btn-primary').map((e) => cs(e).backgroundColor);
+    const display = all('.display-accent').map((e) => ({ c: cs(e).color, inHero: !!e.closest('.hero') }));
+    const heroEl = document.querySelector('.hero');
+    const blob = { token: cs(heroEl).getPropertyValue('--color-decor-soft').trim(), photo: cs(document.querySelector('.hero__media .photo'), '::before').backgroundColor };
+    const circles = all('.service-list > li .service-item__circle').map((e) => cs(e).backgroundColor);
+    const icons = all('.service-list > li .service-item__circle').map((e) => cs(e).color);
+    // text colour scan: every element with its own visible text
+    const yellowText = [];
+    for (const e of document.body.querySelectorAll('*')) {
+      const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!own) continue;
+      const col = cs(e).color;
+      if (col === C.sun400 || col === C.sun200 || cs(e).webkitTextFillColor === C.sun400 || cs(e).webkitTextFillColor === C.sun200) yellowText.push(tag(e));
+    }
+    // sun-400 / sun-200 background scan (elements + ::before/::after)
+    const allowed = (e, ps) => (ps === '::before' && e.matches('.heading-mark')) || (!ps && e.matches('.view-all-pill, .promo-badge'));
+    const yellowBg = [];
+    for (const e of document.body.querySelectorAll('*')) {
+      for (const ps of [null, '::before', '::after']) {
+        const s = cs(e, ps);
+        if (ps && (s.content === 'none' || s.content === 'normal')) continue;
+        if (s.backgroundColor !== C.sun400 && s.backgroundColor !== C.sun200) continue;
+        if (allowed(e, ps)) continue;
+        const q = ps ? { width: parseFloat(s.width) || 0, height: parseFloat(s.height) || 0 } : e.getBoundingClientRect();
+        if (area(q) > badgeArea) yellowBg.push(`${tag(e)}${ps || ''} ${Math.round(q.width)}×${Math.round(q.height)}`);
+      }
+    }
+    return { marks, stickers, pills, badges, badgeArea: Math.round(badgeArea), ctas, others, display, blob, circles, icons, yellowText, yellowBg };
+  }, c);
+  for (const [w, mobile] of [[390, true], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8B-2`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate(() => document.fonts.ready);
+    const m = await m82(p, C82);
+    const eq = (arr, v) => arr.length > 0 && arr.every((x) => x === v);
+    check(eq(m.marks, C82.sun400), `${label} heading-mark-yellow: ${m.marks.length} markers, fills ${[...new Set(m.marks)].join(' | ')} (want ${C82.sun400})`);
+    check(m.stickers.length === 3 && m.stickers.every((s) => s.endsWith(C82.sun400)), `${label} sticker-yellow: ${m.stickers.join(', ')} (want 3 × ${C82.sun400})`);
+    check(eq(m.pills, C82.sun400), `${label} view-all-pill-yellow: ${m.pills.length} pills, fills ${[...new Set(m.pills)].join(' | ')}`);
+    check(eq(m.badges, C82.sun400), `${label} promo-badge-yellow: ${m.badges.length} badges, fills ${[...new Set(m.badges)].join(' | ')}`);
+    check(m.ctas.header === C82.action && m.ctas.hero === C82.action && m.ctas.bar === C82.action, `${label} action-orange: header ${m.ctas.header}, hero ${m.ctas.hero}, action bar ${m.ctas.bar} (want all ${C82.action})`);
+    check(m.ctas.header === m.ctas.hero && eq(m.others, m.ctas.hero), `${label} one-action-orange: header = hero, all ${m.others.length} .btn-primary the same (${[...new Set(m.others)].join(' | ')})`);
+    check(m.display.length > 0 && m.display.every((d) => d.inHero && d.c === C82.display), `${label} hero-display-accent: ${m.display.map((d) => `${d.c}${d.inHero ? '' : ' (outside hero)'}`).join(', ')} (want ${C82.display}, hero only)`);
+    check(/^#ffc197$/i.test(m.blob.token) && m.blob.photo === C82.blob, `${label} hero-blobs: --color-decor-soft in .hero = ${m.blob.token}, photo blob ${m.blob.photo} (want #FFC197)`);
+    check(m.circles.length === 7 && m.circles.every((c, i) => c === C82.tints[i]) && new Set(m.circles).size === 7, `${label} service-tints: ${m.circles.join(' | ')} (want the 7 warm tints in order)`);
+    check(m.icons.length === 7 && new Set(m.icons).size === 1, `${label} service-icons-unchanged: ${[...new Set(m.icons)].join(' | ')}`);
+    check(m.yellowText.length === 0, `${label} no-yellow-text: ${m.yellowText.length} text elements in sun-200/sun-400 ${m.yellowText.slice(0, 6).join(', ')}`);
+    check(m.yellowBg.length === 0, `${label} yellow-small-spots-only: ${m.yellowBg.length} unlisted sun backgrounds larger than a promotion badge (${m.badgeArea}px²) ${m.yellowBg.slice(0, 6).join(', ')}`);
+    if (!mobile) {   // pill hover (hover: hover only on desktop) and booking-button hover
+      const pill = p.locator('.view-all-pill').first(); await pill.scrollIntoViewIfNeeded(); await pill.hover();
+      const ph = await pill.evaluate((e) => getComputedStyle(e).backgroundColor);
+      check(ph === C82.sun200, `${label} pill-hover: ${ph} (want ${C82.sun200})`);
+      const btn = p.locator('.hero .btn-primary').first(); await btn.scrollIntoViewIfNeeded(); await btn.hover();
+      const bh = await btn.evaluate((e) => getComputedStyle(e).backgroundColor);
+      check(bh === C82.hover, `${label} action-hover: hero button hover ${bh} (want ${C82.hover})`);
+    }
     await ctx.close();
   }
 

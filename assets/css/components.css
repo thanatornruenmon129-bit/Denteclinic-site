@@ -274,7 +274,7 @@
 .view-all-pill {
   padding-inline: var(--space-4);
   border-radius: var(--radius-pill);
-  background-color: var(--color-surface-soft);   /* peach-100, no border */
+  background-color: var(--color-accent-spot);    /* sun-400 yellow spot (Task 8B-2, MASTER v1.14; was peach-100), no border */
 }
 .view-all-pen {
   border-radius: var(--radius-sm);               /* shape of the focus ring */
@@ -688,9 +688,17 @@
   inline-size: 6rem;                             /* 96px mobile (MASTER §6.2.4) */
   aspect-ratio: 1;
   border-radius: 50%;
-  background-color: var(--color-surface-soft);   /* MASTER §15.2.2: no image → icon on peach-100 */
+  background-color: var(--color-surface-soft);   /* MASTER §15.2.2: no image → icon on a soft tint (per service below) */
   color: var(--color-text-accent);
 }
+/* Task 8B-2 (MASTER v1.14 §6.2.4): one warm tint per service, in service order */
+.service-list > li:nth-child(1) .service-item__circle { background-color: var(--color-service-tint-1); }
+.service-list > li:nth-child(2) .service-item__circle { background-color: var(--color-service-tint-2); }
+.service-list > li:nth-child(3) .service-item__circle { background-color: var(--color-service-tint-3); }
+.service-list > li:nth-child(4) .service-item__circle { background-color: var(--color-service-tint-4); }
+.service-list > li:nth-child(5) .service-item__circle { background-color: var(--color-service-tint-5); }
+.service-list > li:nth-child(6) .service-item__circle { background-color: var(--color-service-tint-6); }
+.service-list > li:nth-child(7) .service-item__circle { background-color: var(--color-service-tint-7); }
 .service-item__icon {
   inline-size: 2.5rem;
   block-size: 2.5rem;
@@ -938,7 +946,7 @@
   gap: var(--space-1);
   padding-inline: var(--space-2);
   border-radius: var(--radius-pill);
-  background-color: var(--color-surface-soft);   /* --color-promo: orange-800 on peach-100 = 5.51:1 */
+  background-color: var(--color-accent-spot);    /* --color-promo: orange-800 on sun-400 = 4.84:1 (Task 8B-2; was peach-100) */
   color: var(--color-text-accent);
   font-size: var(--text-sm);
   font-weight: 500;
@@ -1548,7 +1556,7 @@
   display: none;
   position: absolute;
   inset-inline-start: calc(100% + var(--space-2)); /* 8px past the end of the heading box */
-  fill: var(--color-decor-apricot);
+  fill: var(--color-accent-spot);                /* sun-400 (Task 8B-2, MASTER v1.14; was apricot-300) */
   stroke: var(--color-text-accent);
   stroke-width: 1.5;
   stroke-linecap: round;
