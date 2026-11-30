@@ -14,6 +14,12 @@ Rule: where this file and MASTER disagree on a FACT, this file wins. On design r
 - Dentists: 7 (stated by Pao 2026-11-30, from the client)
 - LINE Official Account ID: @dente (stated by Pao 2026-11-25). Still unverified: whether the OA accepts prefilled `oaMessage` links and staff see them; the official LINE icon/QR.
 
+## From the clinic's Facebook page (read 2026-11-30, approved by Pao; confirm with the client before launch)
+- Thai name used by the clinic: คลินิกทันตกรรมเดนเต้ (people call it "เดนเต้")
+- Opening hours: จันทร์–ศุกร์ 17.00–20.00 น.; เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์ 09.00–17.00 น.
+- Google Maps: https://maps.app.goo.gl/BXjr3trpoaer4Pxg9
+- Social security (ประกันสังคม) dental coverage, no up-front payment (ไม่ต้องสำรองจ่าย): ขูดหินปูน, อุดฟัน, ถอนฟัน, ผ่าฟันคุด, ฟันปลอม. Patients bring their national ID card.
+
 ## Services — CONFLICT, not yet resolved
 | Facebook page (real) | Client mockup v1 |
 |---|---|
@@ -28,7 +34,7 @@ Rule: where this file and MASTER disagree on a FACT, this file wins. On design r
 Phase 0 uses the MOCKUP list (Pao's decision 2026-11-24). Mark the service section `[PH - confirm list]`; resolve with the clinic before Phase 1.
 
 ## Still unknown — never invent
-Opening hours, LINE oaMessage support (the ID @dente is confirmed), exact map pin, prices, promotions, approved reviews, dentist names and licenses.
+LINE oaMessage support (the ID @dente is confirmed), prices, promotions, approved reviews, dentist names and licenses.
 
 ## Do not confuse
 "หมอแพรว", "แม่เมย์", "พริม" are fictional characters from the clinic's video ads. Never use them as dentists or patients on the website.
