@@ -411,8 +411,8 @@
   font-size: var(--text-sm);
   font-weight: 500;
   line-height: var(--leading-sm);
-  letter-spacing: 0.2em;
 }
+.eyebrow:lang(en) { letter-spacing: 0.2em; }    /* Latin caps only; Thai is never letter-spaced (8A-4: eyebrow is Thai now, Pao) */
 .hero__title { margin-block-start: var(--space-2); }
 .hero__line {
   display: block;
@@ -428,6 +428,62 @@
   color: var(--color-text-muted);
   font-size: var(--text-body-lg);
   line-height: var(--leading-body-lg);
+}
+/* Task 8A-4: social-security sticker under the H1. White card surface, dashed edge, card shadow; only the background
+   layer (::before) is tilted −1° (MASTER §6.2.14 R2), so the official SSO logo and the text stay upright.
+   The logo is scaled proportionally only (height set, width from its own ratio). */
+.sso-badge {
+  position: relative;
+  isolation: isolate;                            /* the z-index: −1 background stays inside the badge */
+  display: flex;
+  inline-size: fit-content;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.sso-badge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transform: rotate(-1deg);
+  pointer-events: none;
+}
+.sso-badge__logo {
+  flex: none;
+  inline-size: auto;
+  block-size: 3rem;                              /* 48px tall, 45.6px wide (source ratio 3840:4041) */
+}
+.sso-badge__title,
+.sso-badge__sub { display: block; }
+.sso-badge__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-label);
+}
+/* Task 8A-4: opening hours above the CTAs, clock icon as in the contact block; each line stays on one line */
+.hero__hours {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.hero__hours .icon { color: var(--color-text-accent); }
+.hero__hours-line { display: block; }
+@media (min-width: 22.5rem) {                    /* 360px: each line on one line from here up; below, it may wrap (no overflow at 320) */
+  .hero__hours-line { white-space: nowrap; }
 }
 .hero__ctas {
   display: flex;
@@ -1074,18 +1130,21 @@
   min-block-size: var(--target-min);
 }
 .hours { border-collapse: collapse; }
-.hours th {
-  padding-inline-end: var(--space-4);
-  white-space: nowrap;                           /* day labels never split mid-word */
-  font-weight: 500;
+/* Task 8A-4 (Pao): the time always sits under its day label (cells as blocks; th/td keep explicit roles in the markup),
+   so the real hours stay narrow and the map + "ดูเส้นทางใน Google Maps" pill keep their room from 1280px up.
+   Day labels never split mid-word: each phrase is a .nowrap span; the long Sat–Sun + holidays label may wrap only
+   between its two phrases. A time range never splits. */
+.hours th,
+.hours td {
+  display: block;
   text-align: start;
-  vertical-align: top;
 }
-.hours td { color: var(--color-text-strong-2); }
-.hours__note {
-  margin-block-start: var(--space-1);
+.hours th { font-weight: 500; }
+.hours td {
   color: var(--color-text-strong-2);
+  white-space: nowrap;
 }
+.hours tr + tr th { padding-block-start: var(--space-2); }
 .contact-qr { display: none; }                   /* desktop only (MASTER §14.1.2 C2) */
 .contact-map {
   display: flex;
@@ -1208,7 +1267,7 @@
    --------|-------------------------|------------------------|-------------------------------|--------------------------------|---------------------------------
    main    | .hero__media .photo::before | decor-soft (peach-200) | photo box, top 4 %, sides −8px | top 4 %, left −16px, right −20px | same as 768–1023
    left    | .hero__media::before (phone) / .hero::before (≥ 768) | decor-soft 55 % | left of "Your Smile, Our Care", above the photo: top −20px, left −16px, 26 % × 60px | lower-left page margin: left 0, bottom 0, (margin − 8px) × 70 % | same, margin = max(48px, (100 % − 1200px) / 2)
-   corner  | .hero__inner::after     | decor-soft 55 %        | top-right of the hero, 42 % × 88px (right of "รอยยิ้มที่ดี", above line 2) | top-right, 30 % × 144px (above the phrase) | top-right page margin, (margin − 8px) × 256px
+   corner  | .hero__inner::after     | decor-soft 55 %        | top-right of the hero, 42 % × 88px (35 % below 360px, 8A-4) (right of H1 line 1, above line 2) | top-right, 30 % × 144px (above the phrase) | top-right page margin, (margin − 8px) × 256px
 */
 .hero { isolation: isolate; }                    /* the z-index: −1 blobs paint above the hero background, below text */
 .hero::before,
@@ -1254,8 +1313,12 @@
   inset-inline-end: 0;
   inline-size: 42%;
   block-size: 5.5rem;                            /* 88px: ends above the H1's second line */
+  /* Task 8A-4 (Pao): below 360px it is narrower (the longer H1 line 1 "ทำฟันกับเดนเต้" met it at 320px) */
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 0V86C88 100 68 98 52 86C38 76 30 60 18 48C8 38 0 22 4 0Z'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M100 0V86C88 100 68 98 52 86C38 76 30 60 18 48C8 38 0 22 4 0Z'/%3E%3C/svg%3E");
+}
+@media (max-width: 22.4375rem) {                 /* below 360px (Task 8A-4) */
+  .hero__inner::after { inline-size: 35%; }
 }
 /* ≥ 768 left blob: a tall leaf in the lower-left page margin, from the screen edge to 8px short of the text */
 .hero::before {

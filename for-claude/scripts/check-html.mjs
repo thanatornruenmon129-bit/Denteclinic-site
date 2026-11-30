@@ -150,8 +150,10 @@ else if (!within(header, (e) => (e.tag === 'a' || e.tag === 'button') && text(e)
 
 // Hero H1 contains both lines.
 const h1Text = h1s[0] ? text(h1s[0]) : '';
-// Task 8A-3 (Pao 2026-11-30, Phase 0 draft copy): the two lines are now "มาหาหมอฟัน" / "แบบค่อยเป็นค่อยไป".
-for (const part of ['มาหาหมอฟัน', 'แบบค่อยเป็นค่อยไป']) {
+// Task 8A-3 (Pao 2026-11-30, Phase 0 draft copy): the two lines were "มาหาหมอฟัน" / "แบบค่อยเป็นค่อยไป".
+// Task 8A-4 (Pao 2026-11-30, social security leads the hero): "ทำฟันกับเดนเต้" / "ใช้ประกันสังคมได้" (Pao shortened line 2
+// from "ใช้สิทธิประกันสังคมได้", which wrapped at 320–335px).
+for (const part of ['ทำฟันกับเดนเต้', 'ใช้ประกันสังคมได้']) {
   if (!h1Text.includes(part)) r.fail(`hero <h1> does not contain "${part}"`);
 }
 {
@@ -160,7 +162,8 @@ for (const part of ['มาหาหมอฟัน', 'แบบค่อยเ�
   const secById = (id) => all((e) => e.tag === 'section' && e.attrs.id === id)[0];
   const subOf = (id) => { const s = secById(id); return s ? byClass(s, 'section-head__sub')[0] : undefined; };
   const want = [
-    ['hero lead', all((e) => hasClass(e, 'hero__lead'))[0], 'ทันตแพทย์ 7 ท่าน ดูแลตั้งแต่ฟันน้ำนมของลูก ไปจนถึงรากฟันเทียมของคุณยาย'],
+    // Task 8A-4: social-security services from the clinic's page (confirmed-facts.md 2026-11-30)
+    ['hero lead', all((e) => hasClass(e, 'hero__lead'))[0], 'ขูดหินปูน อุดฟัน ถอนฟัน ผ่าฟันคุด ฟันปลอม ใช้สิทธิได้ แค่พกบัตรประชาชนมาด้วยนะคะ'],
     ['Why script phrase', all((e) => hasClass(e, 'why__quote'))[0], 'ไม่ต้องกล้า แค่มาก่อนก็พอ'],
     ['First visit subtitle', subOf('first-visit'), 'เล่าให้ลูกฟังก่อนมาได้เลย ว่าวันนั้นจะเจออะไรบ้าง'],
     ['Services subtitle', subOf('services'), 'ตั้งแต่ตรวจฟันน้ำนม จนถึงจัดฟันและรากฟันเทียม'],
@@ -402,11 +405,23 @@ else {
   if (!hours) r.fail('.contact-block has no .hours');
   else {
     if (within(hours, (e) => e.tag === 'img').length || !text(hours).trim()) r.fail('.hours must be text, not an image');
-    let n = hours; while (n && n.attrs?.['data-ph'] !== 'sample') n = n.parent;
-    if (!n) r.fail('.hours must be inside a data-ph="sample" element');
+    // Task 8A-4: the hours are a fact now (confirmed-facts.md, clinic's page 2026-11-30): exact rows, no data-ph="sample"
+    // around them, no ตัวอย่าง badge in their row, no "{…}" placeholder, no holiday note (Pao: removed, the row covers it).
+    const norm = (s) => s.replace(/\s+/g, ' ').trim();
+    const rows = within(hours, (e) => e.tag === 'tr').map((tr) => within(tr, (e) => e.tag === 'th' || e.tag === 'td').map((c) => norm(text(c))).join(' | '));
+    const wantRows = ['จันทร์–ศุกร์ | 17.00–20.00 น.', 'เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์ | 09.00–17.00 น.'];
+    if (rows.join(' / ') !== wantRows.join(' / ')) r.fail(`.hours rows must be "${wantRows.join(' / ')}" (Task 8A-4), found "${rows.join(' / ')}"`);
+    let n = hours; let sampled = false; while (n) { if (n.attrs?.['data-ph'] === 'sample') sampled = true; n = n.parent; }
+    if (sampled) r.fail('.hours are confirmed (Task 8A-4): they must not sit inside data-ph="sample"');
+    let row = hours; while (row && !hasClass(row, 'contact-row')) row = row.parent;
+    if (row && byClass(row, 'sample-badge').length) r.fail('.hours row must not carry a ตัวอย่าง badge (Task 8A-4)');
+    if (byClass(contact, 'hours__note').length) r.fail('.hours__note must be gone (Task 8A-4, Pao)');
   }
+  if (/\{[^}]*\}/.test(text(contact)) || (hero && /\{[^}]*\}/.test(text(hero)))) r.fail('a "{…}" placeholder is left in the hero or contact block (Task 8A-4)');
   const map = within(contact, (e) => e.tag === 'a' && text(e).includes('ดูเส้นทางใน Google Maps'))[0];
   if (!map || !('data-ph' in map.attrs)) r.fail('.contact-block needs a "ดูเส้นทางใน Google Maps" link with data-ph');
+  // Task 8A-4: the real Maps link from the clinic's page, in a new tab (data-ph="map-link" stays: the pin is to confirm)
+  else if (map.attrs.href !== 'https://maps.app.goo.gl/BXjr3trpoaer4Pxg9' || map.attrs.target !== '_blank' || !(map.attrs.rel || '').split(/\s+/).includes('noopener')) r.fail('Google Maps link must be https://maps.app.goo.gl/BXjr3trpoaer4Pxg9 with target="_blank" rel="noopener" (Task 8A-4)');
 }
 
 // DOM order: contact before articles (MASTER §2.2.4 mobile order).

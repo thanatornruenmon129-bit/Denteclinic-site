@@ -1605,6 +1605,125 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 8A-4: hero leads with social security + real hours and map link (Pao 2026-11-30, confirmed-facts.md) ----------
+  // One social-security badge right under the H1: the official SSO logo (assets/img/sso-logo*.webp, scaled only: source
+  // 3840×4041) + "ประกันสังคม" (bold) / "ไม่ต้องสำรองจ่าย". The badge background is tilted −1° (MASTER §6.2.14 R2); the
+  // logo stays upright (no transform on it or its ancestors). Hours line (2 lines, each no-wrap from 360) above the CTAs.
+  // Contact: the same hours in the table, no ตัวอย่าง on hours, Google Maps link to the real URL in a new tab.
+  const SSO_RATIO = 3840 / 4041;
+  const MAPS_URL = 'https://maps.app.goo.gl/BXjr3trpoaer4Pxg9';
+  const T84 = {
+    eyebrow: 'คลินิกทันตกรรมเดนเต้', lines: ['ทำฟันกับเดนเต้', 'ใช้ประกันสังคมได้'],   // Pao 2026-11-30: line 2 shortened from "ใช้สิทธิประกันสังคมได้" (301px at 34px wrapped below ~335px)
+    lead: 'ขูดหินปูน อุดฟัน ถอนฟัน ผ่าฟันคุด ฟันปลอม ใช้สิทธิได้ แค่พกบัตรประชาชนมาด้วยนะคะ',
+    hours: ['จ.–ศ. 17.00–20.00 น.', 'ส.–อา. และวันหยุดนักขัตฤกษ์ 09.00–17.00 น.'], badge: ['ประกันสังคม', 'ไม่ต้องสำรองจ่าย'],
+    table: [['จันทร์–ศุกร์', '17.00–20.00 น.'], ['เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์', '09.00–17.00 น.']],
+  };
+  const ssoMeasure = (p) => p.evaluate(async () => {
+    await document.fonts.ready;
+    for (const i of document.querySelectorAll('.hero img')) i.loading = 'eager';
+    await Promise.all([...document.querySelectorAll('.hero img')].map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
+    const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
+    const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+    const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    const ratio = (a, b) => { const A = parse(a), B = parse(b); if (!A || !B) return 0; const [hi, lo] = [lum(A), lum(B)].sort((x, y) => y - x); return +((hi + 0.05) / (lo + 0.05)).toFixed(2); };
+    const clear = (c) => c === 'transparent' || /^rgba\(.*,\s*0\)$/.test(c);
+    const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (!clear(c)) return c; } return 'rgb(255, 255, 255)'; };
+    const angle = (t) => { const m = t.match(/matrix\(([^)]+)\)/); if (!m) return 0; const [a, b] = m[1].split(',').map(Number); return +(Math.atan2(b, a) * 180 / Math.PI).toFixed(2); };
+    const lines = (el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+    const hero = document.querySelector('.hero'), contact = document.getElementById('contact');
+    const h1 = hero.querySelector('h1'), hl = [...h1.querySelectorAll('.hero__line')];
+    const badges = [...hero.querySelectorAll('.sso-badge')], badge = badges[0];
+    let b = null;
+    if (badge) {
+      const img = badge.querySelector('img'), q = img ? img.getBoundingClientRect() : null, bs = getComputedStyle(badge, '::before');
+      const turned = []; for (let n = img; n && n !== hero; n = n.parentElement) if (getComputedStyle(n).transform !== 'none') turned.push(n.tagName.toLowerCase() + '.' + n.className);
+      const bgCol = !clear(bs.backgroundColor) ? bs.backgroundColor : effBg(badge);
+      const texts = [...badge.querySelectorAll('*')].filter((e) => !e.children.length && norm(e.textContent));
+      const qb = badge.getBoundingClientRect();
+      b = {
+        prevIsH1: badge.previousElementSibling === h1,
+        img: img ? { loaded: img.complete && img.naturalWidth > 0, src: img.currentSrc.split('/').pop(), w: +q.width.toFixed(2), h: +q.height.toFixed(2), alt: img.getAttribute('alt') } : null,
+        turned, tilt: angle(bs.transform), selfTilt: angle(getComputedStyle(badge).transform),
+        text: badge.innerText.split('\n').map(norm).filter(Boolean),
+        boldTitle: texts.some((e) => norm(e.textContent) === 'ประกันสังคม' && parseInt(getComputedStyle(e).fontWeight, 10) >= 600),
+        cr: texts.map((e) => ratio(getComputedStyle(e).color, bgCol)), px: texts.map((e) => parseFloat(getComputedStyle(e).fontSize)),
+        border: [badge, 'before'].map((t) => { const s = t === 'before' ? bs : getComputedStyle(badge); return { w: parseFloat(s.borderTopWidth), st: s.borderTopStyle, c: s.borderTopColor }; }),
+        bg: bgCol, inView: qb.left >= 0 && qb.right <= document.documentElement.clientWidth,
+      };
+    }
+    const hours = hero.querySelector('.hero__hours'), ctas = hero.querySelector('.hero__ctas');
+    let h = null;
+    if (hours) {
+      const ls = [...hours.querySelectorAll('.hero__hours-line')], bg = effBg(hours);
+      h = {
+        text: ls.map((e) => norm(e.textContent)), lines: ls.map(lines), cr: ls.map((e) => ratio(getComputedStyle(e).color, bg)), px: ls.map((e) => parseFloat(getComputedStyle(e).fontSize)),
+        icon: !!hours.querySelector('svg.icon[aria-hidden="true"]'), aboveCta: !!ctas && hours.compareDocumentPosition(ctas) === Node.DOCUMENT_POSITION_FOLLOWING && hours.getBoundingClientRect().bottom <= ctas.getBoundingClientRect().top + 0.5,
+      };
+    }
+    const map = [...contact.querySelectorAll('a')].find((a) => norm(a.textContent) === 'ดูเส้นทางใน Google Maps');
+    const rows = [...contact.querySelectorAll('.hours tr')].map((tr) => [norm(tr.querySelector('th')?.textContent), norm(tr.querySelector('td')?.textContent)]);
+    const hoursRow = contact.querySelector('.hours')?.closest('.contact-row');
+    // Pao 2026-11-30 (8A-4): the long day label may wrap only at the space between its two .nowrap halves; times never wrap
+    const tbl = contact.querySelector('.hours');
+    const tableFit = tbl ? { right: +tbl.getBoundingClientRect().right.toFixed(1), cw: document.documentElement.clientWidth,
+      halves: [...tbl.querySelectorAll('th .nowrap')].map((e) => e.getClientRects().length), tds: [...tbl.querySelectorAll('td')].map((td) => { const r = document.createRange(); r.selectNodeContents(td); return new Set([...r.getClientRects()].map((x) => Math.round(x.bottom))).size; }),   // text line boxes (a td's own height is the row's)
+      // Pao 2026-11-30: the time always sits under its day label (stacked at every width), so the Maps pill keeps its room
+      stacked: [...tbl.querySelectorAll('tr')].every((tr) => { const th = tr.querySelector('th'), td = tr.querySelector('td'); return th && td && td.getBoundingClientRect().top >= th.getBoundingClientRect().bottom - 0.5; }),
+      pillH: (() => { const a = [...contact.querySelectorAll('a')].find((x) => norm(x.textContent) === 'ดูเส้นทางใน Google Maps'); return a ? +a.getBoundingClientRect().height.toFixed(1) : null; })(),
+      wholeTh: [...tbl.querySelectorAll('th')].every((th) => th.querySelectorAll('.nowrap').length && norm([...th.querySelectorAll('.nowrap')].map((e) => e.textContent).join(' ')) === norm(th.textContent)) } : null;
+    return {
+      tableFit,
+      eyebrow: norm(hero.querySelector('.eyebrow')?.textContent), eyebrowLang: hero.querySelector('.eyebrow')?.getAttribute('lang'),
+      eyebrowTrack: hero.querySelector('.eyebrow') ? getComputedStyle(hero.querySelector('.eyebrow')).letterSpacing : null,
+      hl: hl.map((e) => ({ t: norm(e.textContent), accent: e.classList.contains('display-accent'), mark: !!e.querySelector('.heading-mark'), n: lines(e) })), h1Lines: lines(h1),
+      lead: norm(hero.querySelector('.hero__lead')?.textContent), nBadges: badges.length, b, h,
+      braces: [hero, contact].map((s) => (s.textContent.match(/\{[^}]*\}/g) || [])).flat(),
+      map: map ? { href: map.getAttribute('href'), target: map.getAttribute('target'), rel: (map.getAttribute('rel') || '').split(/\s+/) } : null,
+      rows, hoursBadge: hoursRow ? !!hoursRow.querySelector('.sample-badge') : null, hoursNote: !!contact.querySelector('.hours__note'),
+    };
+  });
+  for (const [w, mobile] of [[360, true], [390, true], [768, false], [1024, false], [1280, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8A-4`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    const m = await ssoMeasure(p);
+    check(m.eyebrow === T84.eyebrow && m.eyebrowLang !== 'en', `${label} eyebrow: "${m.eyebrow}" (want "${T84.eyebrow}", not lang="en": ${m.eyebrowLang})`);
+    // Pao 2026-11-30: Thai is never letter-spaced (MASTER §4.5 allowed tracking only for the Latin "DENTE CLINIC")
+    check(m.eyebrowTrack === 'normal' || parseFloat(m.eyebrowTrack) === 0, `${label} eyebrow-no-tracking: Thai eyebrow letter-spacing ${m.eyebrowTrack}`);
+    check(m.hl.length === 2 && m.hl.every((l, i) => l.t === T84.lines[i]) && !m.hl[0].accent && m.hl[1].accent && !m.hl[1].mark, `${label} heading: "${m.hl.map((l) => l.t).join(' / ')}", line 2 accent colour, no highlight (want "${T84.lines.join(' / ')}")`);
+    check(m.h1Lines === 2 && m.hl.every((l) => l.n === 1), `${label} heading-one-line: H1 2 lines, each line 1 line (${m.hl.map((l) => l.n).join(',')})`);
+    check(m.lead === T84.lead, `${label} lead: "${m.lead}"`);
+    check(m.nBadges === 1 && m.b && m.b.prevIsH1, `${label} sso-badge-count: exactly 1 badge in the hero, right under the H1 (${m.nBadges}, after H1: ${m.b ? m.b.prevIsH1 : '-'})`);
+    {
+      check(!!(m.b && m.b.img && m.b.img.loaded && /^sso-logo/.test(m.b.img.src)), `${label} sso-logo-loaded: logo image loaded (${m.b && m.b.img ? `${m.b.img.src} ${m.b.img.loaded}` : 'no img'})`);
+      check(!!(m.b && m.b.img && Math.abs(m.b.img.w / m.b.img.h / SSO_RATIO - 1) <= 0.01 && m.b.img.h >= 40), `${label} sso-logo-ratio: rendered ${m.b && m.b.img ? `${m.b.img.w}×${m.b.img.h} = ${(m.b.img.w / m.b.img.h).toFixed(4)}` : '-'} vs source ${SSO_RATIO.toFixed(4)} (±1 %), height ≥ 40px`);
+      check(!!(m.b && m.b.turned.length === 0 && m.b.selfTilt === 0 && Math.abs(m.b.tilt + 1) <= 0.05), `${label} sso-tilt: badge background −1° (${m.b ? m.b.tilt : '-'}°), logo and text upright (transformed: ${m.b ? m.b.turned.join(', ') || 'none' : '-'})`);
+      check(!!(m.b && m.b.text.join('|') === T84.badge.join('|') && m.b.boldTitle), `${label} sso-text: "${m.b ? m.b.text.join(' / ') : ''}", title bold (${m.b ? m.b.boldTitle : '-'})`);
+      check(!!(m.b && m.b.cr.length >= 2 && m.b.cr.every((c) => c >= 4.5) && m.b.px.every((x) => x >= 15)), `${label} sso-contrast: badge text ≥ 4.5:1 and ≥ 15px (${m.b ? m.b.cr.map((c, i) => `${c}:1 ${m.b.px[i]}px`).join(', ') : '-'})`);
+      check(!!(m.b && m.b.border.some((x) => x.w >= 1 && x.st === 'dashed')), `${label} sso-border: dashed border (${m.b ? m.b.border.map((x) => `${x.w}px ${x.st}`).join(' / ') : '-'})`);
+      check(!!(m.b && m.b.inView), `${label} sso-in-view: badge inside the content width`);
+      check(!!(m.h && m.h.cr.length === 2 && m.h.cr.every((c) => c >= 4.5) && m.h.px.every((x) => x >= 15)), `${label} hours-contrast: hero hours ≥ 4.5:1, ≥ 15px (${m.h ? m.h.cr.map((c, i) => `${c}:1 ${m.h.px[i]}px`).join(', ') : 'no hours line'})`);
+    }
+    check(!!(m.h && m.h.text.join('|') === T84.hours.join('|') && m.h.icon && m.h.aboveCta), `${label} hours-text: "${m.h ? m.h.text.join(' / ') : ''}", clock icon ${m.h ? m.h.icon : '-'}, above the CTAs ${m.h ? m.h.aboveCta : '-'}`);
+    check(!!(m.h && m.h.lines.length === 2 && m.h.lines.every((n) => n === 1)), `${label} hours-nowrap: each hours line on 1 line (${m.h ? m.h.lines.join(',') : '-'})`);
+    check(m.braces.length === 0, `${label} no-placeholder: no {…} left in the hero or contact (${m.braces.join(', ') || 'none'})`);
+    check(!!(m.map && m.map.href === MAPS_URL && m.map.target === '_blank' && m.map.rel.includes('noopener')), `${label} maps-link: ${m.map ? `${m.map.href} target=${m.map.target} rel=${m.map.rel.join(' ')}` : 'missing'}`);
+    check(m.rows.length === 2 && m.rows.every((r, i) => r[0] === T84.table[i][0] && r[1] === T84.table[i][1]) && m.hoursBadge === false && !m.hoursNote, `${label} contact-hours: ${m.rows.map((r) => r.join(' ')).join(' / ')}; ตัวอย่าง on hours ${m.hoursBadge}; holiday note ${m.hoursNote}`);
+    const tf = m.tableFit;
+    check(!!(tf && tf.right <= tf.cw && tf.wholeTh && tf.halves.length >= 3 && tf.halves.every((n) => n === 1) && tf.tds.every((n) => n === 1)), `${label} contact-hours-fit: table inside the screen (right ${tf ? `${tf.right} ≤ ${tf.cw}` : '-'}), day labels made of whole .nowrap phrases (${tf ? tf.wholeTh : '-'}), each phrase 1 line (${tf ? tf.halves.join(',') : '-'}), times 1 line (${tf ? tf.tds.join(',') : '-'})`);
+    check(!!(tf && tf.stacked), `${label} contact-hours-stacked: each time under its day label (${tf ? tf.stacked : '-'})`);
+    check(!!(tf && tf.pillH !== null && tf.pillH <= 44.5), `${label} maps-pill-one-line: "ดูเส้นทางใน Google Maps" pill ${tf ? tf.pillH : '-'}px tall (one line = 44px)`);
+    await ctx.close();
+  }
+  for (const [w, mobile] of [[390, true], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} forced colours 8A-4`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
+    const m = await ssoMeasure(p);
+    check(!!(m.b && m.b.border.some((x) => x.w >= 1 && x.st !== 'none' && x.st !== 'hidden' && !/^rgba\(.*,\s*0\)$/.test(x.c) && x.c !== m.b.bg)), `${label}: badge keeps a visible border (${m.b ? m.b.border.map((x) => `${x.w}px ${x.st} ${x.c}`).join(' / ') : 'no badge'})`);
+    check(!!(m.b && m.b.cr.length >= 2 && m.b.cr.every((c) => c >= 4.5)), `${label}: badge text readable ≥ 4.5:1 (${m.b ? m.b.cr.join(', ') : '-'})`);
+    check(!!(m.b && m.b.img && m.b.img.loaded), `${label}: logo still shown`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
