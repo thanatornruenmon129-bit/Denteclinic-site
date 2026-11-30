@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Document | `DENTE_CLINIC_MASTER_REFERENCE.md` |
-| Version | **1.11** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight; 8A-2 heading highlight size and colour) |
+| Version | **1.12** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight; 8A-2 heading highlight size and colour; 8A-4 Thai eyebrow, social-security sticker, hours line) |
 | Date | 2026-11-24 |
 | Current phase | **Phase 0 — Mockup** → then **Phase 1 — Foundation build** |
 | Visual reference | Client mockup v1 (peach/cream homepage, received 2026-11-24) — see §3.2 and §13 |
@@ -63,6 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.12 | 2026-11-30 | Task 8A-4 (Pao): the hero leads with social-security dental coverage. Eyebrow "คลินิกทันตกรรมเดนเต้" (Thai, not letter-spaced) replaces "DENTE CLINIC" (§1.2.2 row 2, §4.5, §7.2); a social-security sticker with the official SSO logo sits under the H1 (background tilted −1° under R2, logo upright, §6.2.14); an opening-hours line sits above the CTAs. |
 | 1.11 | 2026-11-30 | Task 8A-2 (Pao's review of 8A-1): the section-heading marker highlight is taller and stronger, an apricot-300 swipe from just below the baseline to about two thirds of the x-height (§4.2.2), so it reads as a marker, not an underline. |
 | 1.10 | 2026-11-29 | Task 8A-1 (Pao): the four "view all" links use two alternating types (Type 1 soft pill, Type 2 pen link) with a shared hand-drawn arrow (§6.2.2, §4.4.2); section headings get one hand-drawn marker highlight (§4.2.2). |
 | 1.9 | 2026-11-29 | Plan B 'human touch' (Pao): R1 decoration cap, R2 card tilt, R3 section edge shapes. |
@@ -124,7 +125,7 @@ Rules:
 | # | Section (mockup) | Job | Required content |
 |---|---|---|---|
 | 1 | Header | Orientation + always-available action | Logo (mascot lockup), nav, "จองคิว" button, LINE icon button |
-| 2 | Hero | Identify + first reassurance | Eyebrow "DENTE CLINIC", H1 (2 lines), sub-copy, primary CTA "จองคิวผ่าน LINE @dente" `[PH]`, secondary CTA "ดูบริการของเรา", 3 trust chips, hero photo, accent script line |
+| 2 | Hero | Identify + first reassurance | Eyebrow "คลินิกทันตกรรมเดนเต้" (v1.12, Pao 2026-11-30; was "DENTE CLINIC"), H1 (2 lines), social-security sticker (official SSO logo, scaled only, never cropped/recoloured/rotated; v1.12), sub-copy, opening-hours line (v1.12), primary CTA "จองคิวผ่าน LINE @dente" `[PH]`, secondary CTA "ดูบริการของเรา", 3 trust chips, hero photo, accent script line |
 | 3 | Services | "Is it for me?" | Section title + "ดูบริการทั้งหมด"; 7 circular service items `[TBD final list]` |
 | 4 | Why Dente Clinic | Prove + reassure | Real clinic photo, 6 reason tiles (icon + short text), quote + mascot |
 | 5 | Promotions | Inform (offer) | 3–4 promo cards in a carousel; "ดูโปรโมชันทั้งหมด" — **approval required** |
@@ -539,7 +540,7 @@ Failure messages always give a fallback channel.
 - Thai body at 12–14px or line-height < 1.5 → clipped marks, tiring text.
 - Script font used for anything the user must read to act.
 - More than 3 font families.
-- ALL-CAPS English next to Thai at the same size (weight imbalance); the "DENTE CLINIC" eyebrow is fine if letter-spaced and small.
+- ALL-CAPS English next to Thai at the same size (weight imbalance); the "DENTE CLINIC" eyebrow is fine if letter-spaced and small. Thai text is never letter-spaced (it pulls vowels and tone marks off their letters); the v1.12 Thai eyebrow has no tracking.
 - Machine-translated English.
 - Placeholder text as the only form label (SC 3.3.2).
 
@@ -794,7 +795,7 @@ One recipe so every card set reads as a card against its section:
 | Card | First-visit steps, reviews, articles | `--color-surface` (white) | 1px `--color-card-border` (peach-200) | `--shadow-card` | `--radius-lg` 24px / `--space-5` 24px |
 | Raised | Promotions (the cards people act on) | white | none (1px system colour in forced colours) | `--shadow-raised` (2 layers, brown-900 tint) | `--radius-lg` / `--space-4` body |
 
-Rules: shadows max 2 layers and brown-tinted, never grey or black; cards with an image let it bleed to the card edge and pad the text part; every card keeps a visible border in forced colours; no hover motion (Phase 2). v1.9 (Pao): Review cards and promotion badges may be rotated by at most ±1°, and one promotion card may be the featured (larger) one. Each card keeps its own level's recipe; unevenness comes from placement, not from a new recipe. Rotated text must never be clipped.
+Rules: shadows max 2 layers and brown-tinted, never grey or black; cards with an image let it bleed to the card edge and pad the text part; every card keeps a visible border in forced colours; no hover motion (Phase 2). v1.9 (Pao): Review cards and promotion badges may be rotated by at most ±1° (v1.12: also the hero social-security sticker, background layer only, so the official logo and its text stay upright), and one promotion card may be the featured (larger) one. Each card keeps its own level's recipe; unevenness comes from placement, not from a new recipe. Rotated text must never be clipped.
 
 ### 6.3 Common Pitfalls to Avoid
 
@@ -837,7 +838,7 @@ Rules: shadows max 2 layers and brown-tinted, never grey or black; cards with an
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <p class="eyebrow" lang="en">DENTE CLINIC</p>
+      <p class="eyebrow">คลินิกทันตกรรมเดนเต้</p>
       <h1 id="hero-title">รอยยิ้มที่ดี <span class="display-accent">เริ่มต้นจากความใส่ใจ</span></h1>
       …
     </section>
