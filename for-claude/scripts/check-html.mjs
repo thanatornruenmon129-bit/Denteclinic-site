@@ -150,8 +150,25 @@ else if (!within(header, (e) => (e.tag === 'a' || e.tag === 'button') && text(e)
 
 // Hero H1 contains both lines.
 const h1Text = h1s[0] ? text(h1s[0]) : '';
-for (const part of ['รอยยิ้มที่ดี', 'เริ่มต้นจากความใส่ใจ']) {
+// Task 8A-3 (Pao 2026-11-30, Phase 0 draft copy): the two lines are now "มาหาหมอฟัน" / "แบบค่อยเป็นค่อยไป".
+for (const part of ['มาหาหมอฟัน', 'แบบค่อยเป็นค่อยไป']) {
   if (!h1Text.includes(part)) r.fail(`hero <h1> does not contain "${part}"`);
+}
+{
+  // Task 8A-3: the draft copy strings, exact (whitespace collapsed; nowrap spans do not change the text).
+  const norm = (s) => s.replace(/\s+/g, ' ').trim();
+  const secById = (id) => all((e) => e.tag === 'section' && e.attrs.id === id)[0];
+  const subOf = (id) => { const s = secById(id); return s ? byClass(s, 'section-head__sub')[0] : undefined; };
+  const want = [
+    ['hero lead', all((e) => hasClass(e, 'hero__lead'))[0], 'ทันตแพทย์ 7 ท่าน ดูแลตั้งแต่ฟันน้ำนมของลูก ไปจนถึงรากฟันเทียมของคุณยาย'],
+    ['Why script phrase', all((e) => hasClass(e, 'why__quote'))[0], 'ไม่ต้องกล้า แค่มาก่อนก็พอ'],
+    ['First visit subtitle', subOf('first-visit'), 'เล่าให้ลูกฟังก่อนมาได้เลย ว่าวันนั้นจะเจออะไรบ้าง'],
+    ['Services subtitle', subOf('services'), 'ตั้งแต่ตรวจฟันน้ำนม จนถึงจัดฟันและรากฟันเทียม'],
+    ['Articles subtitle', subOf('articles'), 'เรื่องฟันที่พ่อแม่ถามบ่อย อ่านจบในไม่กี่นาที'],
+  ];
+  for (const [what, el, s] of want) if (!el || norm(text(el)) !== s) r.fail(`${what} must be "${s}" (Task 8A-3), found "${el ? norm(text(el)) : 'nothing'}"`);
+  // Task 8A-3: 7 dentists (confirmed-facts.md 2026-11-30) in the hero trust row
+  if (!hero || !within(hero, (e) => e.tag === 'span' && norm(text(e)) === 'ทันตแพทย์ 7 ท่าน').length) r.fail('hero trust row must say "ทันตแพทย์ 7 ท่าน" (Task 8A-3)');
 }
 
 // Exactly one .btn-primary inside .hero.

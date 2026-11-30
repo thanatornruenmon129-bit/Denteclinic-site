@@ -419,7 +419,7 @@
   text-wrap: balance;                            /* if a line ever must wrap, split it evenly (no orphan word) */
 }
 @media (min-width: 768px) and (max-width: 1023.98px) {
-  /* 2-column tablet hero: the column is too narrow for "เริ่มต้นจากความใส่ใจ" at --text-display */
+  /* 2-column tablet hero: the column was too narrow for the old line 2 "เริ่มต้นจากความใส่ใจ" at --text-display (kept in 8A-3) */
   .hero__title { font-size: var(--text-display-tablet); }
 }
 .display-accent { color: var(--color-display-accent); }   /* ≥ 24px only; H1 is ≥ 34px */
@@ -1367,8 +1367,8 @@
    heart-a     | left 3 %, top 18 %, w 28–36px (10 %)   | left 9 %, top 17 %, w 8 %, rotate −12°
    heart-b     | right 4 %, top 6 %, w 28–32px (9 %)    | right 3 %, top 40 %, w 6 %, rotate 10°
    sparkle-a   | hidden                                 | right 6 %, top 6 %, w 5.5 %
-   services    | hidden                                 | Services header (sparkle-a file): right of the title block, w 1.5rem
-   reviews     | hidden                                 | Reviews header (heart-b file): right of the title block, w 1.75rem
+   services    | hidden                                 | Services header (sparkle-a file): right of the title block, w 1.875rem (8A-3)
+   reviews     | hidden                                 | Reviews header (heart-b file): right of the title block, w 2.125rem (8A-3)
    Below the hero (MASTER §5.2.2 v1.9 R1, Task 8A-2): max 6 spots on the page, max 1 per section, ≥ 4px from text,
    ≥ 48px from the orange CTA and the LINE button. Now 5: services + reviews (above) and the 3 heading stickers
    (.decor-sticker, below). The Why tagline sparkle (sparkle-b) was replaced by the Why heading star (Pao, 2026-11-30).
@@ -1419,8 +1419,9 @@
     inset-block-start: calc(-1 * var(--space-2));
     inset-inline-start: calc(100% + var(--space-3));
   }
-  .decor-accent--services { inline-size: 1.5rem; transform: rotate(-8deg); }    /* 24px; Task 7H: moved from Promotions (Pao) */
-  .decor-accent--reviews { inline-size: 1.75rem; transform: rotate(10deg); } /* 28px */
+  /* Task 8A-3 (Pao 2026-11-30): 32–36px tall, like the heading stickers */
+  .decor-accent--services { inline-size: 1.875rem; transform: rotate(-8deg); }  /* 30px wide → 34.2px tall; Task 7H: moved from Promotions (Pao) */
+  .decor-accent--reviews { inline-size: 2.125rem; transform: rotate(10deg); }   /* 34px wide → 33.1px tall */
 }
 
 /* ---------- Heading stickers (Task 8A-2, MASTER §5.2.2 v1.9 R1) ----------
@@ -1449,22 +1450,23 @@
     inline-size: fit-content;                    /* the box ends at the last letter */
   }
   .decor-sticker { display: block; }
+  /* Task 8A-3 (Pao 2026-11-30): 32–36px tall (was 16–28px); the tape is about 2.5 × its height */
   .decor-sticker--star {
-    inline-size: 1.625rem;                       /* 26px */
-    block-size: 1.625rem;
+    inline-size: 2.125rem;                       /* 34px (was 26px) */
+    block-size: 2.125rem;
     inset-block-start: -0.375rem;                /* −6px: perches above the cap line */
     transform: rotate(-10deg);
   }
   .decor-sticker--bubble {
-    inline-size: 2.125rem;                       /* 34px */
-    block-size: 1.75rem;                         /* 28px */
+    inline-size: 2.5625rem;                      /* 41px (was 34px) */
+    block-size: 2.125rem;                        /* 34px (was 28px) */
     inset-block-start: -0.5rem;                  /* −8px */
     transform: rotate(6deg);
   }
   .decor-sticker--tape {
-    inline-size: 2.75rem;                        /* 44px */
-    block-size: 1rem;                            /* 16px */
-    inset-block-start: 0.125rem;                 /* 2px */
+    inline-size: 5rem;                           /* 80px (was 44px) = 2.5 × the height */
+    block-size: 2rem;                            /* 32px (was 16px) */
+    inset-block-start: 0;
     transform: rotate(-8deg);
   }
 }

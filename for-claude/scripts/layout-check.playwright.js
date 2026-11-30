@@ -892,6 +892,8 @@ async (page) => {
         nearText: vis.flatMap((e) => texts.filter((t) => gap(rect(e), t) < 4).map((t) => `${e.getAttribute('class').split(' ').pop()}×${t.t}`)),
         nearCta: vis.flatMap((e) => ctas.filter((c) => gap(rect(e), c) < 48).map(() => e.getAttribute('class').split(' ').pop())),
         out: vis.filter((e) => { const q = e.getBoundingClientRect(); return q.left < -0.5 || q.right > cw + 0.5; }).length,
+        // Task 8A-3: the element's own laid-out size (computed, before its rotation), not the rotated bounding box
+        sizes: vis.map((e) => { const s = getComputedStyle(e); return { k: e.getAttribute('data-decor'), w: +parseFloat(s.width).toFixed(1), h: +parseFloat(s.height).toFixed(1) }; }),
       };
     });
     const want = F_GAP(w);
@@ -904,6 +906,10 @@ async (page) => {
     else {
       check(r.promo === 1 && r.reviews === 1, `${label}: one decoration in the Services header (Task 7H: moved from Promotions) and one in the Reviews header (${r.promo} / ${r.reviews}; ${r.shown} shown below the hero)`);
       check(Object.values(r.heads).every((n) => n === 1), `${label}: R1 (8A-2) exactly one decoration next to the Why, First visit and Contact headings (${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
+      // Task 8A-3 (Pao 2026-11-30): header stickers/accents 32–36px tall from 768; the washi tape ≈ 2.5 × its height
+      check(r.sizes.length > 0 && r.sizes.every((s) => s.h >= 32 && s.h <= 36), `${label}: 8A-3 sticker height 32–36px (${r.sizes.map((s) => `${s.k} ${s.w}×${s.h}`).join(', ')})`);
+      const tape = r.sizes.find((s) => s.k === 'tape');
+      check(!!tape && tape.w / tape.h >= 2.3 && tape.w / tape.h <= 2.7, `${label}: 8A-3 washi tape length ≈ 2.5 × its height (${tape ? (tape.w / tape.h).toFixed(2) : 'none'})`);
     }
     check(r.nearText.length === 0, `${label}: decorations below the hero ≥ 4px from text (${[...new Set(r.nearText)].join(', ') || 'clear'})`);
     check(r.nearCta.length === 0, `${label}: decorations below the hero ≥ 48px from the orange CTA and the LINE button (${r.nearCta.join(', ') || 'clear'})`);
@@ -1394,7 +1400,8 @@ async (page) => {
 
   // quote-phrases (7M finding a): the Why tagline never breaks inside ความใส่ใจ or ทุกขั้นตอน (the 1024 "ทุกขั้น / ตอน"
   // split), text unchanged, no character past the quote box, no horizontal scroll, 320 → 1920.
-  const QUOTE = 'มากกว่าการรักษา คือความใส่ใจในทุกขั้นตอน', Q_PHRASES = ['ความใส่ใจ', 'ทุกขั้นตอน'];
+  // Task 8A-3 (Pao 2026-11-30): new draft phrase; its two halves are the whole-word phrases.
+  const QUOTE = 'ไม่ต้องกล้า แค่มาก่อนก็พอ', Q_PHRASES = ['ไม่ต้องกล้า', 'แค่มาก่อนก็พอ'];
   for (const w of [320, 340, 360, 390, 412, 430, 600, 768, 1023, 1024, 1060, 1100, 1280, 1440, 1920]) {
     const mobile = w < 768, label = `${w}${mobile ? ' mobile' : ''} 7M quote-phrases`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
