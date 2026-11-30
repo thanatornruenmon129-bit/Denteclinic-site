@@ -1106,3 +1106,22 @@ Pao's prompt (Task 8A-5, after reviewing the 8A-4 screenshots). Inline, no subag
   4. Still open from 8A-4: client confirmation of hours, map pin, social-security list and permission to show the SSO logo; main audience; colour brightness for 8B; accessibility debt (F7, F8, Why `.nowrap` at text 200 %); phone decorations before 8G.
 - Decisions made: Pao — badge beside the H1 only where it fits, then from 1320 (not 1280); window filled white; U+2060 word joiners instead of `.nowrap` for "ใช้สิทธิได้". Claude — eyebrow step = `--text-body` (the next reading-text token after `--text-sm`; `--text-label` is a UI token), weight unchanged; `.hero__head` wrapper with a 3-row grid; frame box 99/144px with `object-fit: contain`; 24px gap beside the H1.
 - Skill conflicts: none (test-driven-development used; ui-ux-pro-max, hallmark and taste-skill not used).
+
+## Task 8B-1 — colour brightness preview, no site change (2026-11-30)
+Pao's prompt (Task 8B-1). Inline, no subagents, master. Local server `python -m http.server 8123 --bind 127.0.0.1` (started this session, stopped at the end). No change to `index.html`, `assets/`, check scripts or MASTER.
+- Built in `for-claude/scratch/colour-preview/` (not committed): copy of `index.html` + `assets/`, `index-{a,b,c}.html` (one extra `<link>` to `preview-{a,b,c}.css` after `main.css`), token-only overrides (unlayered, so they beat the layered site CSS), `swatches.html`, `8b1-shots.playwright.js`, `8b1-contrast.playwright.js`. Every new hex is listed at the top of its preview file.
+- (a) one vivid accent: sunny yellow `#FFDA5C` (heading highlight, sticker fill, "view all" pill, promo badges), pill hover `#FFE58F`; candy pink `#FF9EB1` swatch only (orange-800 text on it 3.38:1, would need brown text). T6 pastel mix: `#FFDCCB #FFF0B3 #D9F2E1 #D8EAFA #E8DDF7 #FFDCE5 #FFE2BF`.
+- (b) hero only (scoped to `.hero`): display `#DC5A10` (3.44:1 on peach-50, H1 only), CTA `#BF4A0A` (white 5.00:1), hover `#A0400C` (6.49:1), blobs `#FFC197`. The header CTA keeps `#B04E1C`. T6 warm pastels: `#FFDFC8 #FFEAB0 #FFD6C8 #FFE3D3 #FFE2A8 #FFD8E0 #F8E2C6`.
+- (c) saturated world: orange-500/600/750/800 → `#FF7A30 #DC5A10 #BF4A0A #A0400C`; peach-50/100/200 → `#FFE4CC #FFDCC0 #FFC9A3`; cream-50/100 → `#FFF3E3 #FFEBD3`; `--color-surface` → ivory `#FFFAF2`; pill hover `#FFD0AD`; apricot unchanged. T6 stronger pastels: `#FFC9A8 #FFDF85 #FFBFAE #FFD49A #FFC4D2 #FFCFB3 #FBD3E6`.
+- Contrast (browser scan of every text/icon pair whose colours changed vs "now", 1440 + 390m): a 28 pairs 0 FAIL (tightest 4.84 orange-800 on yellow); b 20 pairs 0 FAIL (tightest 3.44 H1 line 2, large text); c 137 pairs, 1 new FAIL fixed (pill hover 4.37 on the new peach-200 → own hover fill `#FFD0AD`, 4.60), 3 rows that already fail on "now" by the same amount (apricot-400 quote mark, decorative; LINE logo mark ×2, logotype). Tightest new c text: muted stone-600 on the new peach-100 4.57, on peach-50 4.85.
+- Screenshots (3d54679): `for-claude/screenshots/task8b1-{now,a,b,c}-{hero,services,why,reviews}-{1440,390}.png`, `task8b1-{now,a,b,c}-full-1440.png`, `task8b1-compare-{hero,services,why,reviews,full}-1440.png`, `task8b1-swatches.png`. All images loaded (frame and logo included; 0 broken).
+- check.mjs 3/3 PASS (site unchanged).
+- Seen, not changed: the full-page shots show the sticky header part-way down the page (full-page capture of a sticky header; same on "now").
+- Next: **8B-2** after Pao chooses a / b / c (and whether T6 goes in).
+- Open questions:
+  1. Which option, and T6 yes/no (tints per option as above).
+  2. If (a): MASTER §3.2.5 says the action orange stays the most saturated colour; a sunny yellow accent needs a rule (small spots only, never text, never next to the CTA).
+  3. If (b): the header CTA would differ from the hero CTA; move both, or only the hero?
+  4. Everything still open from 8A-5.
+- Decisions made: Claude — yellow over pink for (a) (works with orange-800 text, stays in the warm family); (c) keeps apricot-100 as is (a deeper one drops muted text to 4.45); (c) pill hover gets its own fill instead of a failing peach-200.
+- Skill conflicts: none (ui-ux-pro-max, hallmark and taste-skill not used).
