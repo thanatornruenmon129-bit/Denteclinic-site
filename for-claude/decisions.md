@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-11-30 — Task 8A-4 social security, hours, map (Pao)
+- **The hero leads with social-security dental coverage**, with the official SSO logo (scaled only). Facts from the clinic's Facebook page, to confirm with the client before launch. Main audience still open; hero photo kept.
+- **Copy:** H1 line 2 is "ใช้ประกันสังคมได้" (shortened from "ใช้สิทธิประกันสังคมได้", which wrapped at 320–335px).
+- **Contact hours:** full day names; the holiday note "วันหยุดนักขัตฤกษ์ กรุณาโทรสอบถาม" is removed; the time sits under its day label at every width; the long label may wrap only between "เสาร์–อาทิตย์" and "และวันหยุดนักขัตฤกษ์".
+- **Thai is never letter-spaced** (the Thai eyebrow has no tracking). Below 360px the hero corner blob is narrower (35 %).
+- **MASTER v1.12** written in this task.
+
 ## 2026-11-30 — Task 8A-3 copy, stickers, dentists (Pao)
 - **Dentists: 7** (stated by Pao, from the client). Recorded in `reference/confirmed-facts.md`; names and licences stay unknown.
 - **Stickers bigger.** The 8A-2 stickers were too small: 32–36px tall, the washi tape longer (about 2.5 × its height).
