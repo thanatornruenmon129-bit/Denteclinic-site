@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Document | `DENTE_CLINIC_MASTER_REFERENCE.md` |
-| Version | **1.13** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight; 8A-2 heading highlight size and colour; 8A-4 Thai eyebrow, social-security sticker, hours line; 8A-5 social-security kraft paper frame, larger Thai eyebrow) |
+| Version | **1.14** (Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight; 8A-2 heading highlight size and colour; 8A-4 Thai eyebrow, social-security sticker, hours line; 8A-5 social-security kraft paper frame, larger Thai eyebrow; 8B-2 yellow accent spots, stronger orange, warm service tints) |
 | Date | 2026-11-24 |
 | Current phase | **Phase 0 — Mockup** → then **Phase 1 — Foundation build** |
 | Visual reference | Client mockup v1 (peach/cream homepage, received 2026-11-24) — see §3.2 and §13 |
@@ -63,6 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.14 | 2026-11-30 | Task 8B-2 (Pao chose "a + b" from the 8B-1 previews): a sunny yellow `sun-400` `#FFDA5C` for small spots only (heading highlight, the three code-drawn heading stickers, Type 1 "view all" pill, promotion badges; pill hover `sun-200` `#FFE58F`), never text, never a large surface (§3.2.2, §3.2.5, §4.2.2, §5.2.2, §6.2.2, §6.2.6); a stronger action orange `flame-750` `#BF4A0A` / hover `flame-800` `#A0400C` on every main booking button site-wide, so the header and hero buttons always match (tech lead's call, §3.2.4); in the hero only, the display line `flame-600` `#DC5A10` and the blobs `peach-300` `#FFC197` (§3.2.3); one warm pastel tint per service circle instead of one shared peach-100 (§6.2.4). |
 | 1.13 | 2026-11-30 | Task 8A-5 (Pao): the social-security sticker becomes Pao's kraft paper frame `sso-frame` (an AI-generated image, the only one allowed as decoration, §5.2.2) around the unchanged official logo; only the frame tilts (−1°, R2), the logo stays upright in its white window; below 1320px one row under the H1 (frame 96px, text right), from 1320px beside the eyebrow + H1 (frame 140px, text under it; not from 1280px, where the wider fallback font put the H1 on 3 lines until Kanit loaded) (§1.2.2 row 2, §6.2.14). The Thai eyebrow uses `--text-body` (17→18px) instead of `--text-sm` (§1.2.2 row 2). A Thai word that must stay whole inside body text uses U+2060 word joiners, not a `.nowrap` span (§4.2.3). |
 | 1.12 | 2026-11-30 | Task 8A-4 (Pao): the hero leads with social-security dental coverage. Eyebrow "คลินิกทันตกรรมเดนเต้" (Thai, not letter-spaced) replaces "DENTE CLINIC" (§1.2.2 row 2, §4.5, §7.2); a social-security sticker with the official SSO logo sits under the H1 (background tilted −1° under R2, logo upright, §6.2.14); an opening-hours line sits above the CTAs. |
 | 1.11 | 2026-11-30 | Task 8A-2 (Pao's review of 8A-1): the section-heading marker highlight is taller and stronger, an apricot-300 swipe from just below the baseline to about two thirds of the x-height (§4.2.2), so it reads as a marker, not an underline. |
@@ -309,6 +310,15 @@ Not allowed in this phase: masonry, overlapping layered compositions that change
 | `--apricot-100` | `#FFE0BF` | Supporting band (Why section). Text on it stays brown; never directly next to a peach-100 band. Semantic `--color-surface-apricot` |
 | `--apricot-300` | `#FFBD85` | Faint halos and panels attached to an element (planned, Task 7F); no text on it. Semantic `--color-decor-apricot` (unused until 7F) |
 | `--apricot-400` | `#FFA866` | Small decorative bits only; never text, never a meaningful icon (≈ 2:1 on white). Semantic `--color-chip-apricot` |
+| `--sun-400` (v1.14) | `#FFDA5C` | Sunny yellow, **small spots only** (§3.2.5): heading highlight, the three code-drawn heading stickers, Type 1 "view all" pill fill, promotion badge fill. Never text (1.36:1 on white), never a large surface. Semantic `--color-heading-mark`, `--color-accent-spot` |
+| `--sun-200` (v1.14) | `#FFE58F` | Paler sun: Type 1 pill hover/active fill only. Semantic `--color-highlight` |
+| `--flame-600` (v1.14) | `#DC5A10` | Hero display line (H1 line 2, ≥ 34px) only. Semantic `--color-display-accent` inside `.hero` |
+| `--flame-750` (v1.14) | `#BF4A0A` | Action fill, white text 5.00:1 (replaces orange-750 for `--color-action`). Semantic `--color-action` |
+| `--flame-800` (v1.14) | `#A0400C` | Action hover, white text 6.49:1. Semantic `--color-action-hover` |
+| `--peach-300` (v1.14) | `#FFC197` | Hero blobs only (decorative, never under text). Semantic `--color-decor-soft` inside `.hero` |
+| Service tints (v1.14) | `--peach-150` `#FFDFC8` · `--honey-100` `#FFEAB0` · `--coral-100` `#FFD6C8` · `--blush-100` `#FFE3D3` · `--marigold-100` `#FFE2A8` · `--rose-100` `#FFD8E0` · `--sand-100` `#F8E2C6` | One warm pastel per service circle, in service order (§6.2.4). Semantic `--color-service-tint-1` … `-7` |
+
+`--orange-750` stays in the palette (Option B history, §3.2.4) but no semantic token points at it since v1.14.
 
 #### 3.2.3 Semantic Tokens & Computed Contrast [C]
 
@@ -326,9 +336,14 @@ Contrast measured against: cream `#FCFBF6` / hero `#FCF2E6` / card `#FEF7ED` / w
 | `--color-text-muted` | stone-600 | 5.70 | 5.34 | 5.55 | 5.91 | 4.95 | Sub-copy, captions, nav |
 | `--color-text-accent` | orange-800 | 6.36 | 5.95 | 6.19 | 6.59 | 5.51 | Orange text at any size: prices, section titles, links |
 | `--color-display-accent` | orange-600 | 3.37 | 3.16 | 3.28 | 3.49 | **2.92 ✗** | Orange headline line ≥ 24px; **not** on peach-100 |
-| `--color-action` | orange-750 | — | | | | | Primary button fill |
-| `--color-on-action` | `#FFFFFF` | white on action = **5.31** ✓ | | | | | Button text |
-| `--color-action-hover` | orange-800 | white on hover = **6.59** ✓ | | | | | Hover/pressed |
+| `--color-display-accent` inside `.hero` (v1.14) | flame-600 | 3.68 | 3.44 | 3.58 | 3.81 | 3.19 | Hero H1 line 2 only (≥ 34px, large text ≥ 3:1) on the peach-50 hero |
+| `--color-action` | flame-750 (v1.14; was orange-750) | — | | | | | Primary button fill, every booking button site-wide |
+| `--color-on-action` | `#FFFFFF` | white on action = **5.00** ✓ (v1.14; was 5.31 on orange-750) | | | | | Button text |
+| `--color-action-hover` | flame-800 (v1.14; was orange-800) | white on hover = **6.49** ✓ (was 6.59) | | | | | Hover/pressed |
+| `--color-heading-mark` (v1.14) | sun-400 | brown-900 text on it = **10.75** ✓ | | | | | Heading marker highlight (§4.2.2) |
+| `--color-accent-spot` (v1.14) | sun-400 | orange-800 text on it = **4.84** ✓; focus ring brown-900 next to it 10.75 | | | | | Type 1 pill fill, promotion badge fill, heading sticker fill. Never text |
+| `--color-highlight` (v1.14) | sun-200 | orange-800 text on it = **5.29** ✓; brown-900 11.73 | | | | | Type 1 pill hover/active |
+| `--color-service-tint-1…7` (v1.14) | peach-150, honey-100, coral-100, blush-100, marigold-100, rose-100, sand-100 | orange-800 icon on them = **5.22 / 5.53 / 4.93 / 5.39 / 5.24 / 5.07 / 5.23** ✓ (non-text ≥ 3:1) | | | | | Service circles, one per service in order |
 | `--color-brand-decor` | orange-500 | 2.54 | | | | | Illustrations, blobs, hearts, icon backgrounds — **never text, never sole meaning** |
 | `--color-border-strong` | stone-500 | 4.42 | 4.14 | 4.30 | 4.58 | 3.83 | Input borders, outline buttons (≥3:1 ✓) |
 | `--color-border-subtle` | peach-200 | 1.36 | | | | | Decorative dividers only |
@@ -338,7 +353,7 @@ Contrast measured against: cream `#FCFBF6` / hero `#FCF2E6` / card `#FEF7ED` / w
 | `--color-warning` | `#8A5A00` | — | | | | | Notices (≥5:1 on light surfaces) |
 | `--color-error` | `#B3261E` | 6.31 | 5.91 | 6.14 | 6.54 | 5.47 | Errors (always + icon + text) |
 | `--color-info` | `#1F5A85` | 7.09 | 6.64 | 6.90 | 7.34 | 6.15 | Info notes |
-| `--color-promo` | orange-800 on peach-100 | — | | | | 5.51 | Promo badge ("โปรโมชัน", "ถึง 31 ธ.ค." `[PH]`) + gift icon |
+| `--color-promo` | orange-800 on sun-400 (v1.14; was on peach-100, 5.51) | — | | | | 4.84 on sun-400 | Promo badge ("โปรโมชัน", "ถึง 31 ธ.ค." `[PH]`) + gift icon |
 
 **Computed rules [C]:**
 1. `--color-display-accent` is for large headline text on cream/hero/white only. On peach-100 it fails.
@@ -357,11 +372,15 @@ The client's bright orange with white text fails contrast. Pick one `[TBD - conf
 
 Both pass. Option B keeps white text; Option A keeps the exact hue. Switching between them is a token change only.
 
+**v1.14 (Task 8B-2):** Option B's fill is now the stronger `flame-750` `#BF4A0A` (white 5.00:1), hover `flame-800` `#A0400C` (6.49:1). **One action orange site-wide**: header, hero, mobile action bar and every other `--color-action` user share it, so the header and hero buttons never show two different oranges (tech lead's call; Pao may override). `?cta=a` (Option A) is unchanged.
+
 #### 3.2.5 Proportion (60-30-10 applied)
 
 - **60%** — cream-50, white, cream-100 (backgrounds, cards).
 - **30%** — peach-50 / peach-100 / peach-200 tints + apricot-100 / apricot-300 tints (hero, section bands, chips, blobs) + brown text mass. Bigger area = paler. apricot-400 is for small decorative bits only, and its chroma stays ≤ the CTA's (the action orange stays the most saturated colour on screen).
 - **Section bands (v1.5, Task 7H):** bands alternate down the home page, no new colour: hero peach-50 → promotions cream-50 → Why apricot-100 → first visit cream-50 → services cream-100 → reviews cream-50 → articles + contact cream-100 → footer peach-50. No two neighbouring bands match; apricot never touches peach-100.
+- **Yellow accent spots (v1.14, exception to "the action orange stays the most saturated colour"):** `sun-400` is allowed for small spots only: the heading marker highlight, the three code-drawn heading stickers (star, bubble, tape), the Type 1 "view all" pill and the promotion badges (pill hover `sun-200`). Never text colour; only these listed spots carry it, and nothing else larger than a promotion badge (the Type 1 pill is the largest yellow surface); never a band or card. Stickers keep R1's 48px distance from the orange CTA and the LINE button, so the action orange stays the strongest colour next to any button.
+- **Service tints (v1.14):** each service circle has its own warm pastel (§3.2.2), all in the peach/honey/rose family, same lightness band as peach-100.
 - **10%** — action orange: "จองคิว" buttons and the single most important action per view. Brand-decor orange in illustrations counts toward this 10%; if a section has lots of orange decoration, reduce it so the CTA still stands out.
 
 #### 3.2.6 LINE Button Color [V]
@@ -432,7 +451,7 @@ Final picks `[TBD - designer/client]`. Requirement: heading and body families mu
 - **[G]** Thai body minimum **17px**; nothing readable below **15px** (the mockup's card and review text appears ~11–12px — too small; §13).
 - Sizes in `rem`; `max-inline-size: 68ch` on text blocks.
 - Section title + subtitle pattern (from mockup): H2 in `--color-text-accent` or `--color-text` + one-line subtitle in `--text-sm` `--color-text-muted`.
-- Section headings (v1.10, Pao): one hand-drawn marker highlight per heading, an apricot-300 swipe from just below the baseline to about two thirds of the x-height of one key word or short phrase (slightly uneven edges), drawn in CSS/SVG behind the text; Thai upper vowels and tone marks stay on the plain background; text contrast ≥ 4.5:1 on top of it; not counted as a decoration spot under R1; removed in forced colours and print.
+- Section headings (v1.10, Pao): one hand-drawn marker highlight per heading, a sun-400 swipe (v1.14, `--color-heading-mark`; was apricot-300; brown-900 text on it 10.75:1) from just below the baseline to about two thirds of the x-height of one key word or short phrase (slightly uneven edges), drawn in CSS/SVG behind the text; Thai upper vowels and tone marks stay on the plain background; text contrast ≥ 4.5:1 on top of it; not counted as a decoration spot under R1; removed in forced colours and print.
 
 #### 4.2.3 Thai Line Breaking [S/G]
 
@@ -478,7 +497,7 @@ Politeness particle (ค่ะ / ครับ / neutral) `[TBD]`. Recommendation
 | Call | โทรหาคลินิก | Call the clinic | Show number as text |
 | Directions | ดูเส้นทาง | Get directions | Opens maps |
 | Secondary | ดูบริการของเรา | See our services | Outline style |
-| Section "see all" | ดูบริการทั้งหมด / ดูโปรโมชันทั้งหมด / ดูรีวิวทั้งหมด / ดูบทความทั้งหมด | — | Always include the object. 'View all' links (v1.10, Pao): two types, alternating in page order: Type 1 soft pill (peach fill, no border) for Promotions and Reviews; Type 2 pen link (text with a hand-drawn wavy underline) for Services and Articles. Both share the 'ดู…ทั้งหมด' label pattern, the same hand-drawn arrow (aria-hidden), the same position, a ≥ 44px target and a visible focus ring, and never use the main CTA colour. In forced colours both show as a normal underlined link. |
+| Section "see all" | ดูบริการทั้งหมด / ดูโปรโมชันทั้งหมด / ดูรีวิวทั้งหมด / ดูบทความทั้งหมด | — | Always include the object. 'View all' links (v1.10, Pao): two types, alternating in page order: Type 1 soft pill (v1.14: sun-400 yellow fill, §6.2.2; was peach fill; no border) for Promotions and Reviews; Type 2 pen link (text with a hand-drawn wavy underline) for Services and Articles. Both share the 'ดู…ทั้งหมด' label pattern, the same hand-drawn arrow (aria-hidden), the same position, a ≥ 44px target and a visible focus ring, and never use the main CTA colour. In forced colours both show as a normal underlined link. |
 | Promo card | ดูรายละเอียดโปรโมชัน | Promotion details | Card button "ดูรายละเอียด" needs accessible name with promo title |
 | First visit | มาครั้งแรก ทำอะไรบ้าง | Your first visit | Anxiety path |
 
@@ -582,7 +601,7 @@ The mockup uses a tooth mascot with a crown (logo + "Why Dente" section), hearts
 |---|---|
 | Mascot (tooth + crown) | Brand asset; supplied as SVG `[TBD - logo files]`. Use max once per section, max twice per page outside the logo. Never alters expression to show pain/fear. Fixed poses library `[TBD]`. |
 | Line style | One stroke weight family (e.g., 2px at 24px icon scale), rounded caps/joins, matching the mascot outline |
-| Fill palette | `--peach-200`, `--orange-500`, `--cream-50`, `--brown-900` outlines only |
+| Fill palette | `--peach-200`, `--orange-500`, `--cream-50`, `--brown-900` outlines only. v1.14: the three code-drawn heading stickers (star, bubble, tape) are filled `sun-400` (`--color-accent-spot`, was apricot-300) with the `--color-text-accent` outline; the heart and sparkle files are images and keep their own colours; hero blobs use `peach-300` (`--color-decor-soft` inside `.hero`, was peach-200). |
 | Hearts / sparkles | Decorative only, `aria-hidden="true"`, max 3 per viewport, never on top of text or faces. Below the hero (Task 7F, raised in v1.9 by Pao): section-header decorations (stars, bubbles, tape; simple shapes drawn in code or the existing heart/sparkle files, never AI-generated images) max 6 spots on the whole page and max 1 per section, next to section headers, never on text, never within 48px of the orange CTA or the LINE button, decorative only (aria-hidden), hidden in forced colours. |
 | AI-generated images (v1.13) | Allowed ONLY for the social-security frame `sso-frame` (Pao 2026-11-30), a kraft paper frame around the unchanged official logo (source `for-claude/reference/sso-frame-kraft.png`; the derived `assets/img/sso-frame*.webp` have the inner window filled white). Every other decoration stays code-drawn or an existing file. |
 | Blobs | Background shapes behind photos. Outside the hero, a background shape is allowed only if it is attached to one named element (a halo behind a photo circle, a panel behind a card row), rounded on every visible side (no straight visible edge), and clear of the hero curve and of section boundaries. No free-floating blobs at section corners or edges (Task 7E-fix, Pao 2026-11-28). **Never under text** at any width. Max 2 per section (≥ 768px), max 1 on phones (< 768px). Fill: peach-200 or apricot-300, lightened so they read faint. Decorative only (pseudo-elements, no pointer events), hidden in forced colours. Hero (Task 7C-2, Pao 2026-11-28): main blob behind the photo + left and corner blobs, same never-under-text rule. **Example of an attached shape (v1.5, Task 7I): the Why photo edge** — the photo itself carries the shape (CSS mask from ONE replaceable file, `assets/img/shape-why-edge.svg`, views `#side` ≥ 1024 and `#bottom` below), every tip rounded, no straight visible stretch, an apricot-300 paper layer and 3–5 apricot-400 droplets as separate elements (Phase 2 moves them at different speeds), text ≥ 24px away, hidden in forced colours and print (photo then shows with a normal radius). Its straight sides only coincide with the screen edge and the band boundaries. **v1.8 (Task 7L):** the photo's top edge is straight at the section line at every width; the photo and the paper layer start at the section top and nothing from the Why section paints into the previous band (a desktop hump was tried in 7J-2/7K-2 and removed by the owner's decision). Phones and tablet keep the bottom wave. **Masks are never loaded from another file**: Chrome blocks them on `file://` (a page opened by double-click) and a failed mask hides the whole element. The views are embedded as data: URIs in the generated `assets/css/why-edge-data.css`; after editing the SVG run `node for-claude/scripts/make-why-edge.mjs --from-svg` (the plain command regenerates the drawn shape too). |
@@ -683,7 +702,7 @@ Rules:
 |---|---|---|
 | Primary | One per view: booking/LINE | Fill `--color-action`, text `--color-on-action`, pill radius (`--radius-pill`), optional leading icon |
 | Secondary | Alternate action ("ดูบริการของเรา") | 2px border `--color-text-accent`, text `--color-text-accent`, white fill |
-| "View all" link (v1.10) | Section "ดู…ทั้งหมด" + arrow (top-right of sections, as mockup) | 'View all' links (v1.10, Pao): two types, alternating in page order: Type 1 soft pill (peach fill, no border) for Promotions and Reviews; Type 2 pen link (text with a hand-drawn wavy underline) for Services and Articles. Both share the 'ดู…ทั้งหมด' label pattern, the same hand-drawn arrow (aria-hidden), the same position, a ≥ 44px target and a visible focus ring, and never use the main CTA colour. In forced colours both show as a normal underlined link. |
+| "View all" link (v1.10) | Section "ดู…ทั้งหมด" + arrow (top-right of sections, as mockup) | 'View all' links (v1.10, Pao): two types, alternating in page order: Type 1 soft pill (v1.14: sun-400 yellow fill `--color-accent-spot`, hover/active sun-200 `--color-highlight`, orange-800 text ≥ 4.84:1; was peach fill; no border) for Promotions and Reviews; Type 2 pen link (text with a hand-drawn wavy underline) for Services and Articles. Both share the 'ดู…ทั้งหมด' label pattern, the same hand-drawn arrow (aria-hidden), the same position, a ≥ 44px target and a visible focus ring, and never use the main CTA colour. In forced colours both show as a normal underlined link. |
 | Icon button | LINE, carousel arrows, menu | 44×44 hit area, accessible name |
 
 States:
@@ -705,7 +724,7 @@ Icon (24px, `--color-text-accent`) + short label `--text-sm` `--color-text`. Max
 
 #### 6.2.4 Service Item (circle)
 
-- Circle image 96px mobile / 120–140px desktop on `--peach-100` ring.
+- Circle image 96px mobile / 120–140px desktop. v1.14: each service has its own warm pastel circle, in service order `--color-service-tint-1` … `-7` (peach-150, honey-100, coral-100, blush-100, marigold-100, rose-100, sand-100; §3.2.2), instead of one shared `--peach-100`; the icon stays `--color-text-accent` (≥ 4.93:1).
 - Name `--text-label` 600 + description `--text-sm` ≤ 2 lines.
 - Whole item is one link to `/services/[slug]/` (single tab stop; link wraps image + name, description outside or included — no nested links).
 - Grid per §2.2.4. Items in a `<ul>`.
@@ -733,7 +752,7 @@ Rules:
 1. All cards identical structure; missing fields keep the slot (no jumping layouts).
 2. Price in `--text-price`, `--color-text-accent`; condition text always visible next to price.
 3. Validity date and a link to full terms are **required** in production (§8.1).
-4. Badge: `--color-promo` style (text + gift icon), never color only.
+4. Badge: `--color-promo` style (text + gift icon), never color only. v1.14: sun-400 yellow fill (`--color-accent-spot`), orange-800 text and icon (4.84:1).
 5. Card is an `<article>`; the button's accessible name includes the promo title.
 6. Mockup state: `[PH]` prices must show "ตัวอย่าง" in design files.
 
@@ -876,9 +895,17 @@ Rules [S/G]:
   --stone-600:#6E6259; --stone-500:#857264;
   --gold-700:#B07A00;
   --line-green:#06C755;
+  /* v1.14 (Task 8B-2), §3.2.2 */
+  --sun-200:#FFE58F; --sun-400:#FFDA5C;
+  --flame-600:#DC5A10; --flame-750:#BF4A0A; --flame-800:#A0400C;
+  --peach-150:#FFDFC8; --peach-300:#FFC197;
+  --honey-100:#FFEAB0; --coral-100:#FFD6C8; --blush-100:#FFE3D3; --marigold-100:#FFE2A8; --rose-100:#FFD8E0; --sand-100:#F8E2C6;
 }
 
-/* 2. tokens/semantic.css — components use ONLY these */
+/* 2. tokens/semantic.css — components use ONLY these
+   v1.14: --color-action: var(--flame-750); --color-action-hover: var(--flame-800);
+          --color-heading-mark / --color-accent-spot: var(--sun-400); --color-highlight: var(--sun-200);
+          --color-service-tint-1…7 (§6.2.4); .hero { --color-display-accent: var(--flame-600); --color-decor-soft: var(--peach-300); } */
 :root {
   --color-bg: var(--cream-50);
   --color-surface: #FFFFFF;
