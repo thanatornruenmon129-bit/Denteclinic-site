@@ -157,8 +157,9 @@ for (const part of ['ทำฟันกับเดนเต้', 'ใช้ป�
   if (!h1Text.includes(part)) r.fail(`hero <h1> does not contain "${part}"`);
 }
 {
-  // Task 8A-3: the draft copy strings, exact (whitespace collapsed; nowrap spans do not change the text).
-  const norm = (s) => s.replace(/\s+/g, ' ').trim();
+  // Task 8A-3: the draft copy strings, exact (whitespace collapsed; nowrap spans do not change the text;
+  // 8A-5: invisible U+2060 word joiners are not part of the copy).
+  const norm = (s) => s.replace(/⁠/g, '').replace(/\s+/g, ' ').trim();
   const secById = (id) => all((e) => e.tag === 'section' && e.attrs.id === id)[0];
   const subOf = (id) => { const s = secById(id); return s ? byClass(s, 'section-head__sub')[0] : undefined; };
   const want = [
@@ -172,9 +173,11 @@ for (const part of ['ทำฟันกับเดนเต้', 'ใช้ป�
   for (const [what, el, s] of want) if (!el || norm(text(el)) !== s) r.fail(`${what} must be "${s}" (Task 8A-3), found "${el ? norm(text(el)) : 'nothing'}"`);
   // Task 8A-3: 7 dentists (confirmed-facts.md 2026-11-30) in the hero trust row
   if (!hero || !within(hero, (e) => e.tag === 'span' && norm(text(e)) === 'ทันตแพทย์ 7 ท่าน').length) r.fail('hero trust row must say "ทันตแพทย์ 7 ท่าน" (Task 8A-3)');
-  // Task 8A-5 (Pao 2026-11-30): "ใช้สิทธิได้" stays whole in the hero lead; contact heading in Thai
+  // Task 8A-5 (Pao 2026-11-30): "ใช้สิทธิได้" stays whole in the hero lead with invisible WORD JOINERs (U+2060) between
+  // its syllables, not a .nowrap span: the span split the lead into 3 text nodes and the font swap moved the last one
+  // a whole line at 1024px (hero CLS 0.067 > 0.05). Contact heading in Thai.
   const lead = all((e) => hasClass(e, 'hero__lead'))[0];
-  if (!lead || !byClass(lead, 'nowrap').some((e) => norm(text(e)) === 'ใช้สิทธิได้')) r.fail('hero lead must keep "ใช้สิทธิได้" in a <span class="nowrap"> (Task 8A-5)');
+  if (!lead || !text(lead).includes('ใช้⁠สิทธิ⁠ได้') || byClass(lead, 'nowrap').length) r.fail('hero lead must keep "ใช้สิทธิได้" whole with U+2060 word joiners (ใช้⁠|สิทธิ⁠|ได้) and no .nowrap span (Task 8A-5, Pao)');
   const ct = all((e) => e.attrs.id === 'contact-title')[0];
   const ctText = ct ? norm(ct.children.filter((c) => c.tag !== 'svg').map((c) => text(c)).join('')) : '';
   if (ctText !== 'ติดต่อเดนเต้') r.fail(`contact heading must be "ติดต่อเดนเต้" (Task 8A-5), found "${ctText}"`);

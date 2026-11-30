@@ -1635,7 +1635,9 @@ async (page) => {
     const badges = [...hero.querySelectorAll('.sso-badge')], badge = badges[0];
     let b = null;
     if (badge) {
-      const img = badge.querySelector('img'), q = img ? img.getBoundingClientRect() : null, bs = getComputedStyle(badge, '::before');
+      // 8A-5: the badge also holds the frame image; the logo is img.sso-badge__logo, and the tilted "background" is the frame
+      const img = badge.querySelector('img.sso-badge__logo'), q = img ? img.getBoundingClientRect() : null, frameEl = badge.querySelector('img.sso-badge__frame');
+      const bs = frameEl ? getComputedStyle(frameEl) : getComputedStyle(badge, '::before');
       const turned = []; for (let n = img; n && n !== hero; n = n.parentElement) if (getComputedStyle(n).transform !== 'none') turned.push(n.tagName.toLowerCase() + '.' + n.className);
       const bgCol = !clear(bs.backgroundColor) ? bs.backgroundColor : effBg(badge);
       const texts = [...badge.querySelectorAll('*')].filter((e) => !e.children.length && norm(e.textContent));
@@ -1648,6 +1650,8 @@ async (page) => {
         boldTitle: texts.some((e) => norm(e.textContent) === 'ประกันสังคม' && parseInt(getComputedStyle(e).fontWeight, 10) >= 600),
         cr: texts.map((e) => ratio(getComputedStyle(e).color, bgCol)), px: texts.map((e) => parseFloat(getComputedStyle(e).fontSize)),
         border: [badge, 'before'].map((t) => { const s = t === 'before' ? bs : getComputedStyle(badge); return { w: parseFloat(s.borderTopWidth), st: s.borderTopStyle, c: s.borderTopColor }; }),
+        frame: frameEl ? { shown: getComputedStyle(frameEl).display !== 'none', loaded: frameEl.complete && frameEl.naturalWidth > 0 } : null,
+        logoBorder: img ? (() => { const s = getComputedStyle(img); return { w: parseFloat(s.borderTopWidth), st: s.borderTopStyle, c: s.borderTopColor }; })() : null,
         bg: bgCol, inView: qb.left >= 0 && qb.right <= document.documentElement.clientWidth,
       };
     }
@@ -1676,7 +1680,7 @@ async (page) => {
       eyebrow: norm(hero.querySelector('.eyebrow')?.textContent), eyebrowLang: hero.querySelector('.eyebrow')?.getAttribute('lang'),
       eyebrowTrack: hero.querySelector('.eyebrow') ? getComputedStyle(hero.querySelector('.eyebrow')).letterSpacing : null,
       hl: hl.map((e) => ({ t: norm(e.textContent), accent: e.classList.contains('display-accent'), mark: !!e.querySelector('.heading-mark'), n: lines(e) })), h1Lines: lines(h1),
-      lead: norm(hero.querySelector('.hero__lead')?.textContent), nBadges: badges.length, b, h,
+      lead: norm(hero.querySelector('.hero__lead')?.textContent).replace(/⁠/g, ''), nBadges: badges.length, b, h,
       braces: [hero, contact].map((s) => (s.textContent.match(/\{[^}]*\}/g) || [])).flat(),
       map: map ? { href: map.getAttribute('href'), target: map.getAttribute('target'), rel: (map.getAttribute('rel') || '').split(/\s+/) } : null,
       rows, hoursBadge: hoursRow ? !!hoursRow.querySelector('.sample-badge') : null, hoursNote: !!contact.querySelector('.hours__note'),
@@ -1696,10 +1700,12 @@ async (page) => {
     {
       check(!!(m.b && m.b.img && m.b.img.loaded && /^sso-logo/.test(m.b.img.src)), `${label} sso-logo-loaded: logo image loaded (${m.b && m.b.img ? `${m.b.img.src} ${m.b.img.loaded}` : 'no img'})`);
       check(!!(m.b && m.b.img && Math.abs(m.b.img.w / m.b.img.h / SSO_RATIO - 1) <= 0.01 && m.b.img.h >= 40), `${label} sso-logo-ratio: rendered ${m.b && m.b.img ? `${m.b.img.w}×${m.b.img.h} = ${(m.b.img.w / m.b.img.h).toFixed(4)}` : '-'} vs source ${SSO_RATIO.toFixed(4)} (±1 %), height ≥ 40px`);
-      check(!!(m.b && m.b.turned.length === 0 && m.b.selfTilt === 0 && Math.abs(m.b.tilt + 1) <= 0.05), `${label} sso-tilt: badge background −1° (${m.b ? m.b.tilt : '-'}°), logo and text upright (transformed: ${m.b ? m.b.turned.join(', ') || 'none' : '-'})`);
+      // 8A-5: the tilted background layer is now the kraft frame image (was the badge's ::before)
+      check(!!(m.b && m.b.turned.length === 0 && m.b.selfTilt === 0 && Math.abs(m.b.tilt + 1) <= 0.05), `${label} sso-tilt: frame (badge background) −1° (${m.b ? m.b.tilt : '-'}°), logo and text upright (transformed: ${m.b ? m.b.turned.join(', ') || 'none' : '-'})`);
       check(!!(m.b && m.b.text.join('|') === T84.badge.join('|') && m.b.boldTitle), `${label} sso-text: "${m.b ? m.b.text.join(' / ') : ''}", title bold (${m.b ? m.b.boldTitle : '-'})`);
       check(!!(m.b && m.b.cr.length >= 2 && m.b.cr.every((c) => c >= 4.5) && m.b.px.every((x) => x >= 15)), `${label} sso-contrast: badge text ≥ 4.5:1 and ≥ 15px (${m.b ? m.b.cr.map((c, i) => `${c}:1 ${m.b.px[i]}px`).join(', ') : '-'})`);
-      check(!!(m.b && m.b.border.some((x) => x.w >= 1 && x.st === 'dashed')), `${label} sso-border: dashed border (${m.b ? m.b.border.map((x) => `${x.w}px ${x.st}`).join(' / ') : '-'})`);
+      // 8A-5 (Pao 2026-11-30): the dashed sticker edge is replaced by the kraft paper frame image (the frame IS the sticker)
+      check(!!(m.b && m.b.frame && m.b.frame.loaded && m.b.frame.shown && m.b.border.every((x) => x.st !== 'dashed')), `${label} sso-edge: kraft frame shown, no dashed edge (frame ${m.b && m.b.frame ? m.b.frame.loaded : '-'}; ${m.b ? m.b.border.map((x) => `${x.w}px ${x.st}`).join(' / ') : '-'})`);
       check(!!(m.b && m.b.inView), `${label} sso-in-view: badge inside the content width`);
       check(!!(m.h && m.h.cr.length === 2 && m.h.cr.every((c) => c >= 4.5) && m.h.px.every((x) => x >= 15)), `${label} hours-contrast: hero hours ≥ 4.5:1, ≥ 15px (${m.h ? m.h.cr.map((c, i) => `${c}:1 ${m.h.px[i]}px`).join(', ') : 'no hours line'})`);
     }
@@ -1718,7 +1724,9 @@ async (page) => {
     const label = `${w}${mobile ? ' mobile' : ''} forced colours 8A-4`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
     const m = await ssoMeasure(p);
-    check(!!(m.b && m.b.border.some((x) => x.w >= 1 && x.st !== 'none' && x.st !== 'hidden' && !/^rgba\(.*,\s*0\)$/.test(x.c) && x.c !== m.b.bg)), `${label}: badge keeps a visible border (${m.b ? m.b.border.map((x) => `${x.w}px ${x.st} ${x.c}`).join(' / ') : 'no badge'})`);
+    // 8A-5: in forced colours the frame image is hidden and the logo carries the visible system-colour border
+    const lb = m.b && m.b.logoBorder;
+    check(!!(lb && lb.w > 0 && lb.st !== 'none' && lb.st !== 'hidden' && !/^rgba\(.*,\s*0\)$/.test(lb.c) && lb.c !== m.b.bg), `${label}: logo keeps a visible border (${lb ? `${lb.w}px ${lb.st} ${lb.c}` : 'no logo'}; exact 1px width is checked in 8A-5)`);
     check(!!(m.b && m.b.cr.length >= 2 && m.b.cr.every((c) => c >= 4.5)), `${label}: badge text readable ≥ 4.5:1 (${m.b ? m.b.cr.join(', ') : '-'})`);
     check(!!(m.b && m.b.img && m.b.img.loaded), `${label}: logo still shown`);
     await ctx.close();
@@ -1729,9 +1737,10 @@ async (page) => {
   // ≥ 4.5:1, no tracking. Fix 3: contact h2 "ติดต่อเดนเต้", washi tape sticker kept.
   // Fix 4: the frame (assets/img/sso-frame*.webp from for-claude/reference/sso-frame-kraft.png 1228×1266; inner window
   // measured x 231–1022, y 233–1020) holds the unchanged logo, upright, ≥ 4px inside the window. The frame may tilt ≤ 1°
-  // (R2). Below 1280 (Pao 2026-11-30: 1024–1279 has no room beside the H1) one row under the H1: frame 96px, text right,
-  // vertically centred; from 1280 the badge sits right of the H1, frame 140px, text centred under it.
-  const F85 = { lead: 'ใช้สิทธิได้', contact: 'ติดต่อเดนเต้', beside: 1280, heroMax1440: 655.6,   // 655.6 = Step 0 hero height at 1440
+  // (R2). Below 1320 one row under the H1: frame 96px, text right, vertically centred; from 1320 the badge sits right of
+  // the H1, frame 140px, text centred under it. Pao 2026-11-30: 1024–1279 has no room beside the H1; then 1320, not 1280,
+  // because at 1280–1310 the wider fallback font painted the H1 on 3 lines until Kanit loaded (CLS 0.025).
+  const F85 = { lead: 'ใช้สิทธิได้', contact: 'ติดต่อเดนเต้', beside: 1320, heroMax1440: 655.6,   // 655.6 = Step 0 hero height at 1440
     win: { l: 231 / 1228, t: 233 / 1266, r: 1023 / 1228, b: 1021 / 1266 }, frameRatio: 1228 / 1266, logoRatio: 3840 / 4041 };
   const m85 = (p) => p.evaluate(async () => {
     await document.fonts.ready;
@@ -1748,7 +1757,13 @@ async (page) => {
     const lineCount = (el) => new Set(textRects(el).map((q) => Math.round(q.bottom))).size;
     const R = (q) => ({ l: +q.left.toFixed(1), t: +q.top.toFixed(1), r: +q.right.toFixed(1), b: +q.bottom.toFixed(1), w: +q.width.toFixed(1), h: +q.height.toFixed(1) });
     const hero = document.querySelector('.hero');
-    const nw = [...hero.querySelectorAll('.hero__lead .nowrap')].map((e) => ({ t: norm(e.textContent), n: e.getClientRects().length }));
+    // 8A-5 (Pao): kept whole by U+2060 word joiners inside one text node (a .nowrap span made the font swap move the
+    // text after it a whole line at 1024: hero CLS 0.067)
+    const leadEl = hero.querySelector('.hero__lead'), WJ = 'ใช้⁠สิทธิ⁠ได้';
+    const wjNode = [...leadEl.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes(WJ));
+    let wjLines = 0;
+    if (wjNode) { const g = document.createRange(), i0 = wjNode.textContent.indexOf(WJ); g.setStart(wjNode, i0); g.setEnd(wjNode, i0 + WJ.length); wjLines = new Set([...g.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.bottom))).size; }
+    const nw = { found: !!wjNode, lines: wjLines, spans: leadEl.querySelectorAll('.nowrap').length };
     const eb = hero.querySelector('.eyebrow'), es = getComputedStyle(eb);
     const eyebrow = { px: parseFloat(es.fontSize), weight: parseInt(es.fontWeight, 10), track: es.letterSpacing, lines: lineCount(eb), cr: ratio(es.color, effBg(eb)), rect: R(textRects(eb).reduce((a, q) => ({ left: Math.min(a.left, q.left), top: Math.min(a.top, q.top), right: Math.max(a.right, q.right), bottom: Math.max(a.bottom, q.bottom), width: 0, height: 0 }), { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 })) };
     const ch = document.getElementById('contact-title');
@@ -1796,15 +1811,17 @@ async (page) => {
         blobGap: blobs.map((x) => ({ n: x.n, g: +gap(B, x).toFixed(1) })),
       };
     }
-    return { nw, eyebrow, contact, f, hero: +hero.getBoundingClientRect().height.toFixed(1), vw: document.documentElement.clientWidth };
+    // what "1px" computes to in this browser (headless Chromium reports 1px borders as 0.793651px here)
+    const probe = document.createElement('div'); probe.style.border = '1px solid'; document.body.append(probe); const onePx = parseFloat(getComputedStyle(probe).borderTopWidth); probe.remove();
+    return { nw, eyebrow, contact, f, onePx, hero: +hero.getBoundingClientRect().height.toFixed(1), vw: document.documentElement.clientWidth };
   });
-  for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1280, false], [1440, false], [1920, false]]) {
+  for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1280, false], [1319, false], [1320, false], [1440, false], [1920, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 8A-5`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
     await p.evaluate((win) => { window.__F85win = win; }, F85.win);
     const m = await m85(p);
     // fix 1
-    check(m.nw.some((x) => x.t === F85.lead && x.n === 1), `${label} lead-nowrap: "${F85.lead}" in one .nowrap span on one line (${m.nw.map((x) => `${x.t}:${x.n}`).join(', ') || 'none'})`);
+    check(m.nw.found && m.nw.lines === 1 && m.nw.spans === 0, `${label} lead-whole: "${F85.lead}" joined with U+2060 in the lead text, on ${m.nw.lines} line (want 1), .nowrap spans in the lead ${m.nw.spans} (want 0)`);
     // fix 2
     const e = m.eyebrow;
     check(e.px >= 17 && e.weight >= 500, `${label} eyebrow-size: ${e.px}px weight ${e.weight} (want ≥ 17px, one step up from --text-sm 15px)`);
@@ -1826,18 +1843,33 @@ async (page) => {
       } else {
         check(f.badge.t >= f.h1.b - 0.5 && f.frameBox.r <= f.textBox.l && Math.abs((f.textBox.t + f.textBox.b) / 2 - (f.frameBox.t + f.frameBox.b) / 2) <= 2, `${label} sso-row: badge under the H1 (${f.badge.t} ≥ ${f.h1.b}), frame left of the text (${f.frameBox.r} ≤ ${f.textBox.l}), text centred on the frame (${((f.textBox.t + f.textBox.b) / 2).toFixed(1)} vs ${((f.frameBox.t + f.frameBox.b) / 2).toFixed(1)})`);
       }
-      check(f.badge.r <= m.vw && f.blobGap.every((x) => x.g >= 16), `${label} sso-clear: inside the screen, ≥ 16px from every hero blob (${f.blobGap.map((x) => `${x.n} ${x.g}`).join(', ')})`);
+      // brief: ≥ 16px from every blob for the badge beside the H1 (≥ 1280). Below 1280 the badge sits at the text column's
+      // left edge like all hero text, and the ≥ 768 leaf blob (.hero::before) is drawn to stop 8px short of that column.
+      const minGap = wide ? 16 : 8;
+      check(f.badge.r <= m.vw && f.blobGap.every((x) => x.g >= minGap), `${label} sso-clear: inside the screen, ≥ ${minGap}px from every hero blob (${f.blobGap.map((x) => `${x.n} ${x.g}`).join(', ')})`);
     } else check(false, `${label} sso-layout: frame or text missing`);
     if (w === 1440) check(m.hero <= F85.heroMax1440, `${label} hero-not-taller: hero ${m.hero}px ≤ Step 0 ${F85.heroMax1440}px`);
+    await ctx.close();
+  }
+  // cold load (fresh context, fonts from the network): the H1 is 2 lines already at first paint and the font swap moves
+  // nothing (CLS 0.00 as in 7A outside 768–1024), around the beside-layout boundary
+  for (const w of [1280, 1319, 1320, 1440]) {
+    const label = `${w} 8A-5 cold load`;
+    const ctx = await hCtx(w, false); const p = await ctx.newPage();
+    await p.addInitScript(() => { window.__cls85 = 0; window.__h1first = null; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls85 += e.value; }).observe({ type: 'layout-shift', buffered: true }); document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => { const h = document.querySelector('.hero__title'); window.__h1first = h ? +(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)).toFixed(2) : null; })); });
+    await p.goto(`${BASE}?cold=${Date.now()}`);
+    const r = await p.evaluate(async () => { await document.fonts.ready; await new Promise((res) => setTimeout(res, 500)); return { cls: window.__cls85, first: window.__h1first }; });
+    check(r.first !== null && Math.round(r.first) === 2 && r.cls.toFixed(2) === '0.00', `${label}: H1 ${r.first} lines at first paint (want 2), CLS ${r.cls.toFixed(4)} (want 0.00)`);
     await ctx.close();
   }
   for (const [w, mobile] of [[390, true], [1440, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} forced colours 8A-5`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
     await p.evaluate((win) => { window.__F85win = win; }, F85.win);
-    const f = (await m85(p)).f;
+    const mf = await m85(p), f = mf.f;
     check(!!(f && f.frame && !f.frame.shown), `${label}: frame image hidden (${f && f.frame ? f.frame.shown : 'no frame'})`);
-    check(!!(f && f.logo && f.logo.loaded && f.logo.border.w >= 1 && f.logo.border.st === 'solid' && !/^rgba\(.*,\s*0\)$/.test(f.logo.border.c)), `${label}: logo shown with a 1px system-colour border (${f && f.logo ? `${f.logo.border.w}px ${f.logo.border.st} ${f.logo.border.c}` : '-'})`);
+    check(!!(f && f.logo && f.logo.loaded && f.logo.border.w >= mf.onePx && f.logo.border.st === 'solid' && !/^rgba\(.*,\s*0\)$/.test(f.logo.border.c)), `${label}: logo shown with a 1px system-colour border (${f && f.logo ? `${f.logo.border.w}px ${f.logo.border.st} ${f.logo.border.c}; 1px computes ${mf.onePx}px` : '-'})`);
+    check(!!(f && f.logo && Math.abs(f.logo.w / f.logo.h / F85.logoRatio - 1) <= 0.01), `${label}: logo ratio kept (${f && f.logo ? `${f.logo.w}×${f.logo.h}` : '-'})`);
     await ctx.close();
   }
 

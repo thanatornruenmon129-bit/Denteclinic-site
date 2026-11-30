@@ -65,14 +65,19 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero__inner">
         <div class="hero__text">
+          <div class="hero__head">
           <p class="eyebrow">คลินิกทันตกรรมเดนเต้</p>
           <h1 id="hero-title" class="hero__title"><span class="hero__line">ทำฟันกับเดนเต้</span> <span class="hero__line display-accent">ใช้ประกันสังคมได้</span></h1>
           <!-- Social security, hours: from the clinic's Facebook page (confirmed-facts.md, 2026-11-30); confirm with the client before launch.
                The SSO logo is an official government mark: scaled proportionally only (never cropped, recoloured, rotated or stretched).
-               alt="" because the badge text next to it already says ประกันสังคม (MASTER §5.2.6). -->
-          <p class="sso-badge"><img class="sso-badge__logo" src="assets/img/sso-logo.webp" srcset="assets/img/sso-logo.webp 1x, assets/img/sso-logo-2x.webp 2x" alt="" width="152" height="160" decoding="async"><span class="sso-badge__text"><strong class="sso-badge__title">ประกันสังคม</strong><span class="sso-badge__sub">ไม่ต้องสำรองจ่าย</span></span></p>
+               It sits upright in the white window of Pao's kraft paper frame (sso-frame, Task 8A-5; only the frame image is tilted).
+               Both alt="": the frame is decoration and the badge text next to it already says ประกันสังคม (MASTER §5.2.6). -->
+          <p class="sso-badge"><span class="sso-badge__mark"><img class="sso-badge__frame" src="assets/img/sso-frame.webp" srcset="assets/img/sso-frame.webp 1x, assets/img/sso-frame-2x.webp 2x" alt="" width="140" height="144" decoding="async"><span class="sso-badge__window"><img class="sso-badge__logo" src="assets/img/sso-logo.webp" srcset="assets/img/sso-logo.webp 1x, assets/img/sso-logo-2x.webp 2x" alt="" width="152" height="160" decoding="async"></span></span><span class="sso-badge__text"><strong class="sso-badge__title">ประกันสังคม</strong><span class="sso-badge__sub">ไม่ต้องสำรองจ่าย</span></span></p>
+          </div>
           <!-- no expertise claim (MASTER §8.1) -->
-          <p class="hero__lead">ขูดหินปูน อุดฟัน ถอนฟัน ผ่าฟันคุด ฟันปลอม <span class="nowrap">ใช้สิทธิได้</span> แค่พกบัตรประชาชนมาด้วยนะคะ</p>
+          <!-- 8A-5 (Pao): "ใช้สิทธิได้" holds two invisible WORD JOINERs (U+2060) so it never breaks; a .nowrap span made the
+               font swap move the rest of the lead a whole line at 1024px -->
+          <p class="hero__lead">ขูดหินปูน อุดฟัน ถอนฟัน ผ่าฟันคุด ฟันปลอม ใช้⁠สิทธิ⁠ได้ แค่พกบัตรประชาชนมาด้วยนะคะ</p>
           <p class="hero__hours"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><span class="hero__hours-line">จ.–ศ. 17.00–20.00 น.</span><span class="hero__hours-line">ส.–อา. และวันหยุดนักขัตฤกษ์ 09.00–17.00 น.</span></span></p>
 
           <div class="hero__ctas">
