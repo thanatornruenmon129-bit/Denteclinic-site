@@ -1881,7 +1881,8 @@
 
 /* ---------- Heading stickers (Task 8A-2, MASTER §5.2.2 v1.9 R1) ----------
    One small doodle sticker right after the heading text in the 3 headings without a marker highlight, so headers
-   alternate "highlight" / "sticker" down the page: Why = star, First visit = speech bubble, Contact = washi tape.
+   alternate "highlight" / "sticker" down the page: Why = star, First visit = speech bubble, Contact = map pin (Task 8H;
+   was washi tape, which now lives only on the map card and the review cards).
    Inline <svg data-decor> inside the h2, taken out of flow: from 768 the h2 shrinks to its content (fit-content) and
    the sticker sits just past the h2's end box (outside it, so never on the heading), at any title length. No effect
    on the heading's height. Apricot fill, --color-text-accent outline (≥ 3:1 on every band), aria-hidden, no pointer
@@ -1898,7 +1899,7 @@
   pointer-events: none;
 }
 .decor-sticker__ink { fill: var(--color-text-accent); stroke: none; }
-.decor-sticker__stripe { fill: none; stroke: var(--color-chip-apricot); stroke-width: 2.5; }
+.decor-sticker__hole { fill: none; }             /* Task 8H: the map pin's hand-drawn ring (outline only, the pin's yellow shows through) */
 @media (min-width: 768px) {
   .section-head__title:has(> .decor-sticker) {
     position: relative;                          /* positioning box for the sticker */
@@ -1918,11 +1919,12 @@
     inset-block-start: -0.5rem;                  /* −8px */
     transform: rotate(6deg);
   }
-  .decor-sticker--tape {
-    inline-size: 5rem;                           /* 80px (was 44px) = 2.5 × the height */
-    block-size: 2rem;                            /* 32px (was 16px) */
-    inset-block-start: 0;
-    transform: rotate(-8deg);
+  /* Task 8H (Pao 2026-12-01): the Contact tape sticker became a small hand-drawn map pin (the map card keeps the tape) */
+  .decor-sticker--pin {
+    inline-size: 1.75rem;                        /* 28px */
+    block-size: 2.125rem;                        /* 34px, like the star */
+    inset-block-start: -0.375rem;                /* −6px */
+    transform: rotate(8deg);
   }
 }
 

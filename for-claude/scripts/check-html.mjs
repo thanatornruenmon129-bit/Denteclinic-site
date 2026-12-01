@@ -512,8 +512,9 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     if (d.attrs['aria-hidden'] !== 'true') r.fail(`${what} must be aria-hidden="true"`);
     if ('tabindex' in d.attrs || d.tag === 'a' || d.tag === 'button') r.fail(`${what} must not be focusable`);
     // Task 7C: paper-cut accents (heart, sparkle) are decorative <img>s (alt="", aria-hidden, intrinsic size), never SVG outlines.
-    // Task 8A-2 (MASTER v1.9 R1): heading stickers (star, bubble, tape) are inline <svg class="decor-sticker">, the last child of an h2.
-    const sticker = ['star', 'bubble', 'tape'].includes(d.attrs['data-decor']);
+    // Task 8A-2 (MASTER v1.9 R1): heading stickers (star, bubble, pin) are inline <svg class="decor-sticker">, the last child of an h2.
+    // Task 8H (MASTER v1.19): the Contact tape sticker became a map pin ("tape" is no longer a heading sticker).
+    const sticker = ['star', 'bubble', 'pin'].includes(d.attrs['data-decor']);
     if (sticker) {
       if (d.tag !== 'svg' || !hasClass(d, 'decor-sticker') || d.attrs.focusable !== 'false') r.fail(`${what} must be an inline <svg class="decor-sticker" focusable="false"> (Task 8A-2), found <${d.tag}>`);
       if (!d.parent || d.parent.tag !== 'h2') r.fail(`${what} must sit inside its section's <h2> (next to the heading)`);
@@ -541,9 +542,9 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   if (count(isHero, 'heart') !== 2 || count(isHero, 'sparkle') !== 1) r.fail(`hero needs exactly 2 hearts + 1 sparkle (found ${count(isHero, 'heart')} + ${count(isHero, 'sparkle')})`);
   // Task 8A-2 (Pao 2026-11-30): the Why tagline sparkle is replaced by a star next to the Why heading
   if (count(isWhy, 'star') !== 1 || count(isWhy, 'sparkle') + count(isWhy, 'heart') !== 0) r.fail(`Why section needs exactly 1 heading star and no sparkle/heart (found ${count(isWhy, 'star')} star, ${count(isWhy, 'sparkle')} sparkle, ${count(isWhy, 'heart')} heart)`);
-  // Task 8A-2: First visit = speech bubble, Contact = washi tape (different shapes)
+  // Task 8A-2: First visit = speech bubble; Task 8H (Pao 2026-12-01): Contact = a map pin (was washi tape; the map card has the tape)
   if (count((e) => e.tag === 'section' && e.attrs.id === 'first-visit', 'bubble') !== 1) r.fail('First visit needs exactly 1 speech-bubble sticker next to its heading');
-  if (count((e) => e.tag === 'section' && e.attrs.id === 'contact', 'tape') !== 1) r.fail('Contact needs exactly 1 washi-tape sticker next to its heading');
+  if (count((e) => e.tag === 'section' && e.attrs.id === 'contact', 'pin') !== 1 || count((e) => e.tag === 'section' && e.attrs.id === 'contact', 'tape') !== 0) r.fail('Contact needs exactly 1 map-pin sticker next to its heading and no tape sticker');
   // Task 7F: one sparkle in the Services header (Task 7H, Pao 2026-11-29: moved from Promotions, which now sits under
   // the hero's accents), one heart in the Reviews header; ≤ 3 below the hero in all
   const isSec = (c) => (e) => e.tag === 'section' && hasClass(e, c);
