@@ -136,7 +136,8 @@ async (page) => {
     check(d.maxInWindow <= 3, `${label}: ≤ 3 accents in any viewport-height window (max ${d.maxInWindow})`);
     check(d.ctaOk, `${label}: decoration ≥ sub-copy distance from the CTA (sub-copy ${d.leadToCta}px; ${d.ctaDistances.join('; ')})`);
     // Task 7C (spec): below 768 the 2 hero hearts show (sparkles hidden); 7A hid every accent there.
-    if (d.vw < 768) check(d.accentsShown === 2, `${label}: below 768px only the 2 hero hearts show (shown ${d.accentsShown})`);
+    // Task 8H (MASTER v1.19): the phone hiding below the hero is lifted: 2 hero hearts + the 5 header stickers (hero sparkle still hidden)
+    if (d.vw < 768) check(d.accentsShown === 7 && d.accentsTotal === 8, `${label}: below 768px the 2 hero hearts + 5 header stickers show (8H; shown ${d.accentsShown}/${d.accentsTotal})`);
     // Task 7F (MASTER v1.4): + accents below the hero; Task 8A-2 (MASTER v1.9 R1): 3 in the hero + at most 6 below, all shown from 768px
     else check(d.accentsShown === d.accentsTotal && d.heroAccents === 3 && d.accentsTotal - d.heroAccents <= 6, `${label}: all accents shown from 768px, 3 in the hero + ≤ 6 below (shown ${d.accentsShown}/${d.accentsTotal}, hero ${d.heroAccents})`);
   };
@@ -2894,6 +2895,8 @@ async (page) => {
       if (e.hasAttribute('data-decor')) out.sizes.push({ k: name(e), w: +parseFloat(s.width).toFixed(1), h: +parseFloat(s.height).toFixed(1) });
       for (const t of texts) if (gap(q, t.q) < 4) out.near.push(`${name(e)}×${t.n}`);
       for (const c of ctrls) if (gap(q, c.q) < 4) out.near.push(`${name(e)}×${c.n}`);
+      // the heading's whole box (not only its glyphs): a decoration never sits inside an h2 box (7A rule, element boxes)
+      for (const h of document.querySelectorAll('main h2')) { const b = R(h); if (Math.min(q.r, b.r) - Math.max(q.l, b.l) > 0.5 && Math.min(q.b, b.b) - Math.max(q.t, b.t) > 0.5) out.near.push(`${name(e)}×h2-box`); }
       for (const o of orange) if (gap(q, o) < 48) out.cta.push(name(e));
       const sc = scroller(e);
       if (sc) { const b = R(sc); if (q.t < b.t - 0.5 || q.b > b.b + 0.5) out.outside.push(`${name(e)} clipped by the track (block axis)`); }
