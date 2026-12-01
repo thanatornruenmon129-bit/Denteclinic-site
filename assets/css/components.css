@@ -1039,6 +1039,27 @@
     border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   }
 }
+/* Task 8E (Pao 2026-12-01, MASTER v1.17 §6.2.8 rule 9): at ≥ 1024 the Promotions scrollbar stays visible but thin
+   (6px) and warm: --color-border-strong thumb (stone-500) on a --color-surface-soft track (peach-100), 3.83:1 (≥ 3).
+   Chrome/Edge/Safari read ::-webkit-scrollbar (Chrome ignores it when scrollbar-width/-color are set, so those two are
+   only for browsers without it). Phones keep their overlay bar; the arrows are unchanged. */
+@media (min-width: 1024px) {
+  .carousel--promos .carousel__track::-webkit-scrollbar { block-size: 6px; height: 6px; }
+  .carousel--promos .carousel__track::-webkit-scrollbar-track {
+    background-color: var(--color-surface-soft);
+    border-radius: var(--radius-pill);
+  }
+  .carousel--promos .carousel__track::-webkit-scrollbar-thumb {
+    background-color: var(--color-border-strong);
+    border-radius: var(--radius-pill);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .carousel--promos .carousel__track {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-border-strong) var(--color-surface-soft);
+    }
+  }
+}
 /* "โปรเด่น" ribbon: code-drawn, in the badge row at the top-right of the text column, hanging 6px past the card edge
    with a folded tail under the overhang. sun-400 spot (smaller than a promotion badge), brown-900 text 10.75:1, 15px.
    Never over text, price, a control or the photo; aria-hidden (the title carries visually hidden "โปรเด่น"), no

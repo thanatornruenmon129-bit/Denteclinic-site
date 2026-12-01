@@ -2354,7 +2354,7 @@ async (page) => {
       const q = t.getBoundingClientRect();
       t.scrollIntoView({ block: 'center' }); t.scrollLeft = 0;
       const q2 = t.getBoundingClientRect();
-      const arrows = [...document.querySelectorAll('#promotions .carousel__controls button')].map((b) => ({ hidden: b.hidden, w: b.offsetWidth, h: b.offsetHeight }));
+      const arrows = [...document.querySelectorAll('#promotions .carousel__controls button')].map((b) => ({ hidden: b.hidden, w: b.offsetWidth, h: b.offsetHeight, l: b.getBoundingClientRect().left }));
       return { bar: t.offsetHeight - t.clientHeight - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth), l: q2.left, r: q2.right, b: q2.bottom, cw: t.clientWidth, sw: t.scrollWidth, arrows, sw2: s.scrollbarWidth };
     });
     if (w >= 1024) {
@@ -2364,7 +2364,10 @@ async (page) => {
         await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
         const y = Math.floor(sb.b - sb.bar / 2);
         const shot = (await p.screenshot({ clip: { x: Math.ceil(sb.l), y, width: Math.floor(sb.r - sb.l), height: 1 } })).toString('base64');
-        const px = await p.evaluate(async (src) => { const im = new Image(); im.src = 'data:image/png;base64,' + src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, 1).data; const at = (f) => { const i = Math.floor(c.width * f) * 4; return [d[i], d[i + 1], d[i + 2]]; }; return { thumb: at(0.1), track: at(0.97) }; }, shot);
+        // thumb: 10 % in (scrollLeft 0); track: halfway between the thumb's end (clientWidth / scrollWidth) and the first
+        // arrow, whose top overlaps the bar's right end (the controls sit in the track's bottom padding, unchanged since 7F)
+        const trackF = ((sb.cw / sb.sw) + (Math.min(...sb.arrows.map((x) => x.l)) - sb.l) / (sb.r - sb.l)) / 2;
+        const px = await p.evaluate(async ([src, tf]) => { const im = new Image(); im.src = 'data:image/png;base64,' + src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, 1).data; const at = (f) => { const i = Math.floor(c.width * f) * 4; return [d[i], d[i + 1], d[i + 2]]; }; return { thumb: at(0.1), track: at(tf) }; }, [shot, trackF]);
         const want = { thumb: rgb8e(await tok8e(p, '--color-border-strong')), track: rgb8e(await tok8e(p, '--color-surface-soft')) };
         const ratio = cr8e(px.thumb, px.track);
         check(near8e(px.thumb, want.thumb) && near8e(px.track, want.track), `${labelB} scrollbar-warm: thumb rgb(${px.thumb}) (want --color-border-strong ${want.thumb}), track rgb(${px.track}) (want --color-surface-soft ${want.track})`);
