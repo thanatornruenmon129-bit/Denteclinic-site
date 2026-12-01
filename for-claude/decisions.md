@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-01 — Task 8G: Pao's answers to the three 8H questions; Task 8 closed
+- **Pao, 2026-12-01:** (1) a carousel's card tape counts toward "max 3 per viewport" only while it is on screen: keep as built. (2) Services sparkle on phones (raised in the band's top padding, not beside the title): keep for now, revisit in Phase 1 once the real services list replaces the "ตัวอย่าง" badge. (3) Hero hearts: hidden in print, like every other decoration.
+- **Tech lead (Pao's 8G prompt):** on phones the Reviews heart sits right after the title text (8px), like the Why star, First visit bubble and Contact pin.
+- **Claude (build, 351afc9):** print hides every `.decor-accent` (both hero hearts, the hero sparkle, the Services and Reviews accents). Below 768 the Reviews title block is a 2-column grid (`auto minmax(0, 1fr)`) and the heart is positioned in the title row's second cell (8px in, 2px below the h2 top), so it follows the title at any length and never moves text. ≥ 768 unchanged (box diff 0).
+- **Task 8 (Approach B) closed.** QA report `for-claude/qa-8g-report.md`. Open for Phase 1: the new text-200 % hero finding N1 (high) and N2–N8, plus the existing launch blockers F7/F8/Why tiles. Phase 1 starts when Pao says go.
+
 ## 2026-12-01 — Task 8H: 8F follow-ups, decorations on phones
 - **Pao, 2026-12-01 (answers to the three 8F questions):** (1) faint service circles → a thin peach-200 edge on every circle (option b); (2) two tapes in Contact → the heading's yellow tape sticker becomes a small hand-drawn map pin (the map card keeps its tape); (3) article polaroid frames and the map card stay visible on phones. MASTER v1.19 §6.2.4, §5.2.2.
 - **Pao, 2026-12-01 (phone-decoration task):** most visitors use phones, so the header stickers and the review card tape show below 768 too, 24–28px; the 7F "hidden on phones" rule is lifted. The 48px CTA/LINE rule applies to buttons in the page flow; the fixed bottom bar is covered by a new rule (no decoration in the bottom 88px of the viewport when its section header is at the top of the screen). MASTER v1.19 §5.2.2, §6.2.1.

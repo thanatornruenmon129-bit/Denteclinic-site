@@ -1258,3 +1258,37 @@ Pao's prompt (Task 8H). Inline, no subagents, master. Local server `python -m ht
   4. Still open from 8F / 8E / 8D / 8C / 8B-2 / 8A-5 / 8B-1.
 - Decisions made: Pao (2026-12-01) — thin peach-200 edge on every service circle (option b); map pin instead of the Contact tape sticker; article frames and map card at every width; header stickers and card tape on phones; the 48px rule scoped to in-flow buttons + the bottom-bar rule. Claude — inset ring; sizes and positions above; fit-content headings on phones; Services sparkle raised; a carousel tape counts only while on screen.
 - Skill conflicts: none (test-driven-development and verification-before-completion used; only hallmark's sloplint script, on a temp copy; ui-ux-pro-max and taste-skill not used).
+
+## Task 8G — final QA of Approach B; closes Task 8 (2026-12-01)
+Pao's prompt (Task 8G). Inline, no subagents, master. Local server `python -m http.server 8123 --bind 127.0.0.1` (stopped at the end). Report: `for-claude/qa-8g-report.md`; screenshots `for-claude/screenshots/qa-8g/` and `task8g-{before,after}-head-reviews-{320,390,430,1440}.png`.
+- Step 1 (351afc9): new layout-check block "Task 8G" first (RED 7 FAIL on 804bb90) → print hides every `.decor-accent` (hero hearts + sparkle too); phones: Reviews title block = grid `auto minmax(0, 1fr)`, the heart in the title row's 2nd cell, 8px past the text, 2px below the h2 top (same as star/bubble/pin, measured the same way) → 7 PASS. Box diff vs 804bb90 (`for-claude/scratch/8g-boxdiff.playwright.js`, 668 elements): only the Reviews heart, only on phones; 768/1440 0 changes. `lc-block.mjs` learned `8G`.
+- Step 2: check.mjs 3/3 PASS. Full layout check in 13 sequential groups (all blocks 7A → 8G): **1976 PASS / 0 FAIL / 20 INFO** (8H 1969 + 7). Sloplint (temp copy, deleted) **10 FAIL / 15 REFLEX / 2 WARN** = 8H; every item mapped to its waiver, FAIL 67 waiver now obsolete (dead `.eyebrow:lang(en)` rule). WebKit/Firefox **not installed**, so not tested (nothing installed). file:// in Chromium: 17/17 images, all masks data URIs, fonts load, 0 console errors. Page zoom 200 %: clean. Forced colours (emulated media only): decorations hidden, clean. Print PDF: decorations hidden; action bar repeats, carousels cut (N4). Page weight phone 706/757 KB, desktop 518/537 KB; largest image hero-1440.webp 146 KB.
+- New findings (report §3): **N1 high**, the hero is cut at text-only 200 % on phones (8A-4 no-wrap hours lines in the phone hero grid, which has no column template; 629px track in 326px); N2 desktop header ≈ 208px tall at text 200 %; N3 Contact column overflow at text 200 %; N4 print; N5 dead eyebrow rule; N6 real Contrast theme unproven; N7 no WebKit/Firefox; N8 compression on the host. None fixed (not allowed in 8G).
+- The red-team list H1–H6 / M1–M13 / L1–L6 is not in the repo; the report tracks the human-touch plan §3 slop map instead and asks Pao for the list.
+- Step 3 (3343e2d): report + screenshots.
+
+### Task 8 complete (Approach B)
+| Sub-task | Closing commit |
+|---|---|
+| 8-0a Plan B decisions, MASTER v1.9 | 6ebcc2e |
+| 8-0b baseline + sloplint gate 50 (`minmax(0, 1fr)`) | 3cb2c3f |
+| 8-0c equal Why tile rows (F6 option B) | 894fcd3 |
+| 8-0d sloplint waiver audit; close 8-0 | bde3f2b |
+| 8A-1 heading marker + two "view all" link types | 2465c66 (review fix 65ba587) |
+| 8A-2 header decorations (R1) | b493d94 |
+| 8A-3 draft copy, bigger stickers, 7 dentists; close 8A | 8883d3f |
+| 8A-4 hero social security, real hours, map link | 321ddd6 |
+| 8A-5 SSO kraft frame, Thai eyebrow, contact heading | d3235d6 |
+| 8B-1 colour preview | 9aba19e |
+| 8B-2 yellow spots, stronger orange, service tints; close 8B | bdda5f4 |
+| 8C First visit journey path | f6d745f |
+| 8D Reviews, Promotions, path colour | 9f50f78 |
+| 8E follow-ups, section edges, footer touch | 59c5e92 |
+| 8F follow-ups, polaroid frames, paper map card | 339de51 |
+| 8H follow-ups, decorations on phones | 804bb90 |
+| 8G final QA (fixes 351afc9, report 3343e2d) | this entry's commit ("docs: close Task 8 (Approach B)") |
+
+- Next: **Phase 1 when Pao says go** (`specs/2026-11-28-phase1-design.md`, untracked, not touched). First Phase 1 item recommended: the text-200 % fix (N1 + F7/F8/Why tiles + N2/N3) with a new layout check.
+- Open questions: (1) Where is the red-team list H1–H6 / M1–M13 / L1–L6? (2) May I install Playwright WebKit + Firefox (~200 MB) for an engine pass? (3) N1–N5 options (report §3). (4) The before-launch list (report §4) for the client. (5) MASTER v1.19 §5.2.2 "Hearts / sparkles" still says the Reviews heart sits at the top-right corner of its header on phones; after 8G it follows the title text like the star/bubble/pin. MASTER was not edited in 8G (not in scope): OK to write a v1.20 line ("the Why, First visit, Reviews and Contact stickers follow the end of the heading text; the Services sparkle sits at the top-right, raised")?
+- Decisions made: Pao (2026-12-01): tape counts only while on screen (keep); Services sparkle on phones revisit in Phase 1; hero hearts hidden in print. Claude: print hides every paper accent; Reviews heart placed through a 2-column title grid on phones.
+- Skill conflicts: none (verification-before-completion used; only hallmark's sloplint script, on a temp copy; ui-ux-pro-max and taste-skill not used; systematic-debugging not needed, nothing failed unexpectedly).

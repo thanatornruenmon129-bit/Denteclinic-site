@@ -112,6 +112,8 @@ Severity: high = blocks use or breaks a rule for many users; medium = a real def
 | N7 | low (info) | Other engines | WebKit and Firefox are not installed, so there was no engine test (see §1). | (a) Pao allows `npx playwright install webkit firefox` (about 200 MB) and I rerun §2.3. (b) Real iPhone/Android only. | **(a)** before launch, plus (b). |
 | N8 | low | Server / page weight | The local server sends no compression, so CSS is 119 KB as sent (`components.css` 95.6 KB, 38 % of it comments). All CSS gzip -9: 28.0 KB (measured), so a real host with gzip/brotli sends about a quarter. Images are already small (largest 146 KB). | Make sure the Phase-1 host compresses text. Optionally strip comments in a build step. | Host setting in Phase 1; no build step needed. |
 
+Document gap: MASTER v1.19 §5.2.2 "Hearts / sparkles" still places the Reviews heart "at the top-right corner of their header" on phones. Since 351afc9 it follows the title text (Pao's 8G instruction). MASTER was not edited in this task; a v1.20 line is needed (progress.md open question 5).
+
 Known and decided, so not new findings: Services sparkle sits raised on phones (Pao: revisit in Phase 1); a carousel tape counts toward the 3-per-viewport cap only while it is on screen (Pao: keep).
 
 ### 3.1 Sloplint: every remaining FAIL and WARN, with its waiver (`sloplint-waiver-audit.md`)
