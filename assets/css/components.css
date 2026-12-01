@@ -1508,37 +1508,41 @@
 
 /* ---------- Section edge shapes (Task 8E, R3; MASTER v1.17 §5.2.2) ----------
    Max 2 DIFFERENT shapes on the page, both from the generated section-edge-data.css (data: URIs, file:// safe):
-   boundary                      | element              | shape                         | colour (= the band above)
-   hero → Promotions             | .hero::after (above) | --edge-wave                   | --color-bg (cream-50)
-   Services → Reviews            | .reviews::before     | --edge-scallop, 48 × 16px     | --color-surface-warm (cream-100)
-   Articles + Contact → footer   | .site-footer::before | --edge-wave, mirrored         | --color-surface-warm (cream-100)
-   Each paints the band above down into the top padding of the band below, from the section line, so the two colours
-   meet without a seam. Text stays ≥ 24px away (Reviews' top padding ≥ 45px, the footer's 64px). Decorative only:
-   pseudo-elements, no pointer events; hidden in forced colours and print (the bands then meet in a straight line). */
-.reviews,
+   boundary                      | element                   | shape                          | colour
+   hero → Promotions             | .hero::after (bottom)     | --edge-wave                    | the band below, --color-bg (cream-50)
+   Services → Reviews            | .services::after (bottom) | --edge-scallop, mirrored, 48 × 16px | the band below, --color-bg (cream-50)
+   Articles + Contact → footer   | .site-footer::before (top)| --edge-wave, mirrored          | the band above, --color-surface-warm (cream-100)
+   Each paints one neighbour's colour into the other band's padding, starting at the section line, so the two colours
+   meet without a seam. Text stays ≥ 24px away (Services' bottom padding ≥ 60px, the footer's top padding 64px).
+   The scallop is a ::after of Services, not a ::before of Reviews: no ::before shape may sit on the 7E hosts (7E-fix
+   guard against section blobs). Decorative only: pseudo-elements, no pointer events; hidden in forced colours and print
+   (the bands then meet in a straight line). */
+.services,
 .site-footer { position: relative; }
-.reviews::before,
+.services::after,
 .site-footer::before {
   content: "";
   position: absolute;
   inset-inline: 0;
-  inset-block-start: 0;
-  background-color: var(--color-surface-warm);   /* Services / Articles + Contact band */
   pointer-events: none;
+  transform: scaleY(-1);                         /* both are their shape upside down */
 }
-.reviews::before {
-  block-size: 1rem;                              /* 16px: one row of scallops */
+.services::after {
+  inset-block-end: 0;
+  block-size: 1rem;                              /* 16px: one row of scallops, pointing up into Services */
+  background-color: var(--color-bg);             /* the Reviews band (cream-50, the page background) */
   -webkit-mask: var(--edge-scallop) center top / 3rem 100% round no-repeat;
   mask: var(--edge-scallop) center top / 3rem 100% round no-repeat;
 }
 .site-footer::before {
+  inset-block-start: 0;
+  background-color: var(--color-surface-warm);   /* the Articles + Contact band */
   block-size: clamp(1.5rem, 3vw, 2.25rem);       /* 24–36px (the hero's is 24–40px): text in the footer's 64px top padding stays ≥ 28px away */
   -webkit-mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
   mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
-  transform: scaleY(-1);                         /* the hero's wave upside down: the band above hangs into the footer */
 }
 @media (forced-colors: active), print {
-  .reviews::before,
+  .services::after,
   .site-footer::before { display: none; }
 }
 

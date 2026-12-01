@@ -840,10 +840,12 @@ async (page) => {
       check(bad.length === 0, `${label}: ${t.name} card shadows inside the track (${bad.slice(0, 3).join('; ') || 'all'})`);
     }
     // keyboard: focus the last card's first link; the card must end fully inside the track
+    // (Task 8E: the review with "อ่านต่อ" moved to card 1 and the other review cards have no link, so "last card" = the last
+    // card that has a link or button; for Promotions that is still card 4)
     await p.keyboard.press('Tab');
     for (const sel of ['.carousel--promos', '.carousel--reviews']) {
       const r = await p.evaluate(async (sel) => {
-        const t = document.querySelector(`${sel} .carousel__track`), li = [...t.children].pop(), a = li.querySelector('a, button');
+        const t = document.querySelector(`${sel} .carousel__track`), li = [...t.children].filter((x) => x.querySelector('a, button')).pop(), a = li.querySelector('a, button');
         a.focus(); await new Promise((res) => setTimeout(res, 400));
         const tr = t.getBoundingClientRect(), c = li.firstElementChild.getBoundingClientRect();
         return { ok: c.left >= tr.left - 0.5 && c.right <= tr.right + 0.5, c: [c.left, c.right].map(Math.round), t: [tr.left, tr.right].map(Math.round), focused: document.activeElement === a };
@@ -2390,12 +2392,15 @@ async (page) => {
 
   // Part C (R3, MASTER v1.17 §5.2.2): section edge shapes. Shapes = masked, absolutely positioned pseudo-elements of a
   // band (main > *, the footer) as wide as the page that touch the band's top or bottom edge. Wanted: Services → Reviews
-  // (#reviews::before, scallop) and Articles + Contact → footer (.site-footer::before, the hero's wave); the hero wave
+  // (.services::after, the scallop mirrored: Reviews' colour rises into Services; no ::before shapes on the 7E hosts) and
+  // Articles + Contact → footer (.site-footer::before, the hero's wave); the hero wave
   // stays. ≤ 2 different mask images on the page; the footer's equals the hero's. Per new boundary: the shape shows
   // (both band colours inside its box and an edge that is not straight), every pixel of the strip is one of the two
   // band colours or a blend of them (no white seam), ≥ 24px from every text box, covers no control. 320m–1440 + 1440 at
   // 200% zoom (720 CSS px, DPR 2). Forced colours: hidden (display none); print: hidden.
-  const EDGES_8E = [{ name: 'services→reviews', host: '#reviews', pseudo: '::before', above: '#services', below: '#reviews' }, { name: 'info→footer', host: '.site-footer', pseudo: '::before', above: 'main > .info', below: '.site-footer' }];
+  // anchor: the shape's box starts at the line ('top' of the band below) or ends at it ('bottom' of the band above);
+  // paint: which neighbour's colour the shape carries. The scallop is .services::after (no ::before shapes on the 7E hosts).
+  const EDGES_8E = [{ name: 'services→reviews', host: '#services', pseudo: '::after', anchor: 'bottom', paint: 'below', above: '#services', below: '#reviews' }, { name: 'info→footer', host: '.site-footer', pseudo: '::before', anchor: 'top', paint: 'above', above: 'main > .info', below: '.site-footer' }];
   const m8ec = (p) => p.evaluate((EDGES) => {
     const cw = document.documentElement.clientWidth;
     const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
@@ -2425,7 +2430,7 @@ async (page) => {
       const host = document.querySelector(E.host);
       const line = document.querySelector(E.below).getBoundingClientRect().top + scrollY;
       const b = pbox(host, E.pseudo);
-      const out = { name: E.name, line, above: bg(E.above), below: bg(E.below), box: b };
+      const out = { name: E.name, anchor: E.anchor, paint: E.paint, line, above: bg(E.above), below: bg(E.below), box: b };
       if (b && b.mask !== 'none') {
         const gap = (x) => Math.hypot(Math.max(x.l - b.r, b.l - x.r, 0), Math.max(x.t - b.b, b.t - x.b, 0));
         out.near = texts.filter((x) => gap(x) < 24).map((x) => `${x.n} ${gap(x).toFixed(1)}px`);
@@ -2440,7 +2445,7 @@ async (page) => {
   // Viewport screenshot after scrolling the line to mid-screen (a fullPage shot resizes the viewport, and the page's
   // layout depends on its height, so the line would move); y0 is in page coordinates, the clip in viewport ones.
   const strip8e = async (p, e, cw) => {
-    const y0 = Math.floor(e.line - 3), y1 = Math.ceil((e.box ? e.box.b : e.line) + 3);
+    const y0 = Math.floor(Math.min(e.line, e.box.t) - 3), y1 = Math.ceil(Math.max(e.line, e.box.b) + 3);
     const sy = await p.evaluate((y) => { window.scrollTo(0, Math.max(0, y - innerHeight / 2)); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(scrollY)))); }, y0);
     const shot = (await p.screenshot({ clip: { x: 0, y: y0 - sy, width: Math.floor(cw), height: y1 - y0 } })).toString('base64');
     return p.evaluate(async ({ shot, A, B, boxT, boxB, y0, skipRight }) => {
@@ -2450,6 +2455,7 @@ async (page) => {
       const dpr = c.width / Math.floor(document.documentElement.clientWidth);
       let bad = 0, firstBad = null, nA = 0, nB = 0;
       const lo = A.map((v, i) => Math.min(v, B[i]) - 2), hi = A.map((v, i) => Math.max(v, B[i]) + 2);
+      // here A = the shape's colour, B = the other band (the caller orders them)
       const depthA = [];   // per column, how many device rows inside the box are nearer A (the shape's depth there)
       const rT = Math.max(0, Math.round((boxT - y0) * dpr)), rB = Math.min(c.height, Math.round((boxB - y0) * dpr));
       // on phones (mobile emulation) the overlay scrollbar paints a grey bar in the last ~6px after a scroll; it is not
@@ -2470,7 +2476,7 @@ async (page) => {
       const span = (Math.max(...depthA) - Math.min(...depthA)) / dpr;
       const inBox = Math.max(1, (rB - rT) * xEnd);
       return { bad, firstBad, shareA: nA / inBox, shareB: nB / inBox, span };
-    }, { shot, A: e.aboveRgb, B: e.belowRgb, boxT: e.box ? e.box.t : e.line, boxB: e.box ? e.box.b : e.line, y0, skipRight: e.mobile ? 8 : 0 });
+    }, { shot, A: e.paint === 'above' ? e.aboveRgb : e.belowRgb, B: e.paint === 'above' ? e.belowRgb : e.aboveRgb, boxT: e.box.t, boxB: e.box.b, y0, skipRight: e.mobile ? 8 : 0 });
   };
   for (const [w, mobile, zoom] of [[320, true], [390, true], [768, false], [1024, false], [1440, false], [1440, false, 2]]) {
     const label = `${w}${mobile ? ' mobile' : ''}${zoom ? ' @200%' : ''} 8E-C`;
@@ -2484,16 +2490,17 @@ async (page) => {
     check(masks.length <= 2 && !!heroWave, `${label} max-2-shapes: ${m.shapes.length} edge shapes (${m.shapes.map((s) => `${s.host}${s.ps}`).join(', ')}), ${masks.length} different (≤ 2); hero wave kept ${!!heroWave}`);
     for (const e of m.edges) {
       const has = !!(e.box && e.box.mask !== 'none');
-      check(has && Math.abs(e.box.t - e.line) < 1.01, `${label} ${e.name} shape-present: ${has ? `${e.box.w.toFixed(0)}×${e.box.h.toFixed(1)}px at the line (${e.box.t.toFixed(1)} vs ${e.line.toFixed(1)})` : 'no masked edge'}`);
+      const edgeY = has ? (e.anchor === 'top' ? e.box.t : e.box.b) : NaN;
+      check(has && Math.abs(edgeY - e.line) < 1.01, `${label} ${e.name} shape-present: ${has ? `${e.box.w.toFixed(0)}×${e.box.h.toFixed(1)}px, its ${e.anchor} at the line (${edgeY.toFixed(1)} vs ${e.line.toFixed(1)})` : 'no masked edge'}`);
       if (!has) continue;
       if (e.name === 'info→footer') check(!!heroWave && e.box.mask === heroWave.mask && /scaleY\(-1\)|matrix\(1, 0, 0, -1/.test(e.box.tf), `${label} ${e.name} same-wave-as-hero: mask equal ${!!heroWave && e.box.mask === heroWave.mask}, mirrored ${e.box.tf}`);
       if (e.name === 'services→reviews') check(!!heroWave && e.box.mask !== heroWave.mask, `${label} ${e.name} scallop-not-wave: a second, different shape`);
-      check(near8e(rgb8e(e.box.bg), rgb8e(e.above), 0) && e.box.pe === 'none', `${label} ${e.name} colour: shape ${e.box.bg} = the band above ${e.above}; pointer-events ${e.box.pe}`);
+      check(near8e(rgb8e(e.box.bg), rgb8e(e[e.paint]), 0) && e.box.pe === 'none', `${label} ${e.name} colour: shape ${e.box.bg} = the band ${e.paint} ${e[e.paint]}; pointer-events ${e.box.pe}`);
       check(e.near.length === 0, `${label} ${e.name} text-24px: nearest text ${e.minText.toFixed(1)}px ${e.near.slice(0, 3).join(', ')}`);
       check(e.covers.length === 0, `${label} ${e.name} no-control-covered: ${e.covers.join(', ') || 'none'}`);
       const px = await strip8e(p, { ...e, aboveRgb: rgb8e(e.above), belowRgb: rgb8e(e.below), mobile }, m.cw);
       check(px.bad === 0, `${label} ${e.name} no-seam: ${px.bad} pixels outside the two band colours ${px.firstBad || ''}`);
-      check(px.shareA > 0.15 && px.shareB > 0.15 && px.span >= 4, `${label} ${e.name} shape-visible: inside the box ${(px.shareA * 100).toFixed(0)} % band above / ${(px.shareB * 100).toFixed(0)} % band below, edge varies ${px.span.toFixed(1)}px (≥ 4)`);
+      check(px.shareA > 0.15 && px.shareB > 0.15 && px.span >= 4, `${label} ${e.name} shape-visible: inside the box ${(px.shareA * 100).toFixed(0)} % shape colour (band ${e.paint}) / ${(px.shareB * 100).toFixed(0)} % the other band, edge varies ${px.span.toFixed(1)}px (≥ 4)`);
     }
     await ctx.close();
   }
@@ -2501,7 +2508,7 @@ async (page) => {
     for (const [w, mobile] of [[390, true], [1440, false]]) {
       const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
       await p.evaluate(() => document.fonts.ready);
-      const r = await p.evaluate(() => [['#reviews', '::before'], ['.site-footer', '::before']].map(([s, ps]) => { const st = getComputedStyle(document.querySelector(s), ps); return `${s}${ps} ${st.display}/${(st.maskImage || 'none').slice(0, 12)}`; }));
+      const r = await p.evaluate(() => [['#services', '::after'], ['.site-footer', '::before']].map(([s, ps]) => { const st = getComputedStyle(document.querySelector(s), ps); return `${s}${ps} ${st.display}/${(st.maskImage || 'none').slice(0, 12)}`; }));
       check(r.every((x) => / none\//.test(x)), `${w}${mobile ? ' mobile' : ''} 8E-C ${mode}: ${r.join(', ')} (want display none)`);
       await ctx.close();
     }
