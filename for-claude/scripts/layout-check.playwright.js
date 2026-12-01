@@ -2280,6 +2280,111 @@ async (page) => {
     }
   }
 
+  // ---------- Task 8E: fuller featured review, thin warm carousel scrollbar, section edge shapes, footer touch (MASTER v1.17) ----------
+  // Part A (Pao 2026-12-01): card 1 holds the longest of the three sample reviews (same texts, reordered; DOM order =
+  // visual order), shows up to 6 lines at ≥ 1024 and gets a large faint quote mark (aria-hidden, ≥ 24px clear of text and
+  // controls, inside the card). Below 1024 the carousel only changes order. Part B: the Promotions track's scrollbar at
+  // ≥ 1024 is thin (4–8px) and warm (thumb --color-border-strong on a --color-surface-soft track, ≥ 3:1), sampled from
+  // the screenshot; arrows unchanged; phones keep the overlay bar.
+  const lum8e = (c) => c.slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const cr8e = (a, b) => { const x = lum8e(a), y = lum8e(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const rgb8e = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number);
+  const near8e = (a, b, t = 4) => a.every((v, i) => Math.abs(v - b[i]) <= t);
+  const tok8e = (p, name, prop = 'backgroundColor') => p.evaluate(([n, pr]) => { const d = document.createElement('div'); d.style[pr] = `var(${n})`; document.body.append(d); const c = getComputedStyle(d)[pr]; d.remove(); return c; }, [name, prop]);
+  const REVIEW_TEXTS = ['อธิบายขั้นตอนก่อนเริ่ม ทำให้เข้าใจว่าจะเกิดอะไรขึ้น', 'พาลูกมาตรวจฟันครั้งแรก ให้เวลาลูกทำความคุ้นเคยกับห้องก่อน นัดหมายผ่าน LINE ได้สะดวก', 'มาขูดหินปูนตามนัด ได้รับแจ้งค่าใช้จ่ายก่อนเริ่ม ระหว่างทำมีการถามความรู้สึกเป็นระยะ ห้องรอเรียบร้อย ที่จอดรถหาได้ไม่ยาก แต่ช่วงเย็นวันศุกร์อาจต้องรอคิวนานหน่อย'];
+  const m8ea = (p) => p.evaluate(() => {
+    const sec = document.querySelector('#reviews');
+    const lis = [...sec.querySelectorAll('.carousel__track > li')];
+    const cards = lis.map((li) => li.querySelector('.review-card'));
+    const R = (q) => ({ l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width, h: q.height });
+    const shown = (e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && q.width > 0 && q.height > 0; };
+    const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    const quotes = cards.map((c) => c.querySelector('.review-card__quote p'));
+    const out = { texts: quotes.map((q) => q.textContent.trim()), li: lis.map((li) => R(li.getBoundingClientRect())), oh: cards.map((c) => c.offsetHeight) };
+    const q1 = quotes[0], s1 = getComputedStyle(q1);
+    out.clamp = quotes.map((q) => getComputedStyle(q).webkitLineClamp);
+    out.lines1 = Math.round(q1.getBoundingClientRect().height / parseFloat(s1.lineHeight));
+    out.full1 = q1.scrollHeight <= q1.clientHeight + 1;   // the whole text fits in the clamp
+    out.labels = cards.map((c) => c.getAttribute('aria-label'));
+    const marks = [...sec.querySelectorAll('.review-card__bigmark')];
+    out.marks = marks.map((e) => ({ card: cards.indexOf(e.closest('.review-card')) + 1, shown: shown(e), aria: e.getAttribute('aria-hidden'), pe: getComputedStyle(e).pointerEvents, fill: getComputedStyle(e).fill, color: getComputedStyle(e).color, q: R(e.getBoundingClientRect()), decor: e.hasAttribute('data-decor'), anim: getComputedStyle(e).animationName }));
+    const mk = marks.find(shown);
+    out.markNear = [];
+    if (mk) {
+      const mq = mk.getBoundingClientRect();
+      const c1 = cards[0];
+      const cq = c1.getBoundingClientRect();
+      out.markInCard = mq.left >= cq.left - 0.5 && mq.right <= cq.right + 0.5 && mq.top >= cq.top - 0.5 && mq.bottom <= cq.bottom + 0.5;
+      const others = [...c1.querySelectorAll('*')].filter((e) => shown(e) && !e.closest('.review-card__bigmark') && !e.closest('.card-tape') && (own(e) || e.matches('a, button, .stars, .review-card__avatar, .review-card__mark, .sample-badge')));
+      for (const e of others) { const q = e.getBoundingClientRect(); const dx = Math.max(q.left - mq.right, mq.left - q.right, 0), dy = Math.max(q.top - mq.bottom, mq.top - q.bottom, 0); const d = Math.hypot(dx, dy); if (d < 24) out.markNear.push(`${e.tagName.toLowerCase()}.${[...e.classList].join('.')} ${d.toFixed(1)}px`); }
+      out.markBg = getComputedStyle(c1).backgroundColor;
+    }
+    return out;
+  });
+  for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8E-A`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const m = await m8ea(p);
+    const longest = REVIEW_TEXTS.reduce((a, b) => (b.length > a.length ? b : a));
+    check(m.texts[0] === longest && [...m.texts].sort().join('|') === [...REVIEW_TEXTS].sort().join('|'), `${label} longest-first: card 1 "${m.texts[0].slice(0, 24)}…" (want the longest sample); same 3 texts ${[...m.texts].sort().join('|') === [...REVIEW_TEXTS].sort().join('|')}`);
+    const [a, b, c] = m.li;
+    const visualOrder = w >= 1024 ? a.l < b.l && b.t < c.t - 0.5 : a.l < b.l && b.l < c.l;
+    check(visualOrder && m.labels.every((x) => /^รีวิวตัวอย่างจาก คุณ .\.$/.test(x)), `${label} dom-order-is-visual: ${visualOrder} (${m.labels.join(' → ')})`);
+    if (w >= 1024) {
+      check(m.clamp[0] === '6' && m.clamp[1] === '3' && m.clamp[2] === '3' && m.lines1 <= 6 && m.lines1 > 3, `${label} card1-6-lines: clamp ${m.clamp.join('/')} (want 6/3/3), card 1 shows ${m.lines1} lines (> 3, ≤ 6), whole text ${m.full1}`);
+      check(Math.abs(m.oh[0] - (c.b - b.t)) <= 2, `${label} card1-height: ${m.oh[0]}px vs cards 2 + 3 + gap ${(c.b - b.t).toFixed(1)}px (±2)`);
+      const sm = m.marks.filter((x) => x.shown);
+      check(m.marks.length === 1 && sm.length === 1 && sm[0].card === 1 && sm[0].q.w >= 64 && sm[0].q.h >= 48, `${label} bigmark-card1: ${m.marks.length} marks, shown on card ${sm.map((x) => x.card).join(', ') || 'none'}, ${sm[0] ? `${sm[0].q.w.toFixed(0)}×${sm[0].q.h.toFixed(0)}px` : '–'} (want one, card 1, ≥ 64×48)`);
+      if (sm[0]) {
+        const soft = await tok8e(p, '--color-decor-soft', 'color');
+        check(sm[0].aria === 'true' && sm[0].pe === 'none' && !sm[0].decor && sm[0].anim === 'none' && near8e(rgb8e(sm[0].fill === 'none' ? sm[0].color : sm[0].fill), rgb8e(soft), 1), `${label} bigmark-decorative: aria-hidden ${sm[0].aria}, pe ${sm[0].pe}, not [data-decor] ${!sm[0].decor}, fill ${sm[0].fill} (want --color-decor-soft ${soft})`);
+        check(m.markNear.length === 0 && m.markInCard, `${label} bigmark-24px-clear: ${m.markNear.join(', ') || 'every text box, control, star row and badge ≥ 24px away'}; inside card 1 ${m.markInCard}`);
+      }
+    } else {
+      check(m.clamp.every((x) => x === '3'), `${label} carousel-clamp-3: clamp ${m.clamp.join('/')} (below 1024 unchanged)`);
+      check(m.marks.every((x) => !x.shown), `${label} bigmark-hidden: ${m.marks.filter((x) => x.shown).length} shown below 1024`);
+    }
+    // Part B: the Promotions scrollbar
+    const labelB = label.replace('8E-A', '8E-B');
+    const sb = await p.evaluate(() => {
+      const t = document.querySelector('#promotions .carousel__track');
+      const s = getComputedStyle(t);
+      const q = t.getBoundingClientRect();
+      t.scrollIntoView({ block: 'center' }); t.scrollLeft = 0;
+      const q2 = t.getBoundingClientRect();
+      const arrows = [...document.querySelectorAll('#promotions .carousel__controls button')].map((b) => ({ hidden: b.hidden, w: b.offsetWidth, h: b.offsetHeight }));
+      return { bar: t.offsetHeight - t.clientHeight - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth), l: q2.left, r: q2.right, b: q2.bottom, cw: t.clientWidth, sw: t.scrollWidth, arrows, sw2: s.scrollbarWidth };
+    });
+    if (w >= 1024) {
+      check(sb.bar >= 4 && sb.bar <= 8, `${labelB} scrollbar-thin: ${sb.bar}px (want 4–8, about 6; was the default 15px)`);
+      check(sb.arrows.length === 2 && sb.arrows.every((x) => !x.hidden && x.w >= 44 && x.h >= 44), `${labelB} arrows-unchanged: ${sb.arrows.map((x) => `${x.w}×${x.h} hidden ${x.hidden}`).join(', ')}`);
+      if (sb.bar > 0) {
+        await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const y = Math.floor(sb.b - sb.bar / 2);
+        const shot = (await p.screenshot({ clip: { x: Math.ceil(sb.l), y, width: Math.floor(sb.r - sb.l), height: 1 } })).toString('base64');
+        const px = await p.evaluate(async (src) => { const im = new Image(); im.src = 'data:image/png;base64,' + src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, 1).data; const at = (f) => { const i = Math.floor(c.width * f) * 4; return [d[i], d[i + 1], d[i + 2]]; }; return { thumb: at(0.1), track: at(0.97) }; }, shot);
+        const want = { thumb: rgb8e(await tok8e(p, '--color-border-strong')), track: rgb8e(await tok8e(p, '--color-surface-soft')) };
+        const ratio = cr8e(px.thumb, px.track);
+        check(near8e(px.thumb, want.thumb) && near8e(px.track, want.track), `${labelB} scrollbar-warm: thumb rgb(${px.thumb}) (want --color-border-strong ${want.thumb}), track rgb(${px.track}) (want --color-surface-soft ${want.track})`);
+        check(ratio >= 3, `${labelB} scrollbar-thumb-contrast: ${ratio.toFixed(2)}:1 against the track (≥ 3)`);
+      }
+    } else if (mobile) {
+      check(sb.bar === 0, `${labelB} scrollbar-phone-unchanged: ${sb.bar}px reserved (overlay bar, as before)`);
+    }
+    await ctx.close();
+  }
+  for (const mode of ['forced', 'print']) {
+    for (const [w, mobile] of [[390, true], [1440, false]]) {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
+      await p.evaluate(() => document.fonts.ready);
+      const r = await p.evaluate(() => [...document.querySelectorAll('#reviews .review-card__bigmark')].map((e) => getComputedStyle(e).display));
+      check(r.length === 1 && r[0] === 'none', `${w}${mobile ? ' mobile' : ''} 8E-A ${mode}: big quote mark display ${r.join(', ') || 'missing'} (want 1, hidden)`);
+      await ctx.close();
+    }
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }

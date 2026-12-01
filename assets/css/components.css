@@ -1190,9 +1190,32 @@
   }
   .carousel--reviews .carousel__track > li:first-child { grid-row: span 2; }
   .carousel--reviews .carousel__track > li:first-child .review-card__quote p {
-    font-size: var(--text-h3);                   /* pull quote (Pao 2026-12-01, option a): 20→22px, body face, still ≤ 3 lines */
+    font-size: var(--text-h3);                   /* pull quote (Pao 2026-12-01, option a): 20→22px, body face */
     line-height: var(--leading-h3);
+    -webkit-line-clamp: 6;                       /* Task 8E (Pao 2026-12-01): the large card shows up to 6 lines */
+    line-clamp: 6;
   }
+}
+
+/* Task 8E (Pao 2026-12-01, MASTER v1.17 §6.2.7 rule 7): a large faint quote mark fills part of the large card's empty
+   space, ≥ 1024 only (the asymmetric grid). The same glyph as the small mark, in --color-decor-soft; bottom right, above
+   the footer row (avatar 44px + 24px padding), ≥ 24px clear of every text box and control (layout-check 8E-A).
+   Decorative only: aria-hidden, no pointer events, hidden in forced colours and print. */
+.review-card__bigmark { display: none; }
+@media (min-width: 1024px) {
+  .review-card__bigmark {
+    display: block;
+    position: absolute;
+    inset-inline-end: var(--space-6);            /* 32px */
+    inset-block-end: 6rem;                       /* 96px: footer row (24px padding + 44px avatar) + 28px air */
+    inline-size: 7.5rem;                         /* 120px */
+    block-size: 7.5rem;
+    fill: var(--color-decor-soft);
+    pointer-events: none;
+  }
+}
+@media (forced-colors: active), print {
+  .review-card__bigmark { display: none; }
 }
 
 /* Card washi tape (Task 8D, MASTER v1.16 §5.2.2, plan B T3): a code-drawn strip across a card's top edge, torn zigzag
