@@ -1294,8 +1294,30 @@
   color: var(--color-text);
   text-decoration: none;
 }
-/* the image bleeds to the card edge (left on phones and from 1024px, top at 768–1023); the title carries the padding */
-.article-card__img { border-radius: calc(var(--radius-lg) - 1px) 0 0 calc(var(--radius-lg) - 1px); }
+/* Task 8F (MASTER v1.18 §5.2.2 "Article polaroid frame", plan B T8): the image sits in a code-drawn polaroid frame inside
+   the card (it no longer bleeds to the card edge; the title keeps its padding). The frame is .article-card__img itself:
+   cream paper (--color-surface-warm), 1px --color-card-border, --shadow-card, --radius-sm, the bottom border thicker than
+   the top and sides. Its box loses the 4:3 ratio; the img keeps it (4:3 box, object-fit cover of the 4:3 file = the
+   same, uncropped picture, only smaller). The frame tilts −1° / +1° / −1° down the list; the card never tilts.
+   Phones: 8px margin, border 4 / 4 / 12px. */
+.article-card__img {
+  inline-size: auto;                             /* fills its grid area inside the margins (100% + margins would overflow) */
+  aspect-ratio: auto;
+  margin: var(--space-2);                        /* 8px */
+  padding: var(--space-1) var(--space-1) var(--space-3);   /* 4px sides and top, 12px bottom */
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-warm);
+  box-shadow: var(--shadow-card);
+}
+.article-card__img img:not(.decor-accent) {
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.125rem;                       /* 2px: a print's nearly square corners */
+}
+.article-list > li:nth-child(odd) .article-card__img { transform: rotate(-1deg); }
+.article-list > li:nth-child(even) .article-card__img { transform: rotate(1deg); }
+/* forced colours / print: see the end of the Articles block (after the breakpoints) */
 .article-card__title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -1322,9 +1344,12 @@
     gap: var(--space-3);
     padding-block-end: var(--space-5);           /* on the link, not the clamped title (a padded clamp box can show a cut line) */
   }
-  .article-card__img { border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0; }
+  .article-card__img {                           /* image on top: 16px margin (no bottom: the link's 12px gap follows), border 8 / 8 / 20px */
+    margin: var(--space-4) var(--space-4) 0;
+    padding: var(--space-2) var(--space-2) 1.25rem;
+  }
   .article-card__title {
-    min-block-size: 2lh;                         /* equal card heights */
+    min-block-size: 2lh;                        /* equal card heights */
     padding-inline: var(--space-5);
   }
 }
@@ -1338,8 +1363,18 @@
     gap: 0;
     padding-block-end: 0;
   }
-  .article-card__img { border-radius: calc(var(--radius-lg) - 1px) 0 0 calc(var(--radius-lg) - 1px); }
+  .article-card__img {                           /* 12px margin, border 6 / 6 / 16px */
+    margin: var(--space-3);
+    padding: 0.375rem 0.375rem var(--space-4);
+  }
   .article-card__title { min-block-size: 0; }
+}
+/* Polaroid frame in forced colours: a plain 1px system border, no tilt, no shadow. Print: no frame at all. */
+@media (forced-colors: active) {
+  .article-list > li:nth-child(n) .article-card__img { border-color: CanvasText; box-shadow: none; transform: none; }   /* :nth-child(n) = the tilt rules' weight */
+}
+@media print {
+  .article-list > li:nth-child(n) .article-card__img { margin: 0; padding: 0; border: 0; box-shadow: none; transform: none; background: none; }
 }
 
 /* ---------- Contact block (MASTER §6.2.10) ---------- */

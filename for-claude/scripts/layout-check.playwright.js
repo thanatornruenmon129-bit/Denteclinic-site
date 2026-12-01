@@ -2655,6 +2655,73 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 8F-Articles: polaroid frames for the article images (MASTER v1.18 §5.2.2, §6.2.9, plan B T8) ----------
+  // Each .article-card__img is the frame: cream fill (--color-surface-warm), ≥ 1px border, --shadow-card, the bottom
+  // border (padding) thicker than the top and the sides; it tilts 0.25–1° and alternates direction card to card. The image
+  // inside keeps the baseline: a 4:3 box showing the whole 4:3 file (object-fit cover, nothing cropped). Title and the
+  // "ตัวอย่าง" badges are not covered (hit-test at their centres), the frame stays inside its card, the card recipe is
+  // unchanged and untilted, the links (texts, hrefs, order) are unchanged and ≥ 44px. Forced colours: a plain system
+  // border, no tilt, no shadow; print: no frame (no padding, border, shadow or tilt).
+  // link text = textContent: the photo's aria-hidden "ตัวอย่าง" badge comes first inside each card link
+  const ART_LINKS = [['ดูบทความทั้งหมด', '#'], ['ตัวอย่าง แปรงฟันอย่างไร ให้สะอาดทุกซี่', '#'], ['ตัวอย่าง ฟอกสีฟัน ควรรู้อะไรก่อนทำ', '#'], ['ตัวอย่าง ดูแลฟันน้ำนมของลูกอย่างไร', '#']];
+  const m8fa = (p) => p.evaluate(async () => {
+    const sec = document.querySelector('#articles');
+    for (const i of sec.querySelectorAll('img')) i.loading = 'eager';
+    await Promise.all([...sec.querySelectorAll('img')].map((i) => (i.complete ? 1 : new Promise((r) => { i.onload = r; i.onerror = r; setTimeout(r, 4000); }))));
+    sec.scrollIntoView({ block: 'center' });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const angle = (t) => { if (!t || t === 'none') return 0; const m = t.match(/matrix\(([^)]+)\)/); if (!m) return NaN; const [a, b] = m[1].split(',').map(Number); return Math.atan2(b, a) * 180 / Math.PI; };
+    const R = (q) => ({ l: q.left, r: q.right, t: q.top, b: q.bottom });
+    const cards = [...sec.querySelectorAll('.article-card')];
+    const probe = (prop, tok) => { const d = document.createElement('div'); d.style[prop] = `var(${tok})`; document.body.append(d); const c = getComputedStyle(d)[prop]; d.remove(); return c; };
+    const want = { warm: probe('backgroundColor', '--color-surface-warm'), shadow: probe('boxShadow', '--shadow-card'), white: probe('backgroundColor', '--color-surface'), border: probe('borderTopColor', '--color-card-border'), radius: probe('borderTopLeftRadius', '--radius-lg') };
+    const hit = (e) => { const q = e.getBoundingClientRect(); const x = (q.left + q.right) / 2, y = (q.top + q.bottom) / 2; const h = document.elementFromPoint(x, y); return !!h && (h === e || e.contains(h)); };
+    const frames = cards.map((c) => {
+      const f = c.querySelector('.article-card__img'); const s = getComputedStyle(f); const img = f.querySelector('img'); const iq = img.getBoundingClientRect();
+      // the rendered crop: fraction of the file shown by object-fit (cover) in the img box (pre-transform sizes)
+      const W = img.clientWidth, H = img.clientHeight, sc = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+      const badge = f.querySelector('.sample-badge'); const title = c.querySelector('.article-card__title');
+      const fq = f.getBoundingClientRect(), cq = c.getBoundingClientRect();
+      return {
+        pad: [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(parseFloat), bw: parseFloat(s.borderTopWidth), bs: s.borderTopStyle, bg: s.backgroundColor, shadow: s.boxShadow, ang: angle(s.transform),
+        ratio: W / H, cropW: W / sc / img.naturalWidth, cropH: H / sc / img.naturalHeight, fit: getComputedStyle(img).objectFit, loaded: img.naturalWidth > 0,
+        badgeHit: badge ? hit(badge) : false, badgeIn: badge ? (() => { const b = badge.getBoundingClientRect(); return b.left >= iq.left - 0.5 && b.right <= iq.right + 0.5 && b.top >= iq.top - 0.5 && b.bottom <= iq.bottom + 0.5; })() : false,
+        titleHit: hit(title), titleClear: (() => { const t = title.getBoundingClientRect(); const rg = document.createRange(); rg.selectNodeContents(title); return [...rg.getClientRects()].every((x) => x.right <= fq.left || x.left >= fq.right || x.bottom <= fq.top || x.top >= fq.bottom); })(),
+        inCard: fq.left >= cq.left - 0.5 && fq.right <= cq.right + 0.5 && fq.top >= cq.top - 0.5 && fq.bottom <= cq.bottom + 0.5,
+      };
+    });
+    const card = cards.map((c) => { const s = getComputedStyle(c); return { bg: s.backgroundColor, bw: s.borderTopWidth, bc: s.borderTopColor, shadow: s.boxShadow, radius: s.borderTopLeftRadius, tf: s.transform }; });
+    const links = [...sec.querySelectorAll('a')].map((a) => ({ t: a.textContent.replace(/\s+/g, ' ').trim(), href: a.getAttribute('href'), h: a.offsetHeight }));
+    const secBadge = sec.querySelector('.articles__body > .sample-badge');
+    return { want, frames, card, links, secBadgeHit: secBadge ? hit(secBadge) : false };
+  });
+  for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8F-Articles`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    const m = await m8fa(p);
+    const F = m.frames;
+    // border widths: a 1px border computes as 0.79px here (device-pixel snapping), so "present" = > 0 and ≤ 1
+    check(F.length === 3 && F.every((f) => f.bg === m.want.warm && f.bw > 0 && f.bw <= 1 && f.bs === 'solid' && f.shadow === m.want.shadow && f.pad[0] > 0 && f.pad[1] > 0 && f.pad[3] > 0), `${label} frame-present: ${F.map((f) => `bg ${f.bg === m.want.warm ? 'cream' : f.bg} border ${f.bw}px ${f.bs} shadow ${f.shadow === m.want.shadow ? 'card' : 'other'} pad ${f.pad.join('/')}`).join('; ')}`);
+    check(F.every((f) => f.pad[2] >= 1.5 * Math.max(f.pad[0], f.pad[1], f.pad[3]) && f.pad[0] > 0), `${label} frame-bottom-thicker: ${F.map((f) => `${f.pad[0]}/${f.pad[1]}/${f.pad[2]}/${f.pad[3]}`).join(', ')} (bottom ≥ 1.5 × top and sides)`);
+    const ang = F.map((f) => f.ang);
+    check(ang.every((a) => Math.abs(a) >= 0.25 && Math.abs(a) <= 1.0001) && ang.every((a, i) => i === 0 || a * ang[i - 1] < 0), `${label} frame-tilt-alternating: ${ang.map((a) => a.toFixed(2)).join(' / ')}° (each 0.25–1°, signs alternate)`);
+    check(F.every((f) => f.loaded && f.fit === 'cover' && Math.abs(f.ratio - 4 / 3) <= 0.01 && Math.abs(f.cropW - 1) <= 0.01 && Math.abs(f.cropH - 1) <= 0.01), `${label} image-crop-unchanged: ${F.map((f) => `${f.ratio.toFixed(3)} shows ${(f.cropW * 100).toFixed(1)}×${(f.cropH * 100).toFixed(1)} %`).join(', ')} (baseline: 4:3, the whole file)`);
+    check(F.every((f) => f.titleHit && f.titleClear && f.badgeHit && f.badgeIn) && m.secBadgeHit, `${label} nothing-covered: titles ${F.map((f) => f.titleHit && f.titleClear).join('/')}, photo badges ${F.map((f) => f.badgeHit && f.badgeIn).join('/')}, section badge ${m.secBadgeHit}`);
+    check(F.every((f) => f.inCard), `${label} frame-inside-card: ${F.map((f) => f.inCard).join('/')}`);
+    check(m.card.every((c) => c.bg === m.want.white && parseFloat(c.bw) > 0 && parseFloat(c.bw) <= 1 && c.bc === m.want.border && c.shadow === m.want.shadow && c.radius === m.want.radius && c.tf === 'none'), `${label} card-recipe-unchanged: ${m.card.map((c) => `${c.bg === m.want.white ? 'white' : c.bg} ${c.bw} ${c.bc === m.want.border ? 'card-border' : c.bc} ${c.shadow === m.want.shadow ? 'shadow-card' : 'other'} r${c.radius} ${c.tf}`).join('; ')}`);
+    check(m.links.map((l) => `${l.t}|${l.href}`).join('¦') === ART_LINKS.map((l) => l.join('|')).join('¦') && m.links.every((l) => l.h >= 44), `${label} links-unchanged: ${m.links.map((l) => `${l.t.slice(0, 12)} ${l.h}px`).join(', ')}`);
+    await ctx.close();
+  }
+  for (const mode of ['forced', 'print']) {
+    for (const [w, mobile] of [[390, true], [1440, false]]) {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE); await ready8f(p);
+      const r = await p.evaluate(() => [...document.querySelectorAll('.article-card__img')].map((f) => { const s = getComputedStyle(f); return { bw: parseFloat(s.borderTopWidth), bs: s.borderTopStyle, pad: parseFloat(s.paddingTop) + parseFloat(s.paddingBottom), sh: s.boxShadow, tf: s.transform }; }));
+      const ok = mode === 'forced' ? r.every((x) => x.bw > 0 && x.bs === 'solid' && x.sh === 'none' && x.tf === 'none') : r.every((x) => x.bw === 0 && x.pad === 0 && x.sh === 'none' && x.tf === 'none');
+      check(r.length === 3 && ok, `${w}${mobile ? ' mobile' : ''} 8F-Articles ${mode}: ${r.map((x) => `border ${x.bw}px ${x.bs}, pad ${x.pad}, shadow ${x.sh.slice(0, 10)}, ${x.tf}`).join('; ')} (want ${mode === 'forced' ? 'a plain system border, no shadow, no tilt' : 'no frame'})`);
+      await ctx.close();
+    }
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }

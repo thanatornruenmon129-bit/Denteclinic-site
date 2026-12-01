@@ -31,7 +31,9 @@ if (only && /^8F-/.test(only)) {   // Task 8F: one self-contained block ('Task 8
   if (from < 0 || end < 0) throw new Error('block markers not found');
   const next = src.indexOf('  // ---------- Task ', from + 10);
   const body = src.slice(from, next > from && next < end ? next : end);
-  writeFileSync(join(here, '..', 'scratch', 'lc-block.playwright.js'), `${head}  const browser = page.context().browser();\n${src.match(/^  const hCtx = .*$/m)[0]}\n${body}${src.slice(end)}`);
+  // the shared 8F helpers (lum8f … row8f) live at the top of the 8F-0 block
+  const helpers = only === '8F-0' ? '' : src.slice(src.indexOf('  const lum8f ='), src.indexOf('  const m8fs ='));
+  writeFileSync(join(here, '..', 'scratch', 'lc-block.playwright.js'), `${head}  const browser = page.context().browser();\n${src.match(/^  const hCtx = .*$/m)[0]}\n${helpers}${body}${src.slice(end)}`);
   console.log(`lc-block ${only}: ${body.split('\n').length} lines of checks`);
   process.exit(0);
 }
