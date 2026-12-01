@@ -1829,7 +1829,7 @@
    heart-b     | right 4 %, top 6 %, w 28–32px (9 %)    | right 3 %, top 40 %, w 6 %, rotate 10°
    sparkle-a   | hidden                                 | right 6 %, top 6 %, w 5.5 %
    services    | header top-right, raised 30px, w 22px (8H) | Services header (sparkle-a file): right of the title block, w 1.875rem (8A-3)
-   reviews     | header top-right, w 26px (8H)          | Reviews header (heart-b file): right of the title block, w 2.125rem (8A-3)
+   reviews     | 8px after the title, w 26px (8H, 8G)   | Reviews header (heart-b file): right of the title block, w 2.125rem (8A-3)
    Below the hero (MASTER §5.2.2 v1.9 R1, Task 8A-2): max 6 spots on the page, max 1 per section, ≥ 4px from text,
    ≥ 48px from the orange CTA and the LINE button. Now 5: services + reviews (above) and the 3 heading stickers
    (.decor-sticker, below). The Why tagline sparkle (sparkle-b) was replaced by the Why heading star (Pao, 2026-11-30).
@@ -1864,13 +1864,25 @@
   inline-size: 1.375rem;                         /* 22px wide → 25.1px tall */
   transform: rotate(-8deg);
 }
-@media (max-width: 767.98px) {                  /* the h2 box ends at its last letter, so the heart sits outside the heading */
-  .reviews .section-head__title { inline-size: fit-content; }
-}
 .decor-accent--reviews {
-  inset-block-start: 0.25rem;                    /* beside the title line (the title ends ≥ 50px before it) */
   inline-size: 1.625rem;                         /* 26px wide → 25.3px tall */
   transform: rotate(10deg);
+}
+/* Task 8G (Pao 2026-12-01): phones put the heart 8px after the title text, like the Why star, First visit bubble and
+   Contact pin. The header's title block becomes a 2-column grid (title | rest); the heart is positioned in the
+   title's row, second column, so it starts where the title ends at any title length and never moves the text. */
+@media (max-width: 767.98px) {
+  .reviews .section-head > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .reviews .section-head__title { inline-size: fit-content; }   /* the h2 box ends at its last letter */
+  .reviews .section-head__sub { grid-column: 1 / -1; }
+  .decor-accent--reviews {
+    grid-area: 1 / 2;                            /* containing block = the cell right of the title */
+    inset-inline: var(--space-2) auto;           /* 8px past the last letter */
+    inset-block-start: 0.125rem;                 /* 2px below the h2 top, like the stickers */
+  }
 }
 @media (min-width: 768px) {
   .decor-accent--heart-a {                       /* upper-left of her head */
@@ -1978,9 +1990,8 @@
   .hero::after,
   .hero__media .photo::before { display: none; }
 }
-@media print {                                   /* Task 8H: the header accents below the hero are gone in print too */
-  .decor-accent--services,
-  .decor-accent--reviews { display: none; }
+@media print {                                   /* Task 8H/8G: every paper accent (hero hearts and sparkle, header accents) is gone in print */
+  .decor-accent { display: none; }
 }
 
 /* ---------- Why photo edge (Task 7I; spec 2026-11-29 task7h-7i, MASTER §5.2.2) ----------

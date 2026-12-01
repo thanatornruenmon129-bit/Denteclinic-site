@@ -2963,6 +2963,34 @@ async (page) => {
     }
   }
 
+  // ---------- Task 8G: hero hearts in print, Reviews heart beside its title on phones (Pao 2026-12-01) ----------
+  // print (320m / 390m / 1440): every paper accent (.decor-accent: the 2 hero hearts, the hero sparkle, the Services and
+  // Reviews header accents) is display: none, like every other decoration. Phones (320 / 360 / 390 / 430, mobile
+  // emulation): the Reviews heart starts 6–10px past the end of the Reviews h2 (laid-out boxes, before rotation; the
+  // Why star, First visit bubble and Contact pin sit 8px past theirs, measured the same way) and its top is 0–6px below
+  // the h2 top (the stickers: 2px). The 8H-Phone block keeps judging the R1 / 8H rules (size, clear of text and the h2
+  // box, 48px, inside the screen, bottom bar).
+  for (const [w, mobile] of [[320, true], [390, true], [1440, false]]) {
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia({ media: 'print' }); await p.goto(BASE); await ready8f(p);
+    const r = await p.evaluate(() => { const a = [...document.querySelectorAll('.decor-accent')]; return { n: a.length, hero: a.filter((e) => e.closest('.hero')).length, shown: a.filter((e) => getComputedStyle(e).display !== 'none').map((e) => [...e.classList].pop()) }; });
+    check(r.n === 5 && r.hero === 3 && r.shown.length === 0, `${w}${mobile ? ' mobile' : ''} 8G print-accents: ${r.n} paper accents (${r.hero} in the hero), shown in print: ${r.shown.join(', ') || 'none'} (want all hidden)`);
+    await ctx.close();
+  }
+  for (const w of [320, 360, 390, 430]) {
+    const ctx = await hCtx(w, true); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    const r = await p.evaluate(() => {
+      // laid-out box before rotation: the rotated box keeps its centre, so centre ± half the CSS size (works for <img> and <svg>)
+      const box = (e) => { const q = e.getBoundingClientRect(), s = getComputedStyle(e), w = parseFloat(s.width), h = parseFloat(s.height); const cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2; return { l: cx - w / 2, t: cy - h / 2 + scrollY, r: cx + w / 2 }; };
+      const pair = (h2, d) => { const a = box(h2), b = box(d); return { gap: +(b.l - a.r).toFixed(1), top: +(b.t - a.t).toFixed(1) }; };
+      const heart = document.querySelector('.decor-accent--reviews');
+      const out = { heart: pair(document.getElementById('reviews-title'), heart), shown: getComputedStyle(heart).display !== 'none' };
+      for (const k of ['star', 'bubble', 'pin']) { const s = document.querySelector(`.decor-sticker--${k}`); out[k] = pair(s.closest('h2'), s); }
+      return out;
+    });
+    check(r.shown && r.heart.gap >= 6 && r.heart.gap <= 10 && r.heart.top >= 0 && r.heart.top <= 6, `${w} mobile 8G reviews-heart-beside-title: ${r.heart.gap}px past the h2 end, ${r.heart.top}px below its top (want 6–10 / 0–6; star ${r.star.gap}/${r.star.top}, bubble ${r.bubble.gap}/${r.bubble.top}, pin ${r.pin.gap}/${r.pin.top})`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
