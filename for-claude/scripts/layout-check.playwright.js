@@ -2639,7 +2639,8 @@ async (page) => {
       if (!sb.scrolls) { check(sb.bar === 0 && sb.arrows.length === 0, `${lb} no-overflow: nothing scrolls, bar ${sb.bar}px, arrows shown ${sb.arrows.length}`); continue; }
       check(sb.bar >= 4 && sb.bar <= 8, `${lb} bar-thin: ${sb.bar}px (want 4–8, about 6)`);
       const barR = { l: sb.l, r: sb.r, t: sb.b - sb.bar, b: sb.b };
-      const gaps = sb.arrows.map((a) => Math.hypot(Math.max(a.l - barR.r, barR.l - a.r, 0), Math.max(a.t - barR.b, barR.t - a.b, 0)));
+      // rounded to 0.1px (box-diff precision): rects carry layout-unit noise, an exact 8px gap reads 7.9985
+      const gaps = sb.arrows.map((a) => Math.round(Math.hypot(Math.max(a.l - barR.r, barR.l - a.r, 0), Math.max(a.t - barR.b, barR.t - a.b, 0)) * 10) / 10);
       check(sb.arrows.length === 2 && gaps.every((g) => g >= 8 && g <= 16), `${lb} arrows-8px-from-bar: ${gaps.map((g) => g.toFixed(1)).join(', ') || 'no arrows'}px (want 8–16, no overlap)`);
       if (sb.bar > 0) {
         await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));

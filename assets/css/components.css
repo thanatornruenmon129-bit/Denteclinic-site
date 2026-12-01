@@ -1044,22 +1044,29 @@
 /* Task 8E (Pao 2026-12-01, MASTER v1.17 §6.2.8 rule 9): at ≥ 1024 the Promotions scrollbar stays visible but thin
    (6px) and warm: --color-border-strong thumb (stone-500) on a --color-surface-soft track (peach-100), 3.83:1 (≥ 3).
    Chrome/Edge/Safari read ::-webkit-scrollbar (Chrome ignores it when scrollbar-width/-color are set, so those two are
-   only for browsers without it). Phones keep their overlay bar; the arrows are unchanged. */
-@media (min-width: 1024px) {
-  .carousel--promos .carousel__track::-webkit-scrollbar { block-size: 6px; height: 6px; }
-  .carousel--promos .carousel__track::-webkit-scrollbar-track {
+   only for browsers without it). Phones keep their overlay bar.
+   Task 8F (Pao 2026-12-01, MASTER v1.18 §6.2.8 rule 9): the same bar from 768, on both carousels (Promotions and
+   Reviews; Reviews only scrolls below 1024). The arrows move down so their top sits 8px below the bar instead of
+   overlapping its right end: the track's bottom margin (16px − 40px shadow padding = −24px) pulls the controls 24px up
+   over the bar, so they get 24px + 8px = 32px back. Only when the arrows show (no empty gap under the Reviews grid). */
+@media (min-width: 768px) {
+  .carousel .carousel__track::-webkit-scrollbar { block-size: 6px; height: 6px; }
+  .carousel .carousel__track::-webkit-scrollbar-track {
     background-color: var(--color-surface-soft);
     border-radius: var(--radius-pill);
   }
-  .carousel--promos .carousel__track::-webkit-scrollbar-thumb {
+  .carousel .carousel__track::-webkit-scrollbar-thumb {
     background-color: var(--color-border-strong);
     border-radius: var(--radius-pill);
   }
   @supports not selector(::-webkit-scrollbar) {
-    .carousel--promos .carousel__track {
+    .carousel .carousel__track {
       scrollbar-width: thin;
       scrollbar-color: var(--color-border-strong) var(--color-surface-soft);
     }
+  }
+  .carousel__controls:has(> :not([hidden])) {
+    margin-block-start: calc(var(--car-pad-end) - var(--space-4) + var(--space-2));   /* 32px: arrows 8px below the bar */
   }
 }
 /* "โปรเด่น" ribbon: code-drawn, in the badge row at the top-right of the text column, hanging 6px past the card edge
