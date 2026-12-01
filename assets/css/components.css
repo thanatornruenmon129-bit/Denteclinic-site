@@ -1254,19 +1254,25 @@
 /* Card washi tape (Task 8D, MASTER v1.16 §5.2.2, plan B T3): a code-drawn strip across a card's top edge, torn zigzag
    ends, at most 2 cards per section (Reviews: cards 1 and 3). It overlaps only the card's 24px top padding (10px in,
    10px out), so it never covers text or a control. Not an R1 header decoration (no [data-decor]); aria-hidden, no
-   pointer events. Hidden on phones until the phone-decoration task, and in forced colours and print. */
-.card-tape { display: none; }
+   pointer events. Hidden in forced colours and print. Task 8H (MASTER v1.19): shown on phones too, in proportion to the
+   24–28px phone stickers (56 × 16px, 8px above the card edge, inside the track's 16px top padding, so nothing moves). */
+.card-tape {
+  position: absolute;
+  inset-block-start: -0.5rem;                    /* −8px: half above the card edge */
+  inline-size: 3.5rem;                           /* 56px */
+  block-size: 1rem;                              /* 16px */
+  background-color: var(--color-decor-apricot);
+  opacity: 0.9;
+  clip-path: polygon(4% 0, 96% 0, 100% 25%, 96% 50%, 100% 75%, 96% 100%, 4% 100%, 0 75%, 4% 50%, 0 25%);
+  pointer-events: none;
+}
+.card-tape--start { inset-inline-start: 2rem; } /* 32px in from the card's edge */
+.card-tape--end { inset-inline-end: 2rem; }
 @media (min-width: 768px) {
   .card-tape {
-    display: block;
-    position: absolute;
-    inset-block-start: -0.625rem;                /* −10px: half above the card edge (inside the track's 16px padding) */
+    inset-block-start: -0.625rem;                /* −10px: half above the card edge (inside the track's 24px padding) */
     inline-size: 4.5rem;                         /* 72px */
     block-size: 1.25rem;                         /* 20px */
-    background-color: var(--color-decor-apricot);
-    opacity: 0.9;
-    clip-path: polygon(4% 0, 96% 0, 100% 25%, 96% 50%, 100% 75%, 96% 100%, 4% 100%, 0 75%, 4% 50%, 0 25%);
-    pointer-events: none;
   }
   .card-tape--start { inset-inline-start: 2.5rem; }   /* 40px in from the card's edge */
   .card-tape--end { inset-inline-end: 2.5rem; }
@@ -1822,8 +1828,8 @@
    heart-a     | left 3 %, top 18 %, w 28–36px (10 %)   | left 9 %, top 17 %, w 8 %, rotate −12°
    heart-b     | right 4 %, top 6 %, w 28–32px (9 %)    | right 3 %, top 40 %, w 6 %, rotate 10°
    sparkle-a   | hidden                                 | right 6 %, top 6 %, w 5.5 %
-   services    | hidden                                 | Services header (sparkle-a file): right of the title block, w 1.875rem (8A-3)
-   reviews     | hidden                                 | Reviews header (heart-b file): right of the title block, w 2.125rem (8A-3)
+   services    | header top-right, raised 30px, w 22px (8H) | Services header (sparkle-a file): right of the title block, w 1.875rem (8A-3)
+   reviews     | header top-right, w 26px (8H)          | Reviews header (heart-b file): right of the title block, w 2.125rem (8A-3)
    Below the hero (MASTER §5.2.2 v1.9 R1, Task 8A-2): max 6 spots on the page, max 1 per section, ≥ 4px from text,
    ≥ 48px from the orange CTA and the LINE button. Now 5: services + reviews (above) and the 3 heading stickers
    (.decor-sticker, below). The Why tagline sparkle (sparkle-b) was replaced by the Why heading star (Pao, 2026-11-30).
@@ -1846,11 +1852,23 @@
   inline-size: clamp(1.75rem, 9%, 2rem);         /* 28–32px */
   transform: rotate(10deg);
 }
-.decor-accent--sparkle-a,
-.decor-accent--services,
-.decor-accent--reviews { display: none; }       /* below 768 only the 2 hero hearts show */
+.decor-accent--sparkle-a { display: none; }    /* below 768 the hero shows its 2 hearts only */
 .services .section-head > div,
 .reviews .section-head > div { position: relative; }   /* positioning box for the header accents */
+/* Task 8H (MASTER v1.19): the header accents show on phones too, 24–28px tall, at the top-right corner of their header.
+   Services is raised above the title row: from about 400px its "ตัวอย่าง" badge joins the title line at the right. */
+.decor-accent--services,
+.decor-accent--reviews { inset-inline-end: 0; }
+.decor-accent--services {
+  inset-block-start: -1.875rem;                  /* −30px: 25px tall, ends 5px above the title row */
+  inline-size: 1.375rem;                         /* 22px wide → 25.1px tall */
+  transform: rotate(-8deg);
+}
+.decor-accent--reviews {
+  inset-block-start: 0.25rem;                    /* beside the title line (the title ends ≥ 50px before it) */
+  inline-size: 1.625rem;                         /* 26px wide → 25.3px tall */
+  transform: rotate(10deg);
+}
 @media (min-width: 768px) {
   .decor-accent--heart-a {                       /* upper-left of her head */
     inset-block-start: 17%;
@@ -1873,6 +1891,7 @@
     display: block;
     inset-block-start: calc(-1 * var(--space-2));
     inset-inline-start: calc(100% + var(--space-3));
+    inset-inline-end: auto;                      /* Task 8H: drop the phone corner position */
   }
   /* Task 8A-3 (Pao 2026-11-30): 32–36px tall, like the heading stickers */
   .decor-accent--services { inline-size: 1.875rem; transform: rotate(-8deg); }  /* 30px wide → 34.2px tall; Task 7H: moved from Promotions (Pao) */
@@ -1886,9 +1905,13 @@
    Inline <svg data-decor> inside the h2, taken out of flow: from 768 the h2 shrinks to its content (fit-content) and
    the sticker sits just past the h2's end box (outside it, so never on the heading), at any title length. No effect
    on the heading's height. Apricot fill, --color-text-accent outline (≥ 3:1 on every band), aria-hidden, no pointer
-   events. Shown from 768 only (phones keep the 2 hero hearts, Pao 2026-11-30); gone in forced colours and print. */
+   events. Shown at every width (Task 8H, MASTER v1.19; 7F–8F hid them on phones); gone in forced colours and print. */
+.section-head__title:has(> .decor-sticker) {
+  position: relative;                            /* positioning box for the sticker */
+  inline-size: fit-content;                      /* the box ends at the last letter (the text itself does not move) */
+}
 .decor-sticker {
-  display: none;
+  display: block;
   position: absolute;
   inset-inline-start: calc(100% + var(--space-2)); /* 8px past the end of the heading box */
   fill: var(--color-accent-spot);                /* sun-400 (Task 8B-2, MASTER v1.14; was apricot-300) */
@@ -1900,12 +1923,27 @@
 }
 .decor-sticker__ink { fill: var(--color-text-accent); stroke: none; }
 .decor-sticker__hole { fill: none; }             /* Task 8H: the map pin's hand-drawn ring (outline only, the pin's yellow shows through) */
-@media (min-width: 768px) {
-  .section-head__title:has(> .decor-sticker) {
-    position: relative;                          /* positioning box for the sticker */
-    inline-size: fit-content;                    /* the box ends at the last letter */
+/* Task 8H (MASTER v1.19): phones, 24–28px tall, 8px past the last letter like on desktop (the titles are one line at
+   320–767px; at 320 the Why star ends ≈ 314px, inside the screen), 2px below the h2 top (the 34px line). */
+@media (max-width: 767.98px) {
+  .decor-sticker { inset-block-start: 0.125rem; }
+  .decor-sticker--star {
+    inline-size: 1.625rem;                       /* 26px */
+    block-size: 1.625rem;
+    transform: rotate(-10deg);
   }
-  .decor-sticker { display: block; }
+  .decor-sticker--bubble {
+    inline-size: 1.9375rem;                      /* 31px */
+    block-size: 1.625rem;                        /* 26px */
+    transform: rotate(6deg);
+  }
+  .decor-sticker--pin {
+    inline-size: 1.375rem;                       /* 22px */
+    block-size: 1.6875rem;                       /* 27px */
+    transform: rotate(8deg);
+  }
+}
+@media (min-width: 768px) {
   /* Task 8A-3 (Pao 2026-11-30): 32–36px tall (was 16–28px); the tape is about 2.5 × its height */
   .decor-sticker--star {
     inline-size: 2.125rem;                       /* 34px (was 26px) */
@@ -1936,6 +1974,10 @@
   .decor-accent,
   .hero::after,
   .hero__media .photo::before { display: none; }
+}
+@media print {                                   /* Task 8H: the header accents below the hero are gone in print too */
+  .decor-accent--services,
+  .decor-accent--reviews { display: none; }
 }
 
 /* ---------- Why photo edge (Task 7I; spec 2026-11-29 task7h-7i, MASTER §5.2.2) ----------

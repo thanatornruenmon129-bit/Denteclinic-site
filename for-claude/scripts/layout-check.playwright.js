@@ -859,7 +859,7 @@ async (page) => {
   // Decoration below the hero (MASTER §5.2.2 v1.9 R1, Task 8A-2): max 6 spots on the page and max 1 per section, ≤ 3 in any
   // viewport-height window (hero accents included), one each in the Services and Reviews headers (Task 7F/7H) and one next
   // to the Why, First visit and Contact headings (≥ 768), aria-hidden, ≥ 4px from text, ≥ 48px from the orange CTA and the
-  // LINE button, inside the screen, hidden on phones (Pao 2026-11-30: kept) and in forced colours.
+  // LINE button, inside the screen, hidden in forced colours. Phones: hidden until Task 8H (MASTER v1.19), shown since.
   const F_GAP = (w) => (w >= 1024 ? 144 : w >= 768 ? 128 : 96);
   for (const [w, mobile] of [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 7F`;
@@ -904,7 +904,8 @@ async (page) => {
     check(Object.values(r.perSec).every((n) => n <= 1), `${label}: R1 ≤ 1 decoration spot per section (${Object.entries(r.perSec).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'})`);
     check(r.maxInWindow <= 3, `${label}: R1 ≤ 3 decorations in any viewport-height window, hero included (max ${r.maxInWindow})`);
     check(r.hidden.length === 0, `${label}: every decoration below the hero is aria-hidden (${r.hidden.join(', ') || 'all'})`);
-    if (mobile) check(r.shown === 0, `${label}: decorations below the hero hidden on phones (${r.shown} shown)`);
+    // Task 8H (MASTER v1.19): the phone-hiding rule (7F, kept in 8A-2) is lifted: every header sticker shows on phones too
+    if (mobile) check(r.total === 5 && r.shown === r.total && r.promo === 1 && r.reviews === 1 && Object.values(r.heads).every((n) => n === 1), `${label}: 8H header stickers shown on phones (${r.shown}/${r.total}; Services ${r.promo}, Reviews ${r.reviews}, next to the headings ${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
     else {
       check(r.promo === 1 && r.reviews === 1, `${label}: one decoration in the Services header (Task 7H: moved from Promotions) and one in the Reviews header (${r.promo} / ${r.reviews}; ${r.shown} shown below the hero)`);
       check(Object.values(r.heads).every((n) => n === 1), `${label}: R1 (8A-2) exactly one decoration next to the Why, First visit and Contact headings (${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
@@ -2141,14 +2142,13 @@ async (page) => {
     check(m.angles.every((v, i) => Math.abs(v - wantAng[i]) < 0.01), `${label} tilt: ${m.angles.join(' / ')}° (want ${wantAng.join(' / ')})`);
     check(m.clipped.length === 0, `${label} no-clipped-text: ${m.clipped.length} text boxes outside the track ${m.clipped.slice(0, 4).join(', ')}`);
     const shownTapes = m.tapes.filter((t) => t.shown).map((t) => t.card);
-    if (w >= 768) {
+    // Task 8H (MASTER v1.19): the tape shows at every width (it was hidden on phones until 8H), so these rows run on phones too
+    {
       check(m.tapes.length === 2 && shownTapes.join() === '1,3', `${label} tape-cards: ${m.tapes.length} tapes, shown on cards ${shownTapes.join(', ') || 'none'} (want 1, 3)`);
       check(m.tapes.every((t) => t.aria === 'true' && t.pe === 'none' && !t.decor && t.anim === 'none'), `${label} tape-decorative: ${m.tapes.map((t) => `aria-hidden ${t.aria}, pe ${t.pe}, data-decor ${t.decor}`).join(' | ')}`);
       check(m.tapeHits.length === 0, `${label} tape-clear-of-text: ${m.tapeHits.join(', ') || 'no overlap'}`);
       check(m.tapeNear.length === 0, `${label} tape-48px-from-CTA/LINE: ${m.tapeNear.join(', ') || 'clear'}`);
       check(m.tapeClip.length === 0, `${label} tape-not-clipped: ${m.tapeClip.join(', ') || 'inside the track'}`);
-    } else {
-      check(m.tapes.length === 2 && shownTapes.length === 0, `${label} tape-hidden-on-phones: ${m.tapes.length} tapes, ${shownTapes.length} shown`);
     }
     check(m.recipe.length === 0, `${label} card-recipe: ${m.recipe.join(' | ') || 'all 3 cards: --shadow-card, 1px card border, --radius-lg, white'}`);
     check(m.link.text === 'ดูรีวิวทั้งหมด' && m.link.top && m.note.text === 'รีวิวเป็นประสบการณ์เฉพาะบุคคล' && m.note.top && m.noteBelow, `${label} link-and-note: "${m.link.text}" uncovered ${m.link.top}; "${m.note.text}" uncovered ${m.note.top}, below the cards ${m.noteBelow}`);
@@ -2858,6 +2858,106 @@ async (page) => {
       check(pin.fill === spot && pin.stroke === accent, `${label} contact-pin-palette: fill ${pin.fill} (want ${spot}), outline ${pin.stroke} (want ${accent})`);
     }
     await ctx.close();
+  }
+
+  // ---------- Task 8H-Phone: header stickers and card tape on phones (MASTER v1.19 §5.2.2 Hearts / sparkles, Card washi tape) ----------
+  // At 320 / 360 / 390 / 430 (mobile emulation, 740px tall): the five header stickers that show on desktop (star, bubble, pin,
+  // sparkle, heart) show, 24–28px tall (laid-out size, before rotation); the review card tape shows on cards 1 and 3, in
+  // proportion (14–18px tall, length 3.3–3.9 × its height, 72 × 20 on desktop), not clipped by the track (inside its box
+  // on the block axis). Max 3 decorations per viewport (hero hearts + header stickers + card tape + map card tape), judged in
+  // viewport-height steps down the page and in a window starting at every decoration. None is < 4px from text (the heading
+  // included), a "ดู…ทั้งหมด" link or any button; none is < 48px from an orange CTA or the LINE button in the page flow;
+  // none reaches outside the screen (horizontal: not judged for the tape on a card scrolled out of the carousel) and
+  // scrollWidth ≤ clientWidth. Bottom-bar rule: with each decorated section's heading scrolled to the top of the screen
+  // (just below the sticky header), no decoration of that section is in the bottom 88px of the viewport. Forced colours and
+  // print: all of them hidden.
+  const D8H = '[data-decor], .card-tape, .map-card__tape';
+  const m8hp = (p) => p.evaluate((SEL) => {
+    window.scrollTo(0, 0);
+    const shown = (e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && q.width > 0 && q.height > 0; };
+    const R = (e) => { const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top + scrollY, b: q.bottom + scrollY }; };
+    const gap = (a, b) => Math.hypot(Math.max(a.l - b.r, b.l - a.r, 0), Math.max(a.t - b.b, b.t - a.b, 0));
+    const name = (e) => (e.getAttribute('data-decor') || [...e.classList].pop());
+    const hero = document.querySelector('.hero');
+    const all = [...document.querySelectorAll(SEL)];
+    const vis = all.filter(shown);
+    const below = vis.filter((e) => !hero.contains(e));
+    const cw = document.documentElement.clientWidth;
+    const scroller = (e) => { for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) { if (['auto', 'scroll'].includes(getComputedStyle(n).overflowX)) return n; } return null; };
+    const texts = []; const wk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) });
+    for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (el.closest('[hidden], .visually-hidden') || !shown(el)) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) texts.push({ q: { l: q.left, r: q.right, t: q.top + scrollY, b: q.bottom + scrollY }, n: el.className && typeof el.className === 'string' ? el.className.split(' ')[0] : el.tagName.toLowerCase() }); }
+    const ctrls = [...document.querySelectorAll('main a, main button')].filter((e) => shown(e) && getComputedStyle(e).position !== 'fixed').map((e) => ({ q: R(e), n: e.matches('.view-all') ? 'view-all' : e.tagName.toLowerCase() }));
+    const orange = [...document.querySelectorAll('.btn-primary, .btn-line, a[href*="line.me"]')].filter((e) => shown(e) && !e.closest('.action-bar, .site-header')).map(R);
+    const out = { kinds: below.filter((e) => e.hasAttribute('data-decor')).map(name).sort(), total: all.filter((e) => e.hasAttribute('data-decor') && !hero.contains(e)).length, sizes: [], tapes: [], near: [], cta: [], outside: [], sw: [document.documentElement.scrollWidth, document.body.scrollWidth, cw] };
+    for (const e of below) {
+      const s = getComputedStyle(e); const q = R(e);
+      if (e.hasAttribute('data-decor')) out.sizes.push({ k: name(e), w: +parseFloat(s.width).toFixed(1), h: +parseFloat(s.height).toFixed(1) });
+      for (const t of texts) if (gap(q, t.q) < 4) out.near.push(`${name(e)}×${t.n}`);
+      for (const c of ctrls) if (gap(q, c.q) < 4) out.near.push(`${name(e)}×${c.n}`);
+      for (const o of orange) if (gap(q, o) < 48) out.cta.push(name(e));
+      const sc = scroller(e);
+      if (sc) { const b = R(sc); if (q.t < b.t - 0.5 || q.b > b.b + 0.5) out.outside.push(`${name(e)} clipped by the track (block axis)`); }
+      else if (q.l < -0.5 || q.r > cw + 0.5) out.outside.push(`${name(e)} ${q.l.toFixed(1)}–${q.r.toFixed(1)} of ${cw}`);
+    }
+    for (const t of document.querySelectorAll('#reviews .card-tape')) {
+      const s = getComputedStyle(t); const cards = [...document.querySelectorAll('#reviews .review-card')];
+      out.tapes.push({ card: cards.indexOf(t.closest('.review-card')) + 1, shown: shown(t), w: parseFloat(s.width), h: parseFloat(s.height) });
+    }
+    // max 3 per viewport: viewport-height steps, and a window starting at every decoration's top. A decoration inside a
+    // carousel counts only while it is in the track's visible box (a tape on a card scrolled out of view is not on the
+    // screen); judged with the Reviews carousel at its start and scrolled to its end (card 3 in view).
+    const H = innerHeight; const docH = document.documentElement.scrollHeight;
+    let maxStep = 0; let stepAt = ''; let maxSlide = 0; let slideAt = '';
+    const track = document.querySelector('#reviews .carousel__track');
+    for (const [state, left] of [['start', 0], ['end', track.scrollWidth]]) {
+      track.scrollLeft = left;
+      const onScreen = vis.filter((e) => { const sc = scroller(e); if (!sc) return true; const a = e.getBoundingClientRect(), b = sc.getBoundingClientRect(); return a.right > b.left + 0.5 && a.left < b.right - 0.5; });
+      const tops = onScreen.map((e) => ({ n: name(e), t: R(e).t, b: R(e).b }));
+      for (let y = 0; y < docH; y += H) { const n = tops.filter((x) => x.b > y && x.t < y + H).length; if (n > maxStep) { maxStep = n; stepAt = `${y}px, carousel ${state}`; } }
+      for (const a of tops) { const inW = tops.filter((x) => x.t >= a.t && x.t < a.t + H); if (inW.length > maxSlide) { maxSlide = inW.length; slideAt = `${inW.map((x) => x.n).join('+')}, carousel ${state}`; } }
+    }
+    track.scrollLeft = 0;
+    Object.assign(out, { maxStep, stepAt, maxSlide, slideAt });
+    out.secs = [...new Set(below.map((e) => e.closest('section')).filter(Boolean))].map((s) => s.id);
+    return out;
+  }, D8H);
+  // bottom-bar rule: heading of each decorated section scrolled to just below the sticky header
+  const bar8h = (p, id) => p.evaluate(async ([sid, SEL]) => {
+    const sec = document.getElementById(sid); const h2 = sec.querySelector('h2');
+    const hdr = document.querySelector('.site-header').getBoundingClientRect().height;
+    window.scrollTo(0, h2.getBoundingClientRect().top + scrollY - hdr);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const bar = document.querySelector('.action-bar').getBoundingClientRect();
+    const zone = innerHeight - 88;
+    const ds = [...sec.querySelectorAll(SEL)].filter((e) => getComputedStyle(e).display !== 'none' && e.closest('section') === sec);
+    return { h2Top: +h2.getBoundingClientRect().top.toFixed(1), hdr: +hdr.toFixed(1), barTop: +bar.top.toFixed(1), zone, hits: ds.filter((e) => { const q = e.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight; }).map((e) => `${e.getAttribute('data-decor') || [...e.classList].pop()} ${e.getBoundingClientRect().top.toFixed(0)}–${e.getBoundingClientRect().bottom.toFixed(0)}`), n: ds.length };
+  }, [id, D8H]);
+  for (const w of [320, 360, 390, 430]) {
+    const label = `${w} mobile 8H-Phone`;
+    const ctx = await hCtx(w, true); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    await p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
+    const m = await m8hp(p);
+    check(m.kinds.join() === 'bubble,heart,pin,sparkle,star' && m.total === 5, `${label} stickers-shown: [${m.kinds.join(', ')}] of ${m.total} (want the 5 desktop header stickers: bubble, heart, pin, sparkle, star)`);
+    check(m.sizes.length === 5 && m.sizes.every((s) => s.h >= 24 && s.h <= 28), `${label} sticker-size-24-28: ${m.sizes.map((s) => `${s.k} ${s.w}×${s.h}`).join(', ') || 'none shown'}`);
+    const sh = m.tapes.filter((t) => t.shown);
+    check(m.tapes.length === 2 && sh.map((t) => t.card).join() === '1,3', `${label} tape-shown: ${m.tapes.length} tapes, shown on cards ${sh.map((t) => t.card).join(', ') || 'none'} (want 1, 3)`);
+    check(sh.length === 2 && sh.every((t) => t.h >= 14 && t.h <= 18 && t.w / t.h >= 3.3 && t.w / t.h <= 3.9), `${label} tape-in-proportion: ${sh.map((t) => `${t.w}×${t.h}`).join(', ') || 'none'} (want 14–18px tall, 3.3–3.9 × as long)`);
+    check(m.maxStep <= 3 && m.maxSlide <= 3, `${label} max-3-per-viewport: ${m.maxStep} in the busiest viewport step (at ${m.stepAt}), ${m.maxSlide} in the busiest window (${m.slideAt})`);
+    check(m.near.length === 0, `${label} clear-of-text-heading-links-buttons: ${[...new Set(m.near)].join(', ') || '≥ 4px from all'}`);
+    check(m.cta.length === 0, `${label} 48px-from-CTA/LINE-in-flow: ${[...new Set(m.cta)].join(', ') || 'clear'}`);
+    check(m.outside.length === 0 && m.sw[0] <= m.sw[2] && m.sw[1] <= m.sw[2], `${label} no-clip-no-hscroll: ${m.outside.join(', ') || 'all inside'}; scrollWidth html ${m.sw[0]} / body ${m.sw[1]} ≤ clientWidth ${m.sw[2]}`);
+    const bars = [];
+    for (const id of m.secs) { const b = await bar8h(p, id); bars.push(`${id}: h2 at ${b.h2Top} (header ${b.hdr}), ${b.n} decor, ${b.hits.length ? `in the bottom 88px: ${b.hits.join(', ')}` : 'clear'}`); if (b.hits.length) bars.push('!'); }
+    check(m.secs.length >= 5 && !bars.includes('!'), `${label} bottom-bar-rule: ${bars.filter((x) => x !== '!').join(' | ') || 'no decorated section'}`);
+    await ctx.close();
+  }
+  for (const mode of ['forced', 'print']) {
+    for (const w of [320, 390]) {
+      const ctx = await hCtx(w, true); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE); await ready8f(p);
+      const r = await p.evaluate((SEL) => { const hero = document.querySelector('.hero'); const a = [...document.querySelectorAll(SEL)].filter((e) => !hero.contains(e)); return { n: a.length, shown: a.filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getAttribute('data-decor') || [...e.classList].pop()) }; }, D8H);
+      check(r.n >= 8 && r.shown.length === 0, `${w} mobile 8H-Phone ${mode}: ${r.n} decorations below the hero, shown ${r.shown.join(', ') || 'none'} (want all hidden)`);
+      await ctx.close();
+    }
   }
 
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
