@@ -1085,9 +1085,14 @@ async (page) => {
     return [...hits];
   };
   // skipRight: on phones (mobile emulation) the overlay scrollbar paints a grey bar in the last ~6px after a scroll; it is not page paint
-  const strayPaint = (grid, skipRight = 0) => {
+  // skipTop (Task 8D, accepted by Pao 2026-12-01): when the section starts at a fractional y, grid row 0 is shared with
+  // the band above (cream-50 blended with the paint-off white, e.g. 253,252,249 at 1280 after 8D) and is not paint of
+  // this section. LIMIT: skipTop is 0 or 1 only — exactly that single boundary pixel row, and only when s.top has a
+  // fraction (the caller passes 1 only if s.top % 1 > 0.01). Every other row is judged; thresholds unchanged.
+  const strayPaint = (grid, skipRight = 0, skipTop = 0) => {
+    if (skipTop !== 0 && skipTop !== 1) throw new Error('strayPaint: skipTop must be 0 or 1 (one boundary row)');
     let n = 0, fx = -1, fy = -1;
-    for (let y = 0; y < grid.H; y++) for (let x = 0; x < grid.W - skipRight; x++) {
+    for (let y = skipTop; y < grid.H; y++) for (let x = 0; x < grid.W - skipRight; x++) {
       if (grid.rows[y][x] !== '4') continue;
       let near = false;
       for (let dy = -3; dy <= 3 && !near; dy++) { const row = grid.rows[y + dy]; if (!row) continue; for (let dx = -3; dx <= 3; dx++) { const v = row[x + dx]; if (v === '1' || v === '2' || v === '3') { near = true; break; } } }
@@ -1140,7 +1145,7 @@ async (page) => {
     const cTotal = ((c.right - c.left) * (c.bottom - c.top)) / 4;
     check(cIn / cTotal >= 0.85, `${label}: reception counter ${((cIn / cTotal) * 100).toFixed(0)}% visible through the mask (≥ 85%)`);
     check(geo.scrollOk, `${label}: no horizontal scroll`);
-    const stray = strayPaint(grid);
+    const stray = strayPaint(grid, 0, s.top % 1 > 0.01 ? 1 : 0);
     check(stray.n === 0, `${label}: no stray paint away from the shapes, e.g. a mask bleeding a straight line (${stray.n} px${stray.n ? ', first at x ' + stray.x + ' y ' + stray.y : ''})`);
     if (w === 1440) lines.push(`INFO  ${label}: photo ${ph.w.toFixed(0)}×${ph.h.toFixed(0)}, edge x ${Math.min(...edge.filter((e) => e >= 0))}…${Math.max(...edge)}, mean back peek ${meanPeek.toFixed(1)}px, tightest bend ${minR.toFixed(1)}px, least bend per 25% window ${worstDev.toFixed(1)}px`);
     await ctx.close();
@@ -2040,6 +2045,8 @@ async (page) => {
   // ≥ 1024: card 1 left (≈ 5/12), as tall as cards 2 + 3 + gap; 2 and 3 stacked right; no arrows. Below 1024 the carousel
   // stays (Pao 2026-12-01): one row in DOM order, scrolls sideways. Tilts −1 / +1 / −0.5° from 768, 0° below. Layout boxes
   // come from the untransformed <li>s; rotated boxes (getBoundingClientRect) are used for clipping and covering.
+  const lum8d = (rgb) => { const v = rgb.match(/[\d.]+/g).slice(0, 3).map((x) => +x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const cr8d = (a, b) => { const x = lum8d(a), y = lum8d(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const m8dr = (p) => p.evaluate(() => {
     const sec = document.querySelector('#reviews');
     const track = sec.querySelector('.carousel__track');
@@ -2099,6 +2106,11 @@ async (page) => {
     out.link = { text: link.textContent.trim(), top: top(link) };
     out.note = { text: note.textContent.trim(), top: top(note) };
     window.scrollTo(0, 0);
+    // pull quote (Pao 2026-12-01, option a): card 1's quote at --text-h3 from 1024, cards 2/3 at body size; inside the card
+    const h3probe = document.createElement('p'); h3probe.style.fontSize = 'var(--text-h3)'; document.body.append(h3probe);
+    const h3px = parseFloat(getComputedStyle(h3probe).fontSize); h3probe.remove();
+    out.quotes = cards.map((c) => { const q = c.querySelector('.review-card__quote p'); const s = getComputedStyle(q); const cq = c.getBoundingClientRect(), qq = q.getBoundingClientRect(); return { fs: parseFloat(s.fontSize), color: s.color, bg: getComputedStyle(c).backgroundColor, inCard: qq.left >= cq.left - 0.5 && qq.right <= cq.right + 0.5 && qq.top >= cq.top - 0.5 && qq.bottom <= cq.bottom + 0.5 }; });
+    out.h3px = h3px;
     const nq = R(note.getBoundingClientRect());
     out.noteBelow = cards.every((c) => c.getBoundingClientRect().bottom <= nq.t + 0.5);
     return out;
@@ -2117,6 +2129,8 @@ async (page) => {
       check(Math.abs(m.oh[0] - span) <= 2, `${label} card1-height: card 1 ${m.oh[0]}px vs cards 2 + 3 + gap ${span.toFixed(1)}px (±2)`);
       check(ratio >= 0.38 && ratio <= 0.45, `${label} card1-width: ${(ratio * 12).toFixed(2)}/12 of the row (want about 5/12)`);
       check(m.scrolls <= 1 && m.arrowsHidden, `${label} no-scroll: overflow ${m.scrolls}px, arrows hidden ${m.arrowsHidden}`);
+      const [q1, q2, q3] = m.quotes, crq = cr8d(q1.color, q1.bg);
+      check(Math.abs(q1.fs - m.h3px) < 0.1 && q2.fs < m.h3px && q3.fs < m.h3px && q1.inCard && crq >= 4.5, `${label} pull-quote: card 1 quote ${q1.fs}px (want --text-h3 ${m.h3px}px; cards 2/3 ${q2.fs}/${q3.fs}px), inside the card ${q1.inCard}, ${crq.toFixed(2)}:1 (≥ 4.5)`);
     } else {
       check(m.n === 3 && Math.abs(a.t - b.t) < 0.5 && Math.abs(b.t - c.t) < 0.5 && a.l < b.l && b.l < c.l && m.scrolls > 1, `${label} carousel-kept: one row in DOM order (${m.li.map((q) => q.l.toFixed(0)).join(' < ')}), scrolls ${m.scrolls}px`);
     }
@@ -2154,8 +2168,7 @@ async (page) => {
   // aria-hidden, with visually hidden "โปรเด่น" in the title. Badges tilt −1 / +1 / −0.5 / +0.5°, text not clipped.
   // Controls ≥ 44 × 44 and the Tab order unchanged.
   const PROMO_MIN_W = { 320: 230.1, 390: 290.8, 768: 326.6, 1024: 214.4, 1440: 286 };   // 8C state (task8d-baseline.json)
-  const lum8d = (rgb) => { const v = rgb.match(/[\d.]+/g).slice(0, 3).map((x) => +x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
-  const cr8d = (a, b) => { const x = lum8d(a), y = lum8d(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  // (cr8d is defined in the 8D-Reviews block above; run this block with `lc-block.mjs 8D-Reviews`, which includes it)
   const m8dp = (p) => p.evaluate(() => {
     const sec = document.querySelector('#promotions');
     const track = sec.querySelector('.carousel__track');

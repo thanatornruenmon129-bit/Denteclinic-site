@@ -1173,16 +1173,25 @@
   .carousel--reviews .carousel__track > li:nth-child(1) .review-card { transform: rotate(-1deg); }
   .carousel--reviews .carousel__track > li:nth-child(2) .review-card { transform: rotate(1deg); }
   .carousel--reviews .carousel__track > li:nth-child(3) .review-card { transform: rotate(-0.5deg); }
+  /* A tilted corner rises up to ~6px, so its shadow needs 18px above the card: 24px top padding (the equal negative
+     margin keeps the cards where they were). */
+  .carousel--reviews { --car-pad-start: var(--space-5); }
+  /* Tilted, the dashed badge edge leans ~1px towards the text: 2px air above and below the words (the badge stays
+     shorter than the 32px quote mark beside it, so nothing moves). */
+  .review-card .sample-badge { padding-block: 0.125rem; }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .carousel--reviews { --car-gap: 2rem; }       /* 32px (was 28): card 3's tilted corner stays out of view */
 }
 @media (min-width: 1024px) {
   .carousel--reviews .carousel__track {
     display: grid;
-    grid-template-columns: 5fr 7fr;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);   /* minmax(0, …): no min-content blow-out (sloplint gate 50) */
   }
   .carousel--reviews .carousel__track > li:first-child { grid-row: span 2; }
   .carousel--reviews .carousel__track > li:first-child .review-card__quote p {
-    font-size: var(--text-body-lg);              /* the large card reads one step larger (18→19px) */
-    line-height: var(--leading-body-lg);
+    font-size: var(--text-h3);                   /* pull quote (Pao 2026-12-01, option a): 20→22px, body face, still ≤ 3 lines */
+    line-height: var(--leading-h3);
   }
 }
 
@@ -1571,7 +1580,9 @@
    shape   | attached to                               | colour                       | size / place (all widths)
    --------|-------------------------------------------|------------------------------|---------------------------------------------
    panel   | .carousel--reviews (the review card row)  | surface-soft (peach-100) 80 % | 16px round the cards: −8px top, sides −16px
-           |                                           |                              | (< 768) / −12px (≥ 768); ends at the track,
+           |                                           |                              | (< 768); ≥ 768 (tilted cards, Task 8D): top 0
+           |                                           |                              | (= old −8px, see below), sides −16px; ≥ 1024
+           |                                           |                              | sides −20px, bottom −6px; ends at the track,
            |                                           |                              | above the arrows when they show
    Service halos were removed in Task 7F-fix (Pao: they read as swollen ovals); revisit with real service photos.
 */
@@ -1593,6 +1604,14 @@
 }
 @media (min-width: 768px) {
   .carousel--reviews::before { inset-inline: -0.75rem; }   /* track padding 4px + 12px = 16px round the cards */
+  /* Task 8D: the cards tilt up to 1°, so the panel keeps 16px round the rotated corners. Top 0: the track's 24px top
+     padding pulls the carousel up 8px through its collapsed negative margin, so 0 here is the old −8px on the page
+     (18px above the tilted corners, same distance from the subtitle as before). Sides −16px (was −12). */
+  .carousel--reviews::before { inset-block-start: 0; inset-inline: -1rem; }
+}
+@media (min-width: 1024px) {
+  /* the tall card 1 swings its bottom-left corner ~6px out: sides −20px; bottom −6px (10px clear of the note) */
+  .carousel--reviews::before { inset-inline: -1.25rem; inset-block-end: -0.375rem; }
 }
 .carousel--reviews:has(.carousel__controls > :not([hidden]))::before {
   inset-block-end: var(--target-min);            /* the arrows (44px) sit below the panel, on the section */
