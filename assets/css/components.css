@@ -1476,9 +1476,46 @@
   inset-block-end: 0;
   block-size: clamp(1.5rem, 3vw, 2.5rem);        /* 24–40px < the 48px bottom padding */
   background-color: var(--color-bg);             /* the Promotions background (Task 7H: Promotions follows the hero) */
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z' fill='black'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z' fill='black'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+  /* Task 8E: the same wave, now read from the generated section-edge-data.css (byte-identical data URI) */
+  -webkit-mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
+  mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
   pointer-events: none;
+}
+
+/* ---------- Section edge shapes (Task 8E, R3; MASTER v1.17 §5.2.2) ----------
+   Max 2 DIFFERENT shapes on the page, both from the generated section-edge-data.css (data: URIs, file:// safe):
+   boundary                      | element              | shape                         | colour (= the band above)
+   hero → Promotions             | .hero::after (above) | --edge-wave                   | --color-bg (cream-50)
+   Services → Reviews            | .reviews::before     | --edge-scallop, 48 × 16px     | --color-surface-warm (cream-100)
+   Articles + Contact → footer   | .site-footer::before | --edge-wave, mirrored         | --color-surface-warm (cream-100)
+   Each paints the band above down into the top padding of the band below, from the section line, so the two colours
+   meet without a seam. Text stays ≥ 24px away (Reviews' top padding ≥ 45px, the footer's 64px). Decorative only:
+   pseudo-elements, no pointer events; hidden in forced colours and print (the bands then meet in a straight line). */
+.reviews,
+.site-footer { position: relative; }
+.reviews::before,
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  background-color: var(--color-surface-warm);   /* Services / Articles + Contact band */
+  pointer-events: none;
+}
+.reviews::before {
+  block-size: 1rem;                              /* 16px: one row of scallops */
+  -webkit-mask: var(--edge-scallop) center top / 3rem 100% round no-repeat;
+  mask: var(--edge-scallop) center top / 3rem 100% round no-repeat;
+}
+.site-footer::before {
+  block-size: clamp(1.5rem, 3vw, 2.25rem);       /* 24–36px (the hero's is 24–40px): text in the footer's 64px top padding stays ≥ 28px away */
+  -webkit-mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
+  mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
+  transform: scaleY(-1);                         /* the hero's wave upside down: the band above hangs into the footer */
+}
+@media (forced-colors: active), print {
+  .reviews::before,
+  .site-footer::before { display: none; }
 }
 
 /* Blobs: behind the photo slot only (the accent phrase above the slot stays clear). The media column

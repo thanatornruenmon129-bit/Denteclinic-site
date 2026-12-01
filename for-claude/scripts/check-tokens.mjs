@@ -75,14 +75,14 @@ else {
 
 // Task 7J: no-external-mask. Chrome blocks mask images from other files on file:// (a failed mask = fully transparent),
 // so every url() inside a mask declaration, and every --why-edge-* value, must be a data: URI (or the mask uses var()).
-const MASK_DECL = /(?:^|[;{\s])((?:-webkit-)?mask(?:-image)?|--why-edge-[\w-]+)\s*:\s*([^;}]*)/g;
+const MASK_DECL = /(?:^|[;{\s])((?:-webkit-)?mask(?:-image)?|--why-edge-[\w-]+|--edge-[\w-]+)\s*:\s*([^;}]*)/g;
 for (const file of files) {
   const css = (read(join(CSS_DIR, file)) ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of css.matchAll(MASK_DECL)) {
     for (const u of m[2].matchAll(/url\(\s*(['"]?)([^'")\s]*)/g)) {
       if (!u[2].startsWith('data:')) r.fail(`no-external-mask: ${file} ${m[1]} loads an external file (${u[2].slice(0, 60)}); use the data-URI properties from why-edge-data.css`);
     }
-    if (m[1].startsWith('--why-edge-') && !/^url\(\s*"data:image\/svg\+xml,/.test(m[2].trim())) r.fail(`no-external-mask: ${file} ${m[1]} is not a data:image/svg+xml URI`);
+    if ((m[1].startsWith('--why-edge-') || m[1].startsWith('--edge-')) && !/^url\(\s*"data:image\/svg\+xml,/.test(m[2].trim())) r.fail(`no-external-mask: ${file} ${m[1]} is not a data:image/svg+xml URI`);
   }
 }
 // Task 7J: regenerate-and-diff. why-edge-data.css must equal what make-why-edge.mjs builds from assets/img/shape-why-edge.svg
@@ -109,6 +109,23 @@ for (const file of files) {
 const mainCss = read(join(CSS_DIR, 'main.css')) ?? '';
 const iData = mainCss.indexOf('why-edge-data.css'), iComp = mainCss.indexOf('components.css');
 if (iData < 0 || iData > iComp) r.fail('main.css must import why-edge-data.css before components.css');
+// Task 8E (MASTER v1.17 §5.2.2, R3): section-edge-data. The section edge masks come from ONE generated file that must
+// equal what make-section-edges.mjs builds, imported before components.css; no mask in components.css is written inline
+// as a data: URI any more (every edge shape reads --edge-*), and at most 2 --edge-* shapes exist.
+const secGen = join(dirname(fileURLToPath(import.meta.url)), 'make-section-edges.mjs');
+const secCss = read(join(CSS_DIR, 'section-edge-data.css'));
+if (!/export function buildCss\b/.test(read(secGen) ?? '')) r.fail('section-edge-data: make-section-edges.mjs exports no buildCss()');
+else if (secCss === null) r.fail('section-edge-data: assets/css/section-edge-data.css missing (run node for-claude/scripts/make-section-edges.mjs)');
+else {
+  const { buildCss } = await import(pathToFileURL(secGen).href);
+  if (buildCss() !== secCss.replace(/\r\n/g, '\n')) r.fail('section-edge-data: assets/css/section-edge-data.css is stale or hand-edited; run node for-claude/scripts/make-section-edges.mjs');
+  const n = (secCss.match(/^\s*--edge-[\w-]+\s*:/gm) || []).length;
+  if (n < 1 || n > 2) r.fail(`section-edge-data: ${n} --edge-* shapes (want 1–2, R3 max 2 different edge shapes)`);
+}
+const iSec = mainCss.indexOf('section-edge-data.css');
+if (iSec < 0 || iSec > iComp) r.fail('main.css must import section-edge-data.css before components.css');
+const compCss = (read(join(CSS_DIR, 'components.css')) ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
+if (/\.hero::after\s*\{[^}]*mask\s*:\s*url\(/.test(compCss)) r.fail('section-edge-data: .hero::after still writes its wave inline; use var(--edge-wave)');
 
 const motion = read(join(CSS_DIR, 'motion.css'));
 if (motion !== null && motion.trim() !== '') r.fail('motion.css must stay empty in Phase 0');

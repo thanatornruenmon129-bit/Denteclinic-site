@@ -2388,6 +2388,125 @@ async (page) => {
     }
   }
 
+  // Part C (R3, MASTER v1.17 §5.2.2): section edge shapes. Shapes = masked, absolutely positioned pseudo-elements of a
+  // band (main > *, the footer) as wide as the page that touch the band's top or bottom edge. Wanted: Services → Reviews
+  // (#reviews::before, scallop) and Articles + Contact → footer (.site-footer::before, the hero's wave); the hero wave
+  // stays. ≤ 2 different mask images on the page; the footer's equals the hero's. Per new boundary: the shape shows
+  // (both band colours inside its box and an edge that is not straight), every pixel of the strip is one of the two
+  // band colours or a blend of them (no white seam), ≥ 24px from every text box, covers no control. 320m–1440 + 1440 at
+  // 200% zoom (720 CSS px, DPR 2). Forced colours: hidden (display none); print: hidden.
+  const EDGES_8E = [{ name: 'services→reviews', host: '#reviews', pseudo: '::before', above: '#services', below: '#reviews' }, { name: 'info→footer', host: '.site-footer', pseudo: '::before', above: 'main > .info', below: '.site-footer' }];
+  const m8ec = (p) => p.evaluate((EDGES) => {
+    const cw = document.documentElement.clientWidth;
+    const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    const shown = (e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && q.width > 0 && q.height > 0; };
+    const pbox = (host, ps) => {   // a positioned pseudo's box from its resolved insets (px) and the host's padding box
+      const s = getComputedStyle(host, ps);
+      if (s.content === 'none' || s.display === 'none' || s.position !== 'absolute') return null;
+      const hq = host.getBoundingClientRect(), hs = getComputedStyle(host);
+      const ox = hq.left + parseFloat(hs.borderLeftWidth), oy = hq.top + parseFloat(hs.borderTopWidth) + scrollY;
+      const w = parseFloat(s.width), h = parseFloat(s.height);
+      const top = s.top !== 'auto' ? oy + parseFloat(s.top) : oy + host.clientHeight - parseFloat(s.bottom) - h;
+      const left = s.left !== 'auto' ? ox + parseFloat(s.left) : ox + host.clientWidth - parseFloat(s.right) - w;
+      return { l: left, r: left + w, t: top, b: top + h, w, h, mask: s.maskImage || s.webkitMaskImage || 'none', bg: s.backgroundColor, pe: s.pointerEvents, tf: s.transform };
+    };
+    const hosts = [...document.querySelectorAll('main > *, .site-footer')];
+    const shapes = [];
+    for (const host of hosts) for (const ps of ['::before', '::after']) {
+      const b = pbox(host, ps);
+      if (!b || b.mask === 'none' || b.w < cw * 0.95) continue;
+      const hq = host.getBoundingClientRect(), ht = hq.top + scrollY, hb = hq.bottom + scrollY;
+      if (Math.abs(b.t - ht) < 1.01 || Math.abs(b.b - hb) < 1.01) shapes.push({ host: host.id || [...host.classList].pop(), ps, ...b });
+    }
+    const texts = [...document.querySelectorAll('body *')].filter((e) => own(e) && shown(e) && !e.closest('.action-bar, .site-header')).map((e) => { const q = e.getBoundingClientRect(); return { n: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, l: q.left, r: q.right, t: q.top + scrollY, b: q.bottom + scrollY }; });
+    const ctrls = [...document.querySelectorAll('main a, main button, main input, .site-footer a, .site-footer button')].filter(shown).map((e) => { const q = e.getBoundingClientRect(); return { n: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, l: q.left, r: q.right, t: q.top + scrollY, b: q.bottom + scrollY }; });
+    const bg = (sel) => { for (let n = document.querySelector(sel); n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (!/rgba\(\d+, \d+, \d+, 0\)/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
+    const edges = EDGES.map((E) => {
+      const host = document.querySelector(E.host);
+      const line = document.querySelector(E.below).getBoundingClientRect().top + scrollY;
+      const b = pbox(host, E.pseudo);
+      const out = { name: E.name, line, above: bg(E.above), below: bg(E.below), box: b };
+      if (b && b.mask !== 'none') {
+        const gap = (x) => Math.hypot(Math.max(x.l - b.r, b.l - x.r, 0), Math.max(x.t - b.b, b.t - x.b, 0));
+        out.near = texts.filter((x) => gap(x) < 24).map((x) => `${x.n} ${gap(x).toFixed(1)}px`);
+        out.minText = Math.min(...texts.map(gap));
+        out.covers = ctrls.filter((x) => x.l < b.r && x.r > b.l && x.t < b.b && x.b > b.t).map((x) => x.n);
+      }
+      return out;
+    });
+    return { cw, shapes, edges };
+  }, EDGES_8E);
+  // classify the strip [line − 3, box bottom + 3] at device pixels: A (above colour), B (below colour), blend, or bad.
+  // Viewport screenshot after scrolling the line to mid-screen (a fullPage shot resizes the viewport, and the page's
+  // layout depends on its height, so the line would move); y0 is in page coordinates, the clip in viewport ones.
+  const strip8e = async (p, e, cw) => {
+    const y0 = Math.floor(e.line - 3), y1 = Math.ceil((e.box ? e.box.b : e.line) + 3);
+    const sy = await p.evaluate((y) => { window.scrollTo(0, Math.max(0, y - innerHeight / 2)); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(scrollY)))); }, y0);
+    const shot = (await p.screenshot({ clip: { x: 0, y: y0 - sy, width: Math.floor(cw), height: y1 - y0 } })).toString('base64');
+    return p.evaluate(async ({ shot, A, B, boxT, boxB, y0, skipRight }) => {
+      const im = new Image(); im.src = 'data:image/png;base64,' + shot; await im.decode();
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      const dpr = c.width / Math.floor(document.documentElement.clientWidth);
+      let bad = 0, firstBad = null, nA = 0, nB = 0;
+      const lo = A.map((v, i) => Math.min(v, B[i]) - 2), hi = A.map((v, i) => Math.max(v, B[i]) + 2);
+      const depthA = [];   // per column, how many device rows inside the box are nearer A (the shape's depth there)
+      const rT = Math.max(0, Math.round((boxT - y0) * dpr)), rB = Math.min(c.height, Math.round((boxB - y0) * dpr));
+      // on phones (mobile emulation) the overlay scrollbar paints a grey bar in the last ~6px after a scroll; it is not
+      // page paint (the same 8px skip as the 7I strayPaint check)
+      const xEnd = c.width - (skipRight * dpr);
+      for (let x = 0; x < xEnd; x++) {
+        let da = 0;
+        for (let y = 0; y < c.height; y++) {
+          const i = (y * c.width + x) * 4, px = [d[i], d[i + 1], d[i + 2]];
+          if (!px.every((v, j) => v >= lo[j] && v <= hi[j])) { bad++; if (!firstBad) firstBad = `x${(x / dpr).toFixed(1)} y${(y0 + y / dpr).toFixed(1)} rgb(${px})`; }
+          if (y >= rT && y < rB) {
+            const dA = px.reduce((s, v, j) => s + Math.abs(v - A[j]), 0), dB = px.reduce((s, v, j) => s + Math.abs(v - B[j]), 0);
+            if (dA < dB) { nA++; da++; } else nB++;
+          }
+        }
+        depthA.push(da);
+      }
+      const span = (Math.max(...depthA) - Math.min(...depthA)) / dpr;
+      const inBox = Math.max(1, (rB - rT) * xEnd);
+      return { bad, firstBad, shareA: nA / inBox, shareB: nB / inBox, span };
+    }, { shot, A: e.aboveRgb, B: e.belowRgb, boxT: e.box ? e.box.t : e.line, boxB: e.box ? e.box.b : e.line, y0, skipRight: e.mobile ? 8 : 0 });
+  };
+  for (const [w, mobile, zoom] of [[320, true], [390, true], [768, false], [1024, false], [1440, false], [1440, false, 2]]) {
+    const label = `${w}${mobile ? ' mobile' : ''}${zoom ? ' @200%' : ''} 8E-C`;
+    const ctx = zoom ? await browser.newContext({ viewport: { width: w / zoom, height: 900 / zoom }, deviceScaleFactor: zoom }) : await hCtx(w, mobile);
+    const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const m = await m8ec(p);
+    const masks = [...new Set(m.shapes.map((s) => s.mask))];
+    const heroWave = m.shapes.find((s) => s.host === 'hero' && s.ps === '::after');
+    check(masks.length <= 2 && !!heroWave, `${label} max-2-shapes: ${m.shapes.length} edge shapes (${m.shapes.map((s) => `${s.host}${s.ps}`).join(', ')}), ${masks.length} different (≤ 2); hero wave kept ${!!heroWave}`);
+    for (const e of m.edges) {
+      const has = !!(e.box && e.box.mask !== 'none');
+      check(has && Math.abs(e.box.t - e.line) < 1.01, `${label} ${e.name} shape-present: ${has ? `${e.box.w.toFixed(0)}×${e.box.h.toFixed(1)}px at the line (${e.box.t.toFixed(1)} vs ${e.line.toFixed(1)})` : 'no masked edge'}`);
+      if (!has) continue;
+      if (e.name === 'info→footer') check(!!heroWave && e.box.mask === heroWave.mask && /scaleY\(-1\)|matrix\(1, 0, 0, -1/.test(e.box.tf), `${label} ${e.name} same-wave-as-hero: mask equal ${!!heroWave && e.box.mask === heroWave.mask}, mirrored ${e.box.tf}`);
+      if (e.name === 'services→reviews') check(!!heroWave && e.box.mask !== heroWave.mask, `${label} ${e.name} scallop-not-wave: a second, different shape`);
+      check(near8e(rgb8e(e.box.bg), rgb8e(e.above), 0) && e.box.pe === 'none', `${label} ${e.name} colour: shape ${e.box.bg} = the band above ${e.above}; pointer-events ${e.box.pe}`);
+      check(e.near.length === 0, `${label} ${e.name} text-24px: nearest text ${e.minText.toFixed(1)}px ${e.near.slice(0, 3).join(', ')}`);
+      check(e.covers.length === 0, `${label} ${e.name} no-control-covered: ${e.covers.join(', ') || 'none'}`);
+      const px = await strip8e(p, { ...e, aboveRgb: rgb8e(e.above), belowRgb: rgb8e(e.below), mobile }, m.cw);
+      check(px.bad === 0, `${label} ${e.name} no-seam: ${px.bad} pixels outside the two band colours ${px.firstBad || ''}`);
+      check(px.shareA > 0.15 && px.shareB > 0.15 && px.span >= 4, `${label} ${e.name} shape-visible: inside the box ${(px.shareA * 100).toFixed(0)} % band above / ${(px.shareB * 100).toFixed(0)} % band below, edge varies ${px.span.toFixed(1)}px (≥ 4)`);
+    }
+    await ctx.close();
+  }
+  for (const mode of ['forced', 'print']) {
+    for (const [w, mobile] of [[390, true], [1440, false]]) {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
+      await p.evaluate(() => document.fonts.ready);
+      const r = await p.evaluate(() => [['#reviews', '::before'], ['.site-footer', '::before']].map(([s, ps]) => { const st = getComputedStyle(document.querySelector(s), ps); return `${s}${ps} ${st.display}/${(st.maskImage || 'none').slice(0, 12)}`; }));
+      check(r.every((x) => / none\//.test(x)), `${w}${mobile ? ' mobile' : ''} 8E-C ${mode}: ${r.join(', ')} (want display none)`);
+      await ctx.close();
+    }
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
