@@ -34,6 +34,7 @@
   --color-surface-apricot: var(--apricot-100); /* Why band; never directly next to a peach-100 band */
   --color-decor-apricot: var(--apricot-300);   /* faint background blobs; never behind text */
   --color-chip-apricot: var(--apricot-400);    /* small decorative bits only: never text, never a meaningful icon */
+  --color-path: var(--brown-500);              /* Task 8D (MASTER v1.16 §5.2.2): First visit journey path only; 4.44:1 on cream-50, 4.60:1 on white; never text */
   --color-focus: var(--brown-900);
   --color-rating: var(--gold-700);
   --color-line-brand: var(--line-green);       /* LINE brand only, never text (MASTER §3.2.6) */

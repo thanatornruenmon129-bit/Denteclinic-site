@@ -867,7 +867,8 @@
 /* Journey path (Task 8C, MASTER v1.15 §5.2.2): one hand-drawn dotted path 1 → 2 → 3 with an open arrow head next to
    circle 3. main.js writes the path from the measured circles (horizontal side by side, vertical in the circle column
    when stacked), 7px clear of every circle. Part of the component, not an R1 spot. Absolutely positioned over the
-   body, so no card moves; no path without JS. stone-500: 4.42:1 on cream-50, 4.58:1 on the white cards. */
+   body, so no card moves; no path without JS. Task 8D (Pao option b, MASTER v1.16): warm brown --color-path (brown-500,
+   4.44:1 on cream-50, 4.60:1 on the white cards; was stone-500) and 3.5px dots (were 3px). */
 .first-visit__body { position: relative; }
 .steps__path {
   position: absolute;
@@ -877,12 +878,12 @@
   overflow: visible;
   pointer-events: none;
   fill: none;
-  stroke: var(--color-border-strong);
+  stroke: var(--color-path);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .steps__path-line {
-  stroke-width: 3;                               /* 3px dots every 9px */
+  stroke-width: 3.5;                             /* 3.5px dots every 9px (Task 8D; was 3px) */
   stroke-dasharray: 0 9;
 }
 .steps__path marker path {

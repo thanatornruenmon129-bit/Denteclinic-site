@@ -2021,6 +2021,9 @@ async (page) => {
     check(m.layout === (wantSide ? 'side' : 'stacked') && m.ordered && m.offAxis <= 6, `${label} direction: ${m.layout}, ${wantSide ? 'horizontal' : 'vertical'} 1→3 ${m.ordered}, ≤ ${m.offAxis}px off the circle ${wantSide ? 'row' : 'column'} (≤ 6)`);
     const cBg = cr8c(m.stroke, m.bg), cCard = cr8c(m.stroke, m.card);
     check(cBg >= 3 && cCard >= 3 && !['rgb(255, 229, 143)', 'rgb(255, 218, 92)'].includes(m.stroke) /* sun-200, sun-400 */, `${label} colour: ${m.stroke} ${cBg.toFixed(2)}:1 on the section ${m.bg}, ${cCard.toFixed(2)}:1 on the cards (≥ 3), not yellow`);
+    // Task 8D-A (Pao 2026-12-01, option b; MASTER v1.16 §5.2.2): warm brown --color-path (brown-500 #9A6B47) instead of
+    // the grey stone-500, and dots at least 0.5px thicker than the 8C 3px.
+    check(m.stroke === 'rgb(154, 107, 71)' && m.sw >= 3.5, `${label} 8D-A warm-bolder: stroke ${m.stroke} (want brown-500 rgb(154, 107, 71)), dots ${m.sw}px (want ≥ 3.5)`);
     await ctx.close();
   }
   for (const mode of ['forced', 'print']) {

@@ -17,6 +17,8 @@
   --flame-600:#DC5A10; --flame-750:#BF4A0A; --flame-800:#A0400C;
   --peach-150:#FFDFC8; --peach-300:#FFC197;
   --honey-100:#FFEAB0; --coral-100:#FFD6C8; --blush-100:#FFE3D3; --marigold-100:#FFE2A8; --rose-100:#FFD8E0; --sand-100:#F8E2C6;
+  /* Task 8D (Pao 2026-12-01, option b; MASTER v1.16 §3.2.2): warm brown for the First visit journey path only. */
+  --brown-500:#9A6B47;
 
   /* Decision 2 (Pao, 2026-11-24): hex literals that MASTER §7.3 writes inside the semantic
      block, moved here with unchanged values so semantic.css stays hex-free. */

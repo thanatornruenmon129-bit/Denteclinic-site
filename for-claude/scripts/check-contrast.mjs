@@ -101,6 +101,11 @@ for (const [token, map, hex] of [['--color-action', rootMap, '#BF4A0A'], ['--col
 for (const fg of ['--color-border-strong', '--color-focus', '--color-rating']) {
   for (const bg of SURFACES) pairs.push({ fg, bg, min: 3.0, option: 'B' });
 }
+// Task 8D-A (MASTER v1.16 §5.2.2): the warm brown journey path on the First visit band (cream-50) and the white cards
+// (non-text ≥ 3:1), pinned to brown-500.
+for (const bg of ['--color-bg', '--color-surface']) pairs.push({ fg: '--color-path', bg, min: 3.0, option: 'B' });
+{ const got = resolveHex(rootMap, '--color-path'); if (!got || got.toUpperCase() !== '#9A6B47') r.fail(`8D value: --color-path = ${got ?? 'unresolved'} (want #9A6B47)`); }
+// (The 8D "โปรเด่น" ribbon, brown-900 on --color-accent-spot, is already covered by the 8B-2 pair above.)
 
 let lowest = null;
 for (const p of pairs) {
