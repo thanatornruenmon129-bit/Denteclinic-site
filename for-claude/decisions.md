@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-01 — Task 8F: 8E follow-ups, article polaroid frames, paper map card
+- **Pao, 2026-12-01 (review of 8E, accepted the tech lead's four answers):** (1) the edges were too faint → Services band becomes peach-100 so the scallop into Reviews reads (peach-100 never touches the apricot Why band); (2) the thin warm carousel bar from 768, not only from 1024, for Promotions and Reviews; (3) about 8px between the bar and the arrow buttons so the arrows stop overlapping the bar's right end; (4) review cards 2 and 3 without a Tab stop: no change. MASTER v1.18 §3.2.5, §6.2.8 rule 9.
+- **Plan B T8 (Pao's prompt):** article thumbnails in a code-drawn polaroid frame (±1°, alternating); the Contact map placeholder on a code-drawn paper card with one tape strip, so the real map image in Phase 1 reuses the frame. MASTER v1.18 §5.2.2.
+- **Claude (build):** the arrows moved down (8px below the bar) rather than shortening the bar; polaroid paper = cream-100 (`--color-surface-warm`), so it reads on the white card; map card = white paper, tape 24px in from the top-right corner (≥ 48px from the LINE link at every width); both frames shown on phones too (they are the image's own frame, not decorations, and Pao's checks list 320/390).
+
 ## 2026-12-01 — Task 8E follow-ups after the 8D screenshots, edge shapes, footer touch
 - **Pao, 2026-12-01 (review card 1 looked unfinished):** put the longest existing sample review in card 1 (reorder only, no copy change), let card 1 show up to 6 lines, and add a large faint decorative quote mark in its empty space. MASTER v1.17 §6.2.7 rule 7.
 - **Pao, 2026-12-01 (the grey desktop scrollbar under Promotions looked heavy):** keep a visible scrollbar but make it thin and in the site's warm palette. Built at ≥ 1024: 6px, stone-500 thumb on peach-100, 3.83:1. MASTER v1.17 §6.2.8 rule 9.
