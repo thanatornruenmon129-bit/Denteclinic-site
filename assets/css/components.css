@@ -1432,6 +1432,40 @@
   align-items: flex-start;
   gap: var(--space-3);
 }
+/* Task 8F (MASTER v1.18 §5.2.2 "Contact map card"): the map sits on a code-drawn paper card (white, 1px card border,
+   --shadow-card, --radius-md, 12px padding, not tilted) with exactly one tape strip in the card washi tape's style
+   (--color-decor-apricot at 90 %, torn zigzag ends, 72 × 20px) across the top edge, 24px in from the top-right corner:
+   half above the edge, the rest in the card's 12px padding, so it never touches the map or its text, and it stays
+   ≥ 48px from the LINE link (left column) on phones too. A real <span>, not a ::before of .contact-map (7E-fix guard).
+   The Maps pill stays outside, below the card. Shown at every width (the map's own frame). */
+.map-card {
+  position: relative;
+  align-self: stretch;                           /* full column width, like the map was */
+  padding: var(--space-3);                       /* 12px */
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.map-card__tape {
+  position: absolute;
+  inset-block-start: -0.625rem;                  /* −10px: half above the card edge */
+  inset-inline-end: var(--space-5);              /* 24px in from the corner */
+  inline-size: 4.5rem;                           /* 72px */
+  block-size: 1.25rem;                           /* 20px */
+  background-color: var(--color-decor-apricot);
+  opacity: 0.9;
+  clip-path: polygon(4% 0, 96% 0, 100% 25%, 96% 50%, 100% 75%, 96% 100%, 4% 100%, 0 75%, 4% 50%, 0 25%);
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .map-card { border-color: CanvasText; box-shadow: none; }
+  .map-card__tape { display: none; }
+}
+@media print {
+  .map-card { box-shadow: none; }
+  .map-card__tape { display: none; }
+}
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .contact-block__body { grid-template-columns: 1fr 1fr; align-items: start; }
 }

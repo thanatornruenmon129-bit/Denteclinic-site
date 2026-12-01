@@ -501,7 +501,11 @@
             <!-- Map link from the clinic's Facebook page (confirmed-facts.md, 2026-11-30; pin to confirm with the client, so data-ph stays).
                  Static placeholder image only, no iframe / third-party script (MASTER §6.2.10, §7.5) -->
             <div class="contact-map">
-              <div class="ph-img" style="--ph-ratio: 4 / 3" data-ph="image"><span>แผนที่ตัวอย่าง</span></div>
+              <!-- Task 8F: paper card with one tape strip (MASTER v1.18 §5.2.2); the real static map image replaces the .ph-img inside it -->
+              <div class="map-card">
+                <span class="map-card__tape" aria-hidden="true"></span>
+                <div class="ph-img" style="--ph-ratio: 4 / 3" data-ph="image"><span>แผนที่ตัวอย่าง</span></div>
+              </div>
               <a class="btn btn-pill-link" href="https://maps.app.goo.gl/BXjr3trpoaer4Pxg9" target="_blank" rel="noopener" data-ph="map-link">ดูเส้นทางใน <span lang="en">Google Maps</span></a>
             </div>
           </div>

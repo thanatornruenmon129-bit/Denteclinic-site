@@ -2722,6 +2722,75 @@ async (page) => {
     }
   }
 
+  // ---------- Task 8F-Contact: paper map card with one tape strip (MASTER v1.18 §5.2.2 "Contact map card", §6.2.10) ----------
+  // The map placeholder (.ph-img "แผนที่ตัวอย่าง") sits inside .map-card: white paper (--color-surface), a > 0 border,
+  // --shadow-card, padding on every side. Exactly one tape (.map-card__tape) across the card's top edge: --color-decor-apricot,
+  // aria-hidden, no pointer events, not [data-decor]; it covers neither the "แผนที่ตัวอย่าง" text nor the map panel, and
+  // keeps ≥ 48px from the LINE link/button and any orange CTA (page coordinates, and on screen with the fixed action bar).
+  // The "ดูเส้นทางใน Google Maps" pill is outside the card, below it, unchanged (href, one line, 210px wide, ≥ 44px).
+  // The contact list column does not shrink (baseline widths measured before 8F). Forced colours: card border kept, tape
+  // hidden; print: no card shadow, tape hidden.
+  const LIST_W_8F = { 320: 288.6, 390: 358.4, 768: 328.5, 1024: 432.7, 1440: 290.9 };
+  const m8fc = (p, scrolled) => p.evaluate((scrolled) => {
+    const map = document.querySelector('.contact-map');
+    const card = map.querySelector('.map-card');
+    const tapes = card ? [...card.querySelectorAll('.map-card__tape')] : [];
+    if (scrolled && tapes[0]) window.scrollTo(0, tapes[0].getBoundingClientRect().top + scrollY - innerHeight / 2);
+    const sy = scrolled ? 0 : scrollY;
+    const R = (q) => ({ l: q.left, r: q.right, t: q.top + sy, b: q.bottom + sy });
+    const shown = (e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && q.width > 0 && q.height > 0; };
+    const inter = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+    const gap = (a, b) => Math.hypot(Math.max(a.l - b.r, b.l - a.r, 0), Math.max(a.t - b.b, b.t - a.b, 0));
+    const probe = (prop, tok) => { const d = document.createElement('div'); d.style[prop] = `var(${tok})`; document.body.append(d); const c = getComputedStyle(d)[prop]; d.remove(); return c; };
+    const ph = map.querySelector('.ph-img');
+    const link = [...map.querySelectorAll('a')].find((a) => a.textContent.replace(/\s+/g, ' ').trim() === 'ดูเส้นทางใน Google Maps');
+    const out = { card: !!card, phInCard: !!(card && ph && card.contains(ph)), n: tapes.length, want: { white: probe('backgroundColor', '--color-surface'), shadow: probe('boxShadow', '--shadow-card'), tape: probe('backgroundColor', '--color-decor-apricot') } };
+    out.list = document.querySelector('.contact-list').getBoundingClientRect().width;
+    if (link) {
+      const rg = document.createRange(); rg.selectNodeContents(link); const rs = [...rg.getClientRects()];
+      out.link = { href: link.getAttribute('href'), w: link.getBoundingClientRect().width, h: link.offsetHeight, lines: rs.filter((x) => x.top >= rs[0].bottom - 4).length + 1, q: R(link.getBoundingClientRect()), inCard: !!(card && card.contains(link)) };
+    }
+    if (card) {
+      const s = getComputedStyle(card);
+      out.c = { bg: s.backgroundColor, bw: parseFloat(s.borderTopWidth), shadow: s.boxShadow, pad: [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(parseFloat), q: R(card.getBoundingClientRect()) };
+      out.linkBelow = out.link ? out.link.q.t >= out.c.q.b - 0.5 && !inter(out.link.q, out.c.q) : false;
+    }
+    const t = tapes.find(shown);
+    if (t) {
+      const s = getComputedStyle(t); const q = R(t.getBoundingClientRect());
+      const span = ph.querySelector('span'); const rg = document.createRange(); rg.selectNodeContents(span);
+      out.t = { aria: t.getAttribute('aria-hidden'), pe: s.pointerEvents, bg: s.backgroundColor, decor: t.hasAttribute('data-decor'), q, onText: [...rg.getClientRects()].some((x) => inter(q, R(x))), onMap: inter(q, R(ph.getBoundingClientRect())), acrossTop: q.t < out.c.q.t && q.b > out.c.q.t };
+      const orange = [...document.querySelectorAll('.btn-primary, a[href*="line.me"]')].filter(shown).map((e) => R(e.getBoundingClientRect()));
+      out.near = orange.map((o) => gap(q, o)).filter((g) => g < 48).map((g) => g.toFixed(1));
+    }
+    return out;
+  }, scrolled);
+  for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8F-Contact`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    const m = await m8fc(p, false);
+    check(m.card && m.phInCard && m.c.bg === m.want.white && m.c.bw > 0 && m.c.shadow === m.want.shadow && m.c.pad.every((x) => x >= 8), `${label} map-on-paper-card: card ${m.card}, map inside ${m.phInCard}${m.c ? `, bg ${m.c.bg === m.want.white ? 'white' : m.c.bg}, border ${m.c.bw}px, shadow ${m.c.shadow === m.want.shadow ? 'card' : 'other'}, pad ${m.c.pad.join('/')}` : ''}`);
+    check(m.n === 1 && !!m.t, `${label} one-tape: ${m.n} tape strips, shown ${!!m.t}`);
+    if (m.t) {
+      check(m.t.aria === 'true' && m.t.pe === 'none' && !m.t.decor && m.t.bg === m.want.tape && m.t.acrossTop, `${label} tape-style: aria-hidden ${m.t.aria}, pe ${m.t.pe}, not [data-decor] ${!m.t.decor}, bg ${m.t.bg} (want --color-decor-apricot ${m.want.tape}), across the card's top edge ${m.t.acrossTop}`);
+      check(!m.t.onText && !m.t.onMap, `${label} tape-off-map: on "แผนที่ตัวอย่าง" ${m.t.onText}, on the map panel ${m.t.onMap}`);
+      const ms = await m8fc(p, true);
+      check(m.near.length === 0 && ms.near.length === 0, `${label} tape-48px-from-LINE/CTA: page ${m.near.join(', ') || 'clear'}; on screen with the action bar ${ms.near.join(', ') || 'clear'}`);
+    }
+    check(!!m.link && m.link.href === 'https://maps.app.goo.gl/BXjr3trpoaer4Pxg9' && !m.link.inCard && m.linkBelow && m.link.lines === 1 && Math.abs(m.link.w - 210) <= 0.5 && m.link.h >= 44, `${label} maps-link-unchanged: ${m.link ? `outside the card ${!m.link.inCard}, below it ${m.linkBelow}, ${m.link.lines} line, ${m.link.w.toFixed(1)}px wide (210), ${m.link.h}px tall` : 'missing'}`);
+    check(m.list >= LIST_W_8F[w] - 0.1, `${label} contact-list-width: ${m.list.toFixed(1)}px (baseline ${LIST_W_8F[w]})`);
+    await ctx.close();
+  }
+  for (const mode of ['forced', 'print']) {
+    for (const [w, mobile] of [[390, true], [1440, false]]) {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE); await ready8f(p);
+      const r = await p.evaluate(() => { const c = document.querySelector('.map-card'); if (!c) return null; const s = getComputedStyle(c); return { tapes: [...c.querySelectorAll('.map-card__tape')].map((t) => getComputedStyle(t).display), bw: parseFloat(s.borderTopWidth), bs: s.borderTopStyle, sh: s.boxShadow }; });
+      const ok = !!r && r.tapes.length === 1 && r.tapes[0] === 'none' && r.sh === 'none' && (mode === 'print' || (r.bw > 0 && r.bs === 'solid'));
+      check(ok, `${w}${mobile ? ' mobile' : ''} 8F-Contact ${mode}: ${r ? `tape ${r.tapes.join(',')}, border ${r.bw}px ${r.bs}, shadow ${r.sh.slice(0, 10)}` : 'no map card'} (want tape hidden, no shadow${mode === 'forced' ? ', a system border' : ''})`);
+      await ctx.close();
+    }
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
