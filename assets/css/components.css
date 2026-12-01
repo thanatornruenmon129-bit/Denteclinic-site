@@ -1114,6 +1114,52 @@
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
 }
+/* Task 8D (MASTER v1.16 §6.2.7 rule 7, plan B T2/T11): below 1024 the swipe carousel stays (Pao 2026-12-01). From 768 the
+   cards tilt −1° / +1° / −0.5° (R2, ≤ 1°; the track's 16px top / 28px side padding holds the rotated corners, so no
+   text is clipped). From 1024 an asymmetric grid: card 1 large on the left (5/12, spans both rows, so it is as tall as
+   cards 2 + 3 plus the gap), cards 2 and 3 stacked on the right; nothing overflows, so the arrows stay hidden.
+   Same Card recipe on every card; unevenness comes from placement, size and tilt only. */
+.review-card { position: relative; }            /* positioning box for the washi tape */
+@media (min-width: 768px) {
+  .carousel--reviews .carousel__track > li:nth-child(1) .review-card { transform: rotate(-1deg); }
+  .carousel--reviews .carousel__track > li:nth-child(2) .review-card { transform: rotate(1deg); }
+  .carousel--reviews .carousel__track > li:nth-child(3) .review-card { transform: rotate(-0.5deg); }
+}
+@media (min-width: 1024px) {
+  .carousel--reviews .carousel__track {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+  }
+  .carousel--reviews .carousel__track > li:first-child { grid-row: span 2; }
+  .carousel--reviews .carousel__track > li:first-child .review-card__quote p {
+    font-size: var(--text-body-lg);              /* the large card reads one step larger (18→19px) */
+    line-height: var(--leading-body-lg);
+  }
+}
+
+/* Card washi tape (Task 8D, MASTER v1.16 §5.2.2, plan B T3): a code-drawn strip across a card's top edge, torn zigzag
+   ends, at most 2 cards per section (Reviews: cards 1 and 3). It overlaps only the card's 24px top padding (10px in,
+   10px out), so it never covers text or a control. Not an R1 header decoration (no [data-decor]); aria-hidden, no
+   pointer events. Hidden on phones until the phone-decoration task, and in forced colours and print. */
+.card-tape { display: none; }
+@media (min-width: 768px) {
+  .card-tape {
+    display: block;
+    position: absolute;
+    inset-block-start: -0.625rem;                /* −10px: half above the card edge (inside the track's 16px padding) */
+    inline-size: 4.5rem;                         /* 72px */
+    block-size: 1.25rem;                         /* 20px */
+    background-color: var(--color-decor-apricot);
+    opacity: 0.9;
+    clip-path: polygon(4% 0, 96% 0, 100% 25%, 96% 50%, 100% 75%, 96% 100%, 4% 100%, 0 75%, 4% 50%, 0 25%);
+    pointer-events: none;
+  }
+  .card-tape--start { inset-inline-start: 2.5rem; }   /* 40px in from the card's edge */
+  .card-tape--end { inset-inline-end: 2.5rem; }
+}
+@media (forced-colors: active), print {
+  .card-tape { display: none; }
+}
 
 /* ---------- Articles (MASTER §6.2.9): whole card is one link ---------- */
 .articles__body {

@@ -2036,6 +2036,117 @@ async (page) => {
     }
   }
 
+  // ---------- Task 8D-Reviews: asymmetric reviews, gentle tilt, washi tape (MASTER v1.16 §6.2.7 rule 7, §5.2.2, plan B T2/T3/T11) ----------
+  // ≥ 1024: card 1 left (≈ 5/12), as tall as cards 2 + 3 + gap; 2 and 3 stacked right; no arrows. Below 1024 the carousel
+  // stays (Pao 2026-12-01): one row in DOM order, scrolls sideways. Tilts −1 / +1 / −0.5° from 768, 0° below. Layout boxes
+  // come from the untransformed <li>s; rotated boxes (getBoundingClientRect) are used for clipping and covering.
+  const m8dr = (p) => p.evaluate(() => {
+    const sec = document.querySelector('#reviews');
+    const track = sec.querySelector('.carousel__track');
+    const lis = [...track.children];
+    const cards = lis.map((li) => li.querySelector('.review-card'));
+    const R = (q) => ({ l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width, h: q.height });
+    const shown = (e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && q.width > 0 && q.height > 0; };
+    const ang = (e) => { const t = getComputedStyle(e).transform; if (!t || t === 'none') return 0; const v = t.match(/matrix\(([^)]+)\)/); if (!v) return NaN; const [a, b] = v[1].split(',').map(Number); return +(Math.atan2(b, a) * 180 / Math.PI).toFixed(2); };
+    const hit = (a, b, pad = 0) => a.l < b.r + pad && a.r > b.l - pad && a.t < b.b + pad && a.b > b.t - pad;
+    const inside = (a, b, tol = 0.5) => a.l >= b.l - tol && a.r <= b.r + tol && a.t >= b.t - tol && a.b <= b.b + tol;
+    const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    const tr = R(track.getBoundingClientRect());
+    const out = { n: cards.length, li: lis.map((li) => R(li.getBoundingClientRect())), oh: cards.map((c) => c.offsetHeight), ow: cards.map((c) => c.offsetWidth) };
+    out.angles = cards.map(ang);
+    out.scrolls = track.scrollWidth - track.clientWidth;
+    out.arrowsHidden = [...sec.querySelectorAll('.carousel__controls button')].every((b) => b.hidden);
+    // clipping: every text box of a card stays inside the track's clip box (a card scrolled out of view sideways is
+    // judged on the block axis only: the sideways cut there is scrolling, not clipping)
+    const inView = (i) => out.li[i].l >= tr.l - 0.5 && out.li[i].r <= tr.r + 0.5;
+    const within = (q, i) => (inView(i) ? inside(q, tr) : q.t >= tr.t - 0.5 && q.b <= tr.b + 0.5);
+    out.clipped = [];
+    cards.forEach((c, i) => {
+      for (const e of [c, ...c.querySelectorAll('*')]) {
+        if (e !== c && !(own(e) && shown(e))) continue;
+        const q = R(e.getBoundingClientRect());
+        if (!within(q, i)) out.clipped.push(`card ${i + 1} ${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`);
+      }
+    });
+    // tape
+    const tapes = [...sec.querySelectorAll('.card-tape')];
+    out.tapes = tapes.map((t) => {
+      const s = getComputedStyle(t);
+      const card = t.closest('.review-card');
+      return { card: cards.indexOf(card) + 1, shown: shown(t), aria: t.getAttribute('aria-hidden'), pe: s.pointerEvents, decor: t.hasAttribute('data-decor') || !!t.closest('[data-decor]'), q: R(t.getBoundingClientRect()), anim: s.animationName };
+    });
+    const texts = [...sec.querySelectorAll('*')].filter((e) => own(e) && shown(e) && !e.classList.contains('card-tape') && !e.closest('.card-tape')).map((e) => ({ n: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, q: R(e.getBoundingClientRect()) }));
+    const ctrls = [...sec.querySelectorAll('a, button')].filter(shown).map((e) => ({ n: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, q: R(e.getBoundingClientRect()) }));
+    const orange = [...document.querySelectorAll('.btn-primary, a[href*="line.me"]')].filter(shown).map((e) => R(e.getBoundingClientRect()));
+    out.tapeHits = []; out.tapeNear = []; out.tapeClip = [];
+    for (const t of out.tapes.filter((x) => x.shown)) {
+      for (const x of [...texts, ...ctrls]) if (hit(t.q, x.q)) out.tapeHits.push(`tape on card ${t.card} × ${x.n}`);
+      for (const o of orange) if (hit(t.q, o, 48)) out.tapeNear.push(`tape on card ${t.card}`);
+      if (!within(t.q, t.card - 1)) out.tapeClip.push(`tape on card ${t.card}`);
+    }
+    // card recipe: compare with a probe that uses the tokens directly
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;box-shadow:var(--shadow-card);border:1px solid var(--color-card-border);border-radius:var(--radius-lg);background:var(--color-surface)';
+    document.body.append(probe);
+    const ps = getComputedStyle(probe);
+    const want = { sh: ps.boxShadow, bc: ps.borderTopColor, bw: ps.borderTopWidth, rad: ps.borderTopLeftRadius, bg: ps.backgroundColor };   // 1px snaps to device px
+    probe.remove();
+    out.recipe = cards.map((c, i) => { const s = getComputedStyle(c); const ok = s.boxShadow === want.sh && s.borderTopColor === want.bc && s.borderTopWidth === want.bw && s.borderTopLeftRadius === want.rad && s.backgroundColor === want.bg; return ok ? '' : `card ${i + 1}: ${s.boxShadow} / ${s.borderTopWidth} ${s.borderTopColor} / ${s.borderTopLeftRadius} / ${s.backgroundColor}`; }).filter(Boolean);
+    // view-all link and the note: text unchanged, below/beside the cards, nothing paints over their centre
+    const link = sec.querySelector('.section-head .view-all');
+    const note = sec.querySelector('.reviews__note');
+    const top = (e) => { e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); const hitEl = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return !!hitEl && (hitEl === e || e.contains(hitEl)); };
+    out.link = { text: link.textContent.trim(), top: top(link) };
+    out.note = { text: note.textContent.trim(), top: top(note) };
+    window.scrollTo(0, 0);
+    const nq = R(note.getBoundingClientRect());
+    out.noteBelow = cards.every((c) => c.getBoundingClientRect().bottom <= nq.t + 0.5);
+    return out;
+  });
+  for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8D-Reviews`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const m = await m8dr(p);
+    const [a, b, c] = m.li;
+    if (w >= 1024) {
+      const span = c.b - b.t;
+      const ratio = a.w / (b.r - a.l);
+      check(m.n === 3 && a.l < b.l && Math.abs(b.l - c.l) < 0.5 && c.t >= b.b - 0.5 && Math.abs(a.t - b.t) < 0.5, `${label} asymmetric-grid: card 1 left at ${a.l.toFixed(1)}, cards 2/3 right at ${b.l.toFixed(1)}/${c.l.toFixed(1)}, 3 below 2 (${b.b.toFixed(1)} → ${c.t.toFixed(1)})`);
+      check(Math.abs(m.oh[0] - span) <= 2, `${label} card1-height: card 1 ${m.oh[0]}px vs cards 2 + 3 + gap ${span.toFixed(1)}px (±2)`);
+      check(ratio >= 0.38 && ratio <= 0.45, `${label} card1-width: ${(ratio * 12).toFixed(2)}/12 of the row (want about 5/12)`);
+      check(m.scrolls <= 1 && m.arrowsHidden, `${label} no-scroll: overflow ${m.scrolls}px, arrows hidden ${m.arrowsHidden}`);
+    } else {
+      check(m.n === 3 && Math.abs(a.t - b.t) < 0.5 && Math.abs(b.t - c.t) < 0.5 && a.l < b.l && b.l < c.l && m.scrolls > 1, `${label} carousel-kept: one row in DOM order (${m.li.map((q) => q.l.toFixed(0)).join(' < ')}), scrolls ${m.scrolls}px`);
+    }
+    const wantAng = w >= 768 ? [-1, 1, -0.5] : [0, 0, 0];
+    check(m.angles.every((v, i) => Math.abs(v - wantAng[i]) < 0.01), `${label} tilt: ${m.angles.join(' / ')}° (want ${wantAng.join(' / ')})`);
+    check(m.clipped.length === 0, `${label} no-clipped-text: ${m.clipped.length} text boxes outside the track ${m.clipped.slice(0, 4).join(', ')}`);
+    const shownTapes = m.tapes.filter((t) => t.shown).map((t) => t.card);
+    if (w >= 768) {
+      check(m.tapes.length === 2 && shownTapes.join() === '1,3', `${label} tape-cards: ${m.tapes.length} tapes, shown on cards ${shownTapes.join(', ') || 'none'} (want 1, 3)`);
+      check(m.tapes.every((t) => t.aria === 'true' && t.pe === 'none' && !t.decor && t.anim === 'none'), `${label} tape-decorative: ${m.tapes.map((t) => `aria-hidden ${t.aria}, pe ${t.pe}, data-decor ${t.decor}`).join(' | ')}`);
+      check(m.tapeHits.length === 0, `${label} tape-clear-of-text: ${m.tapeHits.join(', ') || 'no overlap'}`);
+      check(m.tapeNear.length === 0, `${label} tape-48px-from-CTA/LINE: ${m.tapeNear.join(', ') || 'clear'}`);
+      check(m.tapeClip.length === 0, `${label} tape-not-clipped: ${m.tapeClip.join(', ') || 'inside the track'}`);
+    } else {
+      check(m.tapes.length === 2 && shownTapes.length === 0, `${label} tape-hidden-on-phones: ${m.tapes.length} tapes, ${shownTapes.length} shown`);
+    }
+    check(m.recipe.length === 0, `${label} card-recipe: ${m.recipe.join(' | ') || 'all 3 cards: --shadow-card, 1px card border, --radius-lg, white'}`);
+    check(m.link.text === 'ดูรีวิวทั้งหมด' && m.link.top && m.note.text === 'รีวิวเป็นประสบการณ์เฉพาะบุคคล' && m.note.top && m.noteBelow, `${label} link-and-note: "${m.link.text}" uncovered ${m.link.top}; "${m.note.text}" uncovered ${m.note.top}, below the cards ${m.noteBelow}`);
+    await ctx.close();
+  }
+  for (const mode of ['forced', 'print']) {
+    for (const [w, mobile] of [[390, true], [1440, false]]) {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
+      await p.evaluate(() => document.fonts.ready);
+      const r = await p.evaluate(() => [...document.querySelectorAll('#reviews .card-tape')].map((e) => getComputedStyle(e).display));
+      check(r.length === 2 && r.every((d) => d === 'none'), `${w}${mobile ? ' mobile' : ''} 8D-Reviews ${mode}: ${r.length} tapes, display ${r.join(', ') || 'missing'} (want 2, hidden)`);
+      await ctx.close();
+    }
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
