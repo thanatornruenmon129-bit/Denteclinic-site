@@ -1952,6 +1952,87 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 8C: hand-drawn dotted journey path linking the First visit steps (MASTER v1.15 §5.2.2, Pao plan B T5) ----------
+  // One inline SVG (.steps__path) in the First visit body, one <path>: from circle 1 past circle 2 to an open arrow head
+  // next to circle 3; horizontal when the cards sit side by side, vertical (in the circle column) when stacked. Samples
+  // the path every 2px in page px (getPointAtLength × getScreenCTM). Not an R1 decoration spot (no [data-decor]).
+  const lum8c = (rgb) => { const v = rgb.match(/[\d.]+/g).slice(0, 3).map((x) => +x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const cr8c = (a, b) => { const x = lum8c(a), y = lum8c(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const m8c = (p) => p.evaluate(() => {
+    const sec = document.querySelector('#first-visit');
+    const shown = (e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && q.width > 0 && q.height > 0; };
+    const svgs = [...sec.querySelectorAll('svg.steps__path')];
+    const visible = svgs.filter(shown);
+    const svg = visible[0];
+    const out = { svgs: svgs.length, visible: visible.length };
+    if (!svg) return out;
+    const paths = [...svg.querySelectorAll('path')].filter((e) => !e.closest('marker, defs') && (e.getAttribute('d') || '').trim());
+    out.paths = paths.length;
+    out.aria = svg.getAttribute('aria-hidden');
+    out.focusable = svg.getAttribute('focusable');
+    out.tabIndex = svg.tabIndex;
+    out.pe = getComputedStyle(svg).pointerEvents;
+    out.inDecor = !!svg.closest('[data-decor]') || svg.hasAttribute('data-decor');
+    const path = paths[0];
+    if (!path) return out;
+    const ps = getComputedStyle(path);
+    out.stroke = ps.stroke; out.cap = ps.strokeLinecap; out.dash = ps.strokeDasharray; out.sw = parseFloat(ps.strokeWidth);
+    out.anim = ps.animationName; out.marker = ps.markerEnd;
+    // painted band colour: first non-transparent background from the section up (the section itself may be transparent)
+    for (let e = sec; e && !out.bg; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (!/^rgba\(.*, 0\)$|^transparent$/.test(b)) out.bg = b; }
+    out.card = getComputedStyle(document.querySelector('#first-visit .step')).backgroundColor;
+    const m = path.getScreenCTM();
+    const len = path.getTotalLength();
+    const pt = (l) => { const q = path.getPointAtLength(l); return { x: m.a * q.x + m.c * q.y + m.e, y: m.b * q.x + m.d * q.y + m.f }; };
+    const pts = []; for (let l = 0; l < len; l += 2) pts.push(pt(l)); pts.push(pt(len));
+    const circles = [...sec.querySelectorAll('.step__num')].map((e) => { const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, r: q.width / 2 }; });
+    const edge = (q, c) => Math.hypot(q.x - c.x, q.y - c.y) - c.r;
+    out.len = Math.round(len);
+    out.startTo1 = +edge(pts[0], circles[0]).toFixed(1);
+    out.endTo3 = +edge(pts[pts.length - 1], circles[2]).toFixed(1);
+    out.near2 = +Math.min(...pts.map((q) => edge(q, circles[1]))).toFixed(1);
+    out.minCircle = +Math.min(...circles.flatMap((c) => pts.map((q) => edge(q, c)))).toFixed(1);
+    // text boxes: every element in the section with its own visible text
+    const texts = [...sec.querySelectorAll('*')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && shown(e)).map((e) => ({ n: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, q: e.getBoundingClientRect() }));
+    const pad = out.sw / 2 + 1;
+    out.textHits = [...new Set(texts.filter((t) => pts.some((q) => q.x > t.q.left - pad && q.x < t.q.right + pad && q.y > t.q.top - pad && q.y < t.q.bottom + pad)).map((t) => t.n))];
+    const side = Math.abs(circles[0].y - circles[1].y) < 1;
+    out.layout = side ? 'side' : 'stacked';
+    out.offAxis = +Math.max(...pts.map((q) => (side ? Math.abs(q.y - circles[0].y) : Math.abs(q.x - circles[0].x)))).toFixed(1);
+    out.ordered = side ? pts[0].x < pts[pts.length - 1].x : pts[0].y < pts[pts.length - 1].y;
+    return out;
+  });
+  for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8C`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const m = await m8c(p);
+    check(m.svgs === 1 && m.visible === 1 && m.paths === 1, `${label} one-path: ${m.svgs} svg.steps__path, ${m.visible} visible, ${m.paths ?? 0} drawn <path>`);
+    if (!m.paths) { await ctx.close(); continue; }
+    check(m.aria === 'true' && m.focusable === 'false' && m.tabIndex < 0 && m.pe === 'none' && !m.inDecor, `${label} decorative: aria-hidden ${m.aria}, focusable ${m.focusable}, tabIndex ${m.tabIndex}, pointer-events ${m.pe}, not [data-decor] ${!m.inDecor}`);
+    check(m.cap === 'round' && m.dash !== 'none' && /url\(/.test(m.marker) && m.anim === 'none', `${label} dotted-arrow: cap ${m.cap}, dasharray ${m.dash}, marker-end ${m.marker}, animation ${m.anim}`);
+    check(m.startTo1 > 0 && m.startTo1 <= 12, `${label} start-at-1: start ${m.startTo1}px from circle 1 (0 < d ≤ 12)`);
+    check(m.near2 > 0 && m.near2 <= 12, `${label} passes-2: nearest point ${m.near2}px from circle 2 (0 < d ≤ 12)`);
+    check(m.endTo3 > 0 && m.endTo3 <= 12, `${label} arrow-at-3: arrow end ${m.endTo3}px from circle 3 (0 < d ≤ 12)`);
+    check(m.minCircle >= m.sw / 2 + 1, `${label} clear-of-circles: closest ${m.minCircle}px from any circle edge (≥ ${m.sw / 2 + 1})`);
+    check(m.textHits.length === 0, `${label} clear-of-text: ${m.textHits.length} text boxes touched ${m.textHits.join(', ')}`);
+    const wantSide = w >= 1024;
+    check(m.layout === (wantSide ? 'side' : 'stacked') && m.ordered && m.offAxis <= 6, `${label} direction: ${m.layout}, ${wantSide ? 'horizontal' : 'vertical'} 1→3 ${m.ordered}, ≤ ${m.offAxis}px off the circle ${wantSide ? 'row' : 'column'} (≤ 6)`);
+    const cBg = cr8c(m.stroke, m.bg), cCard = cr8c(m.stroke, m.card);
+    check(cBg >= 3 && cCard >= 3 && !['rgb(255, 229, 143)', 'rgb(255, 218, 92)'].includes(m.stroke) /* sun-200, sun-400 */, `${label} colour: ${m.stroke} ${cBg.toFixed(2)}:1 on the section ${m.bg}, ${cCard.toFixed(2)}:1 on the cards (≥ 3), not yellow`);
+    await ctx.close();
+  }
+  for (const mode of ['forced', 'print']) {
+    for (const [w, mobile] of [[390, true], [1440, false]]) {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
+      await p.evaluate(() => document.fonts.ready);
+      const r = await p.evaluate(() => [...document.querySelectorAll('#first-visit svg.steps__path')].map((e) => ({ d: getComputedStyle(e).display })));
+      check(r.length === 1 && r[0].d === 'none', `${w}${mobile ? ' mobile' : ''} 8C ${mode}: journey path ${r.map((x) => `display ${x.d}`).join(', ') || 'missing'} (want hidden)`);
+      await ctx.close();
+    }
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }

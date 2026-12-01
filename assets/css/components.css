@@ -864,6 +864,35 @@
   .step__num { grid-row: auto; }
 }
 
+/* Journey path (Task 8C, MASTER v1.15 §5.2.2): one hand-drawn dotted path 1 → 2 → 3 with an open arrow head next to
+   circle 3. main.js writes the path from the measured circles (horizontal side by side, vertical in the circle column
+   when stacked), 7px clear of every circle. Part of the component, not an R1 spot. Absolutely positioned over the
+   body, so no card moves; no path without JS. stone-500: 4.42:1 on cream-50, 4.58:1 on the white cards. */
+.first-visit__body { position: relative; }
+.steps__path {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.steps__path-line {
+  stroke-width: 3;                               /* 3px dots every 9px */
+  stroke-dasharray: 0 9;
+}
+.steps__path marker path {
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+@media (forced-colors: active), print {
+  .steps__path { display: none; }
+}
+
 /* ---------- Carousel (MASTER §6.2.8): native scroll-snap; arrows are a JS enhancement ---------- */
 .carousel {
   --per-view: 1.15;                              /* mobile: one card + ~15% peek of the next */
