@@ -26,7 +26,7 @@ if (only && only.includes('..')) {   // 8A-1: one block range
   console.log(`lc-block ${only}: ${body.split('\n').length} lines of checks`);
   process.exit(0);
 }
-if (only && /^8F-/.test(only)) {   // Task 8F: one self-contained block ('Task 8F-0', 'Task 8F-Articles', 'Task 8F-Contact') up to the next block or the end
+if (only && /^8[FH]-/.test(only)) {   // Task 8F/8H: one self-contained block ('Task 8F-0', 'Task 8F-Articles', 'Task 8F-Contact', 'Task 8H-0', 'Task 8H-Phone') up to the next block or the end
   const from = src.indexOf(`  // ---------- Task ${only}:`);
   if (from < 0 || end < 0) throw new Error('block markers not found');
   const next = src.indexOf('  // ---------- Task ', from + 10);

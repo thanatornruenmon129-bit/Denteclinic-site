@@ -910,8 +910,9 @@ async (page) => {
       check(Object.values(r.heads).every((n) => n === 1), `${label}: R1 (8A-2) exactly one decoration next to the Why, First visit and Contact headings (${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
       // Task 8A-3 (Pao 2026-11-30): header stickers/accents 32–36px tall from 768; the washi tape ≈ 2.5 × its height
       check(r.sizes.length > 0 && r.sizes.every((s) => s.h >= 32 && s.h <= 36), `${label}: 8A-3 sticker height 32–36px (${r.sizes.map((s) => `${s.k} ${s.w}×${s.h}`).join(', ')})`);
-      const tape = r.sizes.find((s) => s.k === 'tape');
-      check(!!tape && tape.w / tape.h >= 2.3 && tape.w / tape.h <= 2.7, `${label}: 8A-3 washi tape length ≈ 2.5 × its height (${tape ? (tape.w / tape.h).toFixed(2) : 'none'})`);
+      // Task 8H (Pao 2026-12-01): the Contact tape sticker became a map pin (taller than wide); no tape sticker is left
+      const pin = r.sizes.find((s) => s.k === 'pin');
+      check(!!pin && pin.h / pin.w >= 1.1 && pin.h / pin.w <= 1.5 && !r.sizes.some((s) => s.k === 'tape'), `${label}: 8H Contact map pin taller than wide, no tape sticker (${pin ? (pin.h / pin.w).toFixed(2) : 'no pin'})`);
     }
     check(r.nearText.length === 0, `${label}: decorations below the hero ≥ 4px from text (${[...new Set(r.nearText)].join(', ') || 'clear'})`);
     check(r.nearCta.length === 0, `${label}: decorations below the hero ≥ 48px from the orange CTA and the LINE button (${r.nearCta.join(', ') || 'clear'})`);
@@ -1774,7 +1775,7 @@ async (page) => {
     const eb = hero.querySelector('.eyebrow'), es = getComputedStyle(eb);
     const eyebrow = { px: parseFloat(es.fontSize), weight: parseInt(es.fontWeight, 10), track: es.letterSpacing, lines: lineCount(eb), cr: ratio(es.color, effBg(eb)), rect: R(textRects(eb).reduce((a, q) => ({ left: Math.min(a.left, q.left), top: Math.min(a.top, q.top), right: Math.max(a.right, q.right), bottom: Math.max(a.bottom, q.bottom), width: 0, height: 0 }), { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 })) };
     const ch = document.getElementById('contact-title');
-    const contact = ch ? { t: norm([...ch.childNodes].filter((n) => !(n.nodeType === 1 && n.tagName.toLowerCase() === 'svg')).map((n) => n.textContent).join('')), tape: !!ch.querySelector('svg.decor-sticker--tape[data-decor="tape"]') } : null;
+    const contact = ch ? { t: norm([...ch.childNodes].filter((n) => !(n.nodeType === 1 && n.tagName.toLowerCase() === 'svg')).map((n) => n.textContent).join('')), tape: !!ch.querySelector('svg.decor-sticker--pin[data-decor="pin"]') } : null;   // Task 8H: the heading sticker is now a map pin (key kept)
     // frame + logo
     const badge = hero.querySelector('.sso-badge'), h1 = hero.querySelector('h1');
     let f = null;
@@ -1834,7 +1835,7 @@ async (page) => {
     check(e.px >= 17 && e.weight >= 500, `${label} eyebrow-size: ${e.px}px weight ${e.weight} (want ≥ 17px, one step up from --text-sm 15px)`);
     check(e.lines === 1 && (e.track === 'normal' || parseFloat(e.track) === 0) && e.cr >= 4.5, `${label} eyebrow-readable: ${e.lines} line, letter-spacing ${e.track}, ${e.cr}:1`);
     // fix 3
-    check(!!(m.contact && m.contact.t === F85.contact && m.contact.tape), `${label} contact-heading: "${m.contact ? m.contact.t : '-'}" (want "${F85.contact}"), tape sticker ${m.contact ? m.contact.tape : '-'}`);
+    check(!!(m.contact && m.contact.t === F85.contact && m.contact.tape), `${label} contact-heading: "${m.contact ? m.contact.t : '-'}" (want "${F85.contact}"), map pin sticker (8H) ${m.contact ? m.contact.tape : '-'}`);
     // fix 4
     const f = m.f, wide = w >= F85.beside, fw = wide ? 140 : 96;
     check(!!(f && f.frame && f.frame.loaded && /^sso-frame(-2x)?\.webp$/.test(f.frame.src) && [140, 280].includes(f.frame.nat) && f.frame.alt === ''), `${label} sso-frame-loaded: ${f && f.frame ? `${f.frame.src} natural ${f.frame.nat}px loaded ${f.frame.loaded} alt="${f.frame.alt}"` : 'no frame img'}`);
@@ -2789,6 +2790,74 @@ async (page) => {
       check(ok, `${w}${mobile ? ' mobile' : ''} 8F-Contact ${mode}: ${r ? `tape ${r.tapes.join(',')}, border ${r.bw}px ${r.bs}, shadow ${r.sh.slice(0, 10)}` : 'no map card'} (want tape hidden, no shadow${mode === 'forced' ? ', a system border' : ''})`);
       await ctx.close();
     }
+  }
+
+  // ---------- Task 8H-0: 8F follow-ups — service circle edge, Contact map pin sticker (Pao 2026-12-01, MASTER v1.19) ----------
+  // (1) Every service circle carries a thin peach-200 edge (--color-border-subtle): an inset ring ≥ 1px (box-shadow spread
+  // or border), computed colour = the token, a colour step ≥ 1.05:1 against its own tint (coral-100 is the closest, 1.052),
+  // and visible when rendered (a 1px column across the circle's top shows a pixel near the edge colour, then the tint).
+  // Circle size unchanged (96px phones, 120px 768–1023, 120–140px ≥ 1024, round), icon size and colour unchanged, the
+  // seven names unchanged. (2) The Contact heading sticker is a code-drawn map pin (data-decor="pin"), not tape: exactly
+  // one [data-decor] in Contact, taller than wide (a pin, h/w 1.1–1.5), 32–36px tall from 768 like the other header
+  // stickers, sun-400 fill with the --color-text-accent outline, ≤ 6 decoration spots below the hero, ≤ 1 per section.
+  const NAMES_8H = ['ทันตกรรมทั่วไป', 'ทันตกรรมเด็ก', 'จัดฟัน', 'รากฟันเทียม', 'จัดฟันใส', 'ฟอกสีฟัน', 'ทันตกรรมความงาม'];
+  for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8H-0`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    const edgeTok = await tok8f(p, '--color-border-subtle');
+    const accent = await tok8f(p, '--color-text-accent', 'color');
+    const spot = await tok8f(p, '--color-accent-spot');
+    const m = await p.evaluate(() => {
+      const circles = [...document.querySelectorAll('.service-list > li .service-item__circle')];
+      return circles.map((c) => {
+        const s = getComputedStyle(c); const q = c.getBoundingClientRect(); const ic = c.querySelector('.service-item__icon');
+        const sh = s.boxShadow; const ring = /inset/.test(sh) ? sh.match(/rgba?\([^)]*\)\s+0px 0px 0px ([\d.]+)px inset|inset\s+0px 0px 0px ([\d.]+)px\s+rgba?\([^)]*\)/) : null;
+        const ringCol = ring ? sh.match(/rgba?\([^)]*\)/)[0] : null;
+        const ringW = ring ? parseFloat(ring[1] || ring[2]) : 0;
+        const bw = parseFloat(s.borderTopWidth);
+        return { tint: s.backgroundColor, edge: ringW >= bw ? ringCol : s.borderTopColor, w: Math.max(ringW, s.borderTopStyle === 'solid' ? bw : 0), cw: q.width, ch: q.height, top: q.top + scrollY, cx: q.left + q.width / 2, icon: ic ? [ic.getBoundingClientRect().width, getComputedStyle(c).color] : null, name: c.closest('a').querySelector('.service-item__name').textContent.replace(/\s+/g, '').trim() };
+      });
+    });
+    check(m.length === 7, `${label} circles: ${m.length} service circles (want 7)`);
+    const badEdge = m.filter((c) => !c.edge || c.w < 1 || c.edge !== edgeTok || cr8f(rgb8f(c.edge), rgb8f(c.tint)) < 1.05);
+    check(m.length === 7 && badEdge.length === 0, `${label} circle-edge: ${m.map((c, i) => `${i + 1} ${c.edge || 'none'} ${c.w}px ${c.edge ? cr8f(rgb8f(c.edge), rgb8f(c.tint)).toFixed(3) : '-'}:1`).join(' | ')} (want --color-border-subtle ${edgeTok}, ≥ 1px, ≥ 1.05:1 on the tint)`);
+    const want = mobile ? [96, 96] : w < 1024 ? [120, 120] : [120, 140];
+    const badSize = m.filter((c) => Math.abs(c.cw - c.ch) > 0.5 || c.cw < want[0] - 0.5 || c.cw > want[1] + 0.5);
+    check(m.length === 7 && badSize.length === 0, `${label} circle-size-unchanged: ${[...new Set(m.map((c) => `${c.cw.toFixed(1)}×${c.ch.toFixed(1)}`))].join(', ')} (want ${want[0]}${want[1] !== want[0] ? `–${want[1]}` : ''}px, round)`);
+    const iw = mobile ? 40 : 48;
+    check(m.every((c) => c.icon && Math.abs(c.icon[0] - iw) <= 0.5 && c.icon[1] === accent) && m.map((c) => c.name).join() === NAMES_8H.map((n) => n.replace(/\s+/g, '')).join(), `${label} icons-and-names-unchanged: icons ${[...new Set(m.map((c) => c.icon && `${c.icon[0]}px ${c.icon[1]}`))].join(', ')} (want ${iw}px ${accent}); names ${m.map((c) => c.name).join(', ')}`);
+    // rendered: a 1px column from 2px above each circle's top to 6px inside it (CSS pixels)
+    const vis = [];
+    for (const [i, c] of m.entries()) {
+      // phones: the list is a swipe row, so bring each circle into view on both axes (viewport coordinates)
+      const v = await p.evaluate(async (k) => { const el = document.querySelectorAll('.service-list > li .service-item__circle')[k]; el.scrollIntoView({ block: 'center', inline: 'center' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const q = el.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top }; }, i);
+      const shot = (await p.screenshot({ scale: 'css', clip: { x: Math.floor(v.x), y: Math.round(v.y) - 2, width: 1, height: 8 } })).toString('base64');
+      const col = await p.evaluate(async (src) => { const im = new Image(); im.src = 'data:image/png;base64,' + src; await im.decode(); const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, 1, cv.height).data; const o = []; for (let k = 0; k < cv.height; k++) o.push([d[k * 4], d[k * 4 + 1], d[k * 4 + 2]]); return o; }, shot);
+      // peach-200 is darker than every tint and the band; at a fractional circle top the 1px ring is split over two pixel
+      // rows (any split), so the darkest pixel must be darker than both the tint and the band and differ from each by ≥ 8
+      // in some channel (no ring: the column goes band → tint with no such pixel)
+      const t = rgb8f(c.tint), band = col[0];
+      const dark = col.reduce((a, b) => (lum8f(b) < lum8f(a) ? b : a));
+      const ok = lum8f(dark) < lum8f(t) && lum8f(dark) < lum8f(band) && !near8f(dark, t, 7) && !near8f(dark, band, 7) && near8f(col[col.length - 1], t, 3);
+      if (!ok) vis.push(`${i + 1}: ${col.map((px) => px.join('.')).join(' ')}`);
+    }
+    check(vis.length === 0, `${label} circle-edge-rendered: ${vis.join(' | ') || 'edge pixel then tint on all 7'}`);
+    // (2) map pin
+    const pin = await p.evaluate(() => {
+      const sec = document.querySelector('#contact'); const hero = document.querySelector('.hero');
+      const d = [...sec.querySelectorAll('[data-decor]')];
+      const below = [...document.querySelectorAll('[data-decor]')].filter((e) => !hero.contains(e));
+      const per = {}; for (const e of below) { const id = e.closest('section') ? e.closest('section').id : 'none'; per[id] = (per[id] || 0) + 1; }
+      const s = d[0] ? d[0].querySelector('svg') || d[0] : null; const cs = d[0] ? getComputedStyle(d[0]) : null;
+      return { kinds: d.map((e) => e.getAttribute('data-decor')), inH2: d.every((e) => e.parentElement && e.parentElement.matches('h2')), svg: d.every((e) => e.tagName.toLowerCase() === 'svg' && e.classList.contains('decor-sticker')), w: cs ? parseFloat(cs.width) : 0, h: cs ? parseFloat(cs.height) : 0, disp: cs ? cs.display : 'none', fill: cs ? cs.fill : '', stroke: cs ? cs.stroke : '', aria: d[0] ? d[0].getAttribute('aria-hidden') : null, total: below.length, maxPer: Math.max(0, ...Object.values(per)), s: !!s };
+    });
+    check(pin.kinds.length === 1 && pin.kinds[0] === 'pin' && pin.inH2 && pin.svg && pin.aria === 'true', `${label} contact-pin: Contact decorations [${pin.kinds.join(', ')}] (want exactly one "pin", an inline svg.decor-sticker in the h2, aria-hidden ${pin.aria})`);
+    check(pin.total <= 6 && pin.maxPer <= 1, `${label} contact-pin-R1-caps: ${pin.total} spots below the hero (≤ 6), max ${pin.maxPer} per section (≤ 1)`);
+    if (!mobile) {
+      check(pin.disp !== 'none' && pin.h >= 32 && pin.h <= 36 && pin.h / pin.w >= 1.1 && pin.h / pin.w <= 1.5, `${label} contact-pin-size: ${pin.w.toFixed(1)}×${pin.h.toFixed(1)}px, h/w ${(pin.h / (pin.w || 1)).toFixed(2)} (want 32–36px tall, h/w 1.1–1.5, not a tape strip)`);
+      check(pin.fill === spot && pin.stroke === accent, `${label} contact-pin-palette: fill ${pin.fill} (want ${spot}), outline ${pin.stroke} (want ${accent})`);
+    }
+    await ctx.close();
   }
 
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
