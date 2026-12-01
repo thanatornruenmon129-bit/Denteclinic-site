@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-01 — Task 8E follow-ups after the 8D screenshots, edge shapes, footer touch
+- **Pao, 2026-12-01 (review card 1 looked unfinished):** put the longest existing sample review in card 1 (reorder only, no copy change), let card 1 show up to 6 lines, and add a large faint decorative quote mark in its empty space. MASTER v1.17 §6.2.7 rule 7.
+- **Pao, 2026-12-01 (the grey desktop scrollbar under Promotions looked heavy):** keep a visible scrollbar but make it thin and in the site's warm palette. Built at ≥ 1024: 6px, stone-500 thumb on peach-100, 3.83:1. MASTER v1.17 §6.2.8 rule 9.
+- **Claude (build):** R3 edges = the hero wave reused (mirrored) from Articles + Contact into the footer + a scallop between Services and Reviews (2 different shapes, one generated data-URI file). The scallop is `.services::after`, not `.reviews::before`, because the 7E-fix guard forbids any `::before` shape on the section hosts; the guard was left as it is. Footer: a hand-drawn apricot underline under "Dente Clinic". Open for Pao: the edges are faint because the neighbouring bands differ by ~1.03–1.04:1 (progress 8E, question 1).
+
 ## 2026-12-01 — Task 8C First visit journey path (Pao's 2026-11-30 answers + Claude's build choices)
 - **Pao, 2026-11-30 (answers to the 8B-2 open questions):** the heart and sparkle stickers keep their own colours (no new yellow image files), and the single action orange site-wide stays.
 - **Journey path (Pao plan B T5):** one hand-drawn dotted path links the First visit step numbers 1 → 2 → 3; part of the component, not an R1 decoration spot. MASTER v1.15.
