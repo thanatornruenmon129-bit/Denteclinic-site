@@ -2507,6 +2507,65 @@ async (page) => {
     }
   }
 
+  // Part D (MASTER v1.17 §5.2.2 "Footer underline"): one hand-drawn underline (svg.site-footer__doodle) inside the clinic
+  // name, below its text line, on no text (text line boxes via Range), stroke --color-chip-apricot; aria-hidden,
+  // focusable false, no pointer events, not [data-decor], no animation; ≥ 48px from the LINE link/button and any orange CTA
+  // (in page coordinates, and with the name scrolled to mid-screen so the fixed action bar counts too). Footer links:
+  // same texts, same order, each ≥ 44px tall. Forced colours and print: hidden.
+  const FOOTER_LINKS = ['091 824 2256', '@dente', 'Dente Clinic', 'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'รีวิวจากผู้ใช้บริการ', 'ติดต่อเรา', 'นโยบายความเป็นส่วนตัว'];
+  const m8ed = (p, scrolled) => p.evaluate((scrolled) => {
+    const f = document.querySelector('.site-footer');
+    if (scrolled) { const n = f.querySelector('.site-footer__name'); window.scrollTo(0, n.getBoundingClientRect().top + scrollY - innerHeight / 2); }
+    const sy = scrolled ? 0 : scrollY;   // scrolled: viewport coordinates (fixed bar included); else page coordinates
+    const R = (q) => ({ l: q.left, r: q.right, t: q.top + sy, b: q.bottom + sy });
+    const shown = (e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && q.width > 0 && q.height > 0; };
+    const ds = [...f.querySelectorAll('.site-footer__doodle')];
+    const d = ds[0];
+    const out = { n: ds.length, links: [...f.querySelectorAll('a')].map((a) => ({ t: a.textContent.trim(), h: a.offsetHeight })) };   // offsetHeight: a 44px box reads 43.998 as a rect
+    if (!d) return out;
+    const s = getComputedStyle(d);
+    const path = d.querySelector('path');
+    out.d = { shown: shown(d), inName: !!d.closest('.site-footer__name'), aria: d.getAttribute('aria-hidden'), focusable: d.getAttribute('focusable'), pe: s.pointerEvents, decor: d.hasAttribute('data-decor') || !!d.closest('[data-decor]'), anim: s.animationName, stroke: path ? getComputedStyle(path).stroke : 'none', q: R(d.getBoundingClientRect()) };
+    // text line boxes of every footer text node
+    const lines = [];
+    const walk = document.createTreeWalker(f, NodeFilter.SHOW_TEXT, { acceptNode: (t) => (t.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) { const rg = document.createRange(); rg.selectNodeContents(t); for (const q of rg.getClientRects()) lines.push({ n: t.textContent.trim().slice(0, 16), ...R(q) }); }
+    const q = out.d.q;
+    out.hits = lines.filter((x) => x.l < q.r && x.r > q.l && x.t < q.b && x.b > q.t).map((x) => x.n);
+    const nameText = [...d.closest('.site-footer__name').childNodes].find((t) => t.nodeType === 3 && t.textContent.trim());   // the text node only, not the svg
+    const nameRg = document.createRange(); if (nameText) nameRg.selectNodeContents(nameText); const nb = nameText ? [...nameRg.getClientRects()].filter((x) => x.height > 0 && x.width > 0) : [];
+    out.belowName = nb.length > 0 && nb.every((x) => q.t >= x.bottom + sy - 0.5);
+    const orange = [...document.querySelectorAll('.btn-primary, a[href*="line.me"]')].filter(shown).map((e) => R(e.getBoundingClientRect()));
+    out.near = orange.map((o) => Math.hypot(Math.max(o.l - q.r, q.l - o.r, 0), Math.max(o.t - q.b, q.t - o.b, 0))).filter((g) => g < 48).map((g) => g.toFixed(1));
+    return out;
+  }, scrolled);
+  for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8E-D`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const m = await m8ed(p, false);
+    check(m.links.map((x) => x.t).join('|') === FOOTER_LINKS.join('|') && m.links.every((x) => x.h >= 44), `${label} footer-links-unchanged: ${m.links.length} links, order ${m.links.map((x) => x.t).join('|') === FOOTER_LINKS.join('|')}, under 44px tall: ${m.links.filter((x) => x.h < 44).map((x) => x.t).join(', ') || 'none'}`);
+    check(m.n === 1 && !!m.d && m.d.shown && m.d.inName, `${label} doodle-present: ${m.n} footer doodles, shown ${m.d?.shown}, inside the clinic name ${m.d?.inName}`);
+    if (m.d) {
+      const tok = await tok8e(p, '--color-chip-apricot', 'color');
+      check(m.d.aria === 'true' && m.d.focusable === 'false' && m.d.pe === 'none' && !m.d.decor && m.d.anim === 'none' && near8e(rgb8e(m.d.stroke === 'none' ? 'rgb(0,0,0)' : m.d.stroke), rgb8e(tok), 1), `${label} doodle-decorative: aria-hidden ${m.d.aria}, focusable ${m.d.focusable}, pe ${m.d.pe}, not [data-decor] ${!m.d.decor}, stroke ${m.d.stroke} (want --color-chip-apricot ${tok})`);
+      check(m.hits.length === 0 && m.belowName, `${label} doodle-off-text: on text ${m.hits.join(', ') || 'none'}; below the name's line ${m.belowName}`);
+      const ms = await m8ed(p, true);
+      check(m.near.length === 0 && ms.near.length === 0, `${label} doodle-48px-from-LINE/CTA: page ${m.near.join(', ') || 'clear'}; on screen with the action bar ${ms.near.join(', ') || 'clear'}`);
+    }
+    await ctx.close();
+  }
+  for (const mode of ['forced', 'print']) {
+    for (const [w, mobile] of [[390, true], [1440, false]]) {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
+      await p.evaluate(() => document.fonts.ready);
+      const r = await p.evaluate(() => [...document.querySelectorAll('.site-footer__doodle')].map((e) => getComputedStyle(e).display));
+      check(r.length === 1 && r[0] === 'none', `${w}${mobile ? ' mobile' : ''} 8E-D ${mode}: footer doodle display ${r.join(', ') || 'missing'} (want 1, hidden)`);
+      await ctx.close();
+    }
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }

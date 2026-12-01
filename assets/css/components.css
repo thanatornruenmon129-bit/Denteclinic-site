@@ -1424,6 +1424,30 @@
   font-weight: 600;
   line-height: var(--leading-h3);
 }
+/* Task 8E (MASTER v1.17 §5.2.2 "Footer underline", plan B T7): one hand-drawn apricot underline under the clinic name,
+   in the name's own 12px bottom padding (below its text line, on no text). Not an R1 decoration (no [data-decor]);
+   aria-hidden, no pointer events; ≥ 48px from the LINE link and any orange CTA; hidden in forced colours and print. */
+.site-footer__name {
+  position: relative;
+  padding-block-end: 0.75rem;                    /* 12px: room for the underline */
+}
+.site-footer__doodle {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  inline-size: 7.5rem;                           /* 120px ≈ the width of "Dente Clinic" */
+  block-size: 0.625rem;                          /* 10px */
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-chip-apricot);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+@media (forced-colors: active), print {
+  .site-footer__doodle { display: none; }
+}
 .site-footer__licence { color: var(--color-text-strong-2); }
 .site-footer a {
   display: inline-flex;
