@@ -647,8 +647,10 @@
 
 /* ---------- Services (MASTER §6.2.4, §2.2.4; Pao: scroll list < 768) ---------- */
 /* Task 7H (Pao, 2026-11-29): bands alternate down the page. Hero peach-50 → promotions cream-50 → why apricot-100 →
-   first visit cream-50 → services cream-100 → reviews cream-50 → info (articles + contact) cream-100 → footer peach-50. */
-.services { background-color: var(--color-surface-warm); }
+   first visit cream-50 → services cream-100 → reviews cream-50 → info (articles + contact) cream-100 → footer peach-50.
+   Task 8F (Pao 2026-12-01, MASTER v1.18 §3.2.5): Services is peach-100, so the scallop into Reviews (cream-50) reads as
+   a shape (1.15:1 instead of 1.03:1). Peach-100 never touches the apricot Why band (First visit, cream-50, sits between). */
+.services { background-color: var(--color-surface-soft); }
 .info { background-color: var(--color-surface-warm); }
 .service-list {
   /* < 768: horizontal scroll-snap list, ~2.15 items visible → next item peeks ~15% */

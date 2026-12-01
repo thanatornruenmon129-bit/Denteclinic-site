@@ -946,7 +946,7 @@ async (page) => {
   // Order: Hero, Promotions, Why, First visit, Services, Reviews, Articles + Contact (one .info band), then the footer.
   // Each band's computed background must equal its token (probe element), and no two neighbours (hero … footer) match.
   const H_ORDER = ['promotions', 'why', 'first-visit', 'services', 'reviews', 'info'];
-  const H_BG = { promotions: '--color-bg', why: '--color-surface-apricot', 'first-visit': '--color-bg', services: '--color-surface-warm', reviews: '--color-bg', info: '--color-surface-warm' };
+  const H_BG = { promotions: '--color-bg', why: '--color-surface-apricot', 'first-visit': '--color-bg', services: '--color-surface-soft' /* Task 8F (Pao 2026-12-01, MASTER v1.18): peach-100, was cream-100 */, reviews: '--color-bg', info: '--color-surface-warm' };
   const H_WIDTHS = [[360, true], [768, false], [900, false], [1024, false], [1100, false], [1280, false], [1440, false], [1920, false]];
   const hCtx = (w, mobile, hgt) => browser.newContext(mobile ? { viewport: { width: w, height: hgt || 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: hgt || 900 } });
   for (const [w, mobile] of H_WIDTHS) {
@@ -2571,6 +2571,87 @@ async (page) => {
       check(r.length === 1 && r[0] === 'none', `${w}${mobile ? ' mobile' : ''} 8E-D ${mode}: footer doodle display ${r.join(', ') || 'missing'} (want 1, hidden)`);
       await ctx.close();
     }
+  }
+
+  // ---------- Task 8F-0: warmer Services band, thin warm carousel bar from 768, arrow spacing (Pao 2026-12-01, MASTER v1.18) ----------
+  // Part S: Services' background is --color-surface-soft (peach-100), so the scallop into Reviews (cream-50) reads as a
+  // shape: the two rendered band colours differ by ≥ 1.1:1 (cream-100/cream-50 was 1.03). Every text in Services keeps
+  // ≥ 4.5:1 (large ≥ 3:1) and every icon ≥ 3:1 against its own rendered background (band or service tint). The apricot
+  // Why band never touches peach-100. (No white seam: 8E-C no-seam.) Part B: from 768 the Promotions and Reviews tracks,
+  // where they scroll, show the thin (4–8px) warm bar (thumb --color-border-strong on --color-surface-soft, ≥ 3:1), and
+  // every arrow button is ≥ 8px (and ≤ 16px, "about 8") clear of the bar; phones keep the overlay bar (0px reserved).
+  const lum8f = (c) => c.slice(0, 3).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const cr8f = (a, b) => { const x = lum8f(a), y = lum8f(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const rgb8f = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number);
+  const near8f = (a, b, t = 4) => a.every((v, i) => Math.abs(v - b[i]) <= t);
+  const tok8f = (p, name, prop = 'backgroundColor') => p.evaluate(([n, pr]) => { const d = document.createElement('div'); d.style[pr] = `var(${n})`; document.body.append(d); const c = getComputedStyle(d)[pr]; d.remove(); return c; }, [name, prop]);
+  const ready8f = async (p) => { await p.evaluate(() => document.fonts.ready); await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
+  // pixel row sampler: viewport screenshot of one CSS row (y in page coords) after scrolling it to mid-screen
+  const row8f = async (p, y, x0, x1) => {
+    const sy = await p.evaluate((yy) => { window.scrollTo(0, Math.max(0, yy - innerHeight / 2)); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(scrollY)))); }, y);
+    const shot = (await p.screenshot({ clip: { x: Math.ceil(x0), y: Math.floor(y - sy), width: Math.floor(x1 - x0), height: 1 } })).toString('base64');
+    return p.evaluate(async (src) => { const im = new Image(); im.src = 'data:image/png;base64,' + src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, 1).data; const out = []; for (let i = 0; i < c.width; i++) out.push([d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]); return out; }, shot);
+  };
+  const m8fs = (p) => p.evaluate(() => {
+    const sec = document.querySelector('#services');
+    const shown = (e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && q.width > 1 && q.height > 1; };
+    const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (!/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(c)) return c; } return 'rgb(255, 255, 255)'; };
+    const texts = [...sec.querySelectorAll('*')].filter((e) => own(e) && shown(e) && !e.closest('.visually-hidden')).map((e) => { const s = getComputedStyle(e); return { n: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} "${e.textContent.trim().slice(0, 14)}"`, fg: s.color, bg: effBg(e), px: parseFloat(s.fontSize), wt: parseInt(s.fontWeight, 10) }; });
+    const icons = [...sec.querySelectorAll('svg')].filter((e) => shown(e) && !e.closest('[data-decor]') && !e.matches('.decor-sticker')).map((e) => { const s = getComputedStyle(e); const c = s.stroke !== 'none' ? s.stroke : s.fill; return { n: `svg.${[...e.classList].join('.')}`, fg: /url|none/.test(c) ? s.color : c, bg: effBg(e) }; });
+    const q = sec.getBoundingClientRect();
+    const rv = document.querySelector('#reviews').getBoundingClientRect();
+    return { bg: getComputedStyle(sec).backgroundColor, texts, icons, line: rv.top + scrollY, top: q.top + scrollY, cw: document.documentElement.clientWidth, reviewsBg: effBg(document.querySelector('#reviews')) };
+  });
+  for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8F-0`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    const soft = await tok8f(p, '--color-surface-soft');
+    const m = await m8fs(p);
+    check(m.bg === soft, `${label} services-peach-100: Services background ${m.bg} (want --color-surface-soft ${soft})`);
+    const lowT = m.texts.filter((t) => { const large = t.px >= 24 || (t.px >= 18.66 && t.wt >= 700); return cr8f(rgb8f(t.fg), rgb8f(t.bg)) < (large ? 3 : 4.5); });
+    check(m.texts.length > 10 && lowT.length === 0, `${label} services-text-contrast: ${m.texts.length} texts, below 4.5:1 (3:1 large) ${lowT.map((t) => `${t.n} ${cr8f(rgb8f(t.fg), rgb8f(t.bg)).toFixed(2)}`).join(', ') || 'none'}; lowest ${Math.min(...m.texts.map((t) => cr8f(rgb8f(t.fg), rgb8f(t.bg)))).toFixed(2)}:1`);
+    const lowI = m.icons.filter((t) => cr8f(rgb8f(t.fg), rgb8f(t.bg)) < 3);
+    check(m.icons.length >= 7 && lowI.length === 0, `${label} services-icon-contrast: ${m.icons.length} icons, below 3:1 ${lowI.map((t) => `${t.n} ${cr8f(rgb8f(t.fg), rgb8f(t.bg)).toFixed(2)}`).join(', ') || 'none'}; lowest ${Math.min(...m.icons.map((t) => cr8f(rgb8f(t.fg), rgb8f(t.bg)))).toFixed(2)}:1`);
+    // rendered colour step at the scallop: a row 32px above the line is all Services colour; the row 2px above the line
+    // (inside the 16px scallop) is mostly the Reviews colour; the two differ by ≥ 1.1:1
+    const above = await row8f(p, m.line - 32, 0, m.cw - (mobile ? 8 : 0));
+    const inShape = await row8f(p, m.line - 2, 0, m.cw - (mobile ? 8 : 0));
+    const sv = rgb8f(m.bg), rvw = rgb8f(m.reviewsBg);
+    const allS = above.every((c) => near8f(c, sv, 3));
+    const shareR = inShape.filter((c) => near8f(c, rvw, 3)).length / inShape.length;
+    check(allS && shareR > 0.5 && cr8f(sv, rvw) >= 1.1, `${label} scallop-colour-step: row above all Services colour ${allS}, ${(shareR * 100).toFixed(0)} % Reviews colour inside the scallop (> 50 %), step ${cr8f(sv, rvw).toFixed(3)}:1 (≥ 1.1; cream-100 was 1.027)`);
+    // the Why band's neighbours (7H) are never peach-100
+    const why = await p.evaluate(() => { const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (!/rgba\(\d+, \d+, \d+, 0\)|transparent/.test(c)) return c; } return 'rgb(255, 255, 255)'; }; const w = document.querySelector('#why'); return [effBg(w.previousElementSibling), effBg(w.nextElementSibling)]; });
+    check(why.every((c) => c !== soft), `${label} why-never-peach-100: above ${why[0]}, below ${why[1]}`);
+    // Part B
+    for (const sel of ['#promotions', '#reviews']) {
+      const lb = `${label} ${sel.slice(1)}`;
+      const sb = await p.evaluate((s) => {
+        const t = document.querySelector(`${s} .carousel__track`);
+        t.scrollIntoView({ block: 'center' }); t.scrollLeft = 0;
+        const st = getComputedStyle(t); const q = t.getBoundingClientRect();
+        const bar = t.offsetHeight - t.clientHeight - parseFloat(st.borderTopWidth) - parseFloat(st.borderBottomWidth);
+        const arrows = [...document.querySelectorAll(`${s} .carousel__controls button`)].filter((b) => !b.hidden && b.offsetWidth > 0).map((b) => { const r = b.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+        return { bar, scrolls: t.scrollWidth > t.clientWidth + 1, l: q.left, r: q.right, b: q.bottom - parseFloat(st.borderBottomWidth), cw: t.clientWidth, sw: t.scrollWidth, arrows };
+      }, sel);
+      if (mobile) { check(sb.bar === 0, `${lb} bar-phone-unchanged: ${sb.bar}px reserved (overlay bar)`); continue; }
+      if (!sb.scrolls) { check(sb.bar === 0 && sb.arrows.length === 0, `${lb} no-overflow: nothing scrolls, bar ${sb.bar}px, arrows shown ${sb.arrows.length}`); continue; }
+      check(sb.bar >= 4 && sb.bar <= 8, `${lb} bar-thin: ${sb.bar}px (want 4–8, about 6)`);
+      const barR = { l: sb.l, r: sb.r, t: sb.b - sb.bar, b: sb.b };
+      const gaps = sb.arrows.map((a) => Math.hypot(Math.max(a.l - barR.r, barR.l - a.r, 0), Math.max(a.t - barR.b, barR.t - a.b, 0)));
+      check(sb.arrows.length === 2 && gaps.every((g) => g >= 8 && g <= 16), `${lb} arrows-8px-from-bar: ${gaps.map((g) => g.toFixed(1)).join(', ') || 'no arrows'}px (want 8–16, no overlap)`);
+      if (sb.bar > 0) {
+        await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const y = Math.floor(sb.b - sb.bar / 2);
+        const shot = (await p.screenshot({ clip: { x: Math.ceil(sb.l), y, width: Math.floor(sb.r - sb.l), height: 1 } })).toString('base64');
+        const tf = ((sb.cw / sb.sw) + 1) / 2;   // halfway between the thumb's end and the bar's end
+        const px = await p.evaluate(async ([src, f]) => { const im = new Image(); im.src = 'data:image/png;base64,' + src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, 1).data; const at = (x) => { const i = Math.floor(c.width * x) * 4; return [d[i], d[i + 1], d[i + 2]]; }; return { thumb: at(0.1), track: at(f) }; }, [shot, tf]);
+        const want = { thumb: rgb8f(await tok8f(p, '--color-border-strong')), track: rgb8f(soft) };
+        check(near8f(px.thumb, want.thumb) && near8f(px.track, want.track) && cr8f(px.thumb, px.track) >= 3, `${lb} bar-warm: thumb rgb(${px.thumb}) (want ${want.thumb}), track rgb(${px.track}) (want ${want.track}), ${cr8f(px.thumb, px.track).toFixed(2)}:1 (≥ 3)`);
+      }
+    }
+    await ctx.close();
   }
 
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');

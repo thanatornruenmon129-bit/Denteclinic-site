@@ -1,6 +1,6 @@
 // Builds for-claude/scratch/lc-block.playwright.js: the layout-check preamble + only the Task 7H/7I blocks
 // (they are self-contained), for quick RED/GREEN loops. The full layout-check stays the contract.
-// Usage: node for-claude/scripts/lc-block.mjs [7I|7J3|7K1|7L|7M|8-0c|8A-1|8A-4|8A-5|8B-2|8C|8D-Reviews|8D-Promotions|8E|<from>..<to>]   (7I = the Why-edge block to the end; 7J3 = only the 7J-3 footer/tile
+// Usage: node for-claude/scripts/lc-block.mjs [7I|7J3|7K1|7L|7M|8-0c|8A-1|8A-4|8A-5|8B-2|8C|8D-Reviews|8D-Promotions|8E|8F-0|8F-Articles|8F-Contact|<from>..<to>]   (7I = the Why-edge block to the end; 7J3 = only the 7J-3 footer/tile
 //        checks; 7K1 / 7L = that block to the end; both plus the shared hCtx helper)
 //        <from>..<to> (8A-1): from the 'Task <from>:' block up to, not including, the 'Task <to>:' block, plus the shared
 //        helpers (measure/assertAll/footerEnd, hCtx); e.g. 7A..7C (7A decoration + 7B main loop), 7F..7H-1, 7M..8-0c
@@ -23,6 +23,15 @@ if (only && only.includes('..')) {   // 8A-1: one block range
   const common = src.slice(src.indexOf('  const measure ='), src.indexOf('  // ---------- Task 7A:'));
   const hc = body.includes('  const hCtx =') ? '' : `${src.match(/^  const hCtx = .*$/m)[0]}\n`;
   writeFileSync(join(here, '..', 'scratch', 'lc-block.playwright.js'), `${head}${body.includes('  const browser =') ? '' : '  const browser = page.context().browser();\n'}${hc}${common}${body}${src.slice(end)}`);
+  console.log(`lc-block ${only}: ${body.split('\n').length} lines of checks`);
+  process.exit(0);
+}
+if (only && /^8F-/.test(only)) {   // Task 8F: one self-contained block ('Task 8F-0', 'Task 8F-Articles', 'Task 8F-Contact') up to the next block or the end
+  const from = src.indexOf(`  // ---------- Task ${only}:`);
+  if (from < 0 || end < 0) throw new Error('block markers not found');
+  const next = src.indexOf('  // ---------- Task ', from + 10);
+  const body = src.slice(from, next > from && next < end ? next : end);
+  writeFileSync(join(here, '..', 'scratch', 'lc-block.playwright.js'), `${head}  const browser = page.context().browser();\n${src.match(/^  const hCtx = .*$/m)[0]}\n${body}${src.slice(end)}`);
   console.log(`lc-block ${only}: ${body.split('\n').length} lines of checks`);
   process.exit(0);
 }
