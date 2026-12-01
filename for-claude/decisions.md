@@ -2,6 +2,11 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-01 — Task 8C First visit journey path (Pao's 2026-11-30 answers + Claude's build choices)
+- **Pao, 2026-11-30 (answers to the 8B-2 open questions):** the heart and sparkle stickers keep their own colours (no new yellow image files), and the single action orange site-wide stays.
+- **Journey path (Pao plan B T5):** one hand-drawn dotted path links the First visit step numbers 1 → 2 → 3; part of the component, not an R1 decoration spot. MASTER v1.15.
+- **Claude (build):** inline SVG whose one path `main.js` writes from the measured circles. CSS alone cannot place it when stacked, because the card heights follow the text. Without JS the path does not show (decoration only, like the carousel arrows). Colour `--color-border-strong` (stone-500), because `--color-brand-decor` (orange-500) is only 2.54:1 on cream-50. Hidden in forced colours and print, not drawn in a system colour.
+
 ## 2026-11-30 — Task 8B colour (Pao, with the tech lead's call on the action orange)
 - **Pao chose "a + b"** from the 8B-1 previews: option (a)'s sunny yellow for small spots (heading highlight, the three code-drawn heading stickers, Type 1 "view all" pill, promotion badges; pill hover paler yellow), option (b)'s stronger orange, and option (b)'s **warm** pastel tints for the seven service circles (not (a)'s mixed rainbow tints). Option (c) (saturated world, ivory surface) was not chosen, so the white surfaces stay.
 - **One action orange site-wide (tech lead's call; Pao may override).** The stronger orange `#BF4A0A` (hover `#A0400C`) goes on every main booking button (header, hero, mobile action bar), so the header and hero buttons never show two different oranges. The H1 line 2 colour `#DC5A10` and the hero blobs `#FFC197` change in the hero only, as in preview (b).
