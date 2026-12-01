@@ -2147,6 +2147,126 @@ async (page) => {
     }
   }
 
+  // ---------- Task 8D-Promotions: one featured promotion with a ribbon, tilted badges (MASTER v1.16 §6.2.6 rules 7–8, plan B T4) ----------
+  // Pao 2026-12-01: the carousel stays; the featured card (card 1) takes 2 slots + the gap from 768 (horizontal anatomy:
+  // photo left, text right), 1 slot on phones. No card narrower than at 8C (Step 0 baseline widths below). Raised recipe
+  // on every card. The "โปรเด่น" ribbon: featured card only, never over text / price / controls / the photo, ≥ 4.5:1,
+  // aria-hidden, with visually hidden "โปรเด่น" in the title. Badges tilt −1 / +1 / −0.5 / +0.5°, text not clipped.
+  // Controls ≥ 44 × 44 and the Tab order unchanged.
+  const PROMO_MIN_W = { 320: 230.1, 390: 290.8, 768: 326.6, 1024: 214.4, 1440: 286 };   // 8C state (task8d-baseline.json)
+  const lum8d = (rgb) => { const v = rgb.match(/[\d.]+/g).slice(0, 3).map((x) => +x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const cr8d = (a, b) => { const x = lum8d(a), y = lum8d(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const m8dp = (p) => p.evaluate(() => {
+    const sec = document.querySelector('#promotions');
+    const track = sec.querySelector('.carousel__track');
+    const lis = [...track.children];
+    const cards = lis.map((li) => li.querySelector('.promo-card'));
+    const R = (q) => ({ l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width, h: q.height });
+    const shown = (e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && q.width > 0 && q.height > 0; };
+    const ang = (e) => { const t = getComputedStyle(e).transform; if (!t || t === 'none') return 0; const v = t.match(/matrix\(([^)]+)\)/); if (!v) return NaN; const [a, b] = v[1].split(',').map(Number); return +(Math.atan2(b, a) * 180 / Math.PI).toFixed(2); };
+    const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+    const inside = (a, b, tol = 0.5) => a.l >= b.l - tol && a.r <= b.r + tol && a.t >= b.t - tol && a.b <= b.b + tol;
+    const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    const nm = (e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`;
+    const tr = R(track.getBoundingClientRect());
+    const out = { n: cards.length, li: lis.map((li) => R(li.getBoundingClientRect())) };
+    out.featured = cards.map((c, i) => (c.classList.contains('promo-card--featured') ? i + 1 : 0)).filter(Boolean);
+    const f = cards[0];
+    const img = f.querySelector('.promo-card__img'), body = f.querySelector('.promo-card__body');
+    out.fImg = R(img.getBoundingClientRect()); out.fBody = R(body.getBoundingClientRect()); out.fCard = R(f.getBoundingClientRect());
+    out.scrolls = track.scrollWidth - track.clientWidth;
+    out.arrowsShown = [...sec.querySelectorAll('.carousel__controls button')].every((b) => !b.hidden);
+    // recipe probe
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;box-shadow:var(--shadow-raised);border-radius:var(--radius-lg);background:var(--color-surface)';
+    document.body.append(probe);
+    const ps = getComputedStyle(probe);
+    const want = { sh: ps.boxShadow, rad: ps.borderTopLeftRadius, bg: ps.backgroundColor };
+    probe.remove();
+    out.recipe = cards.map((c, i) => { const s = getComputedStyle(c); return s.boxShadow === want.sh && s.borderTopStyle === 'none' && s.borderTopLeftRadius === want.rad && s.backgroundColor === want.bg ? '' : `card ${i + 1}: ${s.boxShadow} / border ${s.borderTopStyle} / ${s.borderTopLeftRadius} / ${s.backgroundColor}`; }).filter(Boolean);
+    // ribbon
+    const ribbons = [...sec.querySelectorAll('.promo-ribbon')];
+    out.ribbons = ribbons.map((e) => {
+      const s = getComputedStyle(e);
+      return { card: cards.indexOf(e.closest('.promo-card')) + 1, shown: shown(e), aria: e.getAttribute('aria-hidden'), pe: s.pointerEvents, text: e.textContent.trim(), color: s.color, bg: s.backgroundColor, fs: parseFloat(s.fontSize), q: R(e.getBoundingClientRect()), anim: s.animationName };
+    });
+    out.ribbonHits = [];
+    const rb = out.ribbons.find((x) => x.shown);
+    if (rb) {
+      const others = [...f.querySelectorAll('*')].filter((e) => shown(e) && !e.closest('.promo-ribbon') && (own(e) || e.matches('a, button, .promo-card__price, .promo-card__price-block, .promo-badge, .promo-card__img')));
+      for (const e of others) if (hit(rb.q, R(e.getBoundingClientRect()))) out.ribbonHits.push(nm(e));
+      out.ribbonInTrack = rb.q.t >= tr.t - 0.5 && rb.q.b <= tr.b + 0.5 && (out.li[0].l < tr.l - 0.5 || out.li[0].r > tr.r + 0.5 || (rb.q.l >= tr.l - 0.5 && rb.q.r <= tr.r + 0.5));
+    }
+    // the card's name (aria-labelledby, in id order) = visually hidden "โปรเด่น" + the unchanged title
+    const vh = f.querySelector('.visually-hidden');
+    out.srFeatured = { vh: vh ? vh.textContent.trim() : null, title: f.querySelector('.promo-card__title').textContent.trim(), labelled: (f.getAttribute('aria-labelledby') || '').split(/\s+/).map((id) => document.getElementById(id)?.textContent.trim() ?? '').join(' ') };
+    // badges
+    out.badgeAng = cards.map((c) => ang(c.querySelector('.promo-badge')));
+    out.badgeClip = [];
+    cards.forEach((c, i) => {
+      const bq = R(c.querySelector('.promo-badge span').getBoundingClientRect());
+      const cq = R(c.getBoundingClientRect());
+      if (!(bq.l >= cq.l && bq.r <= cq.r && bq.t >= cq.t && bq.b <= cq.b)) out.badgeClip.push(`card ${i + 1} outside its card`);
+      if (bq.t < tr.t - 0.5 || bq.b > tr.b + 0.5) out.badgeClip.push(`card ${i + 1} outside the track`);
+    });
+    // targets and order
+    out.small = [...sec.querySelectorAll('.promo-card a, .promo-card button')].filter((e) => e.offsetWidth < 44 || e.offsetHeight < 44).map((e) => `${e.getAttribute('aria-label') || e.textContent.trim()} ${e.offsetWidth}×${e.offsetHeight}`);
+    out.tabindex = [...sec.querySelectorAll('[tabindex]')].filter((e) => e.tabIndex > 0).length;
+    return out;
+  });
+  const PROMO_TITLES = ['รากฟันเทียม', 'โปรแกรมฟันเด็ก', 'จัดฟัน', 'ฟอกสีฟัน'];
+  const PROMO_ORDER = ['ดูโปรโมชันทั้งหมด', ...PROMO_TITLES.flatMap((t) => [`ดูเงื่อนไข ${t}`, `ดูรายละเอียด ${t}`])];
+  for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 8D-Promotions`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const m = await m8dp(p);
+    const [a, b, c, d] = m.li;
+    const gap = c.l - b.r;
+    check(m.n === 4 && m.featured.join() === '1', `${label} one-featured: featured cards ${m.featured.join(', ') || 'none'} (want exactly card 1)`);
+    check(a.l < b.l && b.l < c.l && c.l < d.l && Math.abs(a.t - b.t) < 0.5, `${label} featured-first: one row, featured first (${m.li.map((q) => q.l.toFixed(0)).join(' < ')})`);
+    if (w >= 768) {
+      check(Math.abs(a.w - (2 * b.w + gap)) <= 1, `${label} featured-2-slots: ${a.w.toFixed(1)}px vs 2 × ${b.w.toFixed(1)} + gap ${gap.toFixed(1)} = ${(2 * b.w + gap).toFixed(1)} (±1)`);
+      const share = m.fImg.w / m.fCard.w;
+      check(m.fImg.r <= m.fBody.l + 0.5 && Math.abs(m.fImg.t - m.fCard.t) < 1 && Math.abs(m.fImg.b - m.fCard.b) < 1 && share >= 0.4 && share <= 0.5, `${label} featured-horizontal: photo ${m.fImg.w.toFixed(0)}px (${(share * 100).toFixed(0)} % of the card, want 40–50) left of the text, full card height`);
+    } else {
+      check(Math.abs(a.w - b.w) < 0.5, `${label} featured-one-slot: ${a.w.toFixed(1)}px = the other cards ${b.w.toFixed(1)}px (phones)`);
+    }
+    const minW = PROMO_MIN_W[w];
+    check([a, b, c, d].every((q) => q.w >= minW - 0.1), `${label} not-narrower: ${[a, b, c, d].map((q) => q.w.toFixed(1)).join(' / ')} (each ≥ ${minW}, the 8C width)`);
+    if (w >= 1024) check(m.scrolls > 1 && m.arrowsShown, `${label} arrows: the 5-slot row overflows by ${m.scrolls}px, arrows shown ${m.arrowsShown}`);
+    check(m.recipe.length === 0, `${label} raised-recipe: ${m.recipe.join(' | ') || 'all 4 cards: --shadow-raised, no border, --radius-lg, white'}`);
+    const rs = m.ribbons.filter((x) => x.shown);
+    check(m.ribbons.length === 1 && rs.length === 1 && rs[0].card === 1 && rs[0].text === 'โปรเด่น', `${label} ribbon-featured-only: ${m.ribbons.length} ribbons, shown on card ${rs.map((x) => x.card).join(', ') || 'none'}, text "${rs[0]?.text ?? ''}"`);
+    if (rs[0]) {
+      const cr = cr8d(rs[0].color, rs[0].bg);
+      check(cr >= 4.5 && rs[0].fs >= 15, `${label} ribbon-contrast: ${rs[0].color} on ${rs[0].bg} = ${cr.toFixed(2)}:1 (≥ 4.5), ${rs[0].fs}px (≥ 15)`);
+      check(rs[0].aria === 'true' && rs[0].pe === 'none' && rs[0].anim === 'none', `${label} ribbon-decorative: aria-hidden ${rs[0].aria}, pointer-events ${rs[0].pe}, animation ${rs[0].anim}`);
+      check(m.ribbonHits.length === 0 && m.ribbonInTrack, `${label} ribbon-clear: covers ${m.ribbonHits.join(', ') || 'nothing (text, price, badge, controls, photo)'}; inside the track ${m.ribbonInTrack}`);
+    }
+    check(m.srFeatured.vh === 'โปรเด่น' && m.srFeatured.labelled === 'โปรเด่น รากฟันเทียม' && m.srFeatured.title === 'รากฟันเทียม', `${label} featured-for-screen-readers: hidden "${m.srFeatured.vh}", card name "${m.srFeatured.labelled}", title "${m.srFeatured.title}"`);
+    const wantB = [-1, 1, -0.5, 0.5];
+    check(m.badgeAng.every((v, i) => Math.abs(v - wantB[i]) < 0.01) && m.badgeAng.every((v) => Math.abs(v) <= 1), `${label} badge-tilt: ${m.badgeAng.join(' / ')}° (want ${wantB.join(' / ')}, all within ±1)`);
+    check(m.badgeClip.length === 0, `${label} badge-not-clipped: ${m.badgeClip.join(', ') || 'all badge text inside card and track'}`);
+    check(m.small.length === 0 && m.tabindex === 0, `${label} targets: ${m.small.length} controls under 44×44 ${m.small.join(', ')}; positive tabindex ${m.tabindex}`);
+    // keyboard: Tab from the "view all" link walks the cards in the old order
+    await p.locator('#promotions .view-all').focus();
+    const seq = [await p.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.trim())];
+    for (let i = 0; i < PROMO_ORDER.length - 1; i++) { await p.keyboard.press('Tab'); seq.push(await p.evaluate(() => document.activeElement.getAttribute('aria-label') || document.activeElement.textContent.trim())); }
+    check(seq.join('|') === PROMO_ORDER.join('|'), `${label} tab-order: ${seq.join(' → ')}`);
+    await ctx.close();
+  }
+  for (const mode of ['forced', 'print']) {
+    for (const [w, mobile] of [[390, true], [1440, false]]) {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
+      await p.evaluate(() => document.fonts.ready);
+      const r = await p.evaluate(() => [...document.querySelectorAll('#promotions .promo-ribbon')].map((e) => getComputedStyle(e).display));
+      check(r.length === 1 && r[0] === 'none', `${w}${mobile ? ' mobile' : ''} 8D-Promotions ${mode}: ribbon display ${r.join(', ') || 'missing'} (want hidden)`);
+      await ctx.close();
+    }
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
