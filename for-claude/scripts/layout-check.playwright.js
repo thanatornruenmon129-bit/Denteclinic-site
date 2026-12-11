@@ -3014,6 +3014,94 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 9A: no text past its box at text-only 200 % (P1-A1; QA 8G F7, F8/N3, F10, Why tiles; WCAG 1.4.4) ----------
+  // 320 / 360 / 390 (mobile emulation), 768 / 1024 / 1440 (desktop), root font-size 200 % (the 8G / 8Z text-only zoom
+  // method). Every visible text node in <body> (each line box, from a Range; .visually-hidden, the unfocused skip link and,
+  // until P1-A2, .site-header excluded) is measured, not scrollWidth (html/body use overflow-x: clip, which hides overflow). Each line box must lie
+  // (0.5px tolerance):
+  //   (1) inside its nearest box ancestor's content box (horizontally; inline / contents ancestors skipped);
+  //   (2) inside the border box of every box ancestor up to its stop: the card (the scroller's child) when it sits in a
+  //       horizontal scroller (carousel tracks are exempt as scrollers), else the nearest .container, else <body>;
+  //   (3) inside the padding box of every ancestor that clips (overflow hidden / clip; sideways by edges, vertically by
+  //       whole lines: a line whose middle is outside is hidden), html/body excepted; the review quote's designed 3-line
+  //       excerpt clamp is not counted vertically (Pao 2026-12-11; every other clamp is, e.g. article titles);
+  //   (4) inside the viewport (0 … clientWidth, capped at the emulated width), unless it sits in a horizontal scroller.
+  // Rules (3) and (4) are what the visitor sees, so they use the painted boxes (rotations included). Rules (1) and (2)
+  // compare layout boxes, so they are measured in a second pass with transforms off (a transform never moves layout; a
+  // ≤ 6° tilt only widens the bounding box, e.g. the −4° accent phrase by 1px at 100 % text).
+  // A row per width lists each failing element once (tag.class of the text's parent, the rule, the largest px past).
+  for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.addStyleTag({ content: 'html{font-size:200% !important}' }); await ready8f(p);
+    const scan = (pass) => p.evaluate(([vw, pass]) => {
+      const cw = Math.min(document.documentElement.clientWidth, vw), T = 0.5;
+      const st = (e) => getComputedStyle(e);
+      const isBox = (e) => !['inline', 'contents'].includes(st(e).display);
+      const name = (e) => `${e.tagName.toLowerCase()}${e.classList.length ? '.' + [...e.classList].join('.') : ''}`;
+      const where = (e) => { const c = e.closest('[class]'); const up = c && c.parentElement && c.parentElement.closest('[class]'); return `${up ? name(up) + ' > ' : ''}${c ? name(c) : name(e)}`; };
+      const px = (v) => parseFloat(v) || 0;
+      const content = (e) => { const q = e.getBoundingClientRect(), s = st(e); return { l: q.left + px(s.borderLeftWidth) + px(s.paddingLeft), r: q.right - px(s.borderRightWidth) - px(s.paddingRight) }; };
+      const padding = (e) => { const q = e.getBoundingClientRect(), s = st(e); return { l: q.left + px(s.borderLeftWidth), r: q.right - px(s.borderRightWidth), t: q.top + px(s.borderTopWidth), b: q.bottom - px(s.borderBottomWidth) }; };
+      const fails = new Map();
+      const fail = (node, rule, by) => { const k = `${where(node)} [${rule}]`; const o = fails.get(k); if (!o || by > o.by) fails.set(k, { by, text: node.textContent.trim().slice(0, 16) }); };
+      const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+      let n = 0;
+      for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+        const el = t.parentElement;
+        // .site-header is left to P1-A2 (sticky header at large text, QA 8G N2; Pao 2026-12-11): that task adds its rows
+        if (!el || el.closest('script, style, noscript, template, .visually-hidden, [hidden], .site-header') || (el.closest('.skip-link') && !el.closest('.skip-link:focus'))) continue;
+        if (!el.checkVisibility({ visibilityProperty: true })) continue;
+        const g = document.createRange(); g.selectNodeContents(t);
+        const rects = [...g.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5);
+        if (!rects.length) continue;
+        n++;
+        const L = Math.min(...rects.map((q) => q.left)), R = Math.max(...rects.map((q) => q.right));
+        const past = (l, r) => Math.max(l - L, R - r);
+        // stop: card in a horizontal scroller, else .container, else body
+        let scroller = null, card = null;
+        for (let a = el; a && a !== document.body; a = a.parentElement) { const pa = a.parentElement; if (pa && pa !== document.body && pa !== document.documentElement && ['auto', 'scroll'].includes(st(pa).overflowX)) { scroller = pa; card = a; break; } }
+        let box = el; while (box && !isBox(box)) box = box.parentElement;
+        if (pass === 'layout') {
+          // (1) nearest box ancestor's content box
+          if (box && box !== document.body) { const c = content(box), by = past(c.l, c.r); if (by > T) fail(el, `content box of ${name(box)}`, by); }
+          const stop = card || el.closest('.container') || document.body;
+          // (2) border box of every box ancestor up to the stop
+          for (let a = box ? box.parentElement : null, last = box === stop; a && !last; a = a.parentElement) {
+            last = a === stop || a === document.body;
+            if (!isBox(a)) continue;
+            const q = a.getBoundingClientRect(), by = past(q.left, q.right);
+            if (by > T) fail(el, `box of ${name(a)}`, by);
+          }
+          continue;
+        }
+        // (3) clipping ancestors (html/body are judged as the viewport)
+        for (let a = el; a && a !== document.body; a = a.parentElement) {
+          const s = st(a), cx = ['hidden', 'clip'].includes(s.overflowX), cy = ['hidden', 'clip'].includes(s.overflowY);
+          if (!cx && !cy) continue;
+          const q = padding(a);
+          const by = cx ? past(q.l, q.r) : 0;
+          if (by > T) fail(el, `clipped by ${name(a)}`, by);
+          // vertically, a line is hidden when its middle is outside the box (a Thai font's content area is taller than
+          // its line box, so edges would flag 1–3px of metric spill on lines that are fully shown)
+          // the review quote's 3-line excerpt clamp is MASTER's designed truncation (§ "Truncation rule", full text on
+          // /reviews/; Pao 2026-12-11, P1-A1 option A): its hidden lines are not counted, its sideways fit still is
+          const hid = cy && !a.matches('.review-card__quote p') ? rects.filter((g) => (g.top + g.bottom) / 2 < q.t || (g.top + g.bottom) / 2 > q.b).length : 0;
+          if (hid) fail(el, `lines hidden by ${name(a)}`, hid);
+        }
+        // (4) the viewport, unless inside a horizontal scroller
+        if (!scroller) { const by = Math.max(-L, R - cw); if (by > T) fail(el, `viewport ${cw}px`, by); }
+      }
+      return { n, cw, bad: [...fails.entries()].map(([k, v]) => `${k} "${v.text}" ${k.includes('[lines hidden') ? `${v.by} line(s)` : `+${Math.round(v.by)}px`}`) };
+    }, [w, pass]);
+    const seen = await scan('paint');
+    await p.addStyleTag({ content: '*, *::before, *::after { transform: none !important; rotate: none !important; translate: none !important; scale: none !important; }' });
+    await ready8f(p);
+    const lay = await scan('layout');
+    const bad = [...seen.bad, ...lay.bad];
+    check(bad.length === 0, `${w}${mobile ? ' mobile' : ''} 9A text200-no-overflow: ${seen.n} text nodes at root 200 %; past their box: ${bad.length ? bad.join('; ') : 'nothing'}`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
