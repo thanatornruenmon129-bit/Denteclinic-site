@@ -91,21 +91,22 @@
             <a class="btn btn-secondary" href="#services">ดูบริการของเรา</a>
           </div>
 
-          <!-- [PH] trust facts must be verifiable before launch (MASTER §6.2.3, §8.1) -->
-          <div class="trust" data-ph="sample">
-            <span class="sample-badge">ตัวอย่าง</span>
+          <!-- Trust facts must be verifiable (MASTER §6.2.3, §8.1). Licence (real, number in the footer) and 7 dentists:
+               confirmed-facts.md. [PH] the sterilisation chip is still sample until the client confirms it. -->
+          <div class="trust">
             <ul class="trust__list" role="list">
               <li class="chip">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/></svg>
-                <span>ใบอนุญาตเลขที่ XXX</span>
+                <span>ใบอนุญาตสถานพยาบาล</span>
               </li>
               <li class="chip">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5.5"/></svg>
                 <span>ทันตแพทย์ 7 ท่าน</span>
               </li>
-              <li class="chip">
+              <li class="chip" data-ph="sample">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
                 <span>ฆ่าเชื้ออุปกรณ์</span>
+                <span class="sample-badge">ตัวอย่าง</span>
               </li>
             </ul>
           </div>
@@ -562,8 +563,8 @@
       <div class="site-footer__grid">
         <div class="site-footer__brand">
           <p class="site-footer__name" lang="en">Dente Clinic<svg class="site-footer__doodle" viewBox="0 0 120 10" aria-hidden="true" focusable="false"><path d="M2.5 6.6c13.6-3.1 27.4-4 41.6-2.5s25.8 3.2 39.6 2.1 21.4-3.5 33.8-3"/></svg></p>
-          <!-- [PH] 11-digit facility licence number unknown (MASTER §8.1, §9.8) -->
-          <p class="site-footer__licence" data-ph="sample">ใบอนุญาตประกอบกิจการสถานพยาบาล เลขที่ <span class="nowrap">XXXXXXXXXXX</span> <span class="sample-badge">ตัวอย่าง</span></p>
+          <!-- Facility licence number: real (confirmed-facts.md, Pao 2026-12-11; MASTER §8.1, §9.8). No operator line (Task 7K). -->
+          <p class="site-footer__licence">ใบอนุญาตประกอบกิจการสถานพยาบาล เลขที่ <span class="nowrap">80103008462</span></p>
         </div>
         <!-- Address: re-confirm before launch (see contact block). -->
         <address class="site-footer__contact">

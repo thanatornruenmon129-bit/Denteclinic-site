@@ -235,16 +235,27 @@ else if (!/dente-logo-120\.png/.test(logo.attrs.src ?? '') || !/dente-logo-240\.
 }
 if (/dente-logo\.jpg/.test(visible)) r.fail('index.html references the 1932px original dente-logo.jpg');
 
-// Trust chips: max 3, each label ≤ 18 characters, group marked data-ph="sample".
+// Trust chips: max 3, each label ≤ 18 characters (the label = the chip's text without its "ตัวอย่าง" badge).
+// Task 8Z (Pao 2026-12-11): the licence chip ("ใบอนุญาตสถานพยาบาล", real licence, confirmed-facts.md) and
+// "ทันตแพทย์ 7 ท่าน" (confirmed 2026-11-30) are real facts: no badge, not inside data-ph="sample". Every other chip is
+// still sample: inside data-ph="sample" with its own visible badge. No placeholder (XXX, {…}) is left in a chip.
+const REAL_CHIPS = ['ใบอนุญาตสถานพยาบาล', 'ทันตแพทย์ 7 ท่าน'];
+const textNoBadge = (el) => el.children.map((c) => (c.tag ? (hasClass(c, 'sample-badge') ? '' : textNoBadge(c)) : c.raw ? '' : c.text)).join('');
+const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const chips = hero ? byClass(hero, 'chip') : [];
 if (chips.length === 0 || chips.length > 3) r.fail(`hero should have 1–3 .chip, found ${chips.length}`);
 for (const c of chips) {
-  const len = [...text(c).trim()].length;
-  if (len > 18) r.fail(`chip "${text(c).trim()}" is ${len} characters (max 18)`);
+  const lab = norm(textNoBadge(c));
+  const len = [...lab].length;
+  if (len > 18) r.fail(`chip "${lab}" is ${len} characters (max 18)`);
+  if (/XXX|[{}]/.test(text(c))) r.fail(`chip "${lab}" still holds a placeholder (XXX / {…})`);
   let n = c;
   while (n && n.attrs?.['data-ph'] !== 'sample') n = n.parent;
-  if (!n) r.fail(`chip "${text(c).trim()}" is not inside a data-ph="sample" element`);
+  if (REAL_CHIPS.includes(lab)) {
+    if (n || byClass(c, 'sample-badge').length) r.fail(`chip "${lab}" is a real fact: no ตัวอย่าง badge, not inside data-ph="sample" (Task 8Z)`);
+  } else if (!n || !byClass(n, 'sample-badge').length) r.fail(`chip "${lab}" is sample: it needs data-ph="sample" and its own ตัวอย่าง badge`);
 }
+if (!chips.some((c) => norm(textNoBadge(c)) === 'ใบอนุญาตสถานพยาบาล')) r.fail('hero trust row must have the chip "ใบอนุญาตสถานพยาบาล" (Task 8Z, Pao 2026-12-11)');
 if (/ผู้เชี่ยวชาญ|เชี่ยวชาญ/.test(visible)) r.fail('expertise claim "เชี่ยวชาญ" appears (MASTER §6.2.3, §8.1)');
 
 // Classic script: main.js loaded with defer, never as a module; main.js has no import/export.
@@ -463,10 +474,16 @@ else {
   if (!within(footer, (e) => e.tag === 'a' && e.attrs.href === 'tel:+66918242256' && text(e).includes('091 824 2256')).length) r.fail('footer needs the visible tel link');
   if (!within(footer, (e) => e.tag === 'address').length) r.fail('footer needs an <address>');
   // Task 7K: the operator line ("ดำเนินการโดย …", .site-footer__legal-name) was removed at the owner's request; it must
-  // not come back. The licence line stays a placeholder until the real number is verified.
+  // not come back (kept by Pao 2026-12-11, Task 8Z). Task 8Z: the licence line shows the real number (confirmed-facts.md,
+  // Pao 2026-12-11), exactly, with no placeholder, no data-ph and no ตัวอย่าง badge.
   const lic = byClass(footer, 'site-footer__licence')[0];
   if (!lic) r.fail('footer has no .site-footer__licence');
-  else if (lic.attrs['data-ph'] !== 'sample') r.fail('.site-footer__licence must be data-ph="sample" (placeholder + ตัวอย่าง badge)');
+  else {
+    const lt = text(lic).replace(/\s+/g, ' ').trim();
+    if (lt !== 'ใบอนุญาตประกอบกิจการสถานพยาบาล เลขที่ 80103008462') r.fail(`footer licence line must read exactly "ใบอนุญาตประกอบกิจการสถานพยาบาล เลขที่ 80103008462" (found "${lt}")`);
+    if (/XXX|[{}]/.test(lt)) r.fail('footer licence line still holds a placeholder (XXX / {…})');
+    if (lic.attrs['data-ph'] || byClass(lic, 'sample-badge').length) r.fail('footer licence line is real: no data-ph, no ตัวอย่าง badge (Task 8Z)');
+  }
   if (byClass(footer, 'site-footer__legal-name').length || ft.includes('ดำเนินการโดย')) r.fail('footer must not show the operator line (removed at the owner request, Task 7K)');
 }
 
