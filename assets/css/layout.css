@@ -36,6 +36,8 @@ body {
 /* ---------- Hero grid: text → CTAs → chips → photo on mobile ---------- */
 .hero__inner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);         /* Task 8Z (QA N1): one column that never grows past the container, so
+                                                    large text wraps instead of running off the screen */
   gap: var(--space-6);
   align-items: center;
 }

@@ -445,6 +445,8 @@
    no room beside the H1 without a 3-line H1; 1280–1319 only fits once Kanit has loaded). */
 .sso-badge {
   display: flex;
+  flex-wrap: wrap;                               /* Task 8Z (QA N1): at large text on a narrow phone the text drops under
+                                                    the frame instead of running past the screen; at 100 % it always fits */
   inline-size: fit-content;
   align-items: center;
   gap: var(--space-3);
@@ -520,7 +522,9 @@
   font-weight: 600;
   line-height: var(--leading-label);
 }
-/* Task 8A-4: opening hours above the CTAs, clock icon as in the contact block; each line stays on one line */
+/* Task 8A-4: opening hours above the CTAs, clock icon as in the contact block, one block per line.
+   Task 8Z (QA N1): no white-space: nowrap any more. At 100 % text each line fits on one line from 360px anyway (box
+   diff 0); at large text (text-only 200 %) a line now wraps instead of running past the screen. */
 .hero__hours {
   display: flex;
   align-items: flex-start;
@@ -532,9 +536,6 @@
 }
 .hero__hours .icon { color: var(--color-text-accent); }
 .hero__hours-line { display: block; }
-@media (min-width: 22.5rem) {                    /* 360px: each line on one line from here up; below, it may wrap (no overflow at 320) */
-  .hero__hours-line { white-space: nowrap; }
-}
 .hero__ctas {
   display: flex;
   flex-wrap: wrap;

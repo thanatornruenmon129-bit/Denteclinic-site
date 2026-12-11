@@ -2991,6 +2991,29 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 8Z: hero at text-only 200 % on phones (QA 8G N1, Pao 2026-12-11) ----------
+  // 320 / 360 / 390 (mobile emulation), root font-size 200 % (text-only zoom, as Android's font-size setting scales web
+  // text): every hero text run (each text node's line boxes, the accent phrase included), the two hours lines, the
+  // booking button, the SSO badge, the "ตัวอย่าง" badges and the trust chips stay inside the viewport (left ≥ 0,
+  // right ≤ clientWidth, 0.5px tolerance), and the page has no horizontal scroll (scrollWidth ≤ clientWidth).
+  for (const w of [320, 360, 390]) {
+    const ctx = await hCtx(w, true); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.addStyleTag({ content: 'html{font-size:200% !important}' }); await ready8f(p);
+    const r = await p.evaluate((vw) => {
+      const cw = Math.min(document.documentElement.clientWidth, vw), hero = document.querySelector('.hero');   // a page wider than the phone widens the layout viewport: judge against the phone's own width
+      const bad = [];
+      const test = (label, rects) => { for (const q of rects) { if (q.width > 0 && (q.right > cw + 0.5 || q.left < -0.5)) { bad.push(`${label} ${Math.round(q.left)}–${Math.round(q.right)}`); return; } } };
+      const tw = document.createTreeWalker(hero, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) { const g = document.createRange(); g.selectNodeContents(n); test(`"${n.textContent.trim().slice(0, 14)}"`, [...g.getClientRects()]); }
+      const named = [['.hero__hours-line', 'hours line'], ['.hero .btn-primary', 'booking button'], ['.sso-badge', 'SSO badge'], ['.hero .sample-badge', 'ตัวอย่าง badge'], ['.hero .chip', 'chip']];
+      for (const [sel, label] of named) for (const e of document.querySelectorAll(sel)) test(label, [e.getBoundingClientRect()]);
+      // scrollWidth vs clientWidth as Chromium reports them (its 320 mobile emulation gives a 321px layout viewport at 100 % text too)
+      return { cw, sw: document.documentElement.scrollWidth, ccw: document.documentElement.clientWidth, bad, n: named.map(([s]) => document.querySelectorAll(s).length).join('/') };
+    }, w);
+    check(r.bad.length === 0 && r.sw <= r.ccw, `${w} mobile 8Z hero-text200: past the ${r.cw}px viewport: ${r.bad.slice(0, 6).join('; ') || 'nothing'}${r.bad.length > 6 ? ` (+${r.bad.length - 6})` : ''}; scrollWidth ${r.sw} ≤ clientWidth ${r.ccw} (hours/button/badge/sample/chips ${r.n})`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
