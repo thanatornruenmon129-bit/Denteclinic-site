@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-11 — audience, hours, Phase 0 clean-up
+- **Pao, 2026-12-11:** main audience = mostly working adults, mainly women. This is Pao's estimate; the client has not confirmed it yet (confirmed-facts.md "Still to confirm with the client").
+- **Pao, 2026-12-11:** the opening hours already on the page are confirmed: จันทร์–ศุกร์ 17.00–20.00 น.; เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์ 09.00–17.00 น. (moved to "Confirmed" in confirmed-facts.md).
+- **Pao, 2026-12-11:** real licence facts from the staff info file: clinic operating licence 80103008462; licensee ทพญ.จิราภรณ์ พัฒนธรรมรัตน์.
+- **Pao, 2026-12-11 (answers during 8Z):** (1) the hero trust chip reads "ใบอนุญาตสถานพยาบาล" (exactly 18 characters; "ใบอนุญาต 80103008462" is 20 and does not fit the ≤ 18 chip rule); the number is shown in the footer. (2) The footer shows the licence number only; the "ดำเนินการโดย …" line stays out (Task 7K owner decision kept; "ดำเนินการโดย" would also name the operator, not the licensee). The licensee is recorded in confirmed-facts.md only.
+- **Pao, 2026-12-11:** do the Phase 0 clean-up now (Task 8Z: hero text-200 % fix N1, real licence facts, MASTER v1.20). Phase 1 starts when Pao says go.
+- **Phase 1 note:** the copy still aimed at parents ("เล่าให้ลูกฟังก่อนมาได้เลย ว่าวันนั้นจะเจออะไรบ้าง" in First visit, "เรื่องฟันที่พ่อแม่ถามบ่อย อ่านจบในไม่กี่นาที" in Articles) is reviewed in Phase 1 against the new audience, together with the model photo that replaces the hero child photo.
+
 ## 2026-12-01 — Task 8G: Pao's answers to the three 8H questions; Task 8 closed
 - **Pao, 2026-12-01:** (1) a carousel's card tape counts toward "max 3 per viewport" only while it is on screen: keep as built. (2) Services sparkle on phones (raised in the band's top padding, not beside the title): keep for now, revisit in Phase 1 once the real services list replaces the "ตัวอย่าง" badge. (3) Hero hearts: hidden in print, like every other decoration.
 - **Tech lead (Pao's 8G prompt):** on phones the Reviews heart sits right after the title text (8px), like the Why star, First visit bubble and Contact pin.
