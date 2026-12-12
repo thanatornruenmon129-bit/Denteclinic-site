@@ -3016,8 +3016,8 @@ async (page) => {
 
   // ---------- Task 9A: no text past its box at text-only 200 % (P1-A1; QA 8G F7, F8/N3, F10, Why tiles; WCAG 1.4.4) ----------
   // 320 / 360 / 390 (mobile emulation), 768 / 1024 / 1440 (desktop), root font-size 200 % (the 8G / 8Z text-only zoom
-  // method). Every visible text node in <body> (each line box, from a Range; .visually-hidden, the unfocused skip link and,
-  // until P1-A2, .site-header excluded) is measured, not scrollWidth (html/body use overflow-x: clip, which hides overflow). Each line box must lie
+  // method). Every visible text node in <body> (each line box, from a Range; .visually-hidden and the unfocused skip link
+  // excluded; the site header is in since P1-A2) is measured, not scrollWidth (html/body use overflow-x: clip, which hides overflow). Each line box must lie
   // (0.5px tolerance):
   //   (1) inside its nearest box ancestor's content box (horizontally; inline / contents ancestors skipped);
   //   (2) inside the border box of every box ancestor up to its stop: the card (the scroller's child) when it sits in a
@@ -3048,8 +3048,8 @@ async (page) => {
       let n = 0;
       for (let t = tw.nextNode(); t; t = tw.nextNode()) {
         const el = t.parentElement;
-        // .site-header is left to P1-A2 (sticky header at large text, QA 8G N2; Pao 2026-12-11): that task adds its rows
-        if (!el || el.closest('script, style, noscript, template, .visually-hidden, [hidden], .site-header') || (el.closest('.skip-link') && !el.closest('.skip-link:focus'))) continue;
+        // .site-header was left out until P1-A2 (QA 8G N2; Pao 2026-12-11); P1-A2 put it back and added the header rows below
+        if (!el || el.closest('script, style, noscript, template, .visually-hidden, [hidden]') || (el.closest('.skip-link') && !el.closest('.skip-link:focus'))) continue;
         if (!el.checkVisibility({ visibilityProperty: true })) continue;
         const g = document.createRange(); g.selectNodeContents(t);
         const rects = [...g.getClientRects()].filter((q) => q.width > 0.5 && q.height > 0.5);
@@ -3109,7 +3109,7 @@ async (page) => {
       const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (x) => (x.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
       for (let t = tw.nextNode(); t; t = tw.nextNode()) {
         const el = t.parentElement;
-        if (!el || el.closest('script, style, noscript, template, .visually-hidden, [hidden], .site-header, .skip-link') || !el.checkVisibility({ visibilityProperty: true })) continue;
+        if (!el || el.closest('script, style, noscript, template, .visually-hidden, [hidden], .skip-link') || !el.checkVisibility({ visibilityProperty: true })) continue;
         const s = t.data;
         const hits = WORDS.flatMap((wd) => { const o = []; for (let i = s.indexOf(wd); i >= 0; i = s.indexOf(wd, i + 1)) o.push([wd, i]); return o; });
         if (!hits.length) continue;
@@ -3134,6 +3134,201 @@ async (page) => {
     const lay = await scan('layout');
     const bad = [...seen.bad, ...lay.bad];
     check(bad.length === 0, `${w}${mobile ? ' mobile' : ''} 9A text200-no-overflow: ${seen.n} text nodes at root 200 %; past their box: ${bad.length ? bad.join('; ') : 'nothing'}`);
+    await ctx.close();
+  }
+
+  // 9A header + bottom bar rows (P1-A2; QA 8G N2; WCAG 1.4.4, 1.4.10, 2.4.11). Same root-200 % method and widths, plus a
+  // 600px phone for the bar (wider than 480px the bar keeps one row). Z9 = 100 only in scratch calibration copies.
+  //   header-fit: every visible link, button, image, icon and span of the site header inside the screen and inside the
+  //     header's .container (0.5px; its text is in text200-no-overflow above).
+  //   header-cta-logo: the logo link (≥ 44 × 44) with its image (≥ 40 × 40, its phone size: never shrunk to a dot) and the
+  //     main booking button (the header's "จองคิว" where it shows, else the bottom bar's, ≥ 44 × 44) fully on screen.
+  //     Sizes ≥ 44 allow 0.5px (a 44px box can measure 43.99).
+  //   header-height: scrolled to mid-page the header is still stuck at the top and ≤ 20 % of the screen height.
+  //   nav-or-menu: either the inline nav fits (one row, every link on one line) or the menu button shows and behaves as the
+  //     7M phone menu: Enter opens it (aria-expanded true, focus on link 1), each Tab lands on the next link fully on
+  //     screen and on top, Tab past link 7 closes it with the next focus on top, Shift+Tab from link 1 to the button keeps
+  //     it open, Esc closes it and focus returns to the button (aria-expanded false).
+  //   header-touch: every visible link / button in the header, the bar and the open menu ≥ 44 × 44 (7M touch-targets).
+  //   focus-tab: Tab through the whole page from the top: no focused element outside the header and bar overlaps the
+  //     sticky header or the bottom bar (SC 2.4.11, stricter: not even partly). An element taller than the free space
+  //     between them (a whole service item or article card at 200 % on phones) cannot: it must take up at least half of
+  //     that space (still well above 2.4.11 AA's "not entirely hidden").
+  //   anchor-jumps: after each menu link the target heading's text starts ≥ 8px under the header and ends above the bar
+  //     (7M anchor-glyphs at 200 %). Below 1024 #why starts with its photo: there only "under the header" (Pao 2026-12-12).
+  //   bottom-bar: scrolled to the end, the footer's last text line ends above the bar and its last link is not covered
+  //     (also at root 250 % at 600 / 768, bottom-bar-250 below).
+  //   review-clamp: no review excerpt line is hidden at 200 % (the 3-line clamp lifts at large text, P1-A2); counted
+  //     only where the excerpt clips (overflow hidden / clip).
+  //   header-nojs (1024, 1440, JavaScript off): the header is ≤ 20 % of the screen and every nav link, reached by Tab
+  //     from the logo, is fully inside the nav's box and the screen, and on top.
+  const Z9 = 200;
+  const zoom9 = (p) => (Z9 === 100 ? Promise.resolve() : p.addStyleTag({ content: `html{font-size:${Z9}% !important}` }));
+  for (const [w, mobile] of [[320, true], [360, true], [390, true], [600, true], [768, false], [1024, false], [1440, false]]) {
+    const lab = `${w}${mobile ? ' mobile' : ''} 9A`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await zoom9(p); await ready8f(p);
+    p.setDefaultTimeout(5000);   // a menu link that cannot be scrolled into view would make click() wait forever: fail the row instead
+    const onTop = () => p.evaluate(() => { const e = document.activeElement; const q = e.getBoundingClientRect(); const cw = document.documentElement.clientWidth; const x = q.left + q.width / 2, y = q.top + q.height / 2; const t = x >= 0 && x < cw && y >= 0 && y < innerHeight ? document.elementFromPoint(x, y) : null; return { name: (e.getAttribute('aria-label') || e.textContent).replace(/\s+/g, ' ').trim().slice(0, 20), full: q.left >= -0.5 && q.right <= cw + 0.5 && q.top >= -0.5 && q.bottom <= innerHeight + 0.5, top: !!t && (t === e || e.contains(t)), open: document.querySelector('.menu-toggle').getAttribute('aria-expanded') === 'true', toggle: e.classList.contains('menu-toggle'), href: e.getAttribute('href') }; });
+    if (w !== 600) {
+      const h = await p.evaluate((vw) => {
+        const cw = Math.min(document.documentElement.clientWidth, vw), R = (e) => e.getBoundingClientRect();
+        const nm = (e) => `${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : ''}`;
+        const shown = (e) => { const q = R(e); return q.width > 0 && q.height > 0 && e.checkVisibility({ visibilityProperty: true }); };
+        const head = document.querySelector('.site-header'), ib = R(head.querySelector('.site-header__inner'));
+        const fit = [];
+        for (const e of head.querySelectorAll('a, button, img, svg, span')) {
+          if (!shown(e)) continue;
+          const q = R(e);
+          if (q.left < -0.5 || q.right > cw + 0.5) fit.push(`${nm(e)} past the screen ${Math.round(q.left)}–${Math.round(q.right)}`);
+          else if (q.left < ib.left - 0.5 || q.right > ib.right + 0.5) fit.push(`${nm(e)} past its container ${Math.round(q.left)}–${Math.round(q.right)} (${Math.round(ib.left)}–${Math.round(ib.right)})`);
+        }
+        const full = (e) => { const q = R(e); return shown(e) && q.left >= -0.5 && q.right <= cw + 0.5 && q.top >= -0.5 && q.bottom <= innerHeight + 0.5; };
+        const size = (e) => `${Math.round(R(e).width)}×${Math.round(R(e).height)}`;
+        // the logo link is the 44px target; its image must stay at least its phone size (40px wide), never a dot
+        const logo = head.querySelector('.site-logo'), img = logo.querySelector('img');
+        const hc = head.querySelector('.btn-primary'), cta = hc && shown(hc) ? hc : document.querySelector('.action-bar .btn-primary');
+        const t44 = (e) => R(e).width >= 43.5 && R(e).height >= 43.5;   // 0.5px tolerance: a 44px box can measure 43.99
+        const small = [...document.querySelectorAll('.site-header a, .site-header button, .action-bar a, .action-bar button')].filter((e) => shown(e) && !e.closest('#site-nav') && !t44(e)).map((e) => `${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 16)} ${size(e)}`);
+        return { fit, logo: { ok: full(logo) && t44(logo) && full(img) && R(img).width >= 39.5 && R(img).height >= 39.5, s: `link ${size(logo)}, image ${size(img)}` }, cta: { ok: full(cta) && t44(cta), s: size(cta), where: cta === hc ? 'header' : 'bar' }, small };
+      }, w);
+      check(h.fit.length === 0, `${lab} header-fit: header parts past the screen or the container: ${h.fit.slice(0, 6).join('; ') || 'none'}`);
+      check(h.logo.ok && h.cta.ok, `${lab} header-cta-logo: logo ${h.logo.s} ${h.logo.ok ? 'ok' : 'NOT fully shown / < 44'}; booking button (${h.cta.where}) ${h.cta.s} ${h.cta.ok ? 'ok' : 'NOT fully shown / < 44'}`);
+      const hh = await p.evaluate(async () => { window.scrollTo(0, document.documentElement.scrollHeight / 2); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const q = document.querySelector('.site-header').getBoundingClientRect(); const o = { top: +q.top.toFixed(1), h: +q.height.toFixed(1), vh: innerHeight }; window.scrollTo(0, 0); return o; });
+      check(Math.abs(hh.top) <= 0.5 && hh.h <= 0.2 * hh.vh + 0.05, `${lab} header-height: mid-page the header sits at ${hh.top}px and is ${hh.h}px = ${(100 * hh.h / hh.vh).toFixed(1)} % of ${hh.vh}px (≤ 20 %)`);
+      // nav-or-menu + the open menu's touch sizes
+      const menuSmall = [];
+      if (!(await p.isVisible('.menu-toggle'))) {
+        // rows / lines clustered by the box middle with 4px tolerance (a fallback-font run can sit a pixel off)
+        const f = await p.evaluate(() => { const as = [...document.querySelectorAll('#site-nav a')]; const shownN = as.filter((a) => a.getBoundingClientRect().width > 0).length; const spread = (ys) => (ys.length ? Math.max(...ys) - Math.min(...ys) : 0); const rows = spread(as.map((a) => { const q = a.getBoundingClientRect(); return (q.top + q.bottom) / 2; })) > 4 ? 2 : 1; const multi = as.filter((a) => { const g = document.createRange(); g.selectNodeContents(a); return spread([...g.getClientRects()].filter((r) => r.width > 0.5).map((r) => (r.top + r.bottom) / 2)) > 4; }).map((a) => a.textContent.trim()); return { shownN, rows, multi }; });
+        check(f.shownN === 7 && f.rows === 1 && f.multi.length === 0, `${lab} nav-or-menu: no menu button, so the inline nav must fit: ${f.shownN}/7 links shown, ${f.rows} row(s), links on 2+ lines: ${f.multi.join(', ') || 'none'}`);
+      } else {
+        await p.focus('.menu-toggle'); await p.keyboard.press('Enter');
+        const seq = [];
+        let ok = true;
+        for (let i = 0; i < 7; i++) {
+          const s = await onTop();
+          if (i === 0 && !s.open) ok = false;
+          if (!s.full || !s.top || !s.href) { ok = false; seq.push(`link ${i + 1} "${s.name}" full ${s.full} on top ${s.top}`); }
+          const sz = await p.evaluate(() => { const q = document.activeElement.getBoundingClientRect(); return q.width >= 43.5 && q.height >= 43.5 ? '' : `${document.activeElement.textContent.trim()} ${Math.round(q.width)}×${Math.round(q.height)}`; });
+          if (sz) menuSmall.push(sz);
+          await p.keyboard.press('Tab');
+        }
+        const a = await onTop();
+        await p.keyboard.press('Escape'); await p.evaluate(() => window.scrollTo(0, 0)); await p.focus('.menu-toggle'); await p.keyboard.press('Enter'); await p.keyboard.press('Shift+Tab');
+        const b = await onTop();
+        await p.keyboard.press('Tab'); await p.keyboard.press('Escape');
+        const c = await onTop();
+        check(ok && !a.open && a.top && b.open && b.toggle && !c.open && c.toggle, `${lab} nav-or-menu: menu button: 7 links fully on screen and on top (${seq.join('; ') || 'yes'}); Tab past link 7 closes (open ${a.open}) and "${a.name}" is on top (${a.top}); Shift+Tab keeps it open on the button (${b.open}, ${b.toggle}); Esc closes, focus back on the button (open ${c.open}, on button ${c.toggle})`);
+      }
+      check(h.small.length === 0 && menuSmall.length === 0, `${lab} header-touch: header / bar / open-menu links and buttons < 44 × 44: ${[...h.small, ...menuSmall].join(', ') || 'none'}`);
+      // focus-tab
+      await p.evaluate(() => { window.scrollTo(0, 0); if (document.activeElement) document.activeElement.blur(); });
+      const hid = []; let tabs = 0;
+      for (; tabs < 160; tabs++) {
+        await p.keyboard.press('Tab');
+        const r = await p.evaluate(() => {
+          const e = document.activeElement;
+          if (!e || e === document.body) return { end: true };
+          if (e.dataset.t9) return { end: true };
+          e.dataset.t9 = '1';
+          if (e.closest('.site-header, .action-bar, .skip-link')) return {};
+          const q = e.getBoundingClientRect();
+          if (!q.width || !q.height) return {};
+          const hd = document.querySelector('.site-header').getBoundingClientRect();
+          const bar = document.querySelector('.action-bar'), bt = getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
+          // an element taller than the free space between header and bar cannot avoid both, and Chrome aligns either its
+          // start (at the 4.5rem scroll padding) or its end: there it must take up at least half the free space (WCAG
+          // 2.4.11 AA asks only "not entirely hidden")
+          const free = bt - hd.bottom, tall = q.height > free;
+          const seen = Math.min(q.bottom, bt) - Math.max(q.top, hd.bottom);
+          if (tall) return seen >= free / 2 ? {} : { bad: `tall "${(e.getAttribute('aria-label') || e.textContent).replace(/\s+/g, ' ').trim().slice(0, 18)}" ${Math.round(q.top)}–${Math.round(q.bottom)} shows ${Math.round(seen)} of ${Math.round(free)}px free` };
+          const under = q.top < hd.bottom - 0.5 && q.bottom > hd.top + 0.5, behind = q.bottom > bt + 0.5 && q.top < innerHeight;
+          return under || behind ? { bad: `"${(e.getAttribute('aria-label') || e.textContent).replace(/\s+/g, ' ').trim().slice(0, 18)}" ${Math.round(q.top)}–${Math.round(q.bottom)} (${under ? `header ends ${Math.round(hd.bottom)}` : `bar starts ${Math.round(bt)}`})` } : {};
+        });
+        if (r.end) break;
+        if (r.bad) hid.push(r.bad);
+      }
+      check(hid.length === 0, `${lab} focus-tab: ${tabs} Tab stops; focus under the sticky header or the bar: ${hid.slice(0, 5).join('; ') || 'none'}${hid.length > 5 ? ` (+${hid.length - 5})` : ''}`);
+      // anchor-jumps
+      const hrefs = await p.evaluate(() => [...document.querySelectorAll('#site-nav a[href^="#"]')].map((a) => a.getAttribute('href')));
+      const res = [];
+      for (const href of hrefs) {
+        await p.evaluate(() => window.scrollTo(0, 0));
+        if (await p.isVisible('.menu-toggle')) await p.click('.menu-toggle');
+        try { await p.click(`#site-nav a[href="${href}"]`); } catch (e) { res.push({ href, gap: 'link not clickable (off screen)', ok: false }); await p.keyboard.press('Escape'); continue; }
+        await p.waitForTimeout(80);
+        res.push(await p.evaluate((href) => {
+          const hd =document.querySelector(`${href} h2`) || document.querySelector(href);
+          const rg = document.createRange(); rg.selectNodeContents(hd); const g = rg.getBoundingClientRect();
+          const hb = document.querySelector('.site-header').getBoundingClientRect().bottom;
+          const bar = document.querySelector('.action-bar'); const bt = getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().top : innerHeight;
+          // Pao 2026-12-12 (P1-A2): below 1024 the Why section starts with its photo, so at 200 % its heading lands below
+          // the photo, behind the 2-row bar (one swipe away). Known large-text limit: for #why there, only "not under the
+          // header" is required; every other target and #why from 1024 must also end above the bar.
+          const photoFirst = href === '#why' && innerWidth < 1024;
+          return { href, gap: +(g.top - hb).toFixed(1), ok: g.top >= hb + 8 && (photoFirst || g.bottom <= bt), note: photoFirst && g.bottom > bt ? ' (photo first: limit)' : '' };
+        }, href));
+      }
+      check(res.length === 6 && res.every((r) => r.ok), `${lab} anchor-jumps: each menu target's heading text ≥ 8px under the header and above the bar (${res.map((r) => `${r.href} ${r.gap}${r.ok ? '' : ' ✗'}${r.note || ''}`).join(', ')})`);
+      // review-clamp
+      // hidden only where the box clips (a lifted clamp is overflow: visible; then a few px of Thai glyph spill is not hidden)
+      const rc = await p.evaluate(() => [...document.querySelectorAll('.review-card__quote p')].map((e) => (['hidden', 'clip'].includes(getComputedStyle(e).overflowY) ? e.scrollHeight - e.clientHeight : 0)));
+      check(rc.every((d) => d <= 1), `${lab} review-clamp: review excerpts with hidden lines: ${rc.filter((d) => d > 1).length}/${rc.length} (hidden px ${rc.join(', ')})`);
+    }
+    // bottom-bar
+    const fe = await p.evaluate(async () => {
+      document.activeElement && document.activeElement.blur();
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const bar = document.querySelector('.action-bar'), shownBar = getComputedStyle(bar).display !== 'none';
+      const barTop = shownBar ? bar.getBoundingClientRect().top : innerHeight;
+      const footer = document.querySelector('.site-footer');
+      const leaves = [...footer.querySelectorAll('*')].filter((e) => !e.children.length && e.textContent.trim() && e.getBoundingClientRect().height > 0);
+      const last = leaves.reduce((a, b) => (b.getBoundingClientRect().bottom > a.getBoundingClientRect().bottom ? b : a));
+      const links = [...footer.querySelectorAll('a')], ll = links[links.length - 1];
+      ll.focus(); await new Promise((r) => requestAnimationFrame(r));
+      const lr = ll.getBoundingClientRect();
+      return { bar: shownBar ? Math.round(bar.getBoundingClientRect().height) : 0, lastBottom: Math.round(last.getBoundingClientRect().bottom), barTop: Math.round(barTop), text: last.textContent.trim().slice(0, 16), link: lr.top >= 0 && lr.bottom <= barTop + 0.5 };
+    });
+    check(fe.lastBottom <= fe.barTop && fe.link, `${lab} bottom-bar: bar ${fe.bar}px; footer's last line "${fe.text}" ends at ${fe.lastBottom} ≤ bar top ${fe.barTop}; last footer link focused and clear of the bar: ${fe.link}`);
+    await ctx.close();
+  }
+  // bottom-bar-250: the same footer-end test at root 250 % at 600 (phone) and 768, where the bar keeps one row (its width
+  // ≥ 15em). At 200 % the old fixed 64px reserve passed there only because the footer's own 2rem bottom padding happened to
+  // equal the 64px the bar then covered; at 250 % it would not. Proves the reserve follows the text size.
+  if (Z9 === 200) for (const [w, mobile] of [[600, true], [768, false]]) {
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.addStyleTag({ content: 'html{font-size:250% !important}' }); await ready8f(p);
+    const fe = await p.evaluate(async () => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const bar = document.querySelector('.action-bar'), barTop = bar.getBoundingClientRect().top;
+      const leaves = [...document.querySelectorAll('.site-footer *')].filter((e) => !e.children.length && e.textContent.trim() && e.getBoundingClientRect().height > 0);
+      const last = leaves.reduce((a, b) => (b.getBoundingClientRect().bottom > a.getBoundingClientRect().bottom ? b : a));
+      return { bar: Math.round(bar.getBoundingClientRect().height), barW: +(bar.getBoundingClientRect().width / parseFloat(getComputedStyle(bar).fontSize)).toFixed(1), lastBottom: Math.round(last.getBoundingClientRect().bottom), barTop: Math.round(barTop), text: last.textContent.trim().slice(0, 16) };
+    });
+    check(fe.lastBottom <= fe.barTop, `${w}${mobile ? ' mobile' : ''} 9A bottom-bar-250: bar ${fe.bar}px (${fe.barW}em wide); footer's last line "${fe.text}" ends at ${fe.lastBottom} ≤ bar top ${fe.barTop}`);
+    await ctx.close();
+  }
+  for (const w of [1024, 1440]) {
+    const lab = `${w} 9A header-nojs`;
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, javaScriptEnabled: false });
+    // With JavaScript off, addStyleTag waits for a load event that never comes and ready8f's requestAnimationFrame never
+    // fires: the zoom is injected by evaluate (it still runs) and the page settles on fonts + a short wait
+    const p = await ctx.newPage(); await p.goto(BASE);
+    if (Z9 !== 100) await p.evaluate((z) => { const s = document.createElement('style'); s.textContent = `html{font-size:${z}% !important}`; document.head.append(s); }, Z9);
+    await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(150);
+    const hh = await p.evaluate(() => Math.round(document.querySelector('.site-header').getBoundingClientRect().height));
+    const bad = [];
+    // real Tab from the logo, as a visitor moves (the nav may scroll sideways; each link must then be fully inside the
+    // nav's box, the screen, and on top)
+    await p.focus('.site-logo');
+    for (let i = 1; i <= 7; i++) {
+      await p.keyboard.press('Tab'); await p.waitForTimeout(40);
+      const s = await p.evaluate(() => { const e = document.activeElement; const q = e.getBoundingClientRect(), n = document.getElementById('site-nav').getBoundingClientRect(); const cw = document.documentElement.clientWidth; const x = q.left + q.width / 2, y = q.top + q.height / 2; const t = x >= 0 && x < cw && y >= 0 && y < innerHeight ? document.elementFromPoint(x, y) : null; return { n: e.textContent.trim(), ok: !!e.closest('#site-nav') && q.left >= Math.max(-0.5, n.left - 0.5) && q.right <= Math.min(cw, n.right) + 0.5 && q.top >= -0.5 && q.bottom <= innerHeight + 0.5 && !!t && (t === e || e.contains(t)) }; });
+      if (!s.ok) bad.push(s.n);
+    }
+    check(hh <= 180 && bad.length === 0, `${lab}: header ${hh}px (≤ 20 % of 900 = 180); nav links not fully on screen / on top when focused: ${bad.join(', ') || 'none'}`);
     await ctx.close();
   }
 
