@@ -27,6 +27,7 @@
   justify-content: center;
   gap: var(--space-2);
   min-block-size: var(--target-min);             /* 44px */
+  max-inline-size: 100%;                         /* P1-A1 (QA F8): a button never runs past its column; its label wraps */
   padding-inline: var(--space-5);
   border: 2px solid transparent;
   border-radius: var(--radius-pill);
@@ -177,6 +178,10 @@
   line-height: var(--leading-sm);
 }
 .chip .icon { color: var(--color-text-accent); }
+/* P1-A1 (8Z leftover): the label never drops below its icon. Basis 0 keeps it on the icon's row (its min-content, the
+   longest word, still holds it open); it grows to its full width, so at 100 % text nothing moves. At large text the
+   label wraps beside the icon and only the ตัวอย่าง badge may take a second row. */
+.chip > span:not(.sample-badge) { flex: 1 1 0%; }
 
 /* ---------- Section head (used from Task 3): title + subtitle + "ดู…ทั้งหมด" link ---------- */
 .section-head {
@@ -606,7 +611,7 @@
 }
 .action-bar__list {
   display: grid;
-  grid-template-columns: auto auto 1fr;
+  grid-template-columns: auto auto minmax(0, 1fr);   /* P1-A1: was a bare 1fr */
   gap: var(--space-2);
   align-items: stretch;
 }
@@ -765,6 +770,7 @@
 .why { background-color: var(--color-surface-apricot); }   /* Task 7E: apricot band (Task 7H neighbours: Promotions + First visit, both cream-50) */
 .why__inner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);         /* P1-A1: no implicit auto track (it grew to min-content at large text) */
   gap: var(--space-6);
   align-items: start;
 }
@@ -839,12 +845,13 @@
 }
 .steps {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);         /* P1-A1: no implicit auto track */
   gap: var(--space-4);
   inline-size: 100%;
 }
 .step {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);    /* P1-A1: was a bare 1fr */
   column-gap: var(--space-4);
   row-gap: var(--space-1);
   align-items: start;
@@ -868,7 +875,7 @@
 
 @media (min-width: 1024px) {                     /* 3 across only when titles fit on one line */
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .step { grid-template-columns: 1fr; }
+  .step { grid-template-columns: minmax(0, 1fr); }
   .step__num { grid-row: auto; }
 }
 
@@ -1330,12 +1337,10 @@
 .article-list > li:nth-child(odd) .article-card__img { transform: rotate(-1deg); }
 .article-list > li:nth-child(even) .article-card__img { transform: rotate(1deg); }
 /* forced colours / print: see the end of the Articles block (after the breakpoints) */
+/* P1-A1 (QA F7, Pao 2026-12-11 option A, MASTER v1.21): no line clamp. "≤ 2 lines" (MASTER §6.2.9, §4.4.3) is a copy
+   rule, checked at 100 % text by the layout check (every title fits 2 lines there, so nothing moves); at large text the
+   whole title shows instead of two words and "…". */
 .article-card__title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;                         /* ≤ 2 lines (MASTER §6.2.9, §4.4.3) */
-  line-clamp: 2;
-  overflow: hidden;
   font-size: var(--text-h3);
   line-height: var(--leading-h3);
   padding-block-start: 0.15em;                   /* room for stacked Thai marks inside the clamp box */
@@ -1393,10 +1398,12 @@
 .contact-block > .section-head__title { margin-block-end: var(--space-5); }
 .contact-block__body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);         /* P1-A1 (QA F10/N3): no implicit auto track */
   gap: var(--space-6);
 }
 .contact-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);         /* P1-A1 */
   gap: var(--space-4);
   margin: 0;
 }
@@ -1444,6 +1451,10 @@
   align-items: flex-start;
   gap: var(--space-3);
 }
+/* P1-A1 (QA F8): the label's two parts ("ดูเส้นทางใน" + "Google Maps") are two flex items; when they no longer fit one
+   row (large text) the second drops to its own row instead of both wrapping side by side past the column. One label
+   span would also do it, but it swaps the 8px gap for a ~3.5px space and narrows the pill by 4.5px at 100 % text. */
+.contact-map .btn-pill-link { flex-wrap: wrap; row-gap: 0; }
 /* Task 8F (MASTER v1.18 §5.2.2 "Contact map card"): the map sits on a code-drawn paper card (white, 1px card border,
    --shadow-card, --radius-md, 12px padding, not tilted) with exactly one tape strip in the card washi tape's style
    (--color-decor-apricot at 90 %, torn zigzag ends, 72 × 20px) across the top edge, 24px in from the top-right corner:
@@ -1479,7 +1490,7 @@
   .map-card__tape { display: none; }
 }
 @media (min-width: 768px) and (max-width: 1023.98px) {
-  .contact-block__body { grid-template-columns: 1fr 1fr; align-items: start; }
+  .contact-block__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }   /* P1-A1 (F10/N3): was bare 1fr 1fr */
 }
 @media (min-width: 1024px) {
   .contact-qr {
@@ -1496,7 +1507,7 @@
   }
 }
 @media (min-width: 1280px) {
-  .contact-block__body { grid-template-columns: 1.15fr 1fr; align-items: start; }
+  .contact-block__body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }   /* P1-A1 (F10/N3): was bare 1.15fr 1fr */
 }
 
 /* ---------- Footer (MASTER §1.2.2 row 8, §8.2) ---------- */
@@ -2116,4 +2127,167 @@
     border-radius: var(--radius-lg);
   }
   .why__media .photo img { border-radius: inherit; }
+}
+
+/* ---------- Large text: no text past its box (P1-A1, MASTER v1.21 §4.2.5, WCAG 1.4.4) ----------
+   Part 3 of the site-wide rule (1: every grid track minmax(0, …); 2: span.nowrap is an atomic unit, base.css).
+   A component whose fixed parts (rem image or number columns, a set number of columns) leave its text no room at
+   large text switches to its stacked / fewer-column layout through a container query in em of its OWN text size, so
+   the switch follows the visitor's text size, not only the screen width. Every threshold sits below the smallest
+   width the component has at 100 % text in that layout (measured 320–1920px, for-claude/scratch/p1a1-em.playwright.js),
+   so at 100 % text none of these rules applies or each sets the value already in force: nothing moves (box diff).
+   Layout check block "Task 9A" proves the result at text-only 200 %. Thresholds (100 % minimum → threshold → 200 %):
+     First visit   17.0em (320) → 13em: number above the text;  50.8em (≥1024) → 28em: one card per row (1024: 23.7)
+     Articles      17.0 (320), 24.0 (1024) → 16em: image above the title (200 %: 7.5–15.5);  768–1023 38.5 → 30em: one column
+     Contact       block ≈ 32em (1280, 2 columns) → 24em: one column;  list 15.7em (1280) → 13em: no indent under the icon
+     Why tiles     28.0em (1024) → 24em: 2 columns, icon above the text;  17.0 (320) → 12em: one column
+     Promotions    track 38.0em (768) → 36em (≥ 768): 2 cards in view (200 %: 23.2 at 1024, 33.3 at 1440/1920);
+                   → 22em: 1.15 in view, featured card one slot with its photo on top (at 100 % only phones ≤ ~415px
+                   reach 22em, where these are the defaults; 200 %: 17.9 at 768); track 16.5em (320) → 8.75em: one card
+                   in view (200 %: 7.1 at 320, 8.2 at 360; 390 keeps the peek at 9.1); → 15em: 16px sides in the card body and its button (phones, 200 %)
+     Services      50.8em (1024) → 40em: 4 per row, as at 768 (200 %: 23.7 at 1024, 37.5 from 1296)
+     Footer menu   16.7em (1024) → 8em: one column
+     Action bar    bar / footer 20.0em (320) → 15em: call + LINE on one row, the booking button below, its label may wrap;
+                   the footer grows by the extra bar row
+     Hero          text column 18.0em (320) → 15em: no clock icon beside the hours;  36.75em (1320) → 30em (≥ 1320):
+                   badge under the H1;  H1 capped at 18.5cqi of the column
+     Services      18.0em (320) → 15em: no section-title icon */
+/* Where the containers sit (pixel comparison old/new at 100 %): not on <body> (containment there stops the body
+   background reaching the canvas) and not on an element that starts at a fractional x with photos inside (<main>,
+   .promotions > .container at 1440: the photos were resampled half a pixel off) */
+.action-bar { container: action-bar / inline-size; }   /* fixed, full width: its width never comes from content */
+.site-footer { container: footer / inline-size; }
+.first-visit__body { container: first-visit / inline-size; }
+.articles { container: articles / inline-size; }
+.contact-block { container: contact-block / inline-size; }
+.contact-list { container: contact-list / inline-size; }
+.why__tiles { container: why-tiles / inline-size; }
+.carousel--promos .carousel__track { container: promo-track / inline-size; }   /* the scroller (already its own paint
+                                                    layer): its content width is what the cards share. Not the carousel (its
+                                                    track's negative top margin stopped collapsing through it), not the
+                                                    track's <li> (a size-contained scroller item shrank below its basis),
+                                                    not the section (1440 and 1920 have the same 1200px cards) */
+.services > .container { container: services / inline-size; }
+.site-footer__nav { container: footer-nav / inline-size; }
+
+@container first-visit (width < 28em) {
+  .steps { grid-template-columns: minmax(0, 1fr); }
+}
+@container first-visit (width < 13em) {
+  .step { grid-template-columns: minmax(0, 1fr); }
+  .step__num { grid-row: auto; }
+  .steps__path { display: none; }                /* the journey path would cross the text under each number */
+}
+
+@container articles (width < 16em) {
+  .article-card__link {
+    grid-template-columns: minmax(0, 1fr);       /* image above the title */
+    align-items: start;
+    padding-block-end: var(--space-4);
+  }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  @container articles (width < 30em) {
+    .article-list { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+
+@media (min-width: 768px) {
+  @container contact-block (width < 24em) {
+    .contact-block__body { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+@container contact-list (width < 13em) {
+  .contact-row__value { padding-inline-start: 0; }
+}
+
+@container why-tiles (width < 24em) {
+  .feature-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feature-tile {
+    flex-direction: column;                      /* icon above the text, as on phones */
+    align-items: normal;
+  }
+}
+@container why-tiles (width < 12em) {
+  .feature-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 768px) {
+  @container promo-track (width < 36em) {
+    .carousel--promos .carousel__track > li { --per-view: 2; --gaps-in-view: 1; }   /* the featured card (2 slots) fills the row */
+  }
+}
+@container promo-track (width < 22em) {
+  .carousel--promos .carousel__track > li { --per-view: 1.15; --gaps-in-view: 1; }  /* the phone carousel: one card + a peek */
+  .carousel--promos .carousel__track > li:first-child { flex-basis: calc((100% - var(--gaps-in-view) * var(--car-gap)) / var(--per-view)); }
+  .promo-card--featured { flex-direction: column; }
+}
+@container promo-track (width < 8.75em) {
+  .carousel--promos .carousel__track > li { --per-view: 1; --gaps-in-view: 0; }      /* phones at large text: the whole width for one card */
+}
+@container promo-track (width < 15em) {
+  /* promotion cards: 16px sides in the body and its button (24px at 100 % → 48px at 200 % left "รายละเอียด" no room) */
+  .promo-card__body,
+  .promo-card__cta { padding-inline: var(--space-2); }
+}
+@container promo-track (width < 22em) {
+  .promo-card--featured .promo-card__img {
+    flex: none;
+    aspect-ratio: var(--ph-ratio, 4 / 3);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  @container services (width < 40em) {
+    .service-list { flex-wrap: wrap; }
+    .service-list > li { flex: 0 0 calc((100% - 3 * var(--svc-gap)) / 4); }
+  }
+}
+
+@container footer-nav (width < 8em) {
+  .site-footer__nav ul { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container action-bar (width < 15em) {
+  .action-bar__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .action-bar__list > li:last-child { grid-column: 1 / -1; }
+  .action-bar__book { white-space: normal; }
+}
+@container footer (width < 15em) {
+  /* the bar is now 2 rows (7.5rem): the footer grows by the extra row, so its last line can scroll clear of it */
+  .site-footer > .container { padding-block-end: calc(7.5rem - var(--action-bar-h)); }
+}
+/* decorative icons step aside, as the section icons do below 360px (Pao, Task 4 A2), where a Thai word or
+   "17.00–20.00 น." would otherwise not fit its line at large text (aria-hidden, MASTER §2.2.3) */
+@container hero-text (width < 15em) {
+  .hero__hours > .icon { display: none; }
+}
+@container services (width < 15em) {
+  .services .section-icon { display: none; }   /* "บริการทันตกรรมของเรา": 1px short at 360 + 200 % */
+}
+
+/* Hero H1: one Thai word ("ประกันสังคม", ≈ 5.2em of the display font) must fit the text column, so the display size
+   is capped at 18.5 % of the column. At 100 % text the cap is above the size in force at every width (column ≥ 288px
+   → cap ≥ 53px; H1 ≤ 52px), so nothing changes; at large text the H1 shrinks only as far as the column needs. */
+.hero__text { container: hero-text / inline-size; }   /* a minmax(0, 1fr) grid track: its width never comes from content */
+.hero__title { font-size: min(var(--text-display), 18.5cqi); }
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .hero__title { font-size: min(var(--text-display-tablet), 18.5cqi); }
+}
+/* ≥ 1320 the badge sits beside the H1 (82.5rem media query above). Column 36.75em at 1320 → below 30em (large text)
+   the eyebrow, H1 and badge stack again as below 1320, so the H1 gets the whole column. */
+@media (min-width: 82.5rem) {
+  @container hero-text (width < 30em) {
+    .hero__head { display: block; }
+    .hero__head > .sso-badge {
+      flex-direction: row;
+      gap: var(--space-3);
+      margin-block-start: var(--space-4);
+      text-align: start;
+    }
+    .sso-badge__mark { inline-size: 6rem; }
+    .sso-badge__frame { block-size: 6.1875rem; }
+    .sso-badge__logo { block-size: 3rem; }
+  }
 }

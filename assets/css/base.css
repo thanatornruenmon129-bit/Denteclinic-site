@@ -91,5 +91,14 @@
     border: 0 !important;
   }
 
-  .nowrap { white-space: nowrap; }
+  /* P1-A1 (MASTER v1.21 §4.2.3, WCAG 1.4.4): a no-wrap phrase is one atomic unit, not white-space: nowrap. While it
+     fits its line it moves to the next line whole, exactly like nowrap (at 100 % text no glyph moves; only the span's
+     own box is now its line box); only when the unit alone is wider than its line (large text) does it wrap inside, at
+     its own word breaks, instead of running past its box. Links keep strict nowrap: an inline-block here would
+     override their inline-flex. */
+  span.nowrap { display: inline-block; max-inline-size: 100%; }
+  a.nowrap { white-space: nowrap; }
+  /* P1-A1: one Thai word (or a time range such as "17.00–20.00 น.") that must never break: inline, no box of its own.
+     Only for units shorter than any line they can sit on at text-only 200 % (layout check 9A proves it). */
+  .nobreak { white-space: nowrap; }
 }
