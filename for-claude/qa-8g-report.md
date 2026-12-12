@@ -188,3 +188,19 @@ Added after Task P1-A1 (Phase 1 accessibility debt, part 1). The text above is u
 | N4 print, N5 dead CSS, F11, F12, F14 | Still open → P1-A3 | |
 
 Not proven by Chromium's text-only zoom: a real Android phone at its largest font size (see §5 item 9, now expected to pass).
+
+## Status after P1-A2 (2026-12-12)
+
+Added after Task P1-A2 (Phase 1 accessibility debt, part 2). The text above is unchanged. `.site-header` is back in 9A, plus 59 header and bottom-bar rows at text-only 200 % (8bd2049; red run: 45 PASS / 32 FAIL on the old CSS, `screenshots/p1-a2-red.txt`): header fits, logo and "จองคิว" ≥ 44px, header ≤ 20 % of the screen height, nav fits or the menu button works by keyboard, no focused element hidden behind the header after Tab or an anchor jump, review excerpts, last footer line above the bar (also at 250 %), and the header without JS. 9A 77/77 PASS on the fixes (7e2d681, df3ef6e); MASTER v1.22 (b214fbc).
+
+| Finding | Status | Notes |
+|---|---|---|
+| N2 desktop header at large text | **Fixed** (7e2d681) | Header switches to the menu button below 63.5rem of its own width (rem container query); 206–209px tall (23 %), logo 0×0 and "จองคิว" off screen at 1024 → 139px (15.5 %), everything visible. Phones: 182px at 320 → 115px (15.5 %). Keyboard proof at 1024/1440 + 200 %: `screenshots/p1-a2-keyboard.txt`. |
+| Bottom bar covering the footer at large text | **Fixed** (7e2d681, df3ef6e) | Reserve in rem (4rem), +4rem in the footer when the bar has 2 rows; last footer line above the bar at 320–768 (200 %) and 600/768 (250 %). The P1-A1 footer query (footer font, missed some sizes) is replaced. |
+| Review excerpt clamp at large text | **Done, with a gap** (7e2d681) | Full text shows when the excerpt is under 10/12/17em; at 200 % from about 620 to 767px windows it stays clamped (3 lines + "อ่านต่อ"). |
+| 1024 header at 100 % (pre-existing) | **Changed** (Pao 2026-12-12) | At 1024–about 1030px with a classic scrollbar the 5 links wrapped onto 2 lines; now the menu button shows there. Only visible change at 100 % (box diff and pixel diff 0 at 390/768/1440/1920). |
+| "เกี่ยวกับเรา" jump below 1024 at 200 % | **Known limit** (Pao 2026-12-12: accept) | Lands on the Why photo, heading under the 2-row bar; one scroll away. |
+| Header without JS at large text | Works, small edge | Nav becomes a sideways-scrolling row; at 1024 (100 %) and 1040 (200 %) the last focused link is cut by 0.5–3px inside its own padding (text fully visible). |
+| N4 print, N5 dead CSS, F11, F12, F14 | Still open → P1-A3 | |
+
+Not proven by Chromium's text-only zoom: a real Android phone at its largest font size (header height, menu button, bottom bar at the page end, full review text), WebKit/Firefox, the iOS toolbar.

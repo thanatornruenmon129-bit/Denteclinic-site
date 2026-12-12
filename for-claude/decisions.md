@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-12 — P1-A2: header and bottom bar at large text
+- **Pao, 2026-12-12:** at 1024–about 1030px windows with a classic scrollbar (normal text size) the header shows logo · เมนู · จองคิว · LINE instead of the five links wrapped onto two lines.
+- **Pao, 2026-12-12:** below 1024 at text-only 200 % the "เกี่ยวกับเรา" (#why) jump lands on the photo with its heading under the 2-row bar: accept, record as a known limit (MASTER §4.2.5); the 9A anchor row checks only "not under the header" for #why below 1024.
+- **Claude (build):** header thresholds in **rem** (63.5rem desktop, 11rem phones), because its contents are rem-sized; the container is `.site-header` (not the inner row, which would capture the absolute menu panel). Bottom-bar reserve: 4rem on `<body>`, plus 4rem in the footer's bottom padding when the bar has 2 rows (viewport step mirroring the bar's 15em query), so the footer colour reaches the bar. Without JS the nav is a sideways scroller with wide `scroll-padding-inline`, so focused links scroll fully into view. 9A focus rule for elements taller than the free space: they must fill at least half of it (Chrome aligns such elements by start or end; "fully visible" is impossible). Review clamp lift at 10/12/17em, gap 620–767px at 200 % recorded.
+- **P1-A2 outcome:** done (8bd2049, 7e2d681, df3ef6e, b214fbc, docs). 9A 77/77; full layout check 2056/0/20.
+
 ## 2026-12-11 — Phase 1 starts with accessibility debt P1-A1..A3 before the engine
 - **Pao, 2026-12-11:** Phase 1 begins with the accessibility debt, in three tasks, before any engine work: P1-A1 site-wide "no text past its box" at text-only 200 %; P1-A2 sticky header at large text (N2); P1-A3 print (N4), dead CSS (N5), footer (F12), articles/contact balance (F11), review date (F14). Local tag `phase0-closed` = 5d2f570 (not pushed).
 - **Pao, 2026-12-11 (during P1-A1):** (1) article card titles are no longer clamped (option A); "≤ 2 lines" stays a copy rule at 100 %; the review excerpt keeps its 3-line clamp (designed truncation), and 9A checks review text sideways only. (2) 9A leaves the site header out until P1-A2.

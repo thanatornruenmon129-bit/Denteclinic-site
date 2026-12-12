@@ -1,0 +1,43 @@
+P1-A2 keyboard proof — the menu-button mode at 1024 and 1440px, text-only 200 % (for-claude/scratch/p1a2-keys.playwright.js,
+real key presses in Chromium, after 7e2d681). Each line: key → [focused element] menu state, fully on screen, on top
+(not covered: elementFromPoint at its centre). The logo shows as [] because its name is the image's alt "Dente Clinic".
+
+== 1024px, text 200 % (header 139px)
+Tab → [ข้ามไปเนื้อหาหลัก] aria-expanded=false on-screen=true on-top=true
+Tab → [] aria-expanded=false on-screen=true on-top=true
+Tab → [เมนู] aria-expanded=false on-screen=true on-top=true
+Enter → [หน้าแรก] aria-expanded=true on-screen=true on-top=true
+Tab → [โปรโมชัน] aria-expanded=true on-screen=true on-top=true
+Tab → [เกี่ยวกับเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [บริการของเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [รีวิวจากผู้ใช้บริการ] aria-expanded=true on-screen=true on-top=true
+Tab → [บทความ] aria-expanded=true on-screen=true on-top=true
+Tab → [ติดต่อเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [จองคิว] aria-expanded=false on-screen=true on-top=true
+Escape → [จองคิว] aria-expanded=false on-screen=true on-top=true
+(menu button) Enter → [หน้าแรก] aria-expanded=true on-screen=true on-top=true
+Escape → [เมนู] aria-expanded=false on-screen=true on-top=true
+Enter, Shift+Tab → [เมนู] aria-expanded=true on-screen=true on-top=true
+Escape → [เมนู] aria-expanded=false on-screen=true on-top=true
+
+== 1440px, text 200 % (header 139px)
+Tab → [ข้ามไปเนื้อหาหลัก] aria-expanded=false on-screen=true on-top=true
+Tab → [] aria-expanded=false on-screen=true on-top=true
+Tab → [เมนู] aria-expanded=false on-screen=true on-top=true
+Enter → [หน้าแรก] aria-expanded=true on-screen=true on-top=true
+Tab → [โปรโมชัน] aria-expanded=true on-screen=true on-top=true
+Tab → [เกี่ยวกับเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [บริการของเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [รีวิวจากผู้ใช้บริการ] aria-expanded=true on-screen=true on-top=true
+Tab → [บทความ] aria-expanded=true on-screen=true on-top=true
+Tab → [ติดต่อเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [จองคิว] aria-expanded=false on-screen=true on-top=true
+Escape → [จองคิว] aria-expanded=false on-screen=true on-top=true
+(menu button) Enter → [หน้าแรก] aria-expanded=true on-screen=true on-top=true
+Escape → [เมนู] aria-expanded=false on-screen=true on-top=true
+Enter, Shift+Tab → [เมนู] aria-expanded=true on-screen=true on-top=true
+Escape → [เมนู] aria-expanded=false on-screen=true on-top=true
+
+Summary: Tab order skip link → logo → เมนู → (open) 7 links → จองคิว; Enter opens with focus on the first link and
+aria-expanded=true; Tab past the 7th link closes the menu (aria-expanded=false) and focus lands on จองคิว, visible;
+Escape closes and returns focus to เมนู; Shift+Tab from the first link to the button keeps the menu open.
