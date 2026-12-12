@@ -3079,7 +3079,10 @@ async (page) => {
           const s = st(a), cx = ['hidden', 'clip'].includes(s.overflowX), cy = ['hidden', 'clip'].includes(s.overflowY);
           if (!cx && !cy) continue;
           const q = padding(a);
-          const by = cx ? past(q.l, q.r) : 0;
+          // sideways: only lines that are painted (middle inside the box vertically). A line hidden by a clamp is not
+          // painted; under a ±1° card tilt it sits up to 7px sideways of the box only because it is far below it
+          const shown = cy ? rects.filter((g) => (g.top + g.bottom) / 2 >= q.t && (g.top + g.bottom) / 2 <= q.b) : rects;
+          const by = cx && shown.length ? Math.max(q.l - Math.min(...shown.map((g) => g.left)), Math.max(...shown.map((g) => g.right)) - q.r) : 0;
           if (by > T) fail(el, `clipped by ${name(a)}`, by);
           // vertically, a line is hidden when its middle is outside the box (a Thai font's content area is taller than
           // its line box, so edges would flag 1–3px of metric spill on lines that are fully shown)
@@ -3093,6 +3096,38 @@ async (page) => {
       }
       return { n, cw, bad: [...fails.entries()].map(([k, v]) => `${k} "${v.text}" ${k.includes('[lines hidden') ? `${v.by} line(s)` : `+${Math.round(v.by)}px`}`) };
     }, [w, pass]);
+    // thai-words: the no-wrap units now wrap at large text, so check no line break falls INSIDE a Thai word anywhere on
+    // the page (MASTER §4.2.3). The list holds the words on this page that are compounds of shorter dictionary words
+    // (the kind Chrome's dictionary has split before: "ทันตกรรมความ / งาม" F4, "ทุกขั้น / ตอน" F1) plus the words in
+    // every no-wrap unit. Two-word phrases (ทุก|ครั้ง, ทุก|เมื่อ, หรือ|โทร) are not listed: a break between words is
+    // legal. A line index per character comes from its own box (middle y), as in the 7J/7M phrase checks.
+    // hours-unit: every time range ("17.00–20.00 น.") sits on one line, hero and Contact (8Z: "น." ended up alone).
+    // chip-icon: in each trust chip the icon sits on the label's first line (8Z: it ended up above the label).
+    const words = await p.evaluate(() => {
+      const WORDS = ['ผู้ใหญ่', 'ความงาม', 'ทันตกรรม', 'ทันตแพทย์', 'วันหยุด', 'นักขัตฤกษ์', 'มือถือ', 'คลินิก', 'อุปกรณ์', 'ค่าใช้จ่าย', 'รายละเอียด', 'สถานพยาบาล', 'ใบอนุญาต', 'ประกันสังคม', 'หินปูน', 'ขั้นตอน', 'โปรโมชัน', 'บทความ', 'อาทิตย์', 'จันทร์', 'ศุกร์', 'เสาร์', 'สอบถาม', 'นัดหมาย', 'ตัวอย่าง', 'รักษา', 'เริ่ม', 'อธิบาย', 'เพื่อ', 'กล้า', 'ประเมิน', 'เดนเต้', 'บริการ', 'เส้นทาง', 'สะอาด', 'ฟันน้ำนม', 'คุ้นเคย'];
+      const cut = new Map(); let n = 0;
+      const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (x) => (x.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+      for (let t = tw.nextNode(); t; t = tw.nextNode()) {
+        const el = t.parentElement;
+        if (!el || el.closest('script, style, noscript, template, .visually-hidden, [hidden], .site-header, .skip-link') || !el.checkVisibility({ visibilityProperty: true })) continue;
+        const s = t.data;
+        const hits = WORDS.flatMap((wd) => { const o = []; for (let i = s.indexOf(wd); i >= 0; i = s.indexOf(wd, i + 1)) o.push([wd, i]); return o; });
+        if (!hits.length) continue;
+        const ys = []; for (let i = 0; i < s.length; i++) { const g = document.createRange(); g.setStart(t, i); g.setEnd(t, i + 1); const q = [...g.getClientRects()].find((r) => r.width > 0); ys.push(q ? (q.top + q.bottom) / 2 : null); }
+        for (const [wd, i] of hits) {
+          n++;
+          const yy = ys.slice(i, i + wd.length).filter((y) => y !== null);
+          if (yy.length && Math.max(...yy) - Math.min(...yy) > 4) cut.set(wd, `${wd} (${el.className || el.tagName.toLowerCase()})`);
+        }
+      }
+      // time ranges: one line each (the unit's own line boxes)
+      const unit = [...document.querySelectorAll('.hero__hours-line, .hours td')].map((e) => { const g = document.createRange(); const tn = [...e.childNodes].flatMap((c) => (c.nodeType === 3 ? [c] : [...c.childNodes].filter((d) => d.nodeType === 3))).find((x) => /\d\d\.\d\d–/.test(x.data)); if (!tn) return 'no range'; const k = tn.data.search(/\d\d\.\d\d–/); g.setStart(tn, k); g.setEnd(tn, tn.data.length); const ys = [...new Set([...g.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round((r.top + r.bottom) / 2)))]; return ys.length === 1 ? '' : `"${tn.data.slice(k).trim()}" on ${ys.length} lines`; }).filter(Boolean);
+      // chip icons: the icon's middle within the label's first line
+      const chips = [...document.querySelectorAll('.hero .chip')].map((c) => { const ic = c.querySelector('.icon').getBoundingClientRect(), lab = c.querySelector(':scope > span:not(.sample-badge)'); const g = document.createRange(); g.selectNodeContents(lab); const r1 = [...g.getClientRects()].filter((r) => r.width > 0.5).sort((a, b) => a.top - b.top)[0]; const mid = (ic.top + ic.bottom) / 2; return mid >= r1.top - 0.5 && mid <= r1.bottom + 0.5 && ic.right <= r1.left + 0.5 ? '' : `"${lab.textContent.trim()}" icon ${Math.round(ic.top)}–${Math.round(ic.bottom)}, label line ${Math.round(r1.top)}–${Math.round(r1.bottom)}`; }).filter(Boolean);
+      return { n, cut: [...cut.values()], unit, chips };
+    });
+    check(words.cut.length === 0, `${w}${mobile ? ' mobile' : ''} 9A thai-words: ${words.n} listed words checked at root 200 %; broken inside: ${words.cut.join(', ') || 'none'}`);
+    check(words.unit.length === 0 && words.chips.length === 0, `${w}${mobile ? ' mobile' : ''} 9A hours-unit + chip-icon at root 200 %: time ranges split: ${words.unit.join('; ') || 'none'}; chip icon off its label's first line: ${words.chips.join('; ') || 'none'}`);
     const seen = await scan('paint');
     await p.addStyleTag({ content: '*, *::before, *::after { transform: none !important; rotate: none !important; translate: none !important; scale: none !important; }' });
     await ready8f(p);
