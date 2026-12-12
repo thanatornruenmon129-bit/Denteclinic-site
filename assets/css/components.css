@@ -2149,8 +2149,8 @@
      Services      50.8em (1024) → 40em: 4 per row, as at 768 (200 %: 23.7 at 1024, 37.5 from 1296)
      Footer menu   16.7em (1024) → 8em: one column
      Action bar    bar 20.0em (320) → 15em: call + LINE on one row, the booking button below, its label may wrap;
-                   the space kept free under the page grows by the extra row (P1-A2: on <body>, layout.css; it was a
-                   footer padding on a footer query, which used the footer's smaller font and missed some sizes)
+                   the footer grows by the extra row (P1-A2: --action-bar-extra, layout.css, from the bar's own font;
+                   it was a footer query, which used the footer's smaller font and missed some sizes)
      Hero          text column 18.0em (320) → 15em: no clock icon beside the hours;  36.75em (1320) → 30em (≥ 1320):
                    badge under the H1;  H1 capped at 18.5cqi of the column
      Services      18.0em (320) → 15em: no section-title icon */
@@ -2338,6 +2338,13 @@
     :root:not(.js) .site-nav__list > li { flex: none; }   /* each link keeps one line (a Thai label would shrink to
                                                              its narrowest syllable and wrap) */
   }
+}
+
+/* Bottom bar with 2 rows (large text on phones): the footer grows by the extra row (--action-bar-extra, layout.css;
+   0 at 100 % text and whenever the bar has one row), so its last line and its colour reach above the bar. */
+.site-footer { padding-block-end: calc(var(--space-6) + var(--action-bar-extra, 0px)); }
+@media (min-width: 1024px) {
+  .site-footer { padding-block-end: var(--space-6); }   /* no bar from 1024 */
 }
 
 /* ---------- Large text: review excerpts (P1-A2, MASTER v1.22 §6.2.7; deferred from P1-A1) ----------
