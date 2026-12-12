@@ -169,3 +169,22 @@ To fix in Phase 1 (accessibility debt, launch blockers):
 - W1. Double-click `index.html` in the project folder (file://). Check the Why photo with its wavy edge and paper layer, the hero blobs and the section edges, the logo and the SSO frame, and that the menu works at a narrow window.
 - W2. Press Ctrl+P (print preview). Check that the hearts and stickers are gone. N4 is known: the bottom bar repeats and the carousels are cut.
 - W3. Settings › Accessibility › Contrast themes › pick one, then reload. Check that all text and buttons are readable, focus rings show when you Tab, and nothing disappears that you need.
+
+---
+
+## Status after P1-A1 (2026-12-12)
+
+Added after Task P1-A1 (Phase 1 accessibility debt, part 1). The text above is unchanged. Check: layout-check block "Task 9A" (944e518, rows added in 7be1100), text-only 200 % at 320/360/390 (phone emulation), 768, 1024, 1440: no visible text past the screen, its box or a clipping box; no Thai word broken inside; time ranges whole; chip icon beside its label. 18/18 PASS on the fixes (5043b6b); MASTER v1.21 §4.2.5 (0c358c6).
+
+| Finding | Status | Notes |
+|---|---|---|
+| F7 Article titles at text-only 200 % | **Fixed** (5043b6b) | Clamp removed (Pao, option A; ≤ 2 lines stays a copy rule at 100 %); image above the title when the articles column is under 16em. |
+| F8 Maps pill at text-only 200 % | **Fixed** (5043b6b) | `.btn { max-inline-size: 100% }`; the Contact Maps pill may wrap its label (instead of one label span, which narrowed the pill 4.5px at 100 %). |
+| F9 Step cards / hours / action bar at 390 + text 200 % | **Fixed** (5043b6b) | Steps: one card per row, then the number above the text; hours: time ranges whole, clock icon steps aside on phones; action bar: 2 rows, booking button below, footer grows by the extra row. |
+| F10 Bare `1fr` tracks | **Fixed** (5043b6b) | Every grid track is `minmax(0, …)` (info grid, footer, action bar, Why, steps, contact block and list). |
+| N3 Contact column at 1440 + 200 % | **Fixed** (5043b6b) | `minmax(0, …)` on both contact templates; the block stacks under 24em. |
+| Why tile phrases | **Fixed** (5043b6b) | `span.nowrap` is an atomic unit: whole while it fits, wraps at its own word breaks only when wider than its line. |
+| N2 desktop header at large text | Still open → P1-A2 | 9A leaves `.site-header` out until then. |
+| N4 print, N5 dead CSS, F11, F12, F14 | Still open → P1-A3 | |
+
+Not proven by Chromium's text-only zoom: a real Android phone at its largest font size (see §5 item 9, now expected to pass).

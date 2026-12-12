@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-11 — Phase 1 starts with accessibility debt P1-A1..A3 before the engine
+- **Pao, 2026-12-11:** Phase 1 begins with the accessibility debt, in three tasks, before any engine work: P1-A1 site-wide "no text past its box" at text-only 200 %; P1-A2 sticky header at large text (N2); P1-A3 print (N4), dead CSS (N5), footer (F12), articles/contact balance (F11), review date (F14). Local tag `phase0-closed` = 5d2f570 (not pushed).
+- **Pao, 2026-12-11 (during P1-A1):** (1) article card titles are no longer clamped (option A); "≤ 2 lines" stays a copy rule at 100 %; the review excerpt keeps its 3-line clamp (designed truncation), and 9A checks review text sideways only. (2) 9A leaves the site header out until P1-A2.
+- **Pao, 2026-12-12 (during P1-A1):** keep the one visible change at 100 %: at 320px the hero Saturday time "09.00–17.00 น." moves to the next line whole instead of breaking after the dash.
+- **P1-A1 outcome:** done (944e518, 7be1100, 5043b6b, 0c358c6, docs). Rule in MASTER v1.21 §4.2.5: `minmax(0, …)` tracks, `span.nowrap` as an atomic unit, `.nobreak` for one Thai word or time range, em container queries with thresholds below the 100 % minimum. 9A 18/18 PASS; full layout check 1997/0/20.
+
 ## 2026-12-11 — audience, hours, Phase 0 clean-up
 - **Pao, 2026-12-11:** main audience = mostly working adults, mainly women. This is Pao's estimate; the client has not confirmed it yet (confirmed-facts.md "Still to confirm with the client").
 - **Pao, 2026-12-11:** the opening hours already on the page are confirmed: จันทร์–ศุกร์ 17.00–20.00 น.; เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์ 09.00–17.00 น. (moved to "Confirmed" in confirmed-facts.md).
