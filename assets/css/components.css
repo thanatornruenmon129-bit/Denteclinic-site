@@ -369,7 +369,8 @@
   position: absolute;
   inset-inline: 0;
   inset-block-start: 100%;
-  max-block-size: calc(100dvh - 60px);
+  max-block-size: calc(100dvh - 100%);           /* P1-A2: screen minus the header's real height (60px at 100 % text,
+                                                    taller at large text), so the last link can always scroll into view */
   overflow-y: auto;
   padding: var(--space-2) var(--space-4) var(--space-4);
   background-color: var(--color-surface);
@@ -2147,8 +2148,9 @@
                    in view (200 %: 7.1 at 320, 8.2 at 360; 390 keeps the peek at 9.1); → 15em: 16px sides in the card body and its button (phones, 200 %)
      Services      50.8em (1024) → 40em: 4 per row, as at 768 (200 %: 23.7 at 1024, 37.5 from 1296)
      Footer menu   16.7em (1024) → 8em: one column
-     Action bar    bar / footer 20.0em (320) → 15em: call + LINE on one row, the booking button below, its label may wrap;
-                   the footer grows by the extra bar row
+     Action bar    bar 20.0em (320) → 15em: call + LINE on one row, the booking button below, its label may wrap;
+                   the space kept free under the page grows by the extra row (P1-A2: on <body>, layout.css; it was a
+                   footer padding on a footer query, which used the footer's smaller font and missed some sizes)
      Hero          text column 18.0em (320) → 15em: no clock icon beside the hours;  36.75em (1320) → 30em (≥ 1320):
                    badge under the H1;  H1 capped at 18.5cqi of the column
      Services      18.0em (320) → 15em: no section-title icon */
@@ -2156,7 +2158,6 @@
    background reaching the canvas) and not on an element that starts at a fractional x with photos inside (<main>,
    .promotions > .container at 1440: the photos were resampled half a pixel off) */
 .action-bar { container: action-bar / inline-size; }   /* fixed, full width: its width never comes from content */
-.site-footer { container: footer / inline-size; }
 .first-visit__body { container: first-visit / inline-size; }
 .articles { container: articles / inline-size; }
 .contact-block { container: contact-block / inline-size; }
@@ -2254,10 +2255,6 @@
   .action-bar__list > li:last-child { grid-column: 1 / -1; }
   .action-bar__book { white-space: normal; }
 }
-@container footer (width < 15em) {
-  /* the bar is now 2 rows (7.5rem): the footer grows by the extra row, so its last line can scroll clear of it */
-  .site-footer > .container { padding-block-end: calc(7.5rem - var(--action-bar-h)); }
-}
 /* decorative icons step aside, as the section icons do below 360px (Pao, Task 4 A2), where a Thai word or
    "17.00–20.00 น." would otherwise not fit its line at large text (aria-hidden, MASTER §2.2.3) */
 @container hero-text (width < 15em) {
@@ -2289,5 +2286,82 @@
     .sso-badge__mark { inline-size: 6rem; }
     .sso-badge__frame { block-size: 6.1875rem; }
     .sso-badge__logo { block-size: 3rem; }
+  }
+}
+
+/* ---------- Large text: the sticky header (P1-A2, MASTER v1.22 §6.2.1, QA 8G N2; WCAG 1.4.4, 1.4.10, 2.4.11) ----------
+   Everything in the header row is sized in rem (nav and button labels --text-label = 1rem, paddings, logo), so the
+   header queries its own width in rem: the switch follows the visitor's text size (MASTER §4.2.5 rule 3).
+   Measured (for-claude/scratch/p1a2-probe.playwright.js; max-content of the row items + gaps + side padding):
+     ≥ 1024  logo + 7 links + "จองคิว" + LINE need 63.3rem of header width, at 100 % (1013px) and at 200 %. Below
+             63.5rem the header shows the menu button instead of the inline nav; "จองคิว" + LINE stay in the header (the
+             bottom bar is hidden from 1024). At 100 % this happens only below 1016px of header width: a 1024px window
+             with a classic scrollbar, where 5 links used to wrap onto 2 lines (Pao 2026-12-12: use the menu button there).
+             Without JS (no menu button) the nav stays in the row and scrolls sideways, so the header keeps one row.
+     phones  logo + menu button need 10.84rem; at 320px + 200 % (10rem) the button padding and the row gap get narrower.
+   The open nav panel is capped at the screen minus the header's real height (100 % of its containing block). */
+.site-header { container: site-header / inline-size; }   /* sticky, full width: its width never comes from content */
+.site-logo { flex: none; }                                /* never squeezed (at 200 % it shrank to a 16px dot, QA N2) */
+@container site-header (width < 11rem) {
+  .site-header__inner { column-gap: var(--space-2); }
+  .js .menu-toggle { padding-inline: var(--space-1); }
+}
+@media (min-width: 1024px) {
+  @container site-header (width < 63.5rem) {
+    .js .menu-toggle {
+      display: inline-flex;
+      margin-inline-start: auto;                 /* logo left; menu button, "จองคิว" and LINE together on the right */
+    }
+    .js .site-nav { display: none; }
+    :root.js[data-menu="open"] .site-nav {       /* the phone panel (same values as the < 1024 rule above) */
+      display: block;
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 100%;
+      max-block-size: calc(100dvh - 100%);
+      overflow-y: auto;
+      padding: var(--space-2) var(--space-4) var(--space-4);
+      background-color: var(--color-surface);
+      border-block-end: 1px solid var(--color-border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+    :root.js[data-menu="open"] .site-nav__list { flex-direction: column; }
+    :root:not(.js) .site-nav {                   /* no JS: one row, the nav scrolls sideways between logo and actions */
+      flex: 1 1 0;
+      min-inline-size: 0;
+      overflow-x: auto;
+      scroll-padding-inline: 49%;                /* Chrome does not scroll a focused link that is already partly in
+                                                    view; padding up to the middle makes any link off the middle count
+                                                    as out of view, so it is centred (as the .service-list keyboard fix);
+                                                    Tab and Shift+Tab move one link, which then starts past the middle */
+    }
+    :root:not(.js) .site-nav__list > li { flex: none; }   /* each link keeps one line (a Thai label would shrink to
+                                                             its narrowest syllable and wrap) */
+  }
+}
+
+/* ---------- Large text: review excerpts (P1-A2, MASTER v1.22 §6.2.7; deferred from P1-A1) ----------
+   The 3-line excerpt (6 on the large card ≥ 1024) is designed truncation at normal size. At large text 3 short lines
+   hold only a few words, so the clamp lifts and the whole sample review shows. Quote box width in its own em
+   (for-claude/scratch, P1-A2 probe; 100 % minimum → threshold → 200 %):
+     < 768      10.6 (320) → 10em (200 %: 6.3 at 320–430, 9.6 at 600; from ~620px to 767px at 200 % the clamp stays)
+     768–1023   15.4 (768) → 12em (200 %: 6.3–8.8)
+     ≥ 1024     18.0 (card 1 at 1024; cards 2–3 ≥ 26.1) → 17em (200 %: card 1 6.6–10.9, cards 2–3 10.2–16.2)
+   At 100 % text none applies. The selector repeats the large card's (li:nth-child(n) = li:first-child weight) so it
+   also lifts that card's 6-line clamp. */
+.review-card__quote { container: review-quote / inline-size; }   /* a block in a column flex card: width from the card */
+@media (max-width: 767.98px) {
+  @container review-quote (width < 10em) {
+    .carousel--reviews .carousel__track > li:nth-child(n) .review-card__quote p { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+  }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  @container review-quote (width < 12em) {
+    .carousel--reviews .carousel__track > li:nth-child(n) .review-card__quote p { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+  }
+}
+@media (min-width: 1024px) {
+  @container review-quote (width < 17em) {
+    .carousel--reviews .carousel__track > li:nth-child(n) .review-card__quote p { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
   }
 }

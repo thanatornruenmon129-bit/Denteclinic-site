@@ -18,7 +18,9 @@
 
   html {
     color-scheme: light;
-    scroll-padding-block-start: var(--header-h);
+    /* P1-A2: never less than the sticky header: 72px at 100 %; at large text the header grows with its rem-sized logo
+       (≤ 3.25rem × 124/120 + 4 × 0.25rem = 4.36rem), so 4.5rem covers it (144px at 200 %) */
+    scroll-padding-block-start: max(var(--header-h), 4.5rem);
   }
   /* Anchor targets that start AT their heading (no section padding above it, e.g. #articles, #contact inside .info):
      land 24px under the sticky header so Thai tone marks are not under it (MASTER §6.2.1 rule 2; Task 7M). */

@@ -90,7 +90,7 @@
 
   --target-min: 44px;
   --header-h: 72px;
-  --action-bar-h: 64px;
+  --action-bar-h: 4rem;   /* 64px at 100 %: the one-row bar (8 + 48 + 8, all rem), so it follows the text size (P1-A2) */
 }
 
 /* Motion tokens — defined, zeroed until motion phase (MASTER §7.3 block 3, §7.7) */

@@ -13,11 +13,17 @@
 }
 
 /* ---------- Space reserved for the mobile action bar (MASTER §6.2.1 rule 2, §14.1.2 D) ---------- */
+/* P1-A2: the space kept free under the page (and the focus margin above the bar) follows the bar's real height:
+   one row = --action-bar-h (4rem); under 15em of its own width the bar has 2 rows (components.css, @container
+   action-bar), so 4rem more (2nd row 3rem + 0.5rem gap, + 0.5rem for a wrapped booking label: 247px at 320 + 200 %).
+   The bar is fixed and full width and its font is --text-body, so "under 15em" is 15 × --text-body > 100vw: the clamp
+   gives 0 below and the full 4rem above (× 1000 makes it a step). At 100 % text 15em ≈ 255–270px < 320px: always 0. */
 html {
-  scroll-padding-block-end: calc(var(--action-bar-h) + env(safe-area-inset-bottom, 0px));
+  --action-bar-reserve: calc(var(--action-bar-h) + clamp(0px, (15 * var(--text-body) - 100vw) * 1000, 4rem));
+  scroll-padding-block-end: calc(var(--action-bar-reserve) + env(safe-area-inset-bottom, 0px));
 }
 body {
-  padding-block-end: calc(var(--action-bar-h) + env(safe-area-inset-bottom, 0px));
+  padding-block-end: calc(var(--action-bar-reserve) + env(safe-area-inset-bottom, 0px));
 }
 
 /* ---------- Header row ---------- */
