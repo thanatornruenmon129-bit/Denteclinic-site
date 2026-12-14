@@ -169,9 +169,102 @@ test('hours: the hero and the contact table print the Phase 0 markup, character 
   assert.ok(html.includes('<tr><th scope="row" role="rowheader"><span class="nowrap">เสาร์–อาทิตย์</span> <span class="nowrap">และ<span class="nobreak">วันหยุด</span><span class="nobreak">นักขัตฤกษ์</span></span></th><td role="cell">09.00–17.00 น.</td></tr>'));
 });
 
-test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed)', () => {
+// Task 2b (P1-A6): the hero phone line is the one addition to the Phase 0 <main>; with it taken out, the rest is equal.
+const HERO_CALL = /\s*<p class="hero__call">[^\n]*?<\/p>/;
+test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line', () => {
   const main = (html) => /<main id="main">[\s\S]*?<\/main>/.exec(html)[0].replace(/\s+/g, ' ');
-  assert.equal(main(read(seedPreview().outDir, 'index.html')), main(read(ROOT, 'index.html')));
+  const built = /<main id="main">[\s\S]*?<\/main>/.exec(read(seedPreview().outDir, 'index.html'))[0];
+  assert.match(built, HERO_CALL, 'the hero phone line is present');
+  assert.equal(main(built.replace(HERO_CALL, '')), main(read(ROOT, 'index.html')));
+});
+
+// ---------- Task 2b (P1-A6): contact facts from data, flags drive the markers, phone beside LINE ----------
+
+// A copy of the seed content with clinic.json changed by `edit`.
+function contentWith(edit) {
+  const dir = tmp('content2b');
+  cpSync(join(ROOT, 'content'), dir, { recursive: true });
+  const clinic = JSON.parse(read(dir, 'clinic.json'));
+  edit(clinic);
+  writeFileSync(join(dir, 'clinic.json'), JSON.stringify(clinic, null, 2));
+  return dir;
+}
+const count = (html, s) => html.split(s).length - 1;
+// How often the release gate found a marker in index.html ("found once" = 1).
+const gateCount = (report, marker) => {
+  const line = report.find((l) => l.includes('index.html: placeholder marker') && l.includes(`"${marker}"`));
+  if (!line) return 0;
+  return /found once/.test(line) ? 1 : Number(/found (\d+) times/.exec(line)[1]);
+};
+
+test('LINE id from data: a fixture id changes the hero button, the contact link and every LINE URL', () => {
+  const outDir = join(tmp('lineid'), 'dist');
+  const r = build({ mode: 'preview', outDir, now: NOW, contentDir: contentWith((c) => { c.line_id = '@testline'; }) });
+  assert.equal(r.exitCode, 0, r.report.join('\n'));
+  const html = read(outDir, 'index.html');
+  assert.ok(html.includes('<span>จองคิวผ่าน LINE <span class="nowrap">@testline</span></span>'), 'hero button text');
+  assert.match(html, /<a class="nowrap" href="https:\/\/line\.me\/R\/ti\/p\/%40testline" data-ph="line-id">@testline<\/a>\s*<div class="contact-qr">/, 'contact link text + URL');
+  assert.ok(html.includes('https://line.me/R/oaMessage/%40testline/?'), 'booking (oaMessage) URL');
+  assert.equal(count(html, '@dente'), 0, 'no hard-coded @dente left');
+  assert.equal(count(html, '%40dente'), 0, 'no hard-coded LINE URL left');
+});
+
+test('seed (all flags false): the LINE and Maps markers stay exactly as in Phase 0', () => {
+  const html = read(seedPreview().outDir, 'index.html');
+  assert.equal(count(html, 'data-ph="line-id"'), 7);
+  assert.equal(count(html, 'data-ph="map-link"'), 1);
+  assert.equal(count(html, 'https://line.me/R/ti/p/%40dente'), 3);
+});
+
+test('line_verified and maps_verified true: their markers go and the release gate no longer counts them', () => {
+  const rel = (contentDir) => build({ mode: 'release', outDir: join(tmp('flags'), 'dist'), now: NOW, contentDir });
+  const prev = (contentDir) => { const outDir = join(tmp('flagsp'), 'dist'); build({ mode: 'preview', outDir, now: NOW, contentDir }); return read(outDir, 'index.html'); };
+  const off = contentWith(() => {});
+  const on = contentWith((c) => { c.line_verified = true; c.maps_verified = true; });
+  const [htmlOff, htmlOn] = [prev(off), prev(on)];
+  assert.equal(count(htmlOff, 'data-ph="line-id"'), 7);
+  assert.equal(count(htmlOff, 'data-ph="map-link"'), 1);
+  assert.equal(count(htmlOn, 'data-ph="line-id"'), 0);
+  assert.equal(count(htmlOn, 'data-ph="map-link"'), 0);
+  // The LINE-link [PH] comments go with the flag (header: ID + oaMessage; footer: link).
+  assert.equal(count(htmlOff, '[PH] LINE ID') + count(htmlOff, 'link [PH]'), 2);
+  assert.equal(count(htmlOn, '[PH] LINE ID') + count(htmlOn, 'link [PH]'), 0);
+  const [rOff, rOn] = [rel(off), rel(on)];
+  assert.equal(rOff.exitCode, 1);
+  assert.equal(gateCount(rOff.report, 'data-ph') - gateCount(rOn.report, 'data-ph'), 8, rOn.report.join('\n'));
+  assert.equal(gateCount(rOff.report, '[PH') - gateCount(rOn.report, '[PH'), 2, rOn.report.join('\n'));
+  assert.equal(rOn.exitCode, 1, 'the sample content still fails the gate');
+});
+
+test('a missing line_verified or maps_verified counts as not verified: the markers stay', () => {
+  const outDir = join(tmp('flagsmissing'), 'dist');
+  build({ mode: 'preview', outDir, now: NOW, contentDir: contentWith((c) => { delete c.line_verified; delete c.maps_verified; }) });
+  const html = read(outDir, 'index.html');
+  assert.equal(count(html, 'data-ph="line-id"'), 7);
+  assert.equal(count(html, 'data-ph="map-link"'), 1);
+});
+
+test('release report: "To confirm before launch" names each false flag; a true flag is not listed', () => {
+  const rel = (contentDir) => build({ mode: 'release', outDir: join(tmp('confirm'), 'dist'), now: NOW, contentDir }).report;
+  const section = (report) => report.slice(report.findIndex((l) => l.startsWith('To confirm before launch')));
+  const off = section(rel(contentWith(() => {})));
+  for (const flag of ['maps_verified', 'line_verified', 'address_verified', 'licence.verified']) {
+    assert.ok(has(off, flag), `${flag}\n${off.join('\n')}`);
+  }
+  assert.ok(has(off, 'line_verified', '@dente'), off.join('\n'));
+  const on = section(rel(contentWith((c) => {
+    c.maps_verified = true; c.line_verified = true; c.address_verified = true; c.licence.verified = true;
+  })));
+  for (const flag of ['maps_verified', 'line_verified', 'address_verified', 'licence.verified']) {
+    assert.ok(!has(on, flag), `${flag}\n${on.join('\n')}`);
+  }
+});
+
+test('hero: "หรือโทร <phone>" sits in .hero__primary directly under the LINE button, before the sample note', () => {
+  const html = read(seedPreview().outDir, 'index.html');
+  const primary = /<div class="hero__primary">([\s\S]*?)<\/div>/.exec(html)[1];
+  assert.match(primary, /^\s*<a class="btn btn-primary"[\s\S]*?<\/a>\s*<p class="hero__call">หรือโทร <a class="nowrap" href="tel:\+66918242256">091 824 2256<\/a><\/p>\s*<p class="cta-note" data-ph="sample">แอดมินตอบกลับในเวลาทำการ <span class="sample-badge">ตัวอย่าง<\/span><\/p>\s*$/);
+  assert.equal(count(html, 'class="hero__call"'), 1);
 });
 
 test('release gate still fails on the home body: its sample content carries the markers', () => {

@@ -1,0 +1,292 @@
+✔ phoneHtml keeps the phone number in one nowrap link (4.1029ms)
+✔ timeRangeHtml keeps a Thai time range in one nobreak unit (0.9161ms)
+✔ timeRangeText is the plain Thai time range of the contact table (0.2627ms)
+✔ daysHtml: each group is one nowrap unit; later words in a group are nobreak (Phase 0 contact table) (0.3982ms)
+✔ daysShortHtml: groups are not wrapped; later words are nobreak (Phase 0 hero) (0.5943ms)
+✔ preview build writes the Thai and English home pages (128.7061ms)
+✔ preview pages show the phone, use relative URLs only, and EN links back to ../index.html (4.0835ms)
+✔ the phone is emitted inside the Phase 0 nowrap unit (amendment 19) (1.0575ms)
+✔ nav omission: an item whose anchor is not on the page is left out, with a warning naming key and anchor (3.1385ms)
+✔ nav omission: the item comes back once a section with that id exists (FAQ after reviews in the footer) (122.414ms)
+✔ per-language body: the Thai home has the full body, the English home keeps the stub (h1 only) and its home item (0.924ms)
+✔ hours: the hero and the contact table print the Phase 0 markup, character for character (0.9483ms)
+✖ the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line (3.4318ms)
+✖ LINE id from data: a fixture id changes the hero button, the contact link and every LINE URL (93.0486ms)
+✔ seed (all flags false): the LINE and Maps markers stay exactly as in Phase 0 (0.858ms)
+✖ line_verified and maps_verified true: their markers go and the release gate no longer counts them (213.2689ms)
+✔ a missing line_verified or maps_verified counts as not verified: the markers stay (104.6681ms)
+✖ release report: "To confirm before launch" names each false flag; a true flag is not listed (24.6645ms)
+✖ hero: "หรือโทร <phone>" sits in .hero__primary directly under the LINE button, before the sample note (3.2591ms)
+✔ release gate still fails on the home body: its sample content carries the markers (6.0425ms)
+✔ the output tree has no private folders and no .json files (1.4686ms)
+✔ missing English gives warnings but exit 0, and only en_pages get an English page (89.816ms)
+✔ release build of the seed: Thai built, English skipped as not approved, exit code follows the gate (10.9636ms)
+✔ release with clean templates passes, has no switcher to an unbuilt English site, and lists unverified facts (159.3657ms)
+✔ a failed release (data-ph in a template) exits 1 and leaves the old dist untouched (15.4744ms)
+✔ a validation error stops the build with exit 1 and writes nothing (17.6011ms)
+✔ build refuses an output folder that holds the source (0.3357ms)
+✔ build accepts an output folder inside the project, such as dist/ or a scratch folder (90.9836ms)
+✔ structure parity: header matches the Phase 0 index.html (3.1609ms)
+✔ structure parity: footer matches the Phase 0 index.html (1.3354ms)
+✔ structure parity: action bar matches the Phase 0 index.html (2.0449ms)
+✔ loadContent strips a UTF-8 BOM and accepts CRLF line endings (31.5751ms)
+✔ loadContent reports a syntax error (trailing comma) with file, line and column (22.2996ms)
+✔ loadContent reports a missing file by name (19.1079ms)
+✔ validateContent accepts the minimal fixture (0.7494ms)
+✔ validateContent: duplicate id is an error (0.4342ms)
+✔ validateContent: an item without an id is an error (0.4353ms)
+✔ validateContent: end before start is an error (0.3501ms)
+✔ validateContent: a non-ISO or impossible date is an error (0.7752ms)
+✔ validateContent: approved missing or not {th,en} booleans is an error (1.5828ms)
+✔ validateContent: dentist licence_no must look like ท.12345, but null is allowed (1.6919ms)
+✔ validateContent: faq item missing question, answer or approved is an error (1.0727ms)
+✔ validateContent: faq approved not {th,en} booleans is an error (0.3373ms)
+✔ validateContent: _approved of th.json / en.json must be a boolean (0.208ms)
+✔ validateContent: a nav key without a Thai label is an error; without an English label a warning (1.0404ms)
+✔ validateContent: missing names in a list become ONE summary warning per field (0.467ms)
+✔ seed: loads and validates with zero errors (0.948ms)
+✔ seed: warnings mention address.en and the missing dentist names in ONE line; none for facebook_url (0.6553ms)
+✔ seed: 7 skeleton dentists, placeholders with no name, licence, qualification or photo (0.6087ms)
+✔ seed: no content file holds a dentist licence number (2.563ms)
+✔ seed: nav mirrors the Phase 0 header, home first, faq between reviews and articles (0.429ms)
+✔ seed: clinic facts from confirmed-facts.md and the amendments (0.2235ms)
+✖ validateContent: verified flags may be true, false or missing; anything else is an error (2.4489ms)
+✖ seed: line_verified is false; the LINE profile URL is not stored (built from line_id) (0.9856ms)
+✖ seed: th.json and en.json carry ui.hero.call_or (0.1187ms)
+✔ validateContent: hours units that spell the Thai labels are accepted (0.2354ms)
+✔ validateContent: hours units that do not spell the Thai label are an error (full and short) (0.3142ms)
+✔ validateContent: hours units missing, empty or not lists of words are an error (0.8031ms)
+✔ seed: the hours rows carry the Phase 0 short labels and no-break units (0.1674ms)
+✔ seed: 11 services in the client order, unapproved, English drafts (0.1883ms)
+✔ seed: the braces promotion is kept as data and skipped as expired after 2026-11-30 (0.2953ms)
+✔ seed: reviews, articles and faq are empty lists (0.1036ms)
+✔ seed: the MASTER §8.2 disclaimer, Thai verbatim and English draft (0.0671ms)
+✔ filterForMode release en: drops approved.en=false, placeholders, expired and not-started (2.011ms)
+✔ filterForMode release th: keeps an item approved for th even when en is false (0.3084ms)
+✔ filterForMode preview: keeps unapproved and placeholder items, marked _preview (1.5276ms)
+✔ filterForMode: an item without approved counts as unapproved (0.4214ms)
+✔ filterForMode does not mutate its input items (1.5046ms)
+✔ filterForMode rejects an unknown mode or lang (0.8579ms)
+✔ releaseGate passes a page with no placeholder markers (2.576ms)
+✔ releaseGate flags data-ph with the file and the marker (0.5733ms)
+✔ releaseGate flags sample-badge with the file and the marker (0.9119ms)
+✔ releaseGate flags [PH with the file and the marker (0.1154ms)
+✔ releaseGate flags {{ with the file and the marker (0.1106ms)
+✔ releaseGate flags ตัวอย่าง badge with the file and the marker (0.0923ms)
+✔ releaseGate reports each marker once per file, with how many times it occurs (0.2161ms)
+✔ releaseGate does not flag the word ตัวอย่าง in running text (0.1016ms)
+✔ pickLang flattens a bilingual leaf to the chosen language (2.1976ms)
+✔ pickLang: a null English field warns with the full path and yields undefined (1.0359ms)
+✔ pickLang: missing and empty English also warn (0.2313ms)
+✔ pickLang: a null English field deep inside a nested item warns with the full path (0.1655ms)
+✔ pickLang recurses through nested arrays (0.1377ms)
+✔ pickLang: a plain object like {th_extra:1} is not treated as bilingual (0.136ms)
+✔ pickLang leaves approved flags {th:bool, en:bool} untouched (0.1211ms)
+✔ pickLang keeps scalars and does not mutate its input (0.3259ms)
+✔ pickLang: the root path defaults to empty, so a top-level field path has no leading dot (0.2311ms)
+✔ todayBangkok: 16:59:59Z is still the same Bangkok day (1.4448ms)
+✔ todayBangkok: 17:00:00Z is already the next Bangkok day (midnight UTC+7) (1.0286ms)
+✔ todayBangkok: year change at Bangkok midnight (0.2358ms)
+✔ isPromoActive: end date is inclusive (0.186ms)
+✔ isPromoActive: start date is inclusive (0.1672ms)
+✔ isPromoActive: null or missing start/end means active (0.1366ms)
+✔ Bangkok midnight: a promo ending 2026-11-30 is live at 23:59 Bangkok and gone at 00:00 (0.1411ms)
+✔ formatDate th uses พ.ศ. and Thai month names (0.2533ms)
+✔ formatDate en uses the Gregorian year and English month names (0.1525ms)
+✔ formatDate covers every month in both languages (0.3393ms)
+✔ formatDate rejects a non-ISO date (0.4885ms)
+✔ render escapes & < > " ' in {{path}} (3.4611ms)
+✔ render keeps Thai tone marks and combining characters byte for byte (1.1063ms)
+✔ render does not escape {{{path}}} (0.1842ms)
+✔ render resolves dotted paths and numbers (0.179ms)
+✔ render strict: a missing path throws with the path in the message (0.7852ms)
+✔ render strict: a null or undefined value in an output tag throws (0.3667ms)
+✔ render strict: a missing path inside a partial names the partial (0.3477ms)
+✔ render each: this, this.field and @index (0.624ms)
+✔ render each: outer context is still reachable inside the loop (0.7591ms)
+✔ render each: an empty list renders nothing; a missing list throws (0.959ms)
+✔ render if / else (0.5168ms)
+✔ render if: a path that does not exist at all throws (typo guard) (0.3328ms)
+✔ render nests each and if (0.2041ms)
+✔ render partials get the current context (0.4246ms)
+✔ render: an unknown partial throws (0.4109ms)
+✔ render: an unclosed block throws (0.4653ms)
+✔ relUrl: file link from a nested page climbs to the root (1.682ms)
+✔ relUrl: page link ends in index.html in preview (works from file://) (0.3463ms)
+✔ relUrl: page link ends in / in release (0.2019ms)
+✔ relUrl: sibling pages and deeper pages (2.1402ms)
+✔ relUrl: an anchor stays after index.html in preview and after / in release (0.3972ms)
+✔ relUrl never returns a root-absolute URL (0.2972ms)
+✔ relUrl rejects paths that are not site paths (0.552ms)
+ℹ tests 120
+ℹ suites 0
+ℹ pass 112
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1462.1126
+
+✖ failing tests:
+
+test at build\tests\build.test.mjs:174:1
+✖ the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line (3.4318ms)
+  AssertionError [ERR_ASSERTION]: the hero phone line is present
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/build.test.mjs:177:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: `<main id="main">\n    <section class="hero" aria-labelledby="hero-title">\n      <div class="container hero__inner">\n        <div class="hero__text">\n          <div class="hero__head">\n          <!-- P1-A1: each .nobreak span holds one Thai word (or a time range) whole at large text, inline, no box of its\n               own (MASTER v1.21 §4.2.3); the text is unchanged -->\n          <p class="eyebrow">คลินิก<span class="nobreak">ทันตกรรม</span><span class="nobreak">เดนเต้</span></p>\n          <h1 id="hero-title" class="hero__title"><span class="hero__line">ทำฟันกับเดนเต้</span> <span class="hero__line display-accent">ใช้<span class="nobreak">ประกันสังคม</span>ได้</span></h1>\n          <!-- Social security, hours: from the clinic's Facebook page (confirmed-facts.md, 2026-11-30); confirm with the client before launch.\n               The SSO logo is an official government mark: scaled proportionally only (never cropped, recoloured, rotated or stretched).\n               It sits upright in the white window of Pao's kraft paper frame (sso-frame, Task 8A-5; only the frame image is tilted).\n               Both alt="": the frame is decoration and the badge text next to it already says ประกันสังคม (MASTER §5.2.6). -->\n          <p class="sso-badge"><span class="sso-badge__mark"><img class="sso-badge__frame" src="assets/img/sso-frame.webp" srcset="assets/img/sso-frame.webp 1x, assets/img/sso-frame-2x.webp 2x" alt="" width="140" height="144" decoding="async"><span class="sso-badge__window"><img class="sso-badge__logo" src="assets/img/sso-logo.webp" srcset="assets/img/sso-logo.webp 1x, assets/img/sso-logo-2x.webp 2x" alt="" width="152" height="160" decoding="async"></span></span><span class="sso-badge__text"><strong class="sso-badge__title">ประกันสังคม</strong><span class="sso-badge__sub">ไม่ต้องสำรองจ่าย</span></span></p>\n          </div>\n          <!-- no expertise claim (MASTER §8.1) -->\n          <!-- 8A-5 (Pao): "ใช้สิทธิได้" holds two invisible WORD JOINERs (U+2060) so it never breaks; a .nowrap span made the\n               font swap move the rest of the lead a whole line at 1024px -->\n          <p class="hero__lead">ขูดหินปูน อุดฟัน ถอนฟัน ผ่าฟันคุด ฟันปลอม ใช้⁠สิทธิ⁠ได้ แค่พกบัตรประชาชนมาด้วยนะคะ</p>\n          <p class="hero__hours"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><span class="hero__hours-line">จ.–ศ. <span class="nobreak">17.00–20.00 น.</span></span><span class="hero__hours-line">ส.–อา. และ<span class="nobreak">วันหยุด</span><span class="nobreak">นักขัตฤกษ์</span> <span class="nobreak">09.00–17.00 น.</span></span></span></p>\n\n          <div class="hero__ctas">\n            <div class="hero__primary">\n              <a class="btn btn-primary" href="https://line.me/R/oaMessage/%40dente/?%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%AA%E0%B8%94%E0%B8%B5%E0%B8%84%E0%B9%88%E0%B8%B0%2F%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%9A%20%E0%B8%95%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%99%E0%B8%B1%E0%B8%94%E0%B8%AB%E0%B8%A1%E0%B8%B2%E0%B8%A2" data-ph="line-id">\n                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>\n                <span>จองคิวผ่าน LINE <span class="nowrap">@dente</span></span>\n              </a>\n              <p class="cta-note" data-ph="sample">แอดมินตอบกลับในเวลาทำการ <span class="sample-badge">ตัวอย่าง</span></p>\n            </div>\n            <a class="btn btn-secondary" href="#services">ดูบริการของเรา</a>\n          </div>\n\n          <!-- Trust facts must be verifiable (MASTER §6.2.3, §8.1). Licence (real, number in the footer) and 7 dentists:\n               confirmed-facts.md. [PH] the sterilisation chip is still sample until the client confirms it. -->\n          <div class="trust">\n            <ul class="trust__list" role="list">\n              <li class="chip">\n                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/></svg>\n                <span><span class="nobreak">ใบอนุญาต</span><span class="nobreak">สถานพยาบาล</span></span>\n              </li>\n              <li class="chip">\n                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5.5"/></svg>\n                <span>ทันตแพทย์ 7 ท่าน</span>\n              </li>\n              <li class="chip" data-ph="sample">\n                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>\n                <span>ฆ่าเชื้ออุปกรณ์</span>\n                <span class="sample-badge">ตัวอย่าง</span>\n              </li>\n            </ul>\n          </div>\n        </div>\n\n        <div class="hero__media">\n          <p class="accent-phrase" lang="en" aria-hidden="true">Your Smile, Our Care</p>\n          <!-- [PH] AI placeholder photo; the client will NOT use AI images: real photography required -->\n          <div class="photo" style="--ph-ratio: 4 / 3" data-ph="image">\n            <!-- [PH alt] rewrite for the final photo -->\n            <img src="assets/img/hero-1024.webp" srcset="assets/img/hero-480.webp 480w, assets/img/hero-768.webp 768w, assets/img/hero-1024.webp 1024w, assets/img/hero-1440.webp 1440w" sizes="(min-width: 1296px) 584px, (min-width: 1024px) calc(50vw - 64px), (min-width: 768px) calc(50vw - 44px), calc(100vw - 32px)" width="1440" height="1080" alt="เด็กผู้หญิงยิ้มกว้าง เท้าคางด้วยสองมือ" fetchpriority="high" decoding="async">\n            <span class="sample-badge photo__badge">ตัวอย่าง</span>\n            <!-- [PH] paper-cut accents (AI art, Task 7C): decoration only, positioned in % of this photo box; client to OK -->\n            <img class="decor-accent decor-accent--heart-a" data-decor="heart" src="assets/img/decor-heart-a.webp" alt="" aria-hidden="true" width="96" height="96" decoding="async">\n            <img class="decor-accent decor-accent--sparkle-a" data-decor="sparkle" src="assets/img/decor-sparkle-a.webp" alt="" aria-hidden="true" width="64" height="73" decoding="async">\n            <img class="decor-accent decor-accent--heart-b" data-decor="heart" src="assets/img/decor-heart-b.webp" alt="" aria-hidden="true" width="72" height="70" decoding="async">\n          </div>\n        </div>\n      </div>\n    </section>\n    <!-- [PH] promotions: every price, condition and date is a sample; publishing needs สบส. approval (MASTER §8.1) -->\n    <section id="promotions" class="section promotions" aria-labelledby="promotions-title">\n      <div class="container">\n        <div class="section-head">\n          <div>\n            <h2 id="promotions-title" class="section-head__title"><svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span><span class="heading-mark">โปรโมชัน</span>พิเศษ</span></h2>\n            <!-- [PH] subtitle: mockup text not legible -->\n            <p class="section-head__sub">ดูเงื่อนไขของแต่ละรายการก่อนนัดหมาย</p>\n          </div>\n          <a class="view-all view-all-pill" href="#" data-ph="page-todo">ดูโปรโมชันทั้งหมด <svg class="doodle-arrow" viewBox="0 0 28 16" aria-hidden="true" focusable="false"><path d="M2.4 9.9c2.6-1.7 4.9.8 7.6-.5s4.7-1.6 7.4-.6s3.9.4 6.1-.5"/><path d="M18.2 4.2c1.9 1.2 3.7 2.6 5.5 4.2-2.1 1.2-3.7 2.9-5 4.7"/></svg></a>\n        </div>\n        <div class="carousel carousel--promos" data-carousel role="region" aria-roledescription="carousel" aria-label="โปรโมชัน">\n          <ul class="carousel__track" role="list">\n            <li>\n              <!-- Task 8D: the featured promotion (MASTER v1.16 §6.2.6 rule 7); the image is cropped tall from 768, so it asks for the 960w file there -->\n              <article class="promo-card promo-card--featured" data-ph="sample" aria-labelledby="promo-1-featured promo-1-title">\n                <div class="photo promo-card__img" style="--ph-ratio: 16 / 9" data-ph="image"><img src="assets/img/promo-implant-640.webp" srcset="assets/img/promo-implant-320.webp 320w, assets/img/promo-implant-640.webp 640w, assets/img/promo-implant-960.webp 960w" sizes="(min-width: 768px) 960px, calc((100vw - 56px) / 1.15)" width="960" height="540" alt="" loading="lazy" decoding="async"><span class="sample-badge photo__badge" aria-hidden="true">ตัวอย่าง</span></div>\n                <div class="promo-card__body">\n                  <span id="promo-1-featured" class="visually-hidden">โปรเด่น</span>\n                  <span class="promo-ribbon" aria-hidden="true">โปรเด่น</span>\n                  <p class="promo-badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>โปรโมชัน</span></p>\n                  <h3 id="promo-1-title" class="promo-card__title">รากฟันเทียม</h3>\n                  <div class="promo-card__price-block">\n                    <p class="promo-card__label">เริ่มต้น</p>\n                    <p class="promo-card__price"><span class="nowrap">39,999 บาท</span> <span class="sample-badge">ตัวอย่าง</span></p>\n                    <p class="promo-card__condition">ราคาจริงขึ้นอยู่กับผลตรวจ</p>\n                  </div>\n                  <p class="promo-card__validity">ถึง {วันที่}</p>\n                  <a class="promo-card__terms" href="#" data-ph="page-todo" aria-label="ดูเงื่อนไข รากฟันเทียม">ดูเงื่อนไข</a>\n                  <a class="btn btn-secondary promo-card__cta" href="#" data-ph="page-todo" aria-label="ดูราย`... 38368 more characters,
+    expected: /\s*<p class="hero__call">[^\n]*?<\/p>/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at build\tests\build.test.mjs:200:1
+✖ LINE id from data: a fixture id changes the hero button, the contact link and every LINE URL (93.0486ms)
+  AssertionError [ERR_ASSERTION]: hero button text
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/build.test.mjs:205:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at build\tests\build.test.mjs:219:1
+✖ line_verified and maps_verified true: their markers go and the release gate no longer counts them (213.2689ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  7 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/build.test.mjs:227:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 7,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at build\tests\build.test.mjs:247:1
+✖ release report: "To confirm before launch" names each false flag; a true flag is not listed (24.6645ms)
+  AssertionError [ERR_ASSERTION]: maps_verified
+  To confirm before launch (informs only; does not fail the build):
+    - Licence number "80103008462" is not verified yet; it is shown on index.html
+    - Google Maps link "https://maps.app.goo.gl/BXjr3trpoaer4Pxg9" is not verified yet; it is shown on index.html
+    - Address (Thai) "175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช" is not verified yet; it is shown on index.html
+    - English (en): skipped: English not approved (en.json "_approved" is false)
+    - Thai: services: 11 not approved
+    - Thai: dentists: 7 placeholder
+  Result: FAILED (exit 1). Nothing was written; dist/ was not changed.
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/build.test.mjs:252:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at build\tests\build.test.mjs:263:1
+✖ hero: "หรือโทร <phone>" sits in .hero__primary directly under the LINE button, before the sample note (3.2591ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^\s*<a class="btn btn-primary"[\s\S]*?<\/a>\s*<p class="hero__call">หรือโทร <a class="nowrap" href="tel:\+66918242256">091 824 2256<\/a><\/p>\s*<p class="cta-note" data-ph="sample">แอดมินตอบกลับในเวลาทำการ <span class="sample-badge">ตัวอย่าง<\/span><\/p>\s*$/. Input:
+  
+  '\n' +
+    '              <a class="btn btn-primary" href="https://line.me/R/oaMessage/%40dente/?%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%AA%E0%B8%94%E0%B8%B5%E0%B8%84%E0%B9%88%E0%B8%B0%2F%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%9A%20%E0%B8%95%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%99%E0%B8%B1%E0%B8%94%E0%B8%AB%E0%B8%A1%E0%B8%B2%E0%B8%A2" data-ph="line-id">\n' +
+    '                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>\n' +
+    '                <span>จองคิวผ่าน LINE <span class="nowrap">@dente</span></span>\n' +
+    '              </a>\n' +
+    '              <p class="cta-note" data-ph="sample">แอดมินตอบกลับในเวลาทำการ <span class="sample-badge">ตัวอย่าง</span></p>\n' +
+    '            '
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/build.test.mjs:266:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\n              <a class="btn btn-primary" href="https://line.me/R/oaMessage/%40dente/?%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%AA%E0%B8%94%E0%B8%B5%E0%B8%84%E0%B9%88%E0%B8%B0%2F%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%9A%20%E0%B8%95%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%99%E0%B8%B1%E0%B8%94%E0%B8%AB%E0%B8%A1%E0%B8%B2%E0%B8%A2" data-ph="line-id">\n                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>\n                <span>จองคิวผ่าน LINE <span class="nowrap">@dente</span></span>\n              </a>\n              <p class="cta-note" data-ph="sample">แอดมินตอบกลับในเวลาทำการ <span class="sample-badge">ตัวอย่าง</span></p>\n            ',
+    expected: /^\s*<a class="btn btn-primary"[\s\S]*?<\/a>\s*<p class="hero__call">หรือโทร <a class="nowrap" href="tel:\+66918242256">091 824 2256<\/a><\/p>\s*<p class="cta-note" data-ph="sample">แอดมินตอบกลับในเวลาทำการ <span class="sample-badge">ตัวอย่าง<\/span><\/p>\s*$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at build\tests\content.test.mjs:249:1
+✖ validateContent: verified flags may be true, false or missing; anything else is an error (2.4489ms)
+  AssertionError [ERR_ASSERTION]: maps_verified: 
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/content.test.mjs:263:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at build\tests\content.test.mjs:267:1
+✖ seed: line_verified is false; the LINE profile URL is not stored (built from line_id) (0.9856ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - false
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/content.test.mjs:270:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at build\tests\content.test.mjs:276:1
+✖ seed: th.json and en.json carry ui.hero.call_or (0.1187ms)
+  TypeError: Cannot read properties of undefined (reading 'call_or')
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/content.test.mjs:277:37)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

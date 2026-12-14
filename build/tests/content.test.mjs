@@ -244,6 +244,40 @@ test('seed: clinic facts from confirmed-facts.md and the amendments', () => {
   assert.equal(seed.content.en._approved, false);
 });
 
+// ---------- verified flags (Task 2b, P1-A6) ----------
+
+test('validateContent: verified flags may be true, false or missing; anything else is an error', () => {
+  const ok = base();
+  Object.assign(ok.clinic, { maps_verified: true, line_verified: false, address_verified: false, licence: { number: '1', verified: true } });
+  assert.deepEqual(validateContent(ok).errors, []);
+  assert.deepEqual(validateContent(base()).errors, [], 'missing flags are allowed (they count as not verified)');
+  for (const [field, set] of [
+    ['maps_verified', (c) => { c.maps_verified = 'yes'; }],
+    ['line_verified', (c) => { c.line_verified = 1; }],
+    ['address_verified', (c) => { c.address_verified = null; }],
+    ['licence.verified', (c) => { c.licence = { number: '1', verified: 'false' }; }],
+  ]) {
+    const c = base();
+    set(c.clinic);
+    const { errors } = validateContent(c);
+    assert.ok(has(errors, `clinic.${field}`, 'true or false'), `${field}: ${errors.join('\n')}`);
+  }
+});
+
+test('seed: line_verified is false; the LINE profile URL is not stored (built from line_id)', () => {
+  const c = seed.content.clinic;
+  assert.equal(c.line_id, '@dente');
+  assert.equal(c.line_verified, false);
+  assert.equal(c.address_verified, false);
+  assert.equal('line_url' in c, false);
+  assert.ok(has(seedCheck.warnings, 'clinic.line_id', 'not verified'), seedCheck.warnings.join('\n'));
+});
+
+test('seed: th.json and en.json carry ui.hero.call_or', () => {
+  assert.equal(seed.content.th.hero.call_or, 'หรือโทร');
+  assert.equal(seed.content.en.hero.call_or, 'or call');
+});
+
 // ---------- hours units (Task 2a): hand-written no-break units, checked against the label ----------
 
 function withHours() {
