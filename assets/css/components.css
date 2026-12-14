@@ -1489,7 +1489,7 @@
   .map-card { box-shadow: none; }
   .map-card__tape { display: none; }
 }
-@media (min-width: 768px) and (max-width: 1023.98px) {
+@media (min-width: 768px) and (max-width: 1279.98px) {   /* P1-A3 (F11): to 1279, the band is stacked there (layout.css) */
   .contact-block__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }   /* P1-A1 (F10/N3): was bare 1fr 1fr */
 }
 @media (min-width: 1024px) {

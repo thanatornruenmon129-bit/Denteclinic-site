@@ -77,13 +77,15 @@ body {
   }
 }
 
-/* ---------- Articles + Contact band (MASTER §2.2.4): stacked, contact first; 6/12 + 6/12 from 1024 ---------- */
+/* ---------- Articles + Contact band (MASTER §2.2.4): stacked, contact first; 6/12 + 6/12 from 1280 ----------
+   P1-A3 (QA 8G F11, Pao 2026-12-14 option C): at 1024–1279 the contact column (details over a map) ended ~440px below
+   the articles; there the band stays stacked as below 1024 (contact details | map side by side, components.css). */
 .info__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);         /* P1-A1: no implicit auto track (it grew to min-content at large text) */
   gap: var(--space-8);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .info__grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-7);

@@ -3420,6 +3420,26 @@ async (page) => {
     check(d.length === 3 && d.every((s) => s.endsWith('1 line')), `320 mobile 9B review-date: ${d.join(', ')}`);
     await ctx.close();
   }
+  // info-layout (QA 8G F11, Pao 2026-12-14 option C): below 1280 the Articles + Contact band stays stacked (contact
+  //   first, both the full band width, contact details | map side by side from 768); from 1280 6/12 + 6/12, articles left.
+  // footer-layout (QA 8G F12, Pao 2026-12-14 option B): at 768–1023 the clinic name + licence span the footer grid on
+  //   row 1, contact and menu side by side on row 2; from 1024 three columns on one row (unchanged).
+  for (const w of [768, 900, 1024, 1200, 1279, 1280, 1440]) {
+    const ctx = await hCtx(w, false); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    const r = await p.evaluate(() => {
+      const R = (s) => document.querySelector(s).getBoundingClientRect(), near = (a, b) => Math.abs(a - b) <= 1;
+      const g = R('.info__grid'), a = R('.info__grid > .articles'), c = R('.info__grid > .contact-block'), d = R('.contact-block .contact-list'), m = R('.map-card');
+      const stacked = c.bottom <= a.top && near(a.width, g.width) && near(c.width, g.width), mapBeside = m.left >= d.right - 0.5 && m.top < d.bottom;
+      const side = near(a.top, c.top) && a.right <= c.left && near(a.width, c.width);
+      const fg = R('.site-footer__grid'), fb = R('.site-footer__brand'), fc = R('.site-footer__contact'), fn = R('.site-footer__nav');
+      const brandRow = near(fb.width, fg.width) && fc.top >= fb.bottom && near(fc.top, fn.top) && fc.right <= fn.left;
+      const three = near(fb.top, fc.top) && near(fc.top, fn.top) && fb.right <= fc.left && fc.right <= fn.left;
+      return { stacked, mapBeside, side, brandRow, three, s: `contact ${Math.round(c.width)}×${Math.round(c.height)} at y ${Math.round(c.top - g.top)}, articles ${Math.round(a.width)}×${Math.round(a.height)} at x ${Math.round(a.left - g.left)} y ${Math.round(a.top - g.top)}, map ${Math.round(m.width)}×${Math.round(m.height)}`, f: `brand ${Math.round(fb.width)} wide at y ${Math.round(fb.top - fg.top)}, contact x ${Math.round(fc.left - fg.left)} y ${Math.round(fc.top - fg.top)}, menu x ${Math.round(fn.left - fg.left)} y ${Math.round(fn.top - fg.top)}` };
+    });
+    if (w >= 1024) check(w < 1280 ? r.stacked && r.mapBeside : r.side, `${w} 9B info-layout: want ${w < 1280 ? 'stacked, contact first, map beside the details' : 'side by side, articles left'}: ${r.s}`);
+    if (w <= 1024) check(w < 1024 ? r.brandRow : r.three, `${w} 9B footer-layout: want ${w < 1024 ? 'brand row on top, contact | menu below' : 'three columns on one row'}: ${r.f}`);
+    await ctx.close();
+  }
 
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
