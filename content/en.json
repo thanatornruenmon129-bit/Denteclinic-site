@@ -2,6 +2,11 @@
   "_approved": false,
   "lang": "en",
   "skip_link": "Skip to main content",
+  "meta": {
+    "site_title": "Dente Clinic",
+    "description": null
+  },
+  "line_prefill": null,
   "header": {
     "logo_alt": "Dente Clinic",
     "menu_button": "Menu",
@@ -27,7 +32,7 @@
   },
   "footer": {
     "nav_label": "Footer menu",
-    "licence_prefix": "Healthcare facility licence no.",
+    "licence_prefix_html": "Healthcare facility licence no.",
     "phone_prefix": "Tel.",
     "privacy": "Privacy policy"
   },

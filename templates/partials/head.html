@@ -1,0 +1,19 @@
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- [PH] title area/neighbourhood (ย่าน) [TBD]; MASTER §7.2 -->
+  <title>{{page.title}} | {{ui.meta.site_title}}</title>
+  {{#if ui.meta.description}}<!-- [PH] meta description wording to confirm -->
+  <meta name="description" content="{{ui.meta.description}} {{clinic.phone.display}}">{{/if}}
+  <!-- [PH] <link rel="canonical" href="https://{domain [TBD]}/"> — added once the domain is confirmed -->
+
+  <!-- Marks JS as available before first paint, so the closed mobile menu never flashes open. -->
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="icon" type="image/png" href="{{u.logo_120}}"><!-- [PH] square favicon set from the transparent logo in Phase 1 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Noto+Sans+Thai+Looped:wght@400;500&family=Mali:wght@400&display=swap">
+
+  <link rel="stylesheet" href="{{u.css_main}}">
+  <link rel="stylesheet" href="{{u.css_motion}}"><!-- linked last; empty until Phase 2 (MASTER §7.7) -->
+  <script defer src="{{u.js_main}}"></script>

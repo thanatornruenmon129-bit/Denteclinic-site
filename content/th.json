@@ -2,6 +2,11 @@
   "_approved": true,
   "lang": "th",
   "skip_link": "ข้ามไปเนื้อหาหลัก",
+  "meta": {
+    "site_title": "Dente Clinic นครศรีธรรมราช",
+    "description": "Dente Clinic คลินิกทันตกรรม ถ.ราชนิคม อ.เมือง นครศรีธรรมราช ดูแลสุขภาพช่องปากสำหรับทุกคนในครอบครัว นัดหมายผ่าน LINE หรือโทร"
+  },
+  "line_prefill": "สวัสดีค่ะ/ครับ ต้องการนัดหมาย",
   "header": {
     "logo_alt": "Dente Clinic",
     "menu_button": "เมนู",
@@ -27,7 +32,7 @@
   },
   "footer": {
     "nav_label": "เมนูท้ายเว็บไซต์",
-    "licence_prefix": "ใบอนุญาตประกอบกิจการสถานพยาบาล เลขที่",
+    "licence_prefix_html": "ใบอนุญาตประกอบกิจการ<span class=\"nobreak\">สถานพยาบาล</span> เลขที่",
     "phone_prefix": "โทร",
     "privacy": "นโยบายความเป็นส่วนตัว"
   },

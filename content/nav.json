@@ -1,10 +1,10 @@
 [
-  { "key": "home", "page": "home", "anchor": null },
-  { "key": "promotions", "page": "home", "anchor": "promotions" },
-  { "key": "about", "page": "home", "anchor": "why" },
-  { "key": "services", "page": "home", "anchor": "services" },
-  { "key": "reviews", "page": "home", "anchor": "reviews" },
-  { "key": "faq", "page": "home", "anchor": "faq" },
-  { "key": "articles", "page": "home", "anchor": "articles" },
-  { "key": "contact", "page": "home", "anchor": "contact" }
+  { "key": "home", "page": "home", "anchor": null, "footer_order": 1 },
+  { "key": "promotions", "page": "home", "anchor": "promotions", "footer_order": 4 },
+  { "key": "about", "page": "home", "anchor": "why", "footer_order": 2 },
+  { "key": "services", "page": "home", "anchor": "services", "footer_order": 3 },
+  { "key": "reviews", "page": "home", "anchor": "reviews", "footer_order": 6 },
+  { "key": "faq", "page": "home", "anchor": "faq", "footer_order": 7 },
+  { "key": "articles", "page": "home", "anchor": "articles", "footer_order": 5 },
+  { "key": "contact", "page": "home", "anchor": "contact", "footer_order": 8 }
 ]

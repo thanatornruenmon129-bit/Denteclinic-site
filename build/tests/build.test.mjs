@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, cpSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, cpSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -131,11 +131,14 @@ test('release build of the seed: Thai built, English skipped as not approved, ex
   const r = build({ mode: 'release', outDir, now: NOW });
   const text = r.report.join('\n');
   assert.ok(has(r.report, 'English not approved'), text);
-  assert.ok(r.written.includes('index.html'), text);
-  assert.ok(!r.written.some((p) => p.startsWith('en/')), text);
+  assert.ok(has(r.report, 'Thai (th): 1 page built: index.html'), text);
+  assert.ok(!has(r.report, 'en/index.html'), text);
   const gateFailed = has(r.report, 'Release gate: FAILED');
   assert.ok(gateFailed || has(r.report, 'Release gate: PASSED'), text);
   assert.equal(r.exitCode, gateFailed ? 1 : 0);
+  // `written` lists files actually written: none when the gate fails.
+  assert.deepEqual(r.written, gateFailed ? [] : ['index.html']);
+  assert.equal(existsSync(outDir), !gateFailed);
   assert.ok(has(r.report, 'To confirm before launch'), text);
   assert.ok(has(r.report, '80103008462'), text);
 });
@@ -178,6 +181,18 @@ test('a validation error stops the build with exit 1 and writes nothing', () => 
 
 test('build refuses an output folder that holds the source', () => {
   assert.throws(() => build({ mode: 'preview', outDir: ROOT, now: NOW }), /output folder/);
+  assert.throws(() => build({ mode: 'preview', outDir: join(ROOT, 'content', 'x'), now: NOW }), /output folder/);
+});
+
+test('build accepts an output folder inside the project, such as dist/ or a scratch folder', () => {
+  const outDir = join(ROOT, 'for-claude', 'scratch', `dist-test-${process.pid}`);
+  try {
+    const r = build({ mode: 'preview', outDir, now: NOW });
+    assert.equal(r.exitCode, 0, r.report.join('\n'));
+    assert.ok(existsSync(join(outDir, 'index.html')));
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
 });
 
 // ---------- structure parity with the Phase 0 reference ----------
