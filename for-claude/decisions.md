@@ -2,6 +2,10 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-14 — P1-A3: small clean-ups and two design calls
+- **Pao (brief), N5:** the dead `.eyebrow:lang(en) { letter-spacing: 0.2em; }` rule is deleted (sloplint FAIL 10 → 9). Re-add it only if the English page needs an English eyebrow.
+- **Claude (build), menu state:** a ResizeObserver on the menu button closes the open menu when the button hides (from 1024 it shows by a rem container query, so a text-size or window change can hide it without crossing the 1024px media query). Not matchMedia: a media query's rem is the browser default size, not the page's root size, so it misses text-size changes. The 1024 matchMedia listener stays (and covers browsers without ResizeObserver).
+
 ## 2026-12-12 — P1-A2: header and bottom bar at large text
 - **Pao, 2026-12-12:** at 1024–about 1030px windows with a classic scrollbar (normal text size) the header shows logo · เมนู · จองคิว · LINE instead of the five links wrapped onto two lines.
 - **Pao, 2026-12-12:** below 1024 at text-only 200 % the "เกี่ยวกับเรา" (#why) jump lands on the photo with its heading under the 2-row bar: accept, record as a known limit (MASTER §4.2.5); the 9A anchor row checks only "not under the header" for #why below 1024.

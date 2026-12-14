@@ -426,7 +426,6 @@
   font-size: var(--text-body);
   line-height: var(--leading-body);
 }
-.eyebrow:lang(en) { letter-spacing: 0.2em; }    /* Latin caps only; Thai is never letter-spaced (8A-4: eyebrow is Thai now, Pao) */
 .hero__title { margin-block-start: var(--space-2); }
 .hero__line {
   display: block;
