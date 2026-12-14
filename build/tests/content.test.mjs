@@ -244,6 +244,50 @@ test('seed: clinic facts from confirmed-facts.md and the amendments', () => {
   assert.equal(seed.content.en._approved, false);
 });
 
+// ---------- hours units (Task 2a): hand-written no-break units, checked against the label ----------
+
+function withHours() {
+  const c = base();
+  c.clinic.hours = [{
+    days: { th: 'เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์', en: 'Saturday–Sunday and public holidays' },
+    short: { th: 'ส.–อา. และวันหยุดนักขัตฤกษ์', en: null },
+    units_th: { days: [['เสาร์–อาทิตย์'], ['และ', 'วันหยุด', 'นักขัตฤกษ์']], short: [['ส.–อา.'], ['และ', 'วันหยุด', 'นักขัตฤกษ์']] },
+    open: '09:00',
+    close: '17:00',
+  }];
+  return c;
+}
+
+test('validateContent: hours units that spell the Thai labels are accepted', () => {
+  assert.deepEqual(validateContent(withHours()).errors, []);
+});
+
+test('validateContent: hours units that do not spell the Thai label are an error (full and short)', () => {
+  const c = withHours();
+  c.clinic.hours[0].units_th.days = [['เสาร์–อาทิตย์'], ['และ', 'วันหยุด']];
+  assert.ok(has(validateContent(c).errors, 'clinic.hours[0]', 'units_th.days', 'เสาร์–อาทิตย์ และวันหยุด'), validateContent(c).errors.join('\n'));
+  const d = withHours();
+  d.clinic.hours[0].units_th.short = [['ส.–อา.', 'และ', 'วันหยุด', 'นักขัตฤกษ์']];
+  assert.ok(has(validateContent(d).errors, 'clinic.hours[0]', 'units_th.short'), validateContent(d).errors.join('\n'));
+});
+
+test('validateContent: hours units missing, empty or not lists of words are an error', () => {
+  for (const bad of [undefined, null, { days: [['เสาร์–อาทิตย์']] }, { days: [], short: [] }, { days: [['เสาร์–อาทิตย์', '']], short: [['ส.–อา.']] }, { days: 'เสาร์', short: 'ส.' }]) {
+    const c = withHours();
+    if (bad === undefined) delete c.clinic.hours[0].units_th;
+    else c.clinic.hours[0].units_th = bad;
+    assert.ok(has(validateContent(c).errors, 'clinic.hours[0]', 'units_th'), `${JSON.stringify(bad)}: ${validateContent(c).errors.join('\n')}`);
+  }
+});
+
+test('seed: the hours rows carry the Phase 0 short labels and no-break units', () => {
+  const [weekday, weekend] = seed.content.clinic.hours;
+  assert.equal(weekday.short.th, 'จ.–ศ.');
+  assert.deepEqual(weekday.units_th, { days: [['จันทร์–ศุกร์']], short: [['จ.–ศ.']] });
+  assert.equal(weekend.short.th, 'ส.–อา. และวันหยุดนักขัตฤกษ์');
+  assert.deepEqual(weekend.units_th, { days: [['เสาร์–อาทิตย์'], ['และ', 'วันหยุด', 'นักขัตฤกษ์']], short: [['ส.–อา.'], ['และ', 'วันหยุด', 'นักขัตฤกษ์']] });
+});
+
 test('seed: 11 services in the client order, unapproved, English drafts', () => {
   const s = seed.content.services;
   assert.deepEqual(s.map((x) => x.id), [

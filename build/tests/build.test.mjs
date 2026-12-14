@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { pages as registeredPages } from '../pages.mjs';
-import { phoneHtml, timeRangeHtml } from '../units.mjs';
+import { phoneHtml, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from '../units.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TEMPLATES = join(ROOT, 'templates');
@@ -61,6 +61,29 @@ test('timeRangeHtml keeps a Thai time range in one nobreak unit', () => {
   assert.throws(() => timeRangeHtml('9', '17:00', 'th'), /HH:MM/);
 });
 
+// Task 2a: the Phase 0 day labels, character for character (contact table and hero).
+const WEEKDAY = { days: [['จันทร์–ศุกร์']], short: [['จ.–ศ.']] };
+const WEEKEND = { days: [['เสาร์–อาทิตย์'], ['และ', 'วันหยุด', 'นักขัตฤกษ์']], short: [['ส.–อา.'], ['และ', 'วันหยุด', 'นักขัตฤกษ์']] };
+
+test('timeRangeText is the plain Thai time range of the contact table', () => {
+  assert.equal(timeRangeText('17:00', '20:00', 'th'), '17.00–20.00 น.');
+  assert.equal(timeRangeText('09:00', '17:00', 'en'), '09:00–17:00');
+});
+
+test('daysHtml: each group is one nowrap unit; later words in a group are nobreak (Phase 0 contact table)', () => {
+  assert.equal(daysHtml(WEEKDAY.days), '<span class="nowrap">จันทร์–ศุกร์</span>');
+  assert.equal(
+    daysHtml(WEEKEND.days),
+    '<span class="nowrap">เสาร์–อาทิตย์</span> <span class="nowrap">และ<span class="nobreak">วันหยุด</span><span class="nobreak">นักขัตฤกษ์</span></span>',
+  );
+});
+
+test('daysShortHtml: groups are not wrapped; later words are nobreak (Phase 0 hero)', () => {
+  assert.equal(daysShortHtml(WEEKDAY.short), 'จ.–ศ.');
+  assert.equal(daysShortHtml(WEEKEND.short), 'ส.–อา. และ<span class="nobreak">วันหยุด</span><span class="nobreak">นักขัตฤกษ์</span>');
+  assert.equal(daysShortHtml([['a&b', '<c>']]), 'a&amp;b<span class="nobreak">&lt;c&gt;</span>');
+});
+
 // ---------- preview build of the seed ----------
 
 test('preview build writes the Thai and English home pages', () => {
@@ -90,15 +113,75 @@ test('the phone is emitted inside the Phase 0 nowrap unit (amendment 19)', () =>
   assert.ok(html.includes('<span class="nowrap">80103008462</span>'));
 });
 
-test('the header has the 8 nav items with หน้าแรก first; the footer has FAQ right after reviews', () => {
-  const html = read(seedPreview().outDir, 'index.html');
-  const navText = (re) => [...re.exec(html)[1].matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
-  assert.deepEqual(navText(/<nav id="site-nav"[^>]*>([\s\S]*?)<\/nav>/), [
+const navText = (html, re) => [...re.exec(html)[1].matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
+const HEADER_NAV = /<nav id="site-nav"[^>]*>([\s\S]*?)<\/nav>/;
+const FOOTER_NAV = /<nav class="site-footer__nav"[^>]*>([\s\S]*?)<\/nav>/;
+
+// Task 2a, nav omission rule: no #faq section yet, so its menu item would be a dead link.
+test('nav omission: an item whose anchor is not on the page is left out, with a warning naming key and anchor', () => {
+  const { outDir, result } = seedPreview();
+  const html = read(outDir, 'index.html');
+  assert.deepEqual(navText(html, HEADER_NAV), [
+    'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'บทความ', 'ติดต่อเรา',
+  ]);
+  assert.deepEqual(navText(html, FOOTER_NAV), [
+    'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'รีวิวจากผู้ใช้บริการ', 'ติดต่อเรา',
+  ]);
+  assert.doesNotMatch(html, /href="#faq"/);
+  assert.ok(has(result.report, 'nav (th)', '"faq"', '#faq', 'left out'), result.report.join('\n'));
+  assert.ok(!has(result.report, 'nav (th)', '"promotions"'), result.report.join('\n'));
+});
+
+test('nav omission: the item comes back once a section with that id exists (FAQ after reviews in the footer)', () => {
+  const tpl = tmp('faqtpl');
+  cpSync(TEMPLATES, tpl, { recursive: true });
+  const home = join(tpl, 'pages', 'home.html');
+  writeFileSync(home, `${readFileSync(home, 'utf8')}<section id="faq"></section>\n`);
+  const outDir = join(tmp('faq'), 'dist');
+  const r = build({ mode: 'preview', outDir, now: NOW, templatesDir: tpl });
+  assert.equal(r.exitCode, 0, r.report.join('\n'));
+  const html = read(outDir, 'index.html');
+  assert.deepEqual(navText(html, HEADER_NAV), [
     'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย', 'บทความ', 'ติดต่อเรา',
   ]);
-  assert.deepEqual(navText(/<nav class="site-footer__nav"[^>]*>([\s\S]*?)<\/nav>/), [
+  assert.deepEqual(navText(html, FOOTER_NAV), [
     'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย', 'ติดต่อเรา',
   ]);
+  assert.ok(!has(r.report, 'nav (th)', '"faq"'), r.report.join('\n'));
+});
+
+// ---------- Task 2a: the Thai home body is the Phase 0 <main>; the English home keeps the stub ----------
+
+test('per-language body: the Thai home has the full body, the English home keeps the stub (h1 only) and its home item', () => {
+  const { outDir } = seedPreview();
+  const th = read(outDir, 'index.html');
+  const en = read(outDir, 'en/index.html');
+  assert.match(th, /<section class="hero" aria-labelledby="hero-title">/);
+  const enMain = /<main id="main">([\s\S]*?)<\/main>/.exec(en)[1];
+  assert.match(enMain, /^\s*<div class="container">\s*<h1>[^<]+<\/h1>\s*<\/div>\s*$/);
+  assert.equal(navText(en, HEADER_NAV).length, 1, 'English stub has no sections, so only the home item stays');
+});
+
+test('hours: the hero and the contact table print the Phase 0 markup, character for character', () => {
+  const html = read(seedPreview().outDir, 'index.html');
+  assert.ok(html.includes('<p class="hero__hours"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><span class="hero__hours-line">จ.–ศ. <span class="nobreak">17.00–20.00 น.</span></span><span class="hero__hours-line">ส.–อา. และ<span class="nobreak">วันหยุด</span><span class="nobreak">นักขัตฤกษ์</span> <span class="nobreak">09.00–17.00 น.</span></span></span></p>'));
+  assert.ok(html.includes('<tr><th scope="row" role="rowheader"><span class="nowrap">จันทร์–ศุกร์</span></th><td role="cell">17.00–20.00 น.</td></tr>'));
+  assert.ok(html.includes('<tr><th scope="row" role="rowheader"><span class="nowrap">เสาร์–อาทิตย์</span> <span class="nowrap">และ<span class="nobreak">วันหยุด</span><span class="nobreak">นักขัตฤกษ์</span></span></th><td role="cell">09.00–17.00 น.</td></tr>'));
+});
+
+test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed)', () => {
+  const main = (html) => /<main id="main">[\s\S]*?<\/main>/.exec(html)[0].replace(/\s+/g, ' ');
+  assert.equal(main(read(seedPreview().outDir, 'index.html')), main(read(ROOT, 'index.html')));
+});
+
+test('release gate still fails on the home body: its sample content carries the markers', () => {
+  const outDir = join(tmp('gatebody'), 'dist');
+  const r = build({ mode: 'release', outDir, now: NOW });
+  assert.equal(r.exitCode, 1);
+  for (const marker of ['"sample-badge"', '"ตัวอย่าง badge"', '"[PH"', '"data-ph"']) {
+    assert.ok(has(r.report, 'index.html: placeholder marker', marker), `${marker}\n${r.report.join('\n')}`);
+  }
+  assert.ok(!existsSync(outDir));
 });
 
 test('the output tree has no private folders and no .json files', () => {

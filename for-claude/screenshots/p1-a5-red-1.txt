@@ -1,0 +1,158 @@
+﻿file:///C:/Users/hp/Desktop/dente%20web/build/tests/build.test.mjs:9
+import { phoneHtml, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from '../units.mjs';
+                                                  ^^^^^^^^
+SyntaxError: The requested module '../units.mjs' does not provide an export named 'daysHtml'
+    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0
+✖ build\tests\build.test.mjs (575.3334ms)
+✔ loadContent strips a UTF-8 BOM and accepts CRLF line endings (14.4104ms)
+✔ loadContent reports a syntax error (trailing comma) with file, line and column (11.4446ms)
+✔ loadContent reports a missing file by name (12.414ms)
+✔ validateContent accepts the minimal fixture (0.4639ms)
+✔ validateContent: duplicate id is an error (0.2237ms)
+✔ validateContent: an item without an id is an error (0.1456ms)
+✔ validateContent: end before start is an error (0.1363ms)
+✔ validateContent: a non-ISO or impossible date is an error (0.318ms)
+✔ validateContent: approved missing or not {th,en} booleans is an error (0.5139ms)
+✔ validateContent: dentist licence_no must look like ท.12345, but null is allowed (0.4777ms)
+✔ validateContent: faq item missing question, answer or approved is an error (0.242ms)
+✔ validateContent: faq approved not {th,en} booleans is an error (0.1609ms)
+✔ validateContent: _approved of th.json / en.json must be a boolean (0.1203ms)
+✔ validateContent: a nav key without a Thai label is an error; without an English label a warning (0.1887ms)
+✔ validateContent: missing names in a list become ONE summary warning per field (0.6708ms)
+✔ seed: loads and validates with zero errors (0.0853ms)
+✔ seed: warnings mention address.en and the missing dentist names in ONE line; none for facebook_url (0.2031ms)
+✔ seed: 7 skeleton dentists, placeholders with no name, licence, qualification or photo (0.2414ms)
+✔ seed: no content file holds a dentist licence number (1.9138ms)
+✔ seed: nav mirrors the Phase 0 header, home first, faq between reviews and articles (0.2643ms)
+✔ seed: clinic facts from confirmed-facts.md and the amendments (0.2341ms)
+✔ validateContent: hours units that spell the Thai labels are accepted (0.1871ms)
+✖ validateContent: hours units that do not spell the Thai label are an error (full and short) (1.0659ms)
+✖ validateContent: hours units missing, empty or not lists of words are an error (0.2937ms)
+✖ seed: the hours rows carry the Phase 0 short labels and no-break units (0.1303ms)
+✔ seed: 11 services in the client order, unapproved, English drafts (0.173ms)
+✔ seed: the braces promotion is kept as data and skipped as expired after 2026-11-30 (0.3109ms)
+✔ seed: reviews, articles and faq are empty lists (0.0862ms)
+✔ seed: the MASTER §8.2 disclaimer, Thai verbatim and English draft (0.0747ms)
+✔ filterForMode release en: drops approved.en=false, placeholders, expired and not-started (1.3385ms)
+✔ filterForMode release th: keeps an item approved for th even when en is false (0.2382ms)
+✔ filterForMode preview: keeps unapproved and placeholder items, marked _preview (1.3196ms)
+✔ filterForMode: an item without approved counts as unapproved (0.2536ms)
+✔ filterForMode does not mutate its input items (0.23ms)
+✔ filterForMode rejects an unknown mode or lang (0.4322ms)
+✔ releaseGate passes a page with no placeholder markers (0.9319ms)
+✔ releaseGate flags data-ph with the file and the marker (0.2245ms)
+✔ releaseGate flags sample-badge with the file and the marker (0.5948ms)
+✔ releaseGate flags [PH with the file and the marker (0.0794ms)
+✔ releaseGate flags {{ with the file and the marker (0.0864ms)
+✔ releaseGate flags ตัวอย่าง badge with the file and the marker (0.0663ms)
+✔ releaseGate reports each marker once per file, with how many times it occurs (0.1266ms)
+✔ releaseGate does not flag the word ตัวอย่าง in running text (0.072ms)
+✔ pickLang flattens a bilingual leaf to the chosen language (1.088ms)
+✔ pickLang: a null English field warns with the full path and yields undefined (0.8668ms)
+✔ pickLang: missing and empty English also warn (0.1778ms)
+✔ pickLang: a null English field deep inside a nested item warns with the full path (0.1368ms)
+✔ pickLang recurses through nested arrays (0.1126ms)
+✔ pickLang: a plain object like {th_extra:1} is not treated as bilingual (0.1035ms)
+✔ pickLang leaves approved flags {th:bool, en:bool} untouched (0.0893ms)
+✔ pickLang keeps scalars and does not mutate its input (0.1466ms)
+✔ pickLang: the root path defaults to empty, so a top-level field path has no leading dot (0.1349ms)
+✔ todayBangkok: 16:59:59Z is still the same Bangkok day (0.6742ms)
+✔ todayBangkok: 17:00:00Z is already the next Bangkok day (midnight UTC+7) (0.6268ms)
+✔ todayBangkok: year change at Bangkok midnight (0.1277ms)
+✔ isPromoActive: end date is inclusive (0.0987ms)
+✔ isPromoActive: start date is inclusive (0.1142ms)
+✔ isPromoActive: null or missing start/end means active (0.1067ms)
+✔ Bangkok midnight: a promo ending 2026-11-30 is live at 23:59 Bangkok and gone at 00:00 (0.101ms)
+✔ formatDate th uses พ.ศ. and Thai month names (0.2311ms)
+✔ formatDate en uses the Gregorian year and English month names (0.1401ms)
+✔ formatDate covers every month in both languages (0.2958ms)
+✔ formatDate rejects a non-ISO date (0.3397ms)
+✔ render escapes & < > " ' in {{path}} (1.6889ms)
+✔ render keeps Thai tone marks and combining characters byte for byte (0.5512ms)
+✔ render does not escape {{{path}}} (0.0961ms)
+✔ render resolves dotted paths and numbers (0.1156ms)
+✔ render strict: a missing path throws with the path in the message (0.4325ms)
+✔ render strict: a null or undefined value in an output tag throws (0.1507ms)
+✔ render strict: a missing path inside a partial names the partial (0.1561ms)
+✔ render each: this, this.field and @index (0.1942ms)
+✔ render each: outer context is still reachable inside the loop (0.1298ms)
+✔ render each: an empty list renders nothing; a missing list throws (0.1997ms)
+✔ render if / else (0.1621ms)
+✔ render if: a path that does not exist at all throws (typo guard) (0.1142ms)
+✔ render nests each and if (0.1405ms)
+✔ render partials get the current context (0.1031ms)
+✔ render: an unknown partial throws (0.1315ms)
+✔ render: an unclosed block throws (0.2366ms)
+✔ relUrl: file link from a nested page climbs to the root (0.5984ms)
+✔ relUrl: page link ends in index.html in preview (works from file://) (0.0926ms)
+✔ relUrl: page link ends in / in release (0.0773ms)
+✔ relUrl: sibling pages and deeper pages (0.6219ms)
+✔ relUrl: an anchor stays after index.html in preview and after / in release (0.1111ms)
+✔ relUrl never returns a root-absolute URL (0.1658ms)
+✔ relUrl rejects paths that are not site paths (0.295ms)
+ℹ tests 87
+ℹ suites 0
+ℹ pass 83
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 637.8126
+
+✖ failing tests:
+
+test at build\tests\build.test.mjs:1:1
+✖ build\tests\build.test.mjs (575.3334ms)
+  'test failed'
+
+test at build\tests\content.test.mjs:265:1
+✖ validateContent: hours units that do not spell the Thai label are an error (full and short) (1.0659ms)
+  AssertionError [ERR_ASSERTION]
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/content.test.mjs:268:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at build\tests\content.test.mjs:274:1
+✖ validateContent: hours units missing, empty or not lists of words are an error (0.2937ms)
+  AssertionError [ERR_ASSERTION]: undefined: 
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/content.test.mjs:279:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at build\tests\content.test.mjs:283:1
+✖ seed: the hours rows carry the Phase 0 short labels and no-break units (0.1303ms)
+  TypeError: Cannot read properties of undefined (reading 'th')
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/content.test.mjs:285:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
