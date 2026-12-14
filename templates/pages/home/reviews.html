@@ -1,0 +1,83 @@
+    <!-- [PH] reviews: layout samples only; real reviews need consent + review policy + approval (MASTER §6.2.7, §14.2.2 D) -->
+    <section id="reviews" class="section reviews" aria-labelledby="reviews-title">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 id="reviews-title" class="section-head__title"><svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-9-9a4.5 4.5 0 0 1 8-4.5L12 8l1-1.5a4.5 4.5 0 0 1 8 4.5c-2 4.6-9 9-9 9z"/></svg><span><span class="heading-mark">รีวิว</span>จากผู้ใช้บริการ</span></h2>
+            <!-- [PH] subtitle: mockup text not legible -->
+            <p class="section-head__sub">ประสบการณ์จากผู้ที่เคยมาใช้บริการ</p>
+            <img class="decor-accent decor-accent--reviews" data-decor="heart" src="assets/img/decor-heart-b.webp" alt="" aria-hidden="true" width="72" height="70" decoding="async">
+          </div>
+          <a class="view-all view-all-pill" href="#" data-ph="page-todo">ดูรีวิวทั้งหมด <svg class="doodle-arrow" viewBox="0 0 28 16" aria-hidden="true" focusable="false"><path d="M2.4 9.9c2.6-1.7 4.9.8 7.6-.5s4.7-1.6 7.4-.6s3.9.4 6.1-.5"/><path d="M18.2 4.2c1.9 1.2 3.7 2.6 5.5 4.2-2.1 1.2-3.7 2.9-5 4.7"/></svg></a>
+        </div>
+        <div class="carousel carousel--reviews" data-carousel role="region" aria-roledescription="carousel" aria-label="รีวิว">
+          <ul class="carousel__track" role="list">
+            <li>
+              <!-- [PH] fabricated layout sample, not a real review — never publish (MASTER §6.2.7 rule 2, §14.2.2 D6) -->
+              <article class="review-card" data-ph="sample" aria-label="รีวิวตัวอย่างจาก คุณ ป.">
+                <span class="card-tape card-tape--end" aria-hidden="true"></span>
+                <svg class="review-card__bigmark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5C6.6 7.2 4.5 9.6 4.5 12.6V17h5v-5H7.2c.2-1.7 1.2-2.9 2.9-3.4zM19.5 6.5c-2.9.7-5 3.1-5 6.1V17h5v-5h-2.3c.2-1.7 1.2-2.9 2.9-3.4z"/></svg>
+                <div class="review-card__top">
+                  <svg class="review-card__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5C6.6 7.2 4.5 9.6 4.5 12.6V17h5v-5H7.2c.2-1.7 1.2-2.9 2.9-3.4zM19.5 6.5c-2.9.7-5 3.1-5 6.1V17h5v-5h-2.3c.2-1.7 1.2-2.9 2.9-3.4z"/></svg>
+                  <span class="sample-badge">ตัวอย่าง</span>
+                </div>
+                <div class="stars" role="img" aria-label="คะแนน 5 จาก 5"><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span class="stars__text">5 จาก 5</span></div>
+                <blockquote class="review-card__quote"><p>มาขูดหินปูนตามนัด ได้รับแจ้งค่าใช้จ่ายก่อนเริ่ม ระหว่างทำมีการถามความรู้สึกเป็นระยะ ห้องรอเรียบร้อย ที่จอดรถหาได้ไม่ยาก แต่ช่วงเย็นวันศุกร์อาจต้องรอคิวนานหน่อย</p></blockquote>
+                <a class="review-card__more" href="#" data-ph="page-todo" aria-label="อ่านต่อ รีวิวจาก คุณ ป.">อ่านต่อ</a>
+                <footer class="review-card__footer">
+                  <span class="review-card__avatar" aria-hidden="true">ป</span>
+                  <span>
+                    <span class="review-card__name">คุณ ป.</span>
+                    <span class="review-card__meta"><span lang="en">Google</span> <span class="nowrap">· ส.ค. 2569</span></span>
+                  </span>
+                </footer>
+              </article>
+            </li>
+            <li>
+              <!-- [PH] fabricated layout sample, not a real review — never publish (MASTER §6.2.7 rule 2, §14.2.2 D6) -->
+              <article class="review-card" data-ph="sample" aria-label="รีวิวตัวอย่างจาก คุณ ส.">
+                <div class="review-card__top">
+                  <svg class="review-card__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5C6.6 7.2 4.5 9.6 4.5 12.6V17h5v-5H7.2c.2-1.7 1.2-2.9 2.9-3.4zM19.5 6.5c-2.9.7-5 3.1-5 6.1V17h5v-5h-2.3c.2-1.7 1.2-2.9 2.9-3.4z"/></svg>
+                  <span class="sample-badge">ตัวอย่าง</span>
+                </div>
+                <div class="stars" role="img" aria-label="คะแนน 4 จาก 5"><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star star--empty" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span class="stars__text">4 จาก 5</span></div>
+                <blockquote class="review-card__quote"><p>พาลูกมาตรวจฟันครั้งแรก ให้เวลาลูกทำความคุ้นเคยกับห้องก่อน นัดหมายผ่าน LINE ได้สะดวก</p></blockquote>
+                <span class="review-card__more-slot" aria-hidden="true"></span>
+                <footer class="review-card__footer">
+                  <span class="review-card__avatar" aria-hidden="true">ส</span>
+                  <span>
+                    <span class="review-card__name">คุณ ส.</span>
+                    <span class="review-card__meta"><span lang="en">Google</span> <span class="nowrap">· ก.ย. 2569</span></span>
+                  </span>
+                </footer>
+              </article>
+            </li>
+            <li>
+              <!-- [PH] fabricated layout sample, not a real review — never publish (MASTER §6.2.7 rule 2, §14.2.2 D6) -->
+              <article class="review-card" data-ph="sample" aria-label="รีวิวตัวอย่างจาก คุณ ก.">
+                <span class="card-tape card-tape--start" aria-hidden="true"></span>
+                <div class="review-card__top">
+                  <svg class="review-card__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5C6.6 7.2 4.5 9.6 4.5 12.6V17h5v-5H7.2c.2-1.7 1.2-2.9 2.9-3.4zM19.5 6.5c-2.9.7-5 3.1-5 6.1V17h5v-5h-2.3c.2-1.7 1.2-2.9 2.9-3.4z"/></svg>
+                  <span class="sample-badge">ตัวอย่าง</span>
+                </div>
+                <div class="stars" role="img" aria-label="คะแนน 5 จาก 5"><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><svg class="star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span class="stars__text">5 จาก 5</span></div>
+                <blockquote class="review-card__quote"><p>อธิบายขั้นตอนก่อนเริ่ม ทำให้เข้าใจว่าจะเกิดอะไรขึ้น</p></blockquote>
+                <span class="review-card__more-slot" aria-hidden="true"></span>
+                <footer class="review-card__footer">
+                  <span class="review-card__avatar" aria-hidden="true">ก</span>
+                  <span>
+                    <span class="review-card__name">คุณ ก.</span>
+                    <span class="review-card__meta"><span lang="en">Google</span> <span class="nowrap">· ต.ค. 2569</span></span>
+                  </span>
+                </footer>
+              </article>
+            </li>
+          </ul>
+          <div class="carousel__controls">
+            <button class="btn-icon carousel__prev" type="button" aria-label="เลื่อนไปก่อนหน้า" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="btn-icon carousel__next" type="button" aria-label="เลื่อนไปถัดไป" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <p class="reviews__note">รีวิวเป็นประสบการณ์เฉพาะบุคคล</p>
+      </div>
+    </section>

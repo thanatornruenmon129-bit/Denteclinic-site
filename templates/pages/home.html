@@ -1,5 +1,12 @@
   <main id="main">
-    <div class="container">
-      <h1>{{page.title}}</h1>
+{{> home/hero}}{{> home/promotions}}
+{{> home/why}}
+{{> home/first-visit}}{{> home/services}}
+{{> home/reviews}}    <div class="section info">
+      <div class="container info__grid">
+        <!-- Contact comes FIRST in the DOM so mobile shows it before articles (MASTER §2.2.4).
+             From 1024px the grid shows articles left, contact right (mockup); accepted tab-order difference. -->
+{{> home/contact}}
+{{> home/articles}}      </div>
     </div>
   </main>

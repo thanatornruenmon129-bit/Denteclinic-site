@@ -1,0 +1,67 @@
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__inner">
+        <div class="hero__text">
+          <div class="hero__head">
+          <!-- P1-A1: each .nobreak span holds one Thai word (or a time range) whole at large text, inline, no box of its
+               own (MASTER v1.21 §4.2.3); the text is unchanged -->
+          <p class="eyebrow">คลินิก<span class="nobreak">ทันตกรรม</span><span class="nobreak">เดนเต้</span></p>
+          <h1 id="hero-title" class="hero__title"><span class="hero__line">ทำฟันกับเดนเต้</span> <span class="hero__line display-accent">ใช้<span class="nobreak">ประกันสังคม</span>ได้</span></h1>
+          <!-- Social security, hours: from the clinic's Facebook page (confirmed-facts.md, 2026-11-30); confirm with the client before launch.
+               The SSO logo is an official government mark: scaled proportionally only (never cropped, recoloured, rotated or stretched).
+               It sits upright in the white window of Pao's kraft paper frame (sso-frame, Task 8A-5; only the frame image is tilted).
+               Both alt="": the frame is decoration and the badge text next to it already says ประกันสังคม (MASTER §5.2.6). -->
+          <p class="sso-badge"><span class="sso-badge__mark"><img class="sso-badge__frame" src="assets/img/sso-frame.webp" srcset="assets/img/sso-frame.webp 1x, assets/img/sso-frame-2x.webp 2x" alt="" width="140" height="144" decoding="async"><span class="sso-badge__window"><img class="sso-badge__logo" src="assets/img/sso-logo.webp" srcset="assets/img/sso-logo.webp 1x, assets/img/sso-logo-2x.webp 2x" alt="" width="152" height="160" decoding="async"></span></span><span class="sso-badge__text"><strong class="sso-badge__title">ประกันสังคม</strong><span class="sso-badge__sub">ไม่ต้องสำรองจ่าย</span></span></p>
+          </div>
+          <!-- no expertise claim (MASTER §8.1) -->
+          <!-- 8A-5 (Pao): "ใช้สิทธิได้" holds two invisible WORD JOINERs (U+2060) so it never breaks; a .nowrap span made the
+               font swap move the rest of the lead a whole line at 1024px -->
+          <p class="hero__lead">ขูดหินปูน อุดฟัน ถอนฟัน ผ่าฟันคุด ฟันปลอม ใช้⁠สิทธิ⁠ได้ แค่พกบัตรประชาชนมาด้วยนะคะ</p>
+          <p class="hero__hours"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>{{#each hours}}<span class="hero__hours-line">{{{this.short_html}}} {{{this.time_html}}}</span>{{/each}}</span></p>
+
+          <div class="hero__ctas">
+            <div class="hero__primary">
+              <a class="btn btn-primary" href="{{line_book_url}}" data-ph="line-id">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                <span>จองคิวผ่าน LINE <span class="nowrap">@dente</span></span>
+              </a>
+              <p class="cta-note" data-ph="sample">แอดมินตอบกลับในเวลาทำการ <span class="sample-badge">ตัวอย่าง</span></p>
+            </div>
+            <a class="btn btn-secondary" href="#services">ดูบริการของเรา</a>
+          </div>
+
+          <!-- Trust facts must be verifiable (MASTER §6.2.3, §8.1). Licence (real, number in the footer) and 7 dentists:
+               confirmed-facts.md. [PH] the sterilisation chip is still sample until the client confirms it. -->
+          <div class="trust">
+            <ul class="trust__list" role="list">
+              <li class="chip">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h4"/></svg>
+                <span><span class="nobreak">ใบอนุญาต</span><span class="nobreak">สถานพยาบาล</span></span>
+              </li>
+              <li class="chip">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5.5"/></svg>
+                <span>ทันตแพทย์ 7 ท่าน</span>
+              </li>
+              <li class="chip" data-ph="sample">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+                <span>ฆ่าเชื้ออุปกรณ์</span>
+                <span class="sample-badge">ตัวอย่าง</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="hero__media">
+          <p class="accent-phrase" lang="en" aria-hidden="true">Your Smile, Our Care</p>
+          <!-- [PH] AI placeholder photo; the client will NOT use AI images: real photography required -->
+          <div class="photo" style="--ph-ratio: 4 / 3" data-ph="image">
+            <!-- [PH alt] rewrite for the final photo -->
+            <img src="assets/img/hero-1024.webp" srcset="assets/img/hero-480.webp 480w, assets/img/hero-768.webp 768w, assets/img/hero-1024.webp 1024w, assets/img/hero-1440.webp 1440w" sizes="(min-width: 1296px) 584px, (min-width: 1024px) calc(50vw - 64px), (min-width: 768px) calc(50vw - 44px), calc(100vw - 32px)" width="1440" height="1080" alt="เด็กผู้หญิงยิ้มกว้าง เท้าคางด้วยสองมือ" fetchpriority="high" decoding="async">
+            <span class="sample-badge photo__badge">ตัวอย่าง</span>
+            <!-- [PH] paper-cut accents (AI art, Task 7C): decoration only, positioned in % of this photo box; client to OK -->
+            <img class="decor-accent decor-accent--heart-a" data-decor="heart" src="assets/img/decor-heart-a.webp" alt="" aria-hidden="true" width="96" height="96" decoding="async">
+            <img class="decor-accent decor-accent--sparkle-a" data-decor="sparkle" src="assets/img/decor-sparkle-a.webp" alt="" aria-hidden="true" width="64" height="73" decoding="async">
+            <img class="decor-accent decor-accent--heart-b" data-decor="heart" src="assets/img/decor-heart-b.webp" alt="" aria-hidden="true" width="72" height="70" decoding="async">
+          </div>
+        </div>
+      </div>
+    </section>
