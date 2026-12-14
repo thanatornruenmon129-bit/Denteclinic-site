@@ -15,8 +15,8 @@ import { todayBangkok } from './promos.mjs';
 import { relUrl } from './urls.mjs';
 import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
-import { phoneHtml, timeRangeHtml } from './units.mjs';
-import { pages as registeredPages } from './pages.mjs';
+import { phoneHtml, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
+import { pages as registeredPages, templateFor } from './pages.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['th', 'en'];
@@ -50,7 +50,9 @@ function checkOutDir(outDir, sources) {
   }
 }
 
-function readTemplates(dir, pageList) {
+// Reads the layout, partials and the page templates of the languages being built (a release that skips
+// English does not need the English templates).
+function readTemplates(dir, pageList, langs) {
   const read = (p) => readFileSync(join(dir, p), 'utf8').replace(/^﻿/, '');
   const partials = {};
   const partialDir = join(dir, 'partials');
@@ -58,9 +60,20 @@ function readTemplates(dir, pageList) {
     for (const f of readdirSync(partialDir)) if (f.endsWith('.html')) partials[f.slice(0, -5)] = read(join('partials', f));
   }
   const pageTemplates = {};
-  for (const p of pageList) pageTemplates[p.template] ??= read(join('pages', `${p.template}.html`));
+  const names = new Set(pageList.flatMap((p) => langs.map((lang) => templateFor(p, lang))));
+  for (const t of names) {
+    pageTemplates[t] = read(join('pages', `${t}.html`));
+    // Section partials of a page (Task 2a): templates/pages/<t>/<name>.html → {{> <t>/<name>}}.
+    const sectionDir = join(dir, 'pages', t);
+    if (existsSync(sectionDir)) {
+      for (const f of readdirSync(sectionDir)) if (f.endsWith('.html')) partials[`${t}/${f.slice(0, -5)}`] = read(join('pages', t, f));
+    }
+  }
   return { layout: read('layout.html'), partials, pageTemplates };
 }
+
+// Every id="…" in a rendered page body: the anchors a nav item may point to.
+const idsIn = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 
 // Site path of a page in a language: Thai at the root, English under /en/.
 const sitePath = (page, lang) => (lang === 'th' ? page.path : `/en${page.path}`);
@@ -72,8 +85,12 @@ function lineBookUrl(clinic, ui) {
   return `https://line.me/R/oaMessage/${encodeURIComponent(clinic.line_id)}/?${encodeURIComponent(ui.line_prefill)}`;
 }
 
-function navFor(content, ui, page, lang, langPages, here, mode) {
-  const visible = content.nav.filter((item) => langPages.some((p) => p.id === item.page));
+// Nav omission rule (Task 2a): an item whose anchor is not an id on its target page is left out (it would be a
+// dead link, e.g. #faq before the FAQ section exists); it comes back by itself once the id exists. Home (no
+// anchor) always shows. idsByPage: page id → Set of ids in that page's body in this language.
+function navFor(content, ui, page, lang, langPages, here, mode, idsByPage) {
+  const visible = content.nav.filter((item) => langPages.some((p) => p.id === item.page)
+    && (!item.anchor || idsByPage[item.page]?.has(item.anchor)));
   const link = (item) => {
     const target = langPages.find((p) => p.id === item.page);
     const samePage = target.id === page.id;
@@ -88,7 +105,7 @@ function navFor(content, ui, page, lang, langPages, here, mode) {
   return { nav: visible.map(link), footer_nav: footer.map(link) };
 }
 
-function pageContext({ content, page, lang, langPages, builtLangs, enPages, mode }) {
+function pageContext({ content, page, lang, langPages, builtLangs, enPages, mode, idsByPage = {} }) {
   const here = sitePath(page, lang);
   const ui = content[lang];
   const clinic = pickLang(content.clinic, lang, () => {});
@@ -116,12 +133,21 @@ function pageContext({ content, page, lang, langPages, builtLangs, enPages, mode
       logo_120: asset('img/dente-logo-120.png'),
       logo_240: asset('img/dente-logo-240.png'),
     },
-    ...navFor(content, ui, page, lang, langPages, here, mode),
+    ...navFor(content, ui, page, lang, langPages, here, mode, idsByPage),
     lang_switch,
     line_book_url: lineBookUrl(clinic, ui),
     phone_html: phoneHtml(clinic.phone),
-    // For Task 2 (home body): each opening-hours row with its no-break time range.
-    hours: clinic.hours.map((h) => ({ days: h.days, time_html: timeRangeHtml(h.open, h.close, lang) })),
+    // Opening hours (home body, Task 2a): days_html for the contact table, short_html for the hero, both from the
+    // hand-written Thai units; time_html (no-break unit, hero) and time_text (plain, contact table) as in Phase 0.
+    // English has no units: its labels are plain escaped text, and a missing label stays null, so a template
+    // that uses it fails loudly instead of printing an empty cell.
+    hours: clinic.hours.map((h) => ({
+      days: h.days,
+      days_html: lang === 'th' ? daysHtml(h.units_th.days) : h.days ? esc(h.days) : null,
+      short_html: lang === 'th' ? daysShortHtml(h.units_th.short) : h.short ? esc(h.short) : null,
+      time_html: timeRangeHtml(h.open, h.close, lang),
+      time_text: timeRangeText(h.open, h.close, lang),
+    })),
   };
 }
 
@@ -228,19 +254,31 @@ export function build(opts) {
 
   let templates;
   try {
-    templates = readTemplates(templatesDir, pageList);
+    templates = readTemplates(templatesDir, pageList, builtLangs);
   } catch (e) {
     return fail('Templates could not be read:', [e.message]);
   }
 
   const files = [];
+  const navWarnings = [];
   try {
     for (const lang of builtLangs) {
       const langPages = lang === 'th' ? pageList : pageList.filter((p) => enPages.includes(p.id));
+      const opts = (page) => ({ content, page, lang, langPages, builtLangs, enPages, mode });
+      const partialsFor = (page) => ({ ...templates.partials, body: templates.pageTemplates[templateFor(page, lang)] });
+      // Pass 1: each page body alone, to learn which ids (nav anchors) exist in this language.
+      const idsByPage = {};
+      for (const page of langPages) idsByPage[page.id] = idsIn(render('{{> body}}', pageContext(opts(page)), partialsFor(page)));
+      for (const item of content.nav) {
+        const target = langPages.find((p) => p.id === item.page);
+        if (target && item.anchor && !idsByPage[target.id].has(item.anchor)) {
+          navWarnings.push(`nav (${lang}): "${item.key}" (#${item.anchor}) left out of the header and footer menus: no id="${item.anchor}" on the ${target.id} page yet`);
+        }
+      }
+      // Pass 2: the whole page, with the nav limited to anchors that exist.
       for (const page of langPages) {
-        const ctx = pageContext({ content, page, lang, langPages, builtLangs, enPages, mode });
-        const partials = { ...templates.partials, body: templates.pageTemplates[page.template] };
-        files.push({ path: fileFor(sitePath(page, lang)), html: render(templates.layout, ctx, partials) });
+        const ctx = pageContext({ ...opts(page), idsByPage });
+        files.push({ path: fileFor(sitePath(page, lang)), html: render(templates.layout, ctx, partialsFor(page)) });
       }
       const built = files.filter((f) => (lang === 'th' ? !f.path.startsWith('en/') : f.path.startsWith('en/'))).map((f) => f.path);
       const thaiOnly = lang === 'en' ? pageList.filter((p) => !enPages.includes(p.id)).map((p) => p.id) : [];
@@ -254,6 +292,7 @@ export function build(opts) {
   const summary = contentSummary(content, mode, builtLangs, today);
   const listNote = mode === 'release' ? 'approved items only' : 'unapproved items count, shown with the ตัวอย่าง badge';
   report.push(`Content items per language (${listNote}; the pages in this task show none of them yet):`, ...summary.lines);
+  warnings.push(...navWarnings);
   report.push(`Warnings (${warnings.length}):`, ...warnings.map((w) => `  - ${w}`));
 
   let gateOk = true;

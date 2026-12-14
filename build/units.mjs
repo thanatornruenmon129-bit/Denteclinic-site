@@ -17,7 +17,27 @@ function hhmm(value, sep) {
 }
 
 // th: "09.00–17.00 น." (Phase 0 form); en: "09:00–17:00" (24-hour, as stored; wording is Task 9).
+// The plain text is what the Phase 0 contact table prints (its cell is narrow enough to need no unit).
+export function timeRangeText(open, close, lang) {
+  return lang === 'th' ? `${hhmm(open, '.')}–${hhmm(close, '.')} น.` : `${hhmm(open, ':')}–${hhmm(close, ':')}`;
+}
+
 export function timeRangeHtml(open, close, lang) {
-  const text = lang === 'th' ? `${hhmm(open, '.')}–${hhmm(close, '.')} น.` : `${hhmm(open, ':')}–${hhmm(close, ':')}`;
-  return `<span class="nobreak">${text}</span>`;
+  return `<span class="nobreak">${timeRangeText(open, close, lang)}</span>`;
+}
+
+// Day labels (Task 2a). Thai has no spaces between words, so the units are hand-written data
+// (clinic.json hours[].units_th; no segmentation library): a list of groups, each a list of words.
+// Groups are separated by a space. Inside a group the first word joins the text before it and every
+// later word is one span.nobreak (one Thai word held whole at large text, MASTER v1.21 §4.2.3).
+const groupHtml = (words) => esc(words[0]) + words.slice(1).map((w) => `<span class="nobreak">${esc(w)}</span>`).join('');
+
+// Contact table: each group is also one span.nowrap ("เสาร์–อาทิตย์" | "และวันหยุดนักขัตฤกษ์").
+export function daysHtml(groups) {
+  return groups.map((g) => `<span class="nowrap">${groupHtml(g)}</span>`).join(' ');
+}
+
+// Hero (short labels): the groups are not wrapped.
+export function daysShortHtml(groups) {
+  return groups.map(groupHtml).join(' ');
 }

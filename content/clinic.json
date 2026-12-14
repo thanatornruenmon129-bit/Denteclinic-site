@@ -12,8 +12,18 @@
   "maps_url": "https://maps.app.goo.gl/BXjr3trpoaer4Pxg9",
   "maps_verified": false,
   "hours": [
-    { "days": { "th": "จันทร์–ศุกร์", "en": "Monday–Friday" }, "open": "17:00", "close": "20:00" },
-    { "days": { "th": "เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์", "en": "Saturday–Sunday and public holidays" }, "open": "09:00", "close": "17:00" }
+    {
+      "days": { "th": "จันทร์–ศุกร์", "en": "Monday–Friday" },
+      "short": { "th": "จ.–ศ.", "en": null },
+      "units_th": { "days": [["จันทร์–ศุกร์"]], "short": [["จ.–ศ."]] },
+      "open": "17:00", "close": "20:00"
+    },
+    {
+      "days": { "th": "เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์", "en": "Saturday–Sunday and public holidays" },
+      "short": { "th": "ส.–อา. และวันหยุดนักขัตฤกษ์", "en": null },
+      "units_th": { "days": [["เสาร์–อาทิตย์"], ["และ", "วันหยุด", "นักขัตฤกษ์"]], "short": [["ส.–อา."], ["และ", "วันหยุด", "นักขัตฤกษ์"]] },
+      "open": "09:00", "close": "17:00"
+    }
   ],
   "licence": { "number": "80103008462", "verified": false },
   "licensee": "ทพญ.จิราภรณ์ พัฒนธรรมรัตน์",

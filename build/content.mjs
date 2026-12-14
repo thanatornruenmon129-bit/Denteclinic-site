@@ -174,6 +174,33 @@ function checkClinic(clinic, errors, warnings) {
     errors.push('clinic.en_pages must be a list of page names, e.g. ["home"]');
   }
   if (typeof clinic.show_operator !== 'boolean') errors.push('clinic.show_operator must be true or false');
+  if (Array.isArray(clinic.hours)) clinic.hours.forEach((row, i) => checkHoursUnits(row, i, errors));
+}
+
+// Task 2a: each opening-hours row carries hand-written no-break units for its Thai labels
+// (units_th.days for "days", units_th.short for "short"): groups of words that, joined (groups with a space,
+// words with nothing), must spell the label exactly, so a label edit cannot leave stale units behind.
+function checkHoursUnits(row, i, errors) {
+  const where = `clinic.hours[${i}]`;
+  if (!isPlainObject(row)) return void errors.push(`${where} must be an object ({ ... })`);
+  const units = row.units_th;
+  if (!isPlainObject(units)) {
+    return void errors.push(`${where}: units_th is missing (needs {"days": [["word", ...], ...], "short": [[...]]}, the Thai no-break units)`);
+  }
+  for (const field of ['days', 'short']) {
+    const groups = units[field];
+    const ok = Array.isArray(groups) && groups.length > 0
+      && groups.every((g) => Array.isArray(g) && g.length > 0 && g.every((w) => typeof w === 'string' && w !== ''));
+    if (!ok) {
+      errors.push(`${where}: units_th.${field} must be a list of groups of words, e.g. [["เสาร์–อาทิตย์"], ["และ", "วันหยุด"]]`);
+      continue;
+    }
+    const label = isPlainObject(row[field]) ? row[field].th : undefined;
+    const spelled = groups.map((g) => g.join('')).join(' ');
+    if (spelled !== label) {
+      errors.push(`${where}: units_th.${field} spells "${spelled}" but ${field}.th is ${JSON.stringify(label ?? null)}; they must match exactly`);
+    }
+  }
 }
 
 function checkStrings(content, errors, warnings) {
