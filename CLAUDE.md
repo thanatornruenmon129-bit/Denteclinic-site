@@ -43,6 +43,12 @@ If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. D
 - Never delete files outside `for-claude/scratch/`.
 - Git identity for this repo only: `Pao <pao@local>` (repo-local config).
 
+### Phase 1 rules (in progress)
+
+- Exception to "Do not create any other top-level folder": the Phase 1 build engine may use exactly `build/` (pure modules and their tests in `build/tests/`) and `build.mjs` at the root. Nothing else yet: A4b adds `content/`; A4c adds `templates/` and `dist/` and the full Phase 1 rules (engine plan, Task 1C Step 4).
+- Build code: Node 22+ built-ins only (Pao's machine runs Node 24.16.0; use no feature missing from Node 22), zero dependencies, no npm install, no package.json dependencies. Tests: `node --test "build/tests/*.test.mjs"`.
+- Design: `for-claude/specs/2026-11-28-phase1-design.md`; plan: `for-claude/plans/2026-11-28-phase1-task1-engine.md` (read its amendments first).
+
 ## 4. Skill rules
 
 - MASTER and the mockup override every skill's design opinion.
