@@ -62,6 +62,12 @@
     desktop.addEventListener('change', function (event) {
       if (event.matches && isOpen()) setOpen(false, false);
     });
+
+    // From 1024 the button shows by a rem container query (text size, not only width): when it hides, the menu closes,
+    // so it never comes back open or reports aria-expanded="true" on a hidden button (P1-A3).
+    if ('ResizeObserver' in window) new ResizeObserver(function () {
+      if (isOpen() && !toggle.offsetWidth) setOpen(false, false);
+    }).observe(toggle);
   }
 
   /**
