@@ -105,6 +105,10 @@ body {
 @media (min-width: 768px) {
   .site-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  /* P1-A3 (QA 8G F12, Pao 2026-12-14 option B): name + licence on row 1, contact | menu on row 2 (the menu sat alone) */
+  .site-footer__brand { grid-column: 1 / -1; }
+}
 @media (min-width: 1024px) {
   .site-footer__grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr); }
 }
