@@ -3332,6 +3332,95 @@ async (page) => {
     await ctx.close();
   }
 
+  // ---------- Task 9B: P1-A3 clean-ups (menu state on a layout switch, review clamp 600–767, print, review date) ----------
+  //   menu-switch (1440, JS on): from 1024 the header shows the menu button only while it is narrower than 63.5rem, so a
+  //     text-size or window change can switch between the inline nav and the button without crossing the 1024px media
+  //     query. Open the menu where the button shows, switch to the inline nav, then back: after each switch the menu must
+  //     be closed (no data-menu on <html>) and the button must not say aria-expanded="true". Text: root 200 % → 100 % →
+  //     200 %. Window (root 150 %: 1440 = 60rem, 1920 = 80rem): 1440 → 1920 → 1440. Plus the start in the inline nav
+  //     (1920 at 150 %) → 1440: the button shows closed.
+  //   review-clamp-gap: the 9A review-clamp row at 200 % from 620 to 767px windows (phone and desktop), where the
+  //     < 768 10em threshold did not reach (P1-A2 known gap): no excerpt line hidden.
+  //   print (A4, print emulation, 718px = A4 inside Chrome's default margins, and 794px = A4 with no margins): the
+  //     phone action bar, the menu button, the carousel arrows and the carousel scrollbars are not printed; every
+  //     promotion and review card lies fully inside its track and the page; the paper decorations stay hidden; no
+  //     shown element sticks out past the page's left or right edge (0.5px).
+  //   review-date (320 phone, 100 %): the meta date "· ส.ค. 2569" of each review card sits on one line (QA 8G F14);
+  //     at 200 % 9A's text rule covers it.
+  {
+    const lab = '1440 9B menu-switch';
+    const state = (p) => p.evaluate(() => { const t = document.querySelector('.menu-toggle'); const shown = t.getBoundingClientRect().width > 0 && t.checkVisibility(); return { shown, exp: t.getAttribute('aria-expanded'), menu: document.documentElement.dataset.menu || '' }; });
+    const closed = (s) => !s.menu && (!s.shown || s.exp === 'false');
+    const fmt = (s) => `button ${s.shown ? 'shown' : 'hidden'}, aria-expanded ${s.exp}, data-menu "${s.menu}"`;
+    const setZoom = (p, z) => p.evaluate((z) => { let s = document.getElementById('z9b'); if (!s) { s = document.createElement('style'); s.id = 'z9b'; document.head.append(s); } s.textContent = z === 100 ? '' : `html{font-size:${z}% !important}`; }, z);
+    const settle = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    // text size
+    let ctx = await hCtx(1440, false); let p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    await setZoom(p, 200); await settle(p);
+    await p.click('.menu-toggle'); const t0 = await state(p);
+    await setZoom(p, 100); await settle(p); const t1 = await state(p);
+    await setZoom(p, 200); await settle(p); const t2 = await state(p);
+    check(t0.exp === 'true' && closed(t1) && closed(t2) && t2.shown, `${lab} text: open at 200 % (${fmt(t0)}); text 100 %, inline nav: ${fmt(t1)}; back to 200 %: ${fmt(t2)} (want closed after each switch)`);
+    await ctx.close();
+    // window width
+    ctx = await hCtx(1440, false); p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    await setZoom(p, 150); await settle(p);
+    await p.click('.menu-toggle'); const w0 = await state(p);
+    await p.setViewportSize({ width: 1920, height: 900 }); await settle(p); const w1 = await state(p);
+    await p.setViewportSize({ width: 1440, height: 900 }); await settle(p); const w2 = await state(p);
+    check(w0.exp === 'true' && closed(w1) && closed(w2) && w2.shown, `${lab} width: open at 1440 + 150 % (${fmt(w0)}); 1920, inline nav: ${fmt(w1)}; back to 1440: ${fmt(w2)} (want closed after each switch)`);
+    await ctx.close();
+    // the reverse start: inline nav first, then the button
+    ctx = await hCtx(1920, false); p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    await setZoom(p, 150); await settle(p); const r0 = await state(p);
+    await p.setViewportSize({ width: 1440, height: 900 }); await settle(p); const r1 = await state(p);
+    check(!r0.shown && closed(r1) && r1.shown, `${lab} reverse: 1920 + 150 % inline nav (${fmt(r0)}); 1440: ${fmt(r1)} (want the button shown, closed)`);
+    await ctx.close();
+  }
+  for (const [w, mobile] of [[620, true], [640, true], [700, true], [767, true], [640, false], [700, false], [767, false]]) {
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.addStyleTag({ content: 'html{font-size:200% !important}' }); await ready8f(p);
+    const rc = await p.evaluate(() => [...document.querySelectorAll('.review-card__quote p')].map((e) => (['hidden', 'clip'].includes(getComputedStyle(e).overflowY) ? e.scrollHeight - e.clientHeight : 0)));
+    check(rc.every((d) => d <= 1), `${w}${mobile ? ' mobile' : ''} 9B review-clamp-gap: review excerpts with hidden lines at 200 %: ${rc.filter((d) => d > 1).length}/${rc.length} (hidden px ${rc.join(', ')})`);
+    await ctx.close();
+  }
+  for (const w of [718, 794]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 1123 } });
+    const p = await ctx.newPage(); await p.emulateMedia({ media: 'print' }); await p.goto(BASE); await ready8f(p);
+    const r = await p.evaluate(() => {
+      const cw = document.documentElement.clientWidth;
+      const shown = (e) => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }); };
+      const nm = (e) => `${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : ''}`;
+      const printed = [...document.querySelectorAll('.action-bar, .menu-toggle, .carousel__prev, .carousel__next')].filter(shown).map(nm);
+      const bars = [...document.querySelectorAll('.carousel__track')].filter((t) => { const s = getComputedStyle(t); return t.offsetHeight - t.clientHeight - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth) > 0.5; }).map((t) => `${t.closest('.carousel').className.split(' ').pop()} bar ${t.offsetHeight - t.clientHeight}px`);
+      const cards = [];
+      for (const t of document.querySelectorAll('.carousel__track')) {
+        const tb = t.getBoundingClientRect();
+        for (const li of t.children) { const q = li.getBoundingClientRect(); if (!(q.width > 0) || q.left < tb.left - 0.5 || q.right > tb.right + 0.5 || q.left < -0.5 || q.right > cw + 0.5) cards.push(`${t.closest('.carousel').className.split(' ').pop()} card ${[...t.children].indexOf(li) + 1} ${Math.round(q.left)}–${Math.round(q.right)} (track ${Math.round(tb.left)}–${Math.round(tb.right)})`); }
+      }
+      const decor = [...document.querySelectorAll('[data-decor], .card-tape, .map-card__tape, .decor-accent, .why__drop, .why__edge-back, .journey-path, .review-card__bigmark')].filter(shown).map(nm);
+      const edge = [...document.body.querySelectorAll('*')].filter((e) => shown(e) && !e.closest('.visually-hidden, .skip-link')).filter((e) => { const q = e.getBoundingClientRect(); return q.left < -0.5 || q.right > cw + 0.5; }).map((e) => { const q = e.getBoundingClientRect(); return `${nm(e)} ${Math.round(q.left)}–${Math.round(q.right)}`; });
+      const nCards = [...document.querySelectorAll('.carousel__track > li')].length;
+      return { cw, printed, bars, cards, nCards, decor, edge };
+    });
+    check(r.printed.length === 0 && r.bars.length === 0, `${w} 9B print-controls: printed bar / menu button / arrows: ${r.printed.join(', ') || 'none'}; carousel scrollbars: ${r.bars.join(', ') || 'none'}`);
+    check(r.cards.length === 0, `${w} 9B print-cards: ${r.nCards} carousel cards; not fully inside their track and the page (${r.cw}px): ${r.cards.slice(0, 6).join('; ') || 'none'}${r.cards.length > 6 ? ` (+${r.cards.length - 6})` : ''}`);
+    check(r.decor.length === 0 && r.edge.length === 0, `${w} 9B print-edges: decorations printed: ${r.decor.join(', ') || 'none'}; shown elements past the page edge (0–${r.cw}): ${r.edge.slice(0, 6).join('; ') || 'none'}${r.edge.length > 6 ? ` (+${r.edge.length - 6})` : ''}`);
+    await ctx.close();
+  }
+  {
+    const ctx = await hCtx(320, true); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    const d = await p.evaluate(() => [...document.querySelectorAll('.review-card__meta')].map((m) => {
+      const tw = document.createTreeWalker(m, NodeFilter.SHOW_TEXT); let t; for (t = tw.nextNode(); t && !t.textContent.includes('·'); t = tw.nextNode());
+      if (!t) return 'no "·"';
+      const g = document.createRange(); g.setStart(t, t.textContent.indexOf('·')); g.setEnd(m, m.childNodes.length);
+      const ys = [...g.getClientRects()].filter((q) => q.width > 0.5).map((q) => (q.top + q.bottom) / 2);
+      return `"${g.toString().trim()}" ${Math.max(...ys) - Math.min(...ys) > 4 ? '2+ lines' : '1 line'}`;
+    }));
+    check(d.length === 3 && d.every((s) => s.endsWith('1 line')), `320 mobile 9B review-date: ${d.join(', ')}`);
+    await ctx.close();
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
