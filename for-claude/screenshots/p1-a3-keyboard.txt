@@ -1,0 +1,38 @@
+P1-A3 keyboard re-run (for-claude/scratch/p1a2-keys.playwright.js, unchanged) on the P1-A3 code (main.js with the
+ResizeObserver close), 2026-12-14. Menu-button mode at 1024 and 1440, text-only 200 %. Same transcript as P1-A2
+(screenshots/p1-a2-keyboard.txt, from its "== 1024px" line on): identical.
+
+== 1024px, text 200 % (header 139px)
+Tab → [ข้ามไปเนื้อหาหลัก] aria-expanded=false on-screen=true on-top=true
+Tab → [] aria-expanded=false on-screen=true on-top=true
+Tab → [เมนู] aria-expanded=false on-screen=true on-top=true
+Enter → [หน้าแรก] aria-expanded=true on-screen=true on-top=true
+Tab → [โปรโมชัน] aria-expanded=true on-screen=true on-top=true
+Tab → [เกี่ยวกับเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [บริการของเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [รีวิวจากผู้ใช้บริการ] aria-expanded=true on-screen=true on-top=true
+Tab → [บทความ] aria-expanded=true on-screen=true on-top=true
+Tab → [ติดต่อเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [จองคิว] aria-expanded=false on-screen=true on-top=true
+Escape → [จองคิว] aria-expanded=false on-screen=true on-top=true
+(menu button) Enter → [หน้าแรก] aria-expanded=true on-screen=true on-top=true
+Escape → [เมนู] aria-expanded=false on-screen=true on-top=true
+Enter, Shift+Tab → [เมนู] aria-expanded=true on-screen=true on-top=true
+Escape → [เมนู] aria-expanded=false on-screen=true on-top=true
+== 1440px, text 200 % (header 139px)
+Tab → [ข้ามไปเนื้อหาหลัก] aria-expanded=false on-screen=true on-top=true
+Tab → [] aria-expanded=false on-screen=true on-top=true
+Tab → [เมนู] aria-expanded=false on-screen=true on-top=true
+Enter → [หน้าแรก] aria-expanded=true on-screen=true on-top=true
+Tab → [โปรโมชัน] aria-expanded=true on-screen=true on-top=true
+Tab → [เกี่ยวกับเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [บริการของเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [รีวิวจากผู้ใช้บริการ] aria-expanded=true on-screen=true on-top=true
+Tab → [บทความ] aria-expanded=true on-screen=true on-top=true
+Tab → [ติดต่อเรา] aria-expanded=true on-screen=true on-top=true
+Tab → [จองคิว] aria-expanded=false on-screen=true on-top=true
+Escape → [จองคิว] aria-expanded=false on-screen=true on-top=true
+(menu button) Enter → [หน้าแรก] aria-expanded=true on-screen=true on-top=true
+Escape → [เมนู] aria-expanded=false on-screen=true on-top=true
+Enter, Shift+Tab → [เมนู] aria-expanded=true on-screen=true on-top=true
+Escape → [เมนู] aria-expanded=false on-screen=true on-top=true

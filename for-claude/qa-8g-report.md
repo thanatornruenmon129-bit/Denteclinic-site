@@ -204,3 +204,25 @@ Added after Task P1-A2 (Phase 1 accessibility debt, part 2). The text above is u
 | N4 print, N5 dead CSS, F11, F12, F14 | Still open → P1-A3 | |
 
 Not proven by Chromium's text-only zoom: a real Android phone at its largest font size (header height, menu button, bottom bar at the page end, full review text), WebKit/Firefox, the iOS toolbar.
+
+## Status after P1-A3 (2026-12-14)
+
+Added after Task P1-A3 (Phase 1 accessibility debt, part 3). The text above is unchanged. New layout-check block "Task 9B", 25 rows (afdd978 + 4801fed; red run on 6f5929b: 1 PASS / 16 FAIL, `screenshots/p1-a3-red.txt`; the two design-call rows were red before their fixes too): menu state after a text-size / window switch, review clamp at 200 % in 620–767px windows, print at A4 (718 / 794px), review date at 320, Articles + Contact and footer layouts. Full layout check in 16 groups: **2081 PASS / 0 FAIL / 20 INFO** (2056 + 25). check.mjs 3/3. Sloplint 10 → **9 FAIL** / 16 REFLEX / 2 WARN (only FAIL 67 gone; no new REFLEX).
+
+| Finding | Status | Notes |
+|---|---|---|
+| Menu button state on a layout switch (P1-A2 open question 1) | **Fixed** (d3bc2d2) | From 1024 the button shows by a rem container query, so a text-size or window change could hide it with the menu open (`aria-expanded="true"`, panel back open on return). A ResizeObserver on the button closes the menu when it hides (+6 lines JS). Keyboard sequence at 1024/1440 + 200 % identical to P1-A2 (`screenshots/p1-a3-keyboard.txt`); 7M and 9A keyboard rows PASS. |
+| N5 dead `.eyebrow:lang(en)` rule | **Fixed** (49d909a) | Deleted; sloplint FAIL 10 → 9; waivers #13 / #16 closed (`sloplint-waiver-audit.md`). Re-add only if the English page needs an English eyebrow. |
+| F14 review date splits at 320 | **Fixed** (f1b455e) | "· ส.ค. 2569" is one `span.nowrap`: at 320 it moves whole to the second line. 9A (200 %) PASS. No box moved at any width. |
+| Review excerpt clamp gap 620–767px at 200 % | **Fixed** (ef0cd2a), CSS only | 16em threshold for 600–767px windows (100 %: excerpt ≥ 23.4em there; 200 %: ≤ 13.9em). At 100 % the 3-line clamp is still on (checked at 600–767). |
+| N4 print | **Fixed** (7b98847) | No action bar, menu button or carousel arrows on paper; carousels and the Services list (sideways scroller at 718px = A4 inside Chrome's default margins; found by the new row, same fix) wrap: all 4 promotions and 3 reviews print. Pages before/after: `screenshots/p1-a3-print-before-p1…p6.png`, `p1-a3-print-after-p1…p7.png` (A4-high cuts of a print-emulated page) and the real PDFs `p1-a3-print-before.pdf` / `-after.pdf`. |
+| F11 Articles / Contact at 1024 | **Fixed** (4801fed), Pao option C | Below 1280 the band stays stacked (contact first, details beside the map, then articles). Gap 441px → none; band 1036 → 1277px at 1024. `screenshots/p1-a3-before-f11-1024.png` / `p1-a3-after-f11-1024.png`; options in `p1-a3-opt-f11-*.png`. |
+| F12 footer at 768 | **Fixed** (c396aa6), Pao option B | 768–1023: name + licence on row 1, contact and menu side by side on row 2. Footer 673 → 570px at 768. `p1-a3-before-f12-768.png` / `p1-a3-after-f12-768.png`; options `p1-a3-opt-f12-*.png` (a 3-column option was dropped: a menu link broke onto 2 lines). |
+| "เกี่ยวกับเรา" jump below 1024 at 200 % | Known limit (unchanged) | Pao 2026-12-12. |
+| Header without JS at large text | Known limit (unchanged) | 1040 + 200 %: focused last link cut 3px inside its own padding. |
+| Print page breaks | Not checked on paper | No `break-inside` rule: a card or the map card may split across two sheets. Check in Ctrl+P. |
+| Browsers without ResizeObserver | Known limit | They keep only the 1024 media-query close (all current browsers have ResizeObserver). |
+
+Normal size (100 %): box diff vs 6f5929b at 320m / 360m / 390m / 1440 / 1920 and the open menu at 320m / 390m / 768: **0 moved** (684 → 687 elements: the 3 date spans). 768: only the footer (F12). 1024: only the Articles + Contact band and the footer below it (F11). Pixel diff: 360 / 390 **0 px**; 320 only the review dates (F14); 1440 / 1920 132 / 68 px of antialiasing at the new date spans (max Δ 59, boxes unmoved); above the changed bands at 768 / 1024 only photo resampling noise (max Δ 33 / 28).
+
+Not proven by Chromium: a real Android phone at its largest font size (menu after changing the font size, review cards), real paper (Ctrl+P page breaks, margins, the browser's own header/footer), WebKit / Firefox print.

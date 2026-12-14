@@ -5,6 +5,11 @@ Newest first. Each entry: what was decided, by whom, why. Facts still come from 
 ## 2026-12-14 — P1-A3: small clean-ups and two design calls
 - **Pao (brief), N5:** the dead `.eyebrow:lang(en) { letter-spacing: 0.2em; }` rule is deleted (sloplint FAIL 10 → 9). Re-add it only if the English page needs an English eyebrow.
 - **Claude (build), menu state:** a ResizeObserver on the menu button closes the open menu when the button hides (from 1024 it shows by a rem container query, so a text-size or window change can hide it without crossing the 1024px media query). Not matchMedia: a media query's rem is the browser default size, not the page's root size, so it misses text-size changes. The 1024 matchMedia listener stays (and covers browsers without ResizeObserver).
+- **Pao, 2026-12-14, F11:** option **C** — at 1024–1279 the Articles + Contact band stays stacked as on tablets (contact first, details beside the map, then articles); 6/12 + 6/12 only from 1280. (Claude had recommended B, the map beside the details inside the half column.)
+- **Pao, 2026-12-14, F12:** option **B** — footer at 768–1023: name + licence across row 1, contact and menu side by side on row 2.
+- **Claude (build), print:** one print block at the end of components.css (MASTER v1.23 §7.9); the Services list wraps in print too (the new print row found it scrolling sideways at A4 inside Chrome's margins) — the same fix as the carousels. No `break-inside` rule yet (open question).
+- **Claude (build), clamp gap:** CSS only, a 16em container threshold for 600–767px windows.
+- **P1-A3 outcome:** done (afdd978, d3bc2d2, 49d909a, f1b455e, ef0cd2a, 7b98847, 4801fed, c396aa6, b20e5de, docs). 9B 25/25; full layout check 2081/0/20; sloplint 9/16/2. Local tag `phase1-accessibility-closed` (not pushed).
 
 ## 2026-12-12 — P1-A2: header and bottom bar at large text
 - **Pao, 2026-12-12:** at 1024–about 1030px windows with a classic scrollbar (normal text size) the header shows logo · เมนู · จองคิว · LINE instead of the five links wrapped onto two lines.
