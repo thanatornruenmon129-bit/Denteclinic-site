@@ -2377,3 +2377,22 @@
     .carousel--reviews .carousel__track > li:nth-child(n) .review-card__quote p { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
   }
 }
+
+/* ---------- Print (QA 8G N4, P1-A3, MASTER v1.23 §7.8) ----------
+   Paper has no screen controls: the phone action bar, the menu button and the carousel arrows are not printed. The
+   carousel tracks, and the Services list (a sideways scroller below 768px, e.g. A4 inside Chrome's default margins),
+   wrap instead of scrolling (no scrollbar, nothing cut at the page edge), so every card and service prints at its
+   screen size. Kept last in components.css so it wins over the header's container-query rules of the same weight.
+   Paper decorations are hidden by their own component print rules (8G / 8H). */
+@media print {
+  .action-bar,
+  .menu-toggle,
+  .js .menu-toggle,
+  .carousel__controls { display: none; }
+  .carousel__track,
+  .service-list {
+    flex-wrap: wrap;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+}
