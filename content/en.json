@@ -1,0 +1,40 @@
+{
+  "_approved": false,
+  "lang": "en",
+  "skip_link": "Skip to main content",
+  "header": {
+    "logo_alt": "Dente Clinic",
+    "menu_button": "Menu",
+    "nav_label": "Main menu",
+    "book": "Book",
+    "line_chat_label": "Chat on LINE"
+  },
+  "nav": {
+    "home": "Home",
+    "promotions": "Promotions",
+    "about": "About us",
+    "services": "Our services",
+    "reviews": "Reviews",
+    "faq": "FAQ",
+    "articles": "Articles",
+    "contact": "Contact us"
+  },
+  "action_bar": {
+    "label": "Quick contact",
+    "call": "Call",
+    "line": "LINE",
+    "book_line": "Book via LINE"
+  },
+  "footer": {
+    "nav_label": "Footer menu",
+    "licence_prefix": "Healthcare facility licence no.",
+    "phone_prefix": "Tel.",
+    "privacy": "Privacy policy"
+  },
+  "lang_switch": {
+    "label": "Change language",
+    "th": "ไทย",
+    "en": "English"
+  },
+  "disclaimer": "Information on this website is general and is not a diagnosis or treatment. Results vary by individual. Please consult a dentist for examination and advice."
+}

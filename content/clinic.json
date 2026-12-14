@@ -1,0 +1,22 @@
+{
+  "name": { "th": "คลินิกทันตกรรมเดนเต้", "en": "Dente Clinic" },
+  "phone": { "digits": "0918242256", "display": "091 824 2256", "tel": "tel:+66918242256" },
+  "line_id": "@dente",
+  "line_url": "https://line.me/R/ti/p/%40dente",
+  "facebook_url": "https://www.facebook.com/denteclinic.khon",
+  "booking_order": ["phone", "line", "facebook"],
+  "en_pages": ["home", "services", "contact"],
+  "address": { "th": "175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช", "en": null },
+  "landmark": null,
+  "maps_url": "https://maps.app.goo.gl/BXjr3trpoaer4Pxg9",
+  "maps_verified": false,
+  "hours": [
+    { "days": { "th": "จันทร์–ศุกร์", "en": "Monday–Friday" }, "open": "17:00", "close": "20:00" },
+    { "days": { "th": "เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์", "en": "Saturday–Sunday and public holidays" }, "open": "09:00", "close": "17:00" }
+  ],
+  "licence": { "number": "80103008462", "verified": false },
+  "licensee": "ทพญ.จิราภรณ์ พัฒนธรรมรัตน์",
+  "operator": null,
+  "show_operator": false,
+  "site_url": null
+}

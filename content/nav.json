@@ -1,0 +1,10 @@
+[
+  { "key": "home", "page": "home", "anchor": null },
+  { "key": "promotions", "page": "home", "anchor": "promotions" },
+  { "key": "about", "page": "home", "anchor": "why" },
+  { "key": "services", "page": "home", "anchor": "services" },
+  { "key": "reviews", "page": "home", "anchor": "reviews" },
+  { "key": "faq", "page": "home", "anchor": "faq" },
+  { "key": "articles", "page": "home", "anchor": "articles" },
+  { "key": "contact", "page": "home", "anchor": "contact" }
+]

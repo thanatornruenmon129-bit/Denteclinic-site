@@ -1,0 +1,9 @@
+[
+  { "id": "dentist-1", "name": { "th": null, "en": null }, "licence_no": null, "qualification": null, "photo": null, "placeholder": true, "approved": { "th": false, "en": false } },
+  { "id": "dentist-2", "name": { "th": null, "en": null }, "licence_no": null, "qualification": null, "photo": null, "placeholder": true, "approved": { "th": false, "en": false } },
+  { "id": "dentist-3", "name": { "th": null, "en": null }, "licence_no": null, "qualification": null, "photo": null, "placeholder": true, "approved": { "th": false, "en": false } },
+  { "id": "dentist-4", "name": { "th": null, "en": null }, "licence_no": null, "qualification": null, "photo": null, "placeholder": true, "approved": { "th": false, "en": false } },
+  { "id": "dentist-5", "name": { "th": null, "en": null }, "licence_no": null, "qualification": null, "photo": null, "placeholder": true, "approved": { "th": false, "en": false } },
+  { "id": "dentist-6", "name": { "th": null, "en": null }, "licence_no": null, "qualification": null, "photo": null, "placeholder": true, "approved": { "th": false, "en": false } },
+  { "id": "dentist-7", "name": { "th": null, "en": null }, "licence_no": null, "qualification": null, "photo": null, "placeholder": true, "approved": { "th": false, "en": false } }
+]

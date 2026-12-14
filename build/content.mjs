@@ -1,0 +1,288 @@
+// Content loader and validation (Phase 1 build engine). Node built-ins only.
+// loadContent(dir)      → { content, errors }   reads content/*.json (BOM and CRLF safe)
+// validateContent(c)    → { errors, warnings }  errors stop a build; warnings are reported
+
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pickLang } from './lang.mjs';
+
+export const FILES = ['clinic', 'nav', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'th', 'en'];
+const LISTS = ['services', 'dentists', 'promotions', 'reviews', 'articles', 'faq'];
+const LANG_NAME = { th: 'Thai', en: 'English' };
+
+// ---------- loading ----------
+
+// Finds where a JSON text first goes wrong, in plain words. Used only after JSON.parse
+// has failed, because V8's own message differs between Node versions and sometimes
+// has no position at all (e.g. a trailing comma before "]").
+function locateJsonError(text) {
+  let i = 0;
+  const fail = (what) => {
+    throw { pos: i, what };
+  };
+  const show = (ch) => JSON.stringify(ch);
+  const ws = () => {
+    while (i < text.length && ' \t\r\n'.includes(text[i])) i++;
+  };
+  const string = () => {
+    i++;
+    for (;;) {
+      if (i >= text.length) fail('a "quoted" text is not closed');
+      const ch = text[i];
+      if (ch === '"') return void i++;
+      if (ch === '\\') i += 2;
+      else if (ch < ' ') fail('line break inside a "quoted" text (missing closing ")');
+      else i++;
+    }
+  };
+  const number = () => {
+    const re = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+    re.lastIndex = i;
+    if (!re.exec(text)) fail('this is not a valid number');
+    i = re.lastIndex;
+  };
+  const list = (close, item) => {
+    i++;
+    ws();
+    if (text[i] === close) return void i++;
+    for (;;) {
+      item();
+      ws();
+      if (text[i] === ',') {
+        i++;
+        ws();
+        if (text[i] === close) fail(`extra comma before ${show(close)}`);
+        continue;
+      }
+      if (text[i] === close) return void i++;
+      if (i >= text.length) fail(`the file ends before the closing ${show(close)}`);
+      fail(`expected "," or ${show(close)} but found ${show(text[i])}`);
+    }
+  };
+  const member = () => {
+    ws();
+    if (text[i] !== '"') fail(i >= text.length ? 'the file ends too early' : `expected a "quoted" name but found ${show(text[i])}`);
+    string();
+    ws();
+    if (text[i] !== ':') fail(`expected ":" after the name but found ${i >= text.length ? 'the end of the file' : show(text[i])}`);
+    i++;
+    value();
+  };
+  function value() {
+    ws();
+    const ch = text[i];
+    if (ch === '{') return list('}', member);
+    if (ch === '[') return list(']', value);
+    if (ch === '"') return string();
+    if (ch === '-' || (ch >= '0' && ch <= '9')) return number();
+    for (const word of ['true', 'false', 'null']) {
+      if (text.startsWith(word, i)) return void (i += word.length);
+    }
+    if (i >= text.length) fail('the file ends too early');
+    fail(`unexpected ${show(ch)}`);
+  }
+  try {
+    value();
+    ws();
+    if (i < text.length) fail(`extra text after the end: ${show(text[i])}`);
+  } catch (e) {
+    if (e && typeof e.pos === 'number') return e;
+    throw e;
+  }
+  return null;
+}
+
+function lineAndColumn(text, pos) {
+  let line = 1;
+  let lineStart = 0;
+  for (let k = 0; k < pos && k < text.length; k++) {
+    if (text[k] === '\n') {
+      line++;
+      lineStart = k + 1;
+    }
+  }
+  return { line, column: pos - lineStart + 1 };
+}
+
+export function loadContent(dir) {
+  const content = {};
+  const errors = [];
+  for (const name of FILES) {
+    const label = `content/${name}.json`;
+    let text;
+    try {
+      text = readFileSync(join(dir, `${name}.json`), 'utf8');
+    } catch (e) {
+      errors.push(e.code === 'ENOENT' ? `${label}: file not found` : `${label}: cannot be read (${e.code || e.message})`);
+      continue;
+    }
+    text = text.replace(/^﻿/, ''); // Windows editors may save a BOM; CRLF is plain JSON whitespace
+    try {
+      content[name] = JSON.parse(text);
+    } catch (e) {
+      const found = locateJsonError(text) || { pos: 0, what: e.message };
+      const { line, column } = lineAndColumn(text, found.pos);
+      errors.push(`${label}: line ${line}, column ${column}: ${found.what}`);
+    }
+  }
+  return { content, errors };
+}
+
+// ---------- validation ----------
+
+function isPlainObject(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+function isApproval(v) {
+  return isPlainObject(v) && Object.keys(v).length === 2 && typeof v.th === 'boolean' && typeof v.en === 'boolean';
+}
+
+function isIsoDate(v) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const [y, m, d] = v.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+}
+
+// Every text path in a UI-strings object, e.g. "nav.faq".
+function textPaths(obj, prefix = '') {
+  const out = [];
+  for (const [k, v] of Object.entries(obj)) {
+    const p = prefix ? `${prefix}.${k}` : k;
+    if (isPlainObject(v)) out.push(...textPaths(v, p));
+    else if (typeof v === 'string') out.push(p);
+  }
+  return out;
+}
+
+function getPath(obj, path) {
+  return path.split('.').reduce((o, k) => (isPlainObject(o) ? o[k] : undefined), obj);
+}
+
+function checkClinic(clinic, errors, warnings) {
+  if (!isPlainObject(clinic)) return void errors.push('clinic.json must be an object ({ ... })');
+  for (const lang of ['th', 'en']) {
+    pickLang(clinic, lang, (_m, path) => warnings.push(`clinic.${path}.${lang}: missing ${LANG_NAME[lang]} text`));
+  }
+  for (const [k, v] of Object.entries(clinic)) {
+    if (v === null) warnings.push(`clinic.${k}: not set yet`);
+  }
+  if (clinic.maps_verified === false) warnings.push('clinic.maps_url: not verified yet');
+  if (isPlainObject(clinic.licence) && clinic.licence.verified === false) warnings.push('clinic.licence.number: not verified yet');
+  if (!Array.isArray(clinic.en_pages) || !clinic.en_pages.every((p) => typeof p === 'string')) {
+    errors.push('clinic.en_pages must be a list of page names, e.g. ["home"]');
+  }
+  if (typeof clinic.show_operator !== 'boolean') errors.push('clinic.show_operator must be true or false');
+}
+
+function checkStrings(content, errors, warnings) {
+  for (const lang of ['th', 'en']) {
+    const s = content[lang];
+    if (!isPlainObject(s)) {
+      errors.push(`${lang}.json must be an object ({ ... })`);
+      continue;
+    }
+    if (typeof s._approved !== 'boolean') errors.push(`${lang}.json: _approved must be true or false`);
+  }
+  if (!isPlainObject(content.th) || !isPlainObject(content.en)) return;
+  for (const path of textPaths(content.th)) {
+    if (path === 'lang') continue;
+    const v = getPath(content.en, path);
+    if (typeof v !== 'string' || v === '') warnings.push(`en.json: missing "${path}" (Thai has it)`);
+  }
+}
+
+function checkNav(content, errors) {
+  const nav = content.nav;
+  if (!Array.isArray(nav)) return void errors.push('nav.json must be a list ([ ... ])');
+  const seen = new Set();
+  nav.forEach((item, i) => {
+    if (!isPlainObject(item) || typeof item.key !== 'string' || item.key === '') {
+      return void errors.push(`nav[${i}]: key is missing`);
+    }
+    if (seen.has(item.key)) errors.push(`nav: duplicate key "${item.key}"`);
+    seen.add(item.key);
+    if (typeof item.page !== 'string' || item.page === '') errors.push(`nav[${i}] (key "${item.key}"): page is missing`);
+    if (item.anchor !== null && item.anchor !== undefined && typeof item.anchor !== 'string') {
+      errors.push(`nav[${i}] (key "${item.key}"): anchor must be text or null`);
+    }
+    const label = isPlainObject(content.th) && isPlainObject(content.th.nav) ? content.th.nav[item.key] : undefined;
+    if (typeof label !== 'string' || label === '') errors.push(`nav: key "${item.key}" has no label in th.json (nav.${item.key})`);
+  });
+}
+
+function checkList(name, list, errors, warnings) {
+  if (!Array.isArray(list)) return void errors.push(`${name}.json must be a list ([ ... ])`);
+  if (list.length === 0) return void warnings.push(`${name}: no entries yet`);
+  const ids = new Set();
+  const missing = new Map(); // field → { entries: Set, th: n, en: n }
+  let drafts = 0;
+  list.forEach((item, i) => {
+    if (!isPlainObject(item)) return void errors.push(`${name}[${i}]: must be an object ({ ... })`);
+    const hasId = typeof item.id === 'string' && item.id !== '';
+    const where = hasId ? `${name}[${i}] (id "${item.id}")` : `${name}[${i}]`;
+    if (!hasId) errors.push(`${where}: id is missing (every entry needs a unique id)`);
+    else if (ids.has(item.id)) errors.push(`${name}: duplicate id "${item.id}"`);
+    else ids.add(item.id);
+
+    if (!isApproval(item.approved)) errors.push(`${where}: approved must be {"th": true or false, "en": true or false}`);
+    if ('placeholder' in item && typeof item.placeholder !== 'boolean') errors.push(`${where}: placeholder must be true or false`);
+
+    const dates = {};
+    for (const field of ['start', 'end', 'date']) {
+      const v = item[field];
+      if (v === null || v === undefined) continue;
+      if (isIsoDate(v)) dates[field] = v;
+      else errors.push(`${where}: ${field} ${JSON.stringify(v)} must be a date in YYYY-MM-DD form`);
+    }
+    if (dates.start && dates.end && dates.end < dates.start) errors.push(`${where}: end ${dates.end} is before start ${dates.start}`);
+
+    if (name === 'dentists' && item.licence_no !== null && item.licence_no !== undefined) {
+      if (typeof item.licence_no !== 'string' || !/^ท\.\d+$/.test(item.licence_no)) {
+        errors.push(`${where}: licence_no ${JSON.stringify(item.licence_no)} must look like ท.12345 (or null)`);
+      }
+    }
+    if (name === 'faq') {
+      for (const field of ['question', 'answer']) {
+        if (!isPlainObject(item[field])) errors.push(`${where}: ${field} is missing (needs {"th": ..., "en": ...})`);
+      }
+    }
+    if (item.en_draft === true) drafts++;
+
+    for (const lang of ['th', 'en']) {
+      pickLang(item, lang, (_m, path) => {
+        const field = path.replace(/\[\d+\]/g, '[]');
+        if (!missing.has(field)) missing.set(field, { entries: new Set(), th: 0, en: 0 });
+        const m = missing.get(field);
+        m.entries.add(i);
+        m[lang]++;
+      });
+    }
+  });
+  for (const [field, m] of missing) {
+    const n = m.entries.size;
+    let langs;
+    if (m.th === n && m.en === n) langs = 'Thai and English';
+    else if (m.th === 0) langs = 'English';
+    else if (m.en === 0) langs = 'Thai';
+    else langs = `Thai: ${m.th}, English: ${m.en}`;
+    warnings.push(`${name}: ${n} ${n === 1 ? 'entry has' : 'entries have'} no ${field} yet (${langs})`);
+  }
+  if (drafts > 0) warnings.push(`${name}: ${drafts} English ${drafts === 1 ? 'text is a draft' : 'texts are drafts'} (en_draft: true)`);
+}
+
+export function validateContent(content) {
+  const errors = [];
+  const warnings = [];
+  for (const name of FILES) {
+    if (content[name] === undefined) errors.push(`${name}.json is missing`);
+  }
+  checkClinic(content.clinic, errors, warnings);
+  checkStrings(content, errors, warnings);
+  checkNav(content, errors);
+  for (const name of LISTS) {
+    if (content[name] !== undefined) checkList(name, content[name], errors, warnings);
+  }
+  return { errors, warnings };
+}

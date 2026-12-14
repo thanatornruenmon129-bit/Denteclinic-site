@@ -1,0 +1,13 @@
+[
+  { "id": "braces", "name": { "th": "จัดฟัน", "en": "Braces" }, "en_draft": true, "summary": null, "approved": { "th": false, "en": false } },
+  { "id": "general-dentistry", "name": { "th": "ทันตกรรมทั่วไป (ขูดหินปูน อุดฟัน ถอนฟัน)", "en": "General dentistry (scaling, fillings, extractions)" }, "en_draft": true, "summary": null, "approved": { "th": false, "en": false } },
+  { "id": "pediatric-dentistry", "name": { "th": "ทันตกรรมสำหรับเด็ก", "en": "Children's dentistry" }, "en_draft": true, "summary": null, "approved": { "th": false, "en": false } },
+  { "id": "root-canal", "name": { "th": "รักษารากฟัน", "en": "Root canal treatment" }, "en_draft": true, "summary": null, "approved": { "th": false, "en": false } },
+  { "id": "crowns", "name": { "th": "ครอบฟัน", "en": "Crowns" }, "en_draft": true, "summary": null, "approved": { "th": false, "en": false } },
+  { "id": "dentures", "name": { "th": "ฟันปลอม", "en": "Dentures" }, "en_draft": true, "summary": null, "approved": { "th": false, "en": false } },
+  { "id": "dental-implants", "name": { "th": "รากฟันเทียม", "en": "Dental implants" }, "en_draft": true, "summary": null, "approved": { "th": false, "en": false } },
+  { "id": "flexible-dentures", "name": { "th": "ฟันยาง", "en": "Flexible dentures" }, "en_draft": true, "summary": null, "approved": { "th": false, "en": false } },
+  { "id": "night-guard", "name": { "th": "เฝือกนอนกัดฟัน", "en": "Night guard" }, "en_draft": true, "summary": null, "approved": { "th": false, "en": false } },
+  { "id": "gap-bonding", "name": { "th": "อุดปิดช่องว่าง", "en": "Gap bonding" }, "en_draft": true, "summary": null, "approved": { "th": false, "en": false } },
+  { "id": "whitening", "name": { "th": "ฟอกสีฟัน", "en": "Teeth whitening" }, "en_draft": true, "summary": null, "approved": { "th": false, "en": false } }
+]
