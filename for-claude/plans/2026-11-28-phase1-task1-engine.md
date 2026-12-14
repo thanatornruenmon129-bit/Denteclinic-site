@@ -1,5 +1,17 @@
 # Phase 1, Task 1: Build engine, content data, shared layout: Implementation Plan
 
+## Amendments 2026-12-14 (read before every Task 1 session)
+
+1. Task 1 runs in three sessions: A4a = Task 1A, A4b = Task 1B, A4c = Task 1C. Each ends with its own commits, a progress.md entry and a short report; no push.
+2. Test runner: use `node --test "build/tests/*.test.mjs"` and confirm the output shows the expected number of tests (Node 22 may not expand a bare directory argument). A red run must fail for the right reason (missing module or failed assertion), never "0 tests".
+3. Facts come from `for-claude/reference/confirmed-facts.md` at HEAD, which wins over this plan. In particular: Google Maps URL is `https://maps.app.goo.gl/BXjr3trpoaer4Pxg9` (the URL in Task 1B below is obsolete), `verified: false`; address `175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช`; hours Mon–Fri 17.00–20.00 น., Sat–Sun and public holidays 09.00–17.00 น.; licence number `80103008462` (`verified: false`, source: staff info via Pao 2026-12-11; shown in the footer); the licensee name `ทพญ.จิราภรณ์ พัฒนธรรมรัตน์` is stored as data under `licensee` and is NOT shown on the site (`show_operator: false`); the operator (ผู้ดำเนินการ) is unknown, store `null`.
+4. Dentists (Task 1B): do NOT read `for-claude/staff-photos/`. Seed `dentists.json` with 7 skeleton entries: ids `dentist-1`..`dentist-7`, `name {th:null,en:null}`, `licence_no: null`, `qualification: null`, `photo: null`, `placeholder: true`, `approved {th:false,en:false}`. The licence pattern `^ท\.\d+$` is validated only when `licence_no` is not null. Real names, licence numbers, qualifications and photos enter in Task 4, after Pao decides about consent.
+5. Navigation (Task 1B/1C): the nav mirrors the Phase 0 header at HEAD, in this order: โปรโมชัน (`#promotions`), เกี่ยวกับเรา (`#why`), บริการของเรา (`#services`), รีวิวจากผู้ใช้บริการ (`#reviews`), คำถามที่พบบ่อย (`#faq`, NEW, Pao's decision 2026-11-29, placed between reviews and articles), บทความ (`#articles`), ติดต่อเรา (`#contact`). The footer nav order stays as in Phase 0. Schema: `{key, page, anchor}`. In Task 1 every item points to a home anchor (`page: "home"`); later tasks move items to their own pages. The plan's old nav list is obsolete.
+6. Layout partials (Task 1C) are copied from the CURRENT `index.html` at HEAD (it contains the P1-A1..A3 work: menu button with container queries, bottom bar with its reserved space, footer rows, skip link). Do not rewrite them from memory. `assets/js/main.js` is copied to `dist/` unchanged.
+7. `check.mjs` currently runs 3 checks; Task 1C adds two (unit tests and a smoke build), so the expected result becomes 5/5.
+8. CLAUDE.md: A4a adds `build/` and `build.mjs`; A4b adds `content/`; A4c adds `templates/`, `dist/` and the full Phase 1 rules (the plan's Step 4 of Task 1C).
+9. `for-claude/scratch/` is not tracked (in `.gitignore`).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A dependency-free Node build that turns `content/` + `templates/` into a static Thai (`/`) and English (`/en/`) site in `dist/`, with preview and release modes and an automated release gate. No visible page change yet: the page body is a stub; the Phase 0 `index.html` stays untouched as the reference.
