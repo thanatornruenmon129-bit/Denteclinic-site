@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-14 — P1-A4a: engine plan amendments, Node version
+- **Pao, 2026-12-14, Node:** Pao's machine runs Node **24.16.0**, not 22.x as the brief expected. Go on with Node 24; build code uses only features that already exist in Node 22, so it runs on both. Spec constraint now reads "Node 24.16.0 is on Pao's machine; build code is kept to features available in Node 22+"; CLAUDE.md says "Node 22+". Amendment 2 stays as written: even though Node 24 expands the test glob itself, a red run must be proven to fail for the right reason with a non-zero test count.
+- **Pao (brief), amendments 2026-12-14 to the engine plan (four calls):** (1) the Google Maps URL comes from confirmed-facts.md (`https://maps.app.goo.gl/BXjr3trpoaer4Pxg9`, `verified: false`); the plan's other URL is obsolete; facts at HEAD win over the plan. (2) Dentists: 7 skeleton entries (`dentist-1`..`dentist-7`, all fields null, `placeholder: true`, unapproved); `for-claude/staff-photos/` is not read until Task 4, after Pao's consent decision. (3) Nav mirrors the Phase 0 header + FAQ (`#faq` between reviews and articles), every item a home anchor in Task 1, schema `{key, page, anchor}`. (4) `for-claude/scratch/` is not tracked (`.gitignore`).
+- **Pao (brief):** the Phase 1 spec is APPROVED (2026-12-11, verbal). Task 1 runs as A4a (1A) / A4b (1B) / A4c (1C).
+- **Claude (build):** inside the plan's signatures (none changed): the render error names the top-level template "template" and a partial by its name; `{{#if}}` on a missing key throws, on a null value is false; pickLang leaves `{th:bool, en:bool}` untouched; `relUrl` keeps `#anchor`.
+- **P1-A4a outcome:** done (ae098a9, 811e289, 49fb197, 8c4cca7, 6d22ed5, 5889102, docs). Tests 49/49; check.mjs 3/3; site files unchanged.
+
 ## 2026-12-14 — P1-A3: small clean-ups and two design calls
 - **Pao (brief), N5:** the dead `.eyebrow:lang(en) { letter-spacing: 0.2em; }` rule is deleted (sloplint FAIL 10 → 9). Re-add it only if the English page needs an English eyebrow.
 - **Claude (build), menu state:** a ResizeObserver on the menu button closes the open menu when the button hides (from 1024 it shows by a rem container query, so a text-size or window change can hide it without crossing the 1024px media query). Not matchMedia: a media query's rem is the browser default size, not the page's root size, so it misses text-size changes. The 1024 matchMedia listener stays (and covers browsers without ResizeObserver).
