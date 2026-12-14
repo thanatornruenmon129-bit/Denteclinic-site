@@ -5,7 +5,7 @@
 async (page) => {
   const ROOT = 'C:/Users/hp/Desktop/dente web/for-claude/';
   const HTTP = 'http://127.0.0.1:8123/', OLD = `${HTTP}for-claude/scratch/base-a6e491c/`;
-  const FILE = 'file:///C:/Users/hp/Desktop/dente%20web/index.html';
+  const FILE = 'file:///C:/Users/hp/Desktop/dente%20web/dist/index.html';   // P1-A5: the built page
   const browser = page.context().browser();
   const settle = (p) => p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; await document.fonts.ready; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
   const open = async (url, w, mobile) => {

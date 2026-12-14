@@ -4,6 +4,8 @@
 // Also SHOTS: element screenshots of #why at the listed widths to SHOT_DIR/<prefix>-<width>.png.
 // Usage: browser_run_code_unsafe { filename: "for-claude/scripts/8-0c-boxdiff.playwright.js" } after setting MODE.
 // (8-0c/8-0d copy of 8-0b-boxdiff with the #why screenshots; moved here from for-claude/scratch/ in 8A-1.)
+// P1-A5: URL is whatever `node for-claude/scripts/serve.mjs` serves at / (dist/ by default; `serve.mjs 8123 .` = the
+// frozen Phase 0 root page); BASE_URL loads from /for-claude/. The P1-A5 parity diff is p1-a5-boxdiff.playwright.js.
 async (page) => {
   const MODE = 'diff';                       // 'save' | 'diff'
   const SHOT_PREFIX = 'task8-0-after-why';              // null = no screenshots

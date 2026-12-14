@@ -2,7 +2,7 @@
 // Usage: browser_run_code_unsafe { filename: "for-claude/scripts/7j-shots.playwright.js" } (local server on :8123)
 async (page) => {
   const DIR = 'C:/Users/hp/Desktop/dente web/for-claude/screenshots/';
-  const HTTP = 'http://127.0.0.1:8123/', FILE = 'file:///C:/Users/hp/Desktop/dente%20web/index.html';
+  const HTTP = 'http://127.0.0.1:8123/', FILE = 'file:///C:/Users/hp/Desktop/dente%20web/dist/index.html';   // P1-A5: built page; HTTP = serve.mjs (dist/)
   const browser = page.context().browser();
   const settle = (p) => p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; await document.fonts.ready; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
   const done = [];

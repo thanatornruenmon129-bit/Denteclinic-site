@@ -1,11 +1,27 @@
 // check-html: structural, accessibility and copy rules on index.html
 // (plan Task 1 Step 3; MASTER §7.2, §7.4, §4.2.4, §8.1). Later tasks append checks below.
+// P1-A5 (Phase 1 Task 2a): the page under test is the BUILT Thai home: a fresh `--preview` build into a temp folder
+// for-claude/scratch/check-html-<pid>/ (index.html + assets/), removed when the check ends. The root index.html stays
+// the frozen Phase 0 reference and is no longer checked here. With CHECK_ROOT set (self-tests on a mutated copy) the
+// copy's own index.html + assets/ are checked as before.
 import { join } from 'node:path';
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs';
 import { ROOT, read, reporter } from './lib.mjs';
+import { build } from '../../build/build.mjs';
 
 const r = reporter('check-html');
-const html = read(join(ROOT, 'index.html'));
+let SITE = ROOT;
+if (!process.env.CHECK_ROOT) {
+  SITE = join(ROOT, 'for-claude', 'scratch', `check-html-${process.pid}`);
+  process.on('exit', () => rmSync(SITE, { recursive: true, force: true }));
+  const res = build({ mode: 'preview', outDir: SITE });
+  if (res.exitCode !== 0) {
+    r.fail(`the preview build failed:\n${res.report.join('\n')}`);
+    r.done();
+  }
+  r.note(`checking a fresh preview build (${res.report.at(-1)})`);
+}
+const html = read(join(SITE, 'index.html'));
 if (html === null) {
   r.fail('index.html does not exist');
   r.done();
@@ -188,7 +204,7 @@ for (const part of ['ทำฟันกับเดนเต้', 'ใช้ป�
   else {
     if (frame.attrs.alt !== '') r.fail('sso frame image must have alt="" (decorative)');
     if (frame.attrs.src !== 'assets/img/sso-frame.webp' || !/assets\/img\/sso-frame\.webp 1x,\s*assets\/img\/sso-frame-2x\.webp 2x/.test(frame.attrs.srcset || '')) r.fail('sso frame must use assets/img/sso-frame.webp 1x / sso-frame-2x.webp 2x');
-    for (const f of ['sso-frame.webp', 'sso-frame-2x.webp']) if (!existsSync(join(ROOT, 'assets', 'img', f))) r.fail(`assets/img/${f} missing`);
+    for (const f of ['sso-frame.webp', 'sso-frame-2x.webp']) if (!existsSync(join(SITE, 'assets', 'img', f))) r.fail(`assets/img/${f} missing`);
   }
   const logoImg = badge ? within(badge, (e) => e.tag === 'img' && hasClass(e, 'sso-badge__logo'))[0] : undefined;
   if (!logoImg || logoImg.attrs.alt !== '') r.fail('sso logo <img class="sso-badge__logo" alt=""> must stay in the badge');
@@ -265,7 +281,7 @@ else {
   if (!('defer' in scripts[0].attrs)) r.fail('main.js <script> is missing defer');
   if (scripts[0].attrs.type === 'module') r.fail('main.js is loaded as type="module"');
 }
-const js = read(join(ROOT, 'assets', 'js', 'main.js'));
+const js = read(join(SITE, 'assets', 'js', 'main.js'));
 if (js === null) r.fail('assets/js/main.js missing');
 else {
   const code = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -516,7 +532,7 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
 {
   const icon = all((e) => e.tag === 'link' && /(^|s)icon(s|$)/.test(e.attrs.rel ?? ''))[0];
   if (!icon) r.fail('no <link rel="icon"> in <head> (MASTER §10.4)');
-  else if (!read(join(ROOT, icon.attrs.href ?? ''))) r.fail(`favicon file not found: ${icon.attrs.href}`);
+  else if (!read(join(SITE, icon.attrs.href ?? ''))) r.fail(`favicon file not found: ${icon.attrs.href}`);
 }
 
 // ---------- Task 7A checks (decoration layer, MASTER §5.2.2, §2.2.3) ----------
@@ -597,7 +613,7 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
 
 // ---------- Task 7B checks (AI placeholder photos; MASTER §5.2, §7.5) ----------
 {
-  const IMG_DIR = join(ROOT, 'assets', 'img');
+  const IMG_DIR = join(SITE, 'assets', 'img');
   // Minimal WebP header reader (lossy VP8, lossless VP8L, extended VP8X) — no dependencies.
   const webpSize = (file) => {
     if (!existsSync(file)) return null;
@@ -656,7 +672,7 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     const entries = (img.attrs.srcset ?? '').split(',').map((s) => s.trim().split(/\s+/)).filter((x) => x[0]);
     let largest = null;
     for (const [src, desc] of entries) {
-      const dim = webpSize(join(ROOT, src));
+      const dim = webpSize(join(SITE, src));
       if (!dim) { r.fail(`${where}: srcset file missing or not WebP: ${src}`); continue; }
       if (desc !== `${dim.w}w`) r.fail(`${where}: srcset descriptor ${desc} ≠ file width ${dim.w}w (${src})`);
       if (!largest || dim.w > largest.w) largest = dim;

@@ -6,7 +6,7 @@ async (page) => {
   const MODE = 'shots';
   const ROOT = 'C:/Users/hp/Desktop/dente web/for-claude/screenshots/qa-final/';
   const HTTP = 'http://127.0.0.1:8123/index.html';
-  const FILE = 'file:///C:/Users/hp/Desktop/dente%20web/index.html';
+  const FILE = 'file:///C:/Users/hp/Desktop/dente%20web/dist/index.html';   // P1-A5: the built page; HTTP = serve.mjs (dist/)
   const browser = page.context().browser();
   const VIEWS = MODE === 'shots'
     ? [[320, 640, true], [360, 640, true], [390, 844, true], [768, 1024], [1024, 768], [1440, 900], [1920, 1080], [740, 360, true, 'landscape-740x360']]

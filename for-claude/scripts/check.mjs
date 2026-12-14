@@ -1,5 +1,6 @@
 // Runs every check, prints PASS/FAIL per check, exits 1 on any FAIL.
 // Phase 0: tokens, contrast, html. Phase 1 (Task 1C): build unit tests and a preview smoke build.
+// Since P1-A5 (Task 2a) check-html checks a fresh preview build of the Thai home (temp folder, removed afterwards).
 // Usage: node for-claude/scripts/check.mjs
 import { spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';

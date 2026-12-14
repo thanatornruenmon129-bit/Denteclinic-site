@@ -1,6 +1,8 @@
 // Layout assertions that need a real browser (the Node checks cannot measure layout).
 // Run with Playwright MCP: browser_run_code_unsafe { filename: "for-claude/scripts/layout-check.playwright.js" }
 // Needs the local server on http://127.0.0.1:8123/. Returns a PASS/FAIL report string.
+// Since P1-A5 (Phase 1 Task 2a) the page under test is the BUILT site: `node build.mjs --preview`, then
+// `node for-claude/scripts/serve.mjs` (serves dist/ at / and for-claude/ at /for-claude/ for the saved baselines).
 // Method (Pao, Task 5): every width below 768 runs in mobile emulation (isMobile + hasTouch,
 // overlay scrollbars) so results match a real phone; 768 and up run in desktop Chromium.
 async (page) => {
@@ -1216,7 +1218,7 @@ async (page) => {
   // file-open-why: opened by double-click (file://), Chrome blocks mask images from other files and a failed mask hides
   // the whole element. Same pixel method as 7I: the photo box must paint (black) over its safe zone, the paper layer
   // (red) must paint, both masks are data: URIs, and the console has no blocked-resource error.
-  const FILE_URL = 'file:///C:/Users/hp/Desktop/dente%20web/index.html';
+  const FILE_URL = 'file:///C:/Users/hp/Desktop/dente%20web/dist/index.html';   // P1-A5: the built page (node build.mjs --preview)
   for (const [w, mobile] of [[1440, false], [360, true]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 7J file-open-why`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); const errs = [];
@@ -2521,7 +2523,9 @@ async (page) => {
   // focusable false, no pointer events, not [data-decor], no animation; ≥ 48px from the LINE link/button and any orange CTA
   // (in page coordinates, and with the name scrolled to mid-screen so the fixed action bar counts too). Footer links:
   // same texts, same order, each ≥ 44px tall. Forced colours and print: hidden.
-  const FOOTER_LINKS = ['091 824 2256', '@dente', 'Dente Clinic', 'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'รีวิวจากผู้ใช้บริการ', 'ติดต่อเรา', 'นโยบายความเป็นส่วนตัว'];
+  // P1-A5: + 'English', the Phase 1 language switcher in the footer bottom row (Pao 2026-12-14), checked like the rest
+  // (order, ≥ 44px tall) now that the check runs on the built page.
+  const FOOTER_LINKS = ['091 824 2256', '@dente', 'Dente Clinic', 'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'รีวิวจากผู้ใช้บริการ', 'ติดต่อเรา', 'นโยบายความเป็นส่วนตัว', 'English'];
   const m8ed = (p, scrolled) => p.evaluate((scrolled) => {
     const f = document.querySelector('.site-footer');
     if (scrolled) { const n = f.querySelector('.site-footer__name'); window.scrollTo(0, n.getBoundingClientRect().top + scrollY - innerHeight / 2); }
