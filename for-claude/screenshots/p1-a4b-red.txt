@@ -1,0 +1,84 @@
+node:internal/modules/esm/resolve:271
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\hp\Desktop\dente web\build\content.mjs' imported from C:\Users\hp\Desktop\dente web\build\tests\content.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:271:11)
+    at moduleResolve (node:internal/modules/esm/resolve:865:10)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:691:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:708:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:740:52)
+    at #resolve (node:internal/modules/esm/loader:673:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:593:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:163:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:253:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/Users/hp/Desktop/dente%20web/build/content.mjs'
+}
+
+Node.js v24.16.0
+✖ build\tests\content.test.mjs (485.6603ms)
+✔ filterForMode release en: drops approved.en=false, placeholders, expired and not-started (1.519ms)
+✔ filterForMode release th: keeps an item approved for th even when en is false (0.2225ms)
+✔ filterForMode preview: keeps unapproved and placeholder items, marked _preview (1.1419ms)
+✔ filterForMode: an item without approved counts as unapproved (0.2391ms)
+✔ filterForMode does not mutate its input items (0.2026ms)
+✔ filterForMode rejects an unknown mode or lang (0.4227ms)
+✔ pickLang flattens a bilingual leaf to the chosen language (1.439ms)
+✔ pickLang: a null English field warns with the full path and yields undefined (1.4451ms)
+✔ pickLang: missing and empty English also warn (0.2826ms)
+✔ pickLang: a null English field deep inside a nested item warns with the full path (0.1929ms)
+✔ pickLang recurses through nested arrays (0.2498ms)
+✔ pickLang: a plain object like {th_extra:1} is not treated as bilingual (0.2004ms)
+✔ pickLang leaves approved flags {th:bool, en:bool} untouched (0.1222ms)
+✔ pickLang keeps scalars and does not mutate its input (0.1982ms)
+✔ pickLang: the root path defaults to empty, so a top-level field path has no leading dot (0.1714ms)
+✔ todayBangkok: 16:59:59Z is still the same Bangkok day (0.86ms)
+✔ todayBangkok: 17:00:00Z is already the next Bangkok day (midnight UTC+7) (1.0551ms)
+✔ todayBangkok: year change at Bangkok midnight (0.3268ms)
+✔ isPromoActive: end date is inclusive (0.2658ms)
+✔ isPromoActive: start date is inclusive (0.2056ms)
+✔ isPromoActive: null or missing start/end means active (0.0832ms)
+✔ Bangkok midnight: a promo ending 2026-11-30 is live at 23:59 Bangkok and gone at 00:00 (0.1125ms)
+✔ formatDate th uses พ.ศ. and Thai month names (0.3466ms)
+✔ formatDate en uses the Gregorian year and English month names (0.147ms)
+✔ formatDate covers every month in both languages (0.6327ms)
+✔ formatDate rejects a non-ISO date (0.8775ms)
+✔ render escapes & < > " ' in {{path}} (2.2736ms)
+✔ render keeps Thai tone marks and combining characters byte for byte (0.9429ms)
+✔ render does not escape {{{path}}} (0.2306ms)
+✔ render resolves dotted paths and numbers (0.2217ms)
+✔ render strict: a missing path throws with the path in the message (0.7523ms)
+✔ render strict: a null or undefined value in an output tag throws (0.229ms)
+✔ render strict: a missing path inside a partial names the partial (0.2613ms)
+✔ render each: this, this.field and @index (0.3454ms)
+✔ render each: outer context is still reachable inside the loop (0.2333ms)
+✔ render each: an empty list renders nothing; a missing list throws (0.322ms)
+✔ render if / else (0.207ms)
+✔ render if: a path that does not exist at all throws (typo guard) (0.1447ms)
+✔ render nests each and if (0.1339ms)
+✔ render partials get the current context (0.1165ms)
+✔ render: an unknown partial throws (0.0971ms)
+✔ render: an unclosed block throws (0.1869ms)
+✔ relUrl: file link from a nested page climbs to the root (0.724ms)
+✔ relUrl: page link ends in index.html in preview (works from file://) (0.1254ms)
+✔ relUrl: page link ends in / in release (0.0894ms)
+✔ relUrl: sibling pages and deeper pages (0.9893ms)
+✔ relUrl: an anchor stays after index.html in preview and after / in release (0.297ms)
+✔ relUrl never returns a root-absolute URL (0.4973ms)
+✔ relUrl rejects paths that are not site paths (0.4055ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 49
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 562.0707
+
+✖ failing tests:
+
+test at build\tests\content.test.mjs:1:1
+✖ build\tests\content.test.mjs (485.6603ms)
+  'test failed'
