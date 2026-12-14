@@ -11,6 +11,11 @@
 7. `check.mjs` currently runs 3 checks; Task 1C adds two (unit tests and a smoke build), so the expected result becomes 5/5.
 8. CLAUDE.md: A4a adds `build/` and `build.mjs`; A4b adds `content/`; A4c adds `templates/`, `dist/` and the full Phase 1 rules (the plan's Step 4 of Task 1C).
 9. `for-claude/scratch/` is not tracked (in `.gitignore`).
+10. The spec was approved 2026-12-11 (the plan's header says 2026-11-28: superseded). The plan's tech-stack line "Node 22" means "Node 22+ features; machine runs 24".
+11. Task 1B `th.json` nav labels: follow amendment 5 (mirror the Phase 0 header at HEAD, including a home item only if the header has one, plus "คำถามที่พบบ่อย" between reviews and articles). The plan's label list starting with "หน้าแรก" is obsolete.
+12. The seed test for warnings: the seed has `address.en` null and the 7 skeleton dentists have no names, so warnings must mention `address.en` and the missing dentist names (Thai AND English). Report the dentist warning as ONE summary line (e.g. "dentists: 7 entries have no name yet"), not 14 lines.
+13. The header of the plan and Task 1C Step 5 still say to read `_staff-info.txt`: superseded by amendment 4. Task 1C Step 5 must not add dentist names or licence numbers to confirmed-facts.md.
+14. Services: use exactly the 11 Thai names, slugs and order written in Task 1B of the plan (do not read private client folders). The services conflict table in confirmed-facts.md is resolved in Task 1C Step 5.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
