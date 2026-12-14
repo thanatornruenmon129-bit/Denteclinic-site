@@ -2350,7 +2350,8 @@
    The 3-line excerpt (6 on the large card ≥ 1024) is designed truncation at normal size. At large text 3 short lines
    hold only a few words, so the clamp lifts and the whole sample review shows. Quote box width in its own em
    (for-claude/scratch, P1-A2 probe; 100 % minimum → threshold → 200 %):
-     < 768      10.6 (320) → 10em (200 %: 6.3 at 320–430, 9.6 at 600; from ~620px to 767px at 200 % the clamp stays)
+     < 768      10.6 (320) → 10em (200 %: 6.3 at 320–430, 9.6 at 600)
+     600–767    23.4 (600) → 16em (200 %: 9.2–13.9; P1-A3 closes the ~620–767px gap the 10em query left)
      768–1023   15.4 (768) → 12em (200 %: 6.3–8.8)
      ≥ 1024     18.0 (card 1 at 1024; cards 2–3 ≥ 26.1) → 17em (200 %: card 1 6.6–10.9, cards 2–3 10.2–16.2)
    At 100 % text none applies. The selector repeats the large card's (li:nth-child(n) = li:first-child weight) so it
@@ -2358,6 +2359,11 @@
 .review-card__quote { container: review-quote / inline-size; }   /* a block in a column flex card: width from the card */
 @media (max-width: 767.98px) {
   @container review-quote (width < 10em) {
+    .carousel--reviews .carousel__track > li:nth-child(n) .review-card__quote p { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+  }
+}
+@media (min-width: 600px) and (max-width: 767.98px) {
+  @container review-quote (width < 16em) {
     .carousel--reviews .carousel__track > li:nth-child(n) .review-card__quote p { display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
   }
 }
