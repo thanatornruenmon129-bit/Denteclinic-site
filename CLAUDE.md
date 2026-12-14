@@ -43,9 +43,14 @@ If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. D
 - Never delete files outside `for-claude/scratch/`.
 - Git identity for this repo only: `Pao <pao@local>` (repo-local config).
 
-### Phase 1 rules (in progress)
+### Phase 1 rules
 
-- Exception to "Do not create any other top-level folder": the Phase 1 build engine may use exactly `build/` (pure modules and their tests in `build/tests/`), `build.mjs` at the root, and `content/` (the data files, the single source of facts; added in A4b). Nothing else yet: A4c adds `templates/` and `dist/` and the full Phase 1 rules (engine plan, Task 1C Step 4).
+- Exception to "Do not create any other top-level folder": Phase 1 may use exactly these top-level entries, and nothing else: `build/` (pure modules and their tests in `build/tests/`), `build.mjs` (the CLI), `content/` (the data files, the single source of facts), `templates/` (layout, partials, page templates) and `dist/` (generated output, gitignored).
+- `dist/` is generated: never edit it by hand. `node build.mjs --preview | --release [--out <folder>]` may delete and recreate its output folder (`dist/` by default; `for-claude/scratch/...` for smoke runs) and nothing else. It writes a temp folder first and replaces the output only on success.
+- Placeholders exist only in preview builds. A release build must fail (exit 1) on any placeholder marker (`data-ph`, `sample-badge`, `[PH`, an unreplaced `{{`, the "ตัวอย่าง" badge). Never weaken the release gate to make a release pass; replace the placeholder with approved data instead.
+- Only `dist/` contents are ever uploaded. `content/`, `build/`, `templates/` and `for-claude/` never appear in `dist/`.
+- Services: for new Phase 1 work the list is the client's 11 services in `content/services.json` (replaces the Phase 0 7-item list in the Global Constraints above; `index.html` keeps its 7 as the Phase 0 reference).
+- `index.html` and `assets/` at the root stay the Phase 0 reference until Task 2 retargets the checks to `dist/`; Phase 1 pages are generated from `content/` + `templates/`.
 - Build code: Node 22+ built-ins only (Pao's machine runs Node 24.16.0; use no feature missing from Node 22), zero dependencies, no npm install, no package.json dependencies. Tests: `node --test "build/tests/*.test.mjs"`.
 - Design: `for-claude/specs/2026-11-28-phase1-design.md`; plan: `for-claude/plans/2026-11-28-phase1-task1-engine.md` (read its amendments first).
 
