@@ -226,3 +226,12 @@ Added after Task P1-A3 (Phase 1 accessibility debt, part 3). The text above is u
 Normal size (100 %): box diff vs 6f5929b at 320m / 360m / 390m / 1440 / 1920 and the open menu at 320m / 390m / 768: **0 moved** (684 → 687 elements: the 3 date spans). 768: only the footer (F12). 1024: only the Articles + Contact band and the footer below it (F11). Pixel diff: 360 / 390 **0 px**; 320 only the review dates (F14); 1440 / 1920 132 / 68 px of antialiasing at the new date spans (max Δ 59, boxes unmoved); above the changed bands at 768 / 1024 only photo resampling noise (max Δ 33 / 28).
 
 Not proven by Chromium: a real Android phone at its largest font size (menu after changing the font size, review cards), real paper (Ctrl+P page breaks, margins, the browser's own header/footer), WebKit / Firefox print.
+
+## Retargeted to the built site (P1-A5, Phase 1 Task 2a, 2026-12-14)
+
+Added after Task P1-A5. The text above is unchanged and describes the Phase 0 root `index.html`. From now on the checks in this report run against the **built** Thai home, `dist/index.html` (`node build.mjs --preview`), generated from `content/` + `templates/`:
+
+- Layout check and box diffs: `node for-claude/scripts/serve.mjs` serves `dist/` at `http://127.0.0.1:8123/` (BASE unchanged) and `for-claude/` at `/for-claude/` (check scripts, saved baselines). The 7J file-open rows open `dist/index.html` from disk.
+- `check-html.mjs` checks a fresh preview build in a temp folder (removed afterwards); the root `index.html` stays as the frozen Phase 0 reference, no longer checked.
+- Result on `dist/`: **2081 PASS / 0 FAIL / 20 INFO** in the same 16 groups, the same row names in the same order as on the Phase 0 root this session (also 2081 / 0 / 20). One row's expected data changed: "8E-D footer-links-unchanged" now expects 12 footer links (the language switcher "English" after the privacy link; order and ≥ 44px still checked).
+- Parity: box diff of every element at 320m / 360m / 390m / 768 / 1024 / 1100 / 1250 / 1440 / 1920 vs the Phase 0 root, tolerance 0: **0 differences above the footer bottom row**. In the bottom row (the switcher, Pao 2026-12-14): from 390 the © line moves 4px down; at 320 / 360 the row wraps to 2 lines (44 → 84px) and the footer is 40px taller (accepted by Pao 2026-12-14). Normalised header / main / footer HTML: identical except the switcher. Screenshots `screenshots/p1-a5-{phase0,dist}-{360,1440}.png`.
