@@ -2378,7 +2378,7 @@
   }
 }
 
-/* ---------- Print (QA 8G N4, P1-A3, MASTER v1.23 §7.8) ----------
+/* ---------- Print (QA 8G N4, P1-A3, MASTER v1.23 §7.9) ----------
    Paper has no screen controls: the phone action bar, the menu button and the carousel arrows are not printed. The
    carousel tracks, and the Services list (a sideways scroller below 768px, e.g. A4 inside Chrome's default margins),
    wrap instead of scrolling (no scrollbar, nothing cut at the page edge), so every card and service prints at its
