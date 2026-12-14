@@ -22,24 +22,35 @@ Rule: where this file and MASTER disagree on a FACT, this file wins. On design r
 - Google Maps: https://maps.app.goo.gl/BXjr3trpoaer4Pxg9
 - Social security (ประกันสังคม) dental coverage, no up-front payment (ไม่ต้องสำรองจ่าย): ขูดหินปูน, อุดฟัน, ถอนฟัน, ผ่าฟันคุด, ฟันปลอม. Patients bring their national ID card.
 
-## Services — CONFLICT, not yet resolved
-| Facebook page (real) | Client mockup v1 |
-|---|---|
-| ทันตกรรมทั่วไป | ทันตกรรมทั่วไป |
-| ทันตกรรมเด็ก | ทันตกรรมเด็ก |
-| จัดฟัน | จัดฟัน |
-| รากฟันเทียม | รากฟันเทียม |
-| ฟันปลอม | จัดฟันใส |
-| ครอบฟัน | ฟอกสีฟัน |
-| รักษารากฟัน | ทันตกรรมความงาม |
+## Services — the client's list of 11 (client batch via Pao, 2026-11-28)
+Supersedes the Facebook and mockup lists (the old conflict table). Still needs the clinic's written approval before launch.
+In the client's order, Thai names exactly as supplied (English slug in brackets; English names are drafts):
+1. จัดฟัน (`braces`)
+2. ทันตกรรมทั่วไป (ขูดหินปูน อุดฟัน ถอนฟัน) (`general-dentistry`)
+3. ทันตกรรมสำหรับเด็ก (`pediatric-dentistry`)
+4. รักษารากฟัน (`root-canal`)
+5. ครอบฟัน (`crowns`)
+6. ฟันปลอม (`dentures`)
+7. รากฟันเทียม (`dental-implants`)
+8. ฟันยาง (`flexible-dentures`)
+9. เฝือกนอนกัดฟัน (`night-guard`)
+10. อุดปิดช่องว่าง (`gap-bonding`)
+11. ฟอกสีฟัน (`whitening`)
 
-Phase 0 uses the MOCKUP list (Pao's decision 2026-11-24). Mark the service section `[PH - confirm list]`; resolve with the clinic before Phase 1.
+Phase 0 (`index.html`) still shows the 7-item mockup list marked `[PH - confirm list]` (Pao's decision 2026-11-24); Phase 1 uses the 11 above (`content/services.json`).
+
+## Client answers, 2026-11-29 (relayed by Pao; meaning only, not approved copy)
+- English only for the home page, services and contact. All other pages are Thai only.
+- "เริ่มต้น 6,000" on the braces poster = braces upper + lower = 6,000 baht. Still unknown: what it includes (exam, extractions, monthly adjustments) and the total price. Do not publish a price line until the clinic states what 6,000 includes.
+- The next promotion after 30 Nov is a whitening promotion for New Year. No dates, price or terms yet.
+- Model photos: the client will send photos of the model from the video. Consent for real patients' before/after photos is NOT answered: keep before/after hidden.
+- Facebook page URL confirmed (see above).
 
 ## Still to confirm with the client
 - Main audience: working adults, mainly women (Pao's estimate 2026-12-11; the client has not confirmed it yet).
 
 ## Still unknown — never invent
-LINE oaMessage support (the ID @dente is confirmed), prices, promotions, approved reviews, dentist names and licenses.
+LINE oaMessage support (the ID @dente is confirmed), prices (total prices, what "เริ่มต้น 6,000" includes), promotion details and terms, approved reviews and texts, FAQ questions and answers, dentist names and licenses.
 
 ## Do not confuse
 "หมอแพรว", "แม่เมย์", "พริม" are fictional characters from the clinic's video ads. Never use them as dentists or patients on the website.
