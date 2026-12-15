@@ -10,7 +10,7 @@
         <address class="site-footer__contact">
           {{#if clinic.address}}<p>{{clinic.address}}</p>
           {{/if}}<p>{{ui.footer.phone_prefix}} {{{phone_html}}}</p>
-          <p><span lang="en">LINE</span> <a class="nowrap" href="{{clinic.line_url}}" data-ph="line-id">{{clinic.line_id}}</a></p><!-- ID confirmed; link [PH] -->
+          <p><span lang="en">LINE</span> <a class="nowrap" href="{{clinic.line_url}}"{{#if unverified.line}} data-ph="line-id"{{/if}}>{{clinic.line_id}}</a></p>{{#if unverified.line}}<!-- ID confirmed; link [PH] -->{{/if}}
           <p><span lang="en">Facebook</span> <a class="nowrap" href="{{clinic.facebook_url}}" rel="noopener">{{brand}}</a></p><!-- page confirmed by the client 2026-11-29; open once on a phone before launch -->
         </address>
         <nav class="site-footer__nav" aria-label="{{ui.footer.nav_label}}">

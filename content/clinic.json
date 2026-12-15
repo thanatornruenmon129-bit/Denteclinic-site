@@ -2,7 +2,7 @@
   "name": { "th": "คลินิกทันตกรรมเดนเต้", "en": "Dente Clinic" },
   "phone": { "digits": "0918242256", "display": "091 824 2256", "tel": "tel:+66918242256" },
   "line_id": "@dente",
-  "line_url": "https://line.me/R/ti/p/%40dente",
+  "line_verified": false,
   "facebook_url": "https://www.facebook.com/denteclinic.khon",
   "booking_order": ["phone", "line", "facebook"],
   "en_pages": ["home", "services", "contact"],

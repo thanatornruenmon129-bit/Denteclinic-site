@@ -20,10 +20,11 @@
 
           <div class="hero__ctas">
             <div class="hero__primary">
-              <a class="btn btn-primary" href="{{line_book_url}}" data-ph="line-id">
+              <a class="btn btn-primary" href="{{line_book_url}}"{{#if unverified.line}} data-ph="line-id"{{/if}}>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-                <span>จองคิวผ่าน LINE <span class="nowrap">@dente</span></span>
+                <span>จองคิวผ่าน LINE <span class="nowrap">{{clinic.line_id}}</span></span>
               </a>
+              <p class="hero__call">{{ui.hero.call_or}} {{{phone_html}}}</p>
               <p class="cta-note" data-ph="sample">แอดมินตอบกลับในเวลาทำการ <span class="sample-badge">ตัวอย่าง</span></p>
             </div>
             <a class="btn btn-secondary" href="#services">ดูบริการของเรา</a>

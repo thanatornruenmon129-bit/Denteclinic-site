@@ -80,8 +80,12 @@ const sitePath = (page, lang) => (lang === 'th' ? page.path : `/en${page.path}`)
 // File written for a site path: "/" → index.html, "/en/about/" → en/about/index.html.
 const fileFor = (path) => `${path.slice(1)}index.html`;
 
+// LINE URLs from the one stored fact, clinic.line_id (Task 2b): the profile / add-friend link and the booking link
+// with the prefilled text (oaMessage; falls back to the profile link when a language has no prefill).
+const lineProfileUrl = (clinic) => `https://line.me/R/ti/p/${encodeURIComponent(clinic.line_id)}`;
+
 function lineBookUrl(clinic, ui) {
-  if (!ui.line_prefill) return clinic.line_url;
+  if (!ui.line_prefill) return lineProfileUrl(clinic);
   return `https://line.me/R/oaMessage/${encodeURIComponent(clinic.line_id)}/?${encodeURIComponent(ui.line_prefill)}`;
 }
 
@@ -108,7 +112,7 @@ function navFor(content, ui, page, lang, langPages, here, mode, idsByPage) {
 function pageContext({ content, page, lang, langPages, builtLangs, enPages, mode, idsByPage = {} }) {
   const here = sitePath(page, lang);
   const ui = content[lang];
-  const clinic = pickLang(content.clinic, lang, () => {});
+  const clinic = { ...pickLang(content.clinic, lang, () => {}), line_url: lineProfileUrl(content.clinic) };
   const asset = (p) => relUrl(here, `/assets/${p}`, mode);
 
   let lang_switch = null;
@@ -135,6 +139,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, enPages, mode
     },
     ...navFor(content, ui, page, lang, langPages, here, mode, idsByPage),
     lang_switch,
+    // Task 2b: a fact's placeholder marker (data-ph and its [PH] comment) shows only while its flag is not true.
+    unverified: { line: content.clinic.line_verified !== true, maps: content.clinic.maps_verified !== true },
     line_book_url: lineBookUrl(clinic, ui),
     phone_html: phoneHtml(clinic.phone),
     // Opening hours (home body, Task 2a): days_html for the contact table, short_html for the hero, both from the
@@ -181,19 +187,28 @@ function contentSummary(content, mode, langs, today) {
   return { lines, skippedByLang };
 }
 
+// Task 2b: every verified flag in clinic.json that is not true (false or missing) is named, with the fact, what a
+// person must check to set it to true, and the pages that show it.
 function unverifiedFacts(clinic, files) {
   const facts = [];
-  if (clinic.licence?.verified === false) facts.push({ what: 'Licence number', value: clinic.licence.number });
-  if (clinic.maps_verified === false) facts.push({ what: 'Google Maps link', value: clinic.maps_url });
-  if (clinic.address_verified === false) {
-    for (const lang of LANGS) if (clinic.address?.[lang]) facts.push({ what: `Address (${LANG_NAME[lang]})`, value: clinic.address[lang] });
+  if (clinic.licence && clinic.licence.verified !== true) {
+    facts.push({ flag: 'licence.verified', what: 'Licence number', value: clinic.licence.number, check: 'compare with the licence certificate' });
   }
-  const out = [];
-  for (const { what, value } of facts) {
+  if (clinic.maps_verified !== true) {
+    facts.push({ flag: 'maps_verified', what: 'Google Maps link', value: clinic.maps_url, check: 'open it on a phone: the pin is the clinic' });
+  }
+  if (clinic.line_verified !== true) {
+    facts.push({ flag: 'line_verified', what: 'LINE ID', value: clinic.line_id, check: 'open the booking link on a phone: it opens the clinic chat with the prefilled text, and staff see it' });
+  }
+  if (clinic.address_verified !== true) {
+    for (const lang of LANGS) {
+      if (clinic.address?.[lang]) facts.push({ flag: 'address_verified', what: `Address (${LANG_NAME[lang]})`, value: clinic.address[lang], check: 'the clinic confirms it in writing' });
+    }
+  }
+  return facts.map(({ flag, what, value, check }) => {
     const on = files.filter((f) => f.html.includes(esc(value))).map((f) => f.path);
-    if (on.length) out.push(`  - ${what} "${value}" is not verified yet; it is shown on ${on.join(', ')}`);
-  }
-  return out;
+    return `  - ${what} "${value}" is not verified yet (clinic.json ${flag} is not true; to verify: ${check}); ${on.length ? `shown on ${on.join(', ')}` : 'not shown on any page'}`;
+  });
 }
 
 // Writes into a temp folder next to outDir, then swaps it in.

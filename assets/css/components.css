@@ -556,6 +556,14 @@
   align-items: flex-start;
   gap: var(--space-2);
 }
+/* P1-A6 (Task 2b): "หรือโทร <phone>" directly under the LINE button. A plain text link (no fill: LINE stays the only
+   orange button, MASTER §6.2), the number one nowrap unit from the phone helper, its link a 44px target as in the
+   contact block (.contact-row__value a). */
+.hero__call a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);             /* 44px */
+}
 .cta-note {
   display: flex;
   flex-wrap: wrap;

@@ -14,6 +14,9 @@
     "book": "จองคิว",
     "line_chat_label": "แชท LINE"
   },
+  "hero": {
+    "call_or": "หรือโทร"
+  },
   "nav": {
     "home": "หน้าแรก",
     "promotions": "โปรโมชัน",

@@ -168,7 +168,15 @@ function checkClinic(clinic, errors, warnings) {
   for (const [k, v] of Object.entries(clinic)) {
     if (v === null) warnings.push(`clinic.${k}: not set yet`);
   }
+  // Task 2b: a verified flag that is set must be true or false; missing counts as not verified (markers stay).
+  for (const flag of ['maps_verified', 'line_verified', 'address_verified']) {
+    if (flag in clinic && typeof clinic[flag] !== 'boolean') errors.push(`clinic.${flag} must be true or false`);
+  }
+  if (isPlainObject(clinic.licence) && 'verified' in clinic.licence && typeof clinic.licence.verified !== 'boolean') {
+    errors.push('clinic.licence.verified must be true or false');
+  }
   if (clinic.maps_verified === false) warnings.push('clinic.maps_url: not verified yet');
+  if (clinic.line_verified !== true) warnings.push('clinic.line_id: not verified yet (booking link and prefilled text)');
   if (isPlainObject(clinic.licence) && clinic.licence.verified === false) warnings.push('clinic.licence.number: not verified yet');
   if (!Array.isArray(clinic.en_pages) || !clinic.en_pages.every((p) => typeof p === 'string')) {
     errors.push('clinic.en_pages must be a list of page names, e.g. ["home"]');
