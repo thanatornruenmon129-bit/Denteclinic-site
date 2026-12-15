@@ -605,13 +605,18 @@ async (page) => {
   }, E_SECTIONS);
   // one shot of a section (page coords). Phones: full-page capture (overlay scrollbars, no re-layout).
   // Desktop: the viewport is made taller than the tallest section, the section scrolled to the top, no full page.
+  // Returns the image and `top`, the page y of its first pixel row. P1-A6 fix: the scroll does not always land on a
+  // fractional section top (1920 after the hero phone line: asked 4010.70, got 4010.32), and the image starts at the
+  // scroll reached, so mapping text boxes from sec.top put the samples 0.38px off (onto a badge's dashed border).
+  // The clip offset is a whole pixel so that `top` is exact. Limits, sampling and percentile are unchanged.
   const eShot = async (p, sec, mobile) => {
-    if (mobile) return (await p.screenshot({ clip: { x: 0, y: sec.top, width: p.viewportSize().width, height: sec.h }, fullPage: true })).toString('base64');
+    if (mobile) return { b64: (await p.screenshot({ clip: { x: 0, y: sec.top, width: p.viewportSize().width, height: sec.h }, fullPage: true })).toString('base64'), top: sec.top };
     await p.evaluate((y) => window.scrollTo(0, y), sec.top);
     await p.waitForTimeout(30);
     const sy = await p.evaluate(() => scrollY);
     const cw = await p.evaluate(() => document.documentElement.clientWidth);
-    return (await p.screenshot({ clip: { x: 0, y: sec.top - sy, width: cw, height: sec.h } })).toString('base64');
+    const dy = Math.round(sec.top - sy);
+    return { b64: (await p.screenshot({ clip: { x: 0, y: dy, width: cw, height: sec.h } })).toString('base64'), top: sy + dy };
   };
   // contrast under every text line: 2nd percentile of the sampled pixels (stray decoration and anti-aliasing aside)
   const eContrast = (p, shot, sec, runs) => p.evaluate(async ({ shot, sec, runs }) => {
@@ -661,7 +666,8 @@ async (page) => {
     const row = [];
     for (const name of E_SECTIONS) {
       const sec = g.sections[name];
-      const r = await eContrast(p, await eShot(p, sec, mobile), sec, runs.filter((x) => x.section === name));
+      const shot = await eShot(p, sec, mobile);
+      const r = await eContrast(p, shot.b64, { ...sec, top: shot.top }, runs.filter((x) => x.section === name));
       check(!r.worst || r.worst.low >= r.worst.need, `${label} ${name}: text contrast on rendered pixels ${r.worst ? r.worst.low.toFixed(2) + ':1 on "' + r.worst.name + '" (needs ' + r.worst.need + ':1)' : 'no text'}`);
       row.push(`${name} ${r.worst ? r.worst.low.toFixed(2) + ' ' + r.worst.name : '-'}`);
     }
@@ -3443,6 +3449,75 @@ async (page) => {
     if (w >= 1024) check(w < 1280 ? r.stacked && r.mapBeside : r.side, `${w} 9B info-layout: want ${w < 1280 ? 'stacked, contact first, map beside the details' : 'side by side, articles left'}: ${r.s}`);
     if (w <= 1024) check(w < 1024 ? r.brandRow : r.three, `${w} 9B footer-layout: want ${w < 1024 ? 'brand row on top, contact | menu below' : 'three columns on one row'}: ${r.f}`);
     await ctx.close();
+  }
+
+  // ---------- Task 9C: "หรือโทร <phone>" under the hero LINE button (P1-A6, Phase 1 Task 2b; MASTER §6.2, Pao 2026-12-14) ----------
+  // The client books by phone first; LINE stays the one orange button. At 320 / 360 / 390 / 430 (mobile) and 768 / 1024 /
+  // 1440 / 1920:
+  //   call-target: p.hero__call is the next element after the LINE button inside .hero__primary, reads "หรือโทร 091 824 2256",
+  //     its link is tel:+66918242256, ≥ 44 × 44px, text ≥ 17px (Thai body, MASTER §4.2.2);
+  //   call-no-overflow: the line and its link inside the screen, the number on one line, scrollWidth ≤ clientWidth;
+  //   call-text-link: no fill (transparent background), the same colour as the contact-block phone link (no new colour),
+  //     contrast with the hero background ≥ 4.5:1, and in the first view only LINE links carry the LINE button's orange fill.
+  // first-view (360×740, 390×844): the LINE CTA ends inside the first view (MASTER §6.2: cut image height, never the CTA).
+  // Text-only 200 % (320 / 360 / 390 / 768 / 1024 / 1440): the line inside the screen and its own box, link ≥ 44px tall.
+  // Forced colours and print (360, 1440): the line is shown, the link keeps its 44px target (forced) / the number prints.
+  const m9c = (p) => p.evaluate(() => {
+    const cw = document.documentElement.clientWidth, R = (e) => e.getBoundingClientRect();
+    const call = document.querySelector('.hero__call'), a = call && call.querySelector('a'), line = document.querySelector('.hero__primary .btn-primary');
+    if (!call || !a) return { missing: true };
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+    const lum = (c) => { const v = rgb(c).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const bgOf = (e) => { for (let n = e; n; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; const v = rgb(b); if (v.length === 3 || (v.length === 4 && v[3] > 0)) return b; } return 'rgb(255, 255, 255)'; };
+    const ratio = (f, b) => { const [x, y] = [lum(f), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+    const q = R(call), r = R(a), s = getComputedStyle(a);
+    const fill = getComputedStyle(line).backgroundColor;
+    const orange = [...document.querySelectorAll('body *')].filter((e) => { const b = R(e), st = getComputedStyle(e); return b.width > 0 && b.height > 0 && b.bottom > 0 && b.top < innerHeight && st.visibility !== 'hidden' && st.backgroundColor === fill; });
+    const contactPhone = document.querySelector('.contact-row__value a[href^="tel:"]');
+    return {
+      next: line.nextElementSibling === call && call.parentElement.matches('.hero__primary'),
+      text: call.textContent.replace(/\s+/g, ' ').trim(), href: a.getAttribute('href'),
+      w: +r.width.toFixed(1), h: +r.height.toFixed(1), fs: parseFloat(s.fontSize),
+      inside: q.left >= -0.5 && q.right <= cw + 0.5 && r.left >= -0.5 && r.right <= cw + 0.5, lines: a.getClientRects().length,
+      sw: [document.documentElement.scrollWidth, cw], ownBox: call.scrollWidth <= call.clientWidth + 0.5,
+      bg: getComputedStyle(a).backgroundColor, callBg: getComputedStyle(call).backgroundColor, color: s.color, contactColor: contactPhone ? getComputedStyle(contactPhone).color : 'none',
+      contrast: +ratio(s.color, bgOf(call)).toFixed(2), behind: bgOf(call),
+      orange: orange.map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}${(e.getAttribute('href') || '').includes('line.me') ? '' : ' (NOT LINE)'}`),
+      ctaBottom: +R(line).bottom.toFixed(1), callBottom: +q.bottom.toFixed(1), vh: innerHeight, display: getComputedStyle(call).display,
+    };
+  });
+  for (const [w, mobile] of [[320, true], [360, true], [390, true], [430, true], [768, false], [1024, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 9C`;
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    const m = await m9c(p);
+    if (m.missing) { for (const k of ['call-target', 'call-no-overflow', 'call-text-link']) check(false, `${label} ${k}: no p.hero__call with a link in the hero`); await ctx.close(); continue; }
+    check(m.next && m.text === 'หรือโทร 091 824 2256' && m.href === 'tel:+66918242256' && m.w >= 44 && m.h >= 44 && m.fs >= 17, `${label} call-target: next after the LINE button ${m.next}, "${m.text}", ${m.href}, link ${m.w}×${m.h} (≥ 44×44), text ${m.fs}px (≥ 17)`);
+    check(m.inside && m.lines === 1 && m.sw[0] <= m.sw[1] && m.ownBox, `${label} call-no-overflow: inside the screen ${m.inside}, number on ${m.lines} line(s), scrollWidth ${m.sw[0]} ≤ ${m.sw[1]}, inside its own box ${m.ownBox}`);
+    const noFill = (c) => /rgba\(0, 0, 0, 0\)|transparent/.test(c);
+    check(noFill(m.bg) && noFill(m.callBg) && m.color === m.contactColor && m.contrast >= 4.5 && m.orange.every((o) => !o.includes('NOT LINE')), `${label} call-text-link: fill ${m.bg} / ${m.callBg} (want none), colour ${m.color} = contact phone link ${m.contactColor}, contrast ${m.contrast}:1 on ${m.behind} (≥ 4.5), orange fills in the first view: ${m.orange.join(', ')}`);
+    await ctx.close();
+  }
+  for (const [w, h] of [[360, 740], [390, 844]]) {
+    const ctx = await hCtx(w, true, h); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    const m = await m9c(p);
+    check(!m.missing && m.ctaBottom <= m.vh, `${w}×${h} mobile 9C first-view: LINE CTA bottom ${m.ctaBottom} ≤ ${m.vh} (phone line bottom ${m.callBottom ?? 'none'})`);
+    await ctx.close();
+  }
+  for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.addStyleTag({ content: 'html{font-size:200% !important}' }); await ready8f(p);
+    const m = await m9c(p);
+    check(!m.missing && m.inside && m.ownBox && m.h >= 44 && m.sw[0] <= m.sw[1], `${w}${mobile ? ' mobile' : ''} text 200% 9C call-200: ${m.missing ? 'no phone line' : `inside the screen ${m.inside}, inside its own box ${m.ownBox}, link ${m.w}×${m.h}, number on ${m.lines} line(s), scrollWidth ${m.sw[0]} ≤ ${m.sw[1]}`}`);
+    await ctx.close();
+  }
+  for (const mode of ['forced', 'print']) {
+    for (const [w, mobile] of [[360, true], [1440, false]]) {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE); await ready8f(p);
+      const m = await m9c(p);
+      const ok = !m.missing && m.display !== 'none' && m.text === 'หรือโทร 091 824 2256' && (mode === 'print' || m.h >= 44);
+      check(ok, `${w}${mobile ? ' mobile' : ''} 9C ${mode}: ${m.missing ? 'no phone line' : `shown (${m.display}), "${m.text}", link ${m.w}×${m.h}${mode === 'forced' ? ' (≥ 44 tall)' : ''}, colour ${m.color}`}`);
+      await ctx.close();
+    }
   }
 
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
