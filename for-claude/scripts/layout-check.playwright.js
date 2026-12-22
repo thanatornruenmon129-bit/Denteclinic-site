@@ -987,10 +987,12 @@ async (page) => {
   }
 
   // ---------- Task 7H-2: header menu in-page links ----------
-  // Menu order follows the page; every link but Home is "#id" of an existing section; the hero button stays #services.
+  // Menu order follows the page; every link but Home (and, since P1-A7, Services → its own page) is "#id" of an existing
+  // section; the hero button stays #services.
   // Tapping each link (phones: through the open mobile menu) lands with the section heading below the sticky header and
   // above the action bar, closes the mobile menu, and the next Tab goes into (or past) that section, never back up the page.
-  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', '#promotions'], ['เกี่ยวกับเรา', '#why'], ['บริการของเรา', '#services'], ['รีวิวจากผู้ใช้บริการ', '#reviews'], ['บทความ', '#articles'], ['ติดต่อเรา', '#contact']];
+  // P1-A7 (Task 3a, Pao): "บริการของเรา" opens the services page (services/index.html), no longer #services.
+  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', '#promotions'], ['เกี่ยวกับเรา', '#why'], ['บริการของเรา', 'services/index.html'], ['รีวิวจากผู้ใช้บริการ', '#reviews'], ['บทความ', '#articles'], ['ติดต่อเรา', '#contact']];
   {
     const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.goto(BASE);
     const r = await p.evaluate(() => ({
@@ -1007,15 +1009,36 @@ async (page) => {
   }
   for (const [w, mobile] of [[360, true], [768, false], [1440, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 7H-2`;
-    for (const [, href] of H_NAV.slice(1)) {
+    for (const [, navHref] of H_NAV.slice(1)) {
       const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
-      await p.evaluate(async () => { await document.fonts.ready; for (const i of document.querySelectorAll('img')) i.loading = 'eager'; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
+      const ready = () => p.evaluate(async () => { await document.fonts.ready; for (const i of document.querySelectorAll('img')) i.loading = 'eager'; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
+      await ready();
       const toggle = await p.$('.menu-toggle');
       const usesMenu = toggle && await toggle.isVisible();
       if (usesMenu) await toggle.click();
-      const link = p.locator(`.site-header nav a[href="${href}"]`);
-      if (!(await link.count())) { check(false, `${label} ${href}: no header link`); await ctx.close(); continue; }
-      await link.click();
+      const link = p.locator(`.site-header nav a[href="${navHref}"]`);
+      if (!(await link.count())) { check(false, `${label} ${navHref}: no header link`); await ctx.close(); continue; }
+      // P1-A7 (Task 3a): a menu item that opens another page (services/index.html). Its tap row: the page opens, the menu
+      // is closed there and the page's h1 sits under the sticky header and above the action bar. The #services landing
+      // rows (same limits as before) then run from the hero button "ดูบริการของเรา", which still targets #services.
+      const opensPage = !navHref.startsWith('#');
+      const href = opensPage ? '#services' : navHref;
+      if (opensPage) {
+        await Promise.all([p.waitForURL((u) => u.pathname.endsWith(`/${navHref}`)), link.click()]);
+        await ready();
+        const m = await p.evaluate(() => {
+          const h1 = document.querySelector('main h1').getBoundingClientRect(), head = document.querySelector('.site-header').getBoundingClientRect(), bar = document.querySelector('.action-bar');
+          const barTop = getComputedStyle(bar).display === 'none' ? innerHeight : bar.getBoundingClientRect().top;
+          return { path: location.pathname, top: +h1.top.toFixed(1), bottom: +h1.bottom.toFixed(1), headBottom: +head.bottom.toFixed(1), barTop: +barTop.toFixed(1), expanded: document.querySelector('.menu-toggle') ? document.querySelector('.menu-toggle').getAttribute('aria-expanded') : null, menu: document.documentElement.dataset.menu || null };
+        });
+        const landed = m.path.endsWith(`/${navHref}`) && m.top >= m.headBottom - 0.5 && m.bottom <= m.barTop + 0.5;
+        if (usesMenu) check(landed && m.expanded === 'false' && !m.menu, `${label} ${navHref}: mobile menu closed after the tap (aria-expanded ${m.expanded}; opened ${m.path}, h1 ${m.top}…${m.bottom}, header bottom ${m.headBottom}, bar top ${m.barTop})`);
+        else check(landed, `${label} ${navHref}: the services page opens with its h1 under the header and above the action bar (h1 ${m.top}…${m.bottom}, header bottom ${m.headBottom}, bar top ${m.barTop})`);
+        await p.goto(BASE); await ready();
+        await p.locator('.hero .btn-secondary[href="#services"]').click();
+      } else {
+        await link.click();
+      }
       await p.waitForTimeout(150);
       const r = await p.evaluate((href) => {
         const t = document.querySelector(href), hd = t.querySelector('h2') || t;
@@ -1025,7 +1048,7 @@ async (page) => {
         return { hash: location.hash, top: +hr.top.toFixed(1), bottom: +hr.bottom.toFixed(1), headBottom: +head.bottom.toFixed(1), barTop: +barTop.toFixed(1), expanded: document.querySelector('.menu-toggle') ? document.querySelector('.menu-toggle').getAttribute('aria-expanded') : null, menu: document.documentElement.dataset.menu || null };
       }, href);
       check(r.hash === href && r.top >= r.headBottom - 0.5 && r.bottom <= r.barTop + 0.5, `${label} ${href}: heading visible under the header and above the action bar (heading ${r.top}…${r.bottom}, header bottom ${r.headBottom}, bar top ${r.barTop})`);
-      if (usesMenu) check(r.expanded === 'false' && !r.menu, `${label} ${href}: mobile menu closed after the tap (aria-expanded ${r.expanded})`);
+      if (usesMenu && !opensPage) check(r.expanded === 'false' && !r.menu, `${label} ${href}: mobile menu closed after the tap (aria-expanded ${r.expanded})`);
       await p.keyboard.press('Tab');
       const f = await p.evaluate((href) => {
         const t = document.querySelector(href), a = document.activeElement;
@@ -1431,7 +1454,8 @@ async (page) => {
   }
 
   // service-names (7M): no service name breaks inside ความงาม / ทันตกรรม (1024 and 320 showed "ทันตกรรมความ / งาม"), names unchanged.
-  const SVC_NAMES = ['ทันตกรรมทั่วไป', 'ทันตกรรมเด็ก', 'จัดฟัน', 'รากฟันเทียม', 'จัดฟันใส', 'ฟอกสีฟัน', 'ทันตกรรมความงาม'];
+  // P1-A7 (Task 3a): the home shows the 7 featured services from services.json (Pao 2026-12-15), labels short-or-full.
+  const SVC_NAMES = ['ทันตกรรมทั่วไป', 'ทันตกรรมสำหรับเด็ก', 'จัดฟัน', 'รากฟันเทียม', 'ฟอกสีฟัน', 'ฟันปลอม', 'รักษารากฟัน'];
   for (const w of [320, 360, 390, 768, 1024, 1100, 1440]) {
     const mobile = w < 768, label = `${w}${mobile ? ' mobile' : ''} 7M service-names`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
@@ -1449,11 +1473,16 @@ async (page) => {
     const label = `${w}${mobile ? ' mobile' : ''} 7M anchor-glyphs`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
     const hrefs = await p.evaluate(() => [...document.querySelectorAll('#site-nav a[href^="#"]')].map((a) => a.getAttribute('href')));
+    // P1-A7 (Task 3a): the menu's "บริการของเรา" opens the services page; #services is still reached by the hero button
+    // "ดูบริการของเรา", so the 6 targets keep the same limit and #services is followed through that button.
+    if (!hrefs.includes('#services')) hrefs.splice(2, 0, '#services');
     const res = [];
     for (const href of hrefs) {
       await p.evaluate(() => window.scrollTo(0, 0));
+      if (href === '#services' && !(await p.$('#site-nav a[href="#services"]'))) { await p.click('.hero .btn-secondary[href="#services"]'); await p.waitForTimeout(80); } else {
       if (await p.isVisible('.menu-toggle')) await p.click('.menu-toggle');
       await p.click(`#site-nav a[href="${href}"]`); await p.waitForTimeout(80);
+      }
       res.push(await p.evaluate((href) => {
         const h = document.querySelector(`${href} h2`) || document.querySelector(href);
         const rg = document.createRange(); rg.selectNodeContents(h); const g = rg.getBoundingClientRect();
@@ -1462,7 +1491,7 @@ async (page) => {
         return { href, gap: +(g.top - hb).toFixed(1), ok: g.top >= hb + 8 && g.bottom <= bt };
       }, href));
     }
-    check(res.every((r) => r.ok), `${label}: every menu target's heading text lands ≥ 8px under the header (${res.map((r) => `${r.href} ${r.gap}`).join(', ')})`);
+    check(res.length === 6 && res.every((r) => r.ok), `${label}: every menu target's heading text lands ≥ 8px under the header (${res.map((r) => `${r.href} ${r.gap}`).join(', ')})`);
     await ctx.close();
   }
 
@@ -2811,7 +2840,8 @@ async (page) => {
   // seven names unchanged. (2) The Contact heading sticker is a code-drawn map pin (data-decor="pin"), not tape: exactly
   // one [data-decor] in Contact, taller than wide (a pin, h/w 1.1–1.5), 32–36px tall from 768 like the other header
   // stickers, sun-400 fill with the --color-text-accent outline, ≤ 6 decoration spots below the hero, ≤ 1 per section.
-  const NAMES_8H = ['ทันตกรรมทั่วไป', 'ทันตกรรมเด็ก', 'จัดฟัน', 'รากฟันเทียม', 'จัดฟันใส', 'ฟอกสีฟัน', 'ทันตกรรมความงาม'];
+  // P1-A7 (Task 3a): the 7 featured services from services.json (Pao 2026-12-15).
+  const NAMES_8H = ['ทันตกรรมทั่วไป', 'ทันตกรรมสำหรับเด็ก', 'จัดฟัน', 'รากฟันเทียม', 'ฟอกสีฟัน', 'ฟันปลอม', 'รักษารากฟัน'];
   for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 8H-0`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
@@ -3260,12 +3290,20 @@ async (page) => {
       }
       check(hid.length === 0, `${lab} focus-tab: ${tabs} Tab stops; focus under the sticky header or the bar: ${hid.slice(0, 5).join('; ') || 'none'}${hid.length > 5 ? ` (+${hid.length - 5})` : ''}`);
       // anchor-jumps
+      // P1-A7 (Task 3a): the menu's "บริการของเรา" now opens the services page, so #services is reached by the hero
+      // button "ดูบริการของเรา" (still #services): the 6 in-page targets and their limits stay the same.
       const hrefs = await p.evaluate(() => [...document.querySelectorAll('#site-nav a[href^="#"]')].map((a) => a.getAttribute('href')));
+      if (!hrefs.includes('#services')) hrefs.splice(2, 0, '#services');
       const res = [];
       for (const href of hrefs) {
         await p.evaluate(() => window.scrollTo(0, 0));
+        const viaHero = href === '#services' && !(await p.$('#site-nav a[href="#services"]'));
+        if (viaHero) {
+          try { await p.click('.hero .btn-secondary[href="#services"]'); } catch (e) { res.push({ href, gap: 'hero button not clickable', ok: false }); continue; }
+        } else {
         if (await p.isVisible('.menu-toggle')) await p.click('.menu-toggle');
         try { await p.click(`#site-nav a[href="${href}"]`); } catch (e) { res.push({ href, gap: 'link not clickable (off screen)', ok: false }); await p.keyboard.press('Escape'); continue; }
+        }
         await p.waitForTimeout(80);
         res.push(await p.evaluate((href) => {
           const hd =document.querySelector(`${href} h2`) || document.querySelector(href);
@@ -3517,6 +3555,131 @@ async (page) => {
       const ok = !m.missing && m.display !== 'none' && m.text === 'หรือโทร 091 824 2256' && (mode === 'print' || m.h >= 44);
       check(ok, `${w}${mobile ? ' mobile' : ''} 9C ${mode}: ${m.missing ? 'no phone line' : `shown (${m.display}), "${m.text}", link ${m.w}×${m.h}${mode === 'forced' ? ' (≥ 44 tall)' : ''}, colour ${m.color}`}`);
       await ctx.close();
+    }
+  }
+
+  // ---------- Task 9D: services list and service pages (P1-A7, Phase 1 Task 3a; Pao 2026-12-15 / 12-22) ----------
+  // Pages: services/index.html (all 11 services) and three service pages (general-dentistry, braces, flexible-dentures).
+  // At 320 / 360 / 390 (mobile) and 768 / 1024 / 1440 / 1920:
+  //   no-overflow: nothing past the screen (elements outside scroll/clip boxes, fixed bar excluded), scrollWidth ≤ clientWidth;
+  //   targets: every visible link and button in the header, main and the action bar ≥ 44 × 44 (0.5px, MASTER §6.2);
+  //   headings: exactly one h1, it is the first heading in main, no heading level skipped (MASTER §15.2.2 / WCAG 1.3.1);
+  //   contrast: every text node in main ≥ 4.5:1 on its painted background (≥ 3:1 at ≥ 24px or ≥ 18.66px bold).
+  // services list: 11 circles, 2 per row below 768 and 4 per row from 768 (4 + 4 + 3), last row centred, the list wraps
+  //   (no sideways scroller: overflow-x visible), full Thai names, each link goes to services/<id>/index.html.
+  // service page: h1 = the full Thai name; LINE button prefilled "สนใจนัดหมาย: <name>"; "หรือโทร 091 824 2256" tel link;
+  //   the §8.2 disclaimer is the last text in main.
+  // Text-only 200 % (320 / 360 / 390 / 768 / 1440): no-overflow + every text node inside its own box and the screen.
+  // Forced colours and print (360, 1440): h1 and main shown, no overflow; forced: targets still ≥ 44; print: the LINE
+  //   button text and the phone number print.
+  // Sweep: all 11 service pages at 320 / 360 / 768 / 1440, no-overflow only.
+  const P9D = { list: 'services/index.html', pages: ['general-dentistry', 'braces', 'flexible-dentures'] };
+  // the page uses the full name (the short label "ทันตกรรมทั่วไป" is for the home circle only)
+  const NAMES_9D = { 'general-dentistry': 'ทันตกรรมทั่วไป (ขูดหินปูน อุดฟัน ถอนฟัน)', braces: 'จัดฟัน', 'flexible-dentures': 'ฟันยาง' };   // = content/services.json names (th)
+  const ready9d = async (p) => { await p.evaluate(() => document.fonts.ready); await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
+  const m9d = (p) => p.evaluate(() => {
+    const cw = document.documentElement.clientWidth, R = (e) => e.getBoundingClientRect();
+    const shown = (e) => { const b = R(e), s = getComputedStyle(e); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+    const inClip = (el) => { for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) { if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(n).overflowX)) return true; } return false; };
+    const fixedUp = (el) => { for (let n = el; n && n !== document.body; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return true; return false; };
+    // 1px, as the home no-overflow method (measure): a full-width box beside a classic scrollbar measures cw + 0.5
+    const over = [...document.body.querySelectorAll('*')].filter((e) => { const b = R(e); return b.width > 0 && (b.right > cw + 1 || b.left < -1) && !inClip(e) && !e.closest('.skip-link, .visually-hidden') && !fixedUp(e); })
+      .map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} ${Math.round(R(e).left)}–${Math.round(R(e).right)}`);
+    // a closed mobile menu's links measure 0 × 0 (display none), so shown() leaves them out
+    const targets = [...document.querySelectorAll('.site-header a, .site-header button, main a, main button, .action-bar a')]
+      .filter((e) => shown(e)).map((e) => ({ t: (e.getAttribute('aria-label') || e.textContent).replace(/\s+/g, ' ').trim().slice(0, 20), w: R(e).width, h: R(e).height }))
+      .filter((x) => x.w < 43.5 || x.h < 43.5).map((x) => `"${x.t}" ${x.w.toFixed(1)}×${x.h.toFixed(1)}`);
+    const hs = [...document.querySelectorAll('main h1, main h2, main h3, main h4, main h5, main h6')].map((h) => +h.tagName[1]);
+    const skips = hs.filter((l, i) => i > 0 && l > hs[i - 1] + 1).length;
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+    const lum = (c) => { const v = rgb(c).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const bgOf = (e) => { for (let n = e; n; n = n.parentElement) { const v = rgb(getComputedStyle(n).backgroundColor); if (v.length === 3 || (v.length === 4 && v[3] > 0.99)) return getComputedStyle(n).backgroundColor; if (v.length === 4 && v[3] > 0) return null; } return 'rgb(255, 255, 255)'; };
+    const ratio = (f, b) => { const [x, y] = [lum(f), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+    const lowC = [], walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    let textNodes = 0;
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      if (!t.textContent.trim()) continue;
+      const el = t.parentElement; if (!shown(el)) continue;
+      textNodes++;
+      const s = getComputedStyle(el), bg = bgOf(el), fs = parseFloat(s.fontSize), bold = +s.fontWeight >= 700;
+      if (!bg) { lowC.push(`"${t.textContent.trim().slice(0, 14)}" on a translucent fill`); continue; }
+      const need = fs >= 24 || (bold && fs >= 18.66) ? 3 : 4.5, r = ratio(s.color, bg);
+      if (r < need) lowC.push(`"${t.textContent.trim().slice(0, 14)}" ${r.toFixed(2)}:1 < ${need}`);
+    }
+    const outBox = [];
+    for (const el of document.querySelectorAll('main *')) {
+      if (!shown(el) || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      const rg = document.createRange(); rg.selectNodeContents(el); const g = rg.getBoundingClientRect(), b = R(el);
+      if (g.right > b.right + 1 || g.left < b.left - 1 || g.right > cw + 0.5) outBox.push(`${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 12)}"`);
+    }
+    const h1 = document.querySelector('main h1');
+    return { over, sw: [document.documentElement.scrollWidth, cw], targets, h1s: document.querySelectorAll('h1').length, h1First: hs[0] === 1, skips, h1: h1 ? h1.textContent.trim() : null, h1Shown: !!h1 && shown(h1), mainShown: shown(document.querySelector('main')), lowC, textNodes, outBox };
+  });
+  const urls9d = [[P9D.list, 'list'], ...P9D.pages.map((id) => [`services/${id}/index.html`, id])];
+  for (const [url, name] of urls9d) {
+    for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]]) {
+      const label = `${w}${mobile ? ' mobile' : ''} 9D ${name}`;
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE + url); await ready9d(p);
+      const m = await m9d(p);
+      check(m.over.length === 0 && m.sw[0] <= m.sw[1], `${label} no-overflow: scroll ${m.sw[0]}/${m.sw[1]}; past the screen: ${m.over.slice(0, 4).join(', ') || 'nothing'}`);
+      check(m.targets.length === 0, `${label} targets: links and buttons under 44 × 44: ${m.targets.slice(0, 4).join(', ') || 'none'}`);
+      check(m.h1s === 1 && m.h1First && m.skips === 0, `${label} headings: ${m.h1s} h1, first heading in main is h1 ${m.h1First}, ${m.skips} level skips`);
+      check(m.textNodes > 0 && m.lowC.length === 0, `${label} contrast: ${m.textNodes} text nodes in main; below the limit: ${m.lowC.slice(0, 4).join(', ') || 'none'}`);
+      if (name === 'list') {
+        const g = await p.evaluate(() => {
+          const ul = document.querySelector('main .service-list-grid'), lis = [...ul.children];
+          const rows = []; for (const li of lis) { const t = Math.round(li.getBoundingClientRect().top); const r = rows.find((x) => Math.abs(x.t - t) <= 2); if (r) r.n.push(li); else rows.push({ t, n: [li] }); }
+          const u = ul.getBoundingClientRect(), last = rows[rows.length - 1].n, l = last[0].getBoundingClientRect(), r = last[last.length - 1].getBoundingClientRect();
+          return { count: lis.length, perRow: rows.map((x) => x.n.length), ox: getComputedStyle(ul).overflowX, centred: Math.abs((l.left - u.left) - (u.right - r.right)) <= 1.5,
+            names: lis.map((li) => li.querySelector('.service-item__name').textContent.trim()), hrefs: lis.map((li) => li.querySelector('a').getAttribute('href')) };
+        });
+        const want = w < 768 ? [2, 2, 2, 2, 2, 1] : [4, 4, 3];
+        check(g.count === 11 && JSON.stringify(g.perRow) === JSON.stringify(want) && g.ox === 'visible' && g.centred, `${label} grid: ${g.count} circles, rows ${g.perRow.join('+')} (want ${want.join('+')}), overflow-x ${g.ox}, last row centred ${g.centred}`);
+        check(g.names.includes('ทันตกรรมสำหรับเด็ก') && g.hrefs.every((h) => /^[a-z-]+\/index\.html$/.test(h)), `${label} names-links: full names (${g.names.slice(0, 2).join(', ')}…), links ${g.hrefs[0]}…`);
+      } else {
+        const s = await p.evaluate(() => {
+          const line = document.querySelector('main .service-cta .btn-primary'), tel = document.querySelector('main .service-cta__call a');
+          const texts = [...document.querySelectorAll('main p, main h1, main a')].filter((e) => e.textContent.trim());
+          return { line: line && decodeURIComponent(line.getAttribute('href').split('?')[1] || ''), call: tel && tel.parentElement.textContent.replace(/\s+/g, ' ').trim(), tel: tel && tel.getAttribute('href'), lastIsDisclaimer: texts[texts.length - 1].matches('.service-disclaimer') };
+        });
+        check(m.h1 === NAMES_9D[name] && s.line === `สนใจนัดหมาย: ${NAMES_9D[name]}` && s.call === 'หรือโทร 091 824 2256' && s.tel === 'tel:+66918242256' && s.lastIsDisclaimer, `${label} page: h1 "${m.h1}", LINE text "${s.line}", "${s.call}" → ${s.tel}, disclaimer last ${s.lastIsDisclaimer}`);
+      }
+      await ctx.close();
+    }
+    for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1440, false]]) {
+      const label = `${w}${mobile ? ' mobile' : ''} text 200% 9D ${name}`;
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE + url);
+      await p.addStyleTag({ content: 'html{font-size:200% !important}' }); await ready9d(p);
+      const m = await m9d(p);
+      check(m.over.length === 0 && m.sw[0] <= m.sw[1] && m.outBox.length === 0, `${label}: scroll ${m.sw[0]}/${m.sw[1]}; past the screen: ${m.over.slice(0, 3).join(', ') || 'nothing'}; text past its box: ${m.outBox.slice(0, 3).join(', ') || 'none'}`);
+      await ctx.close();
+    }
+    for (const mode of ['forced', 'print']) {
+      for (const [w, mobile] of [[360, true], [1440, false]]) {
+        const label = `${w}${mobile ? ' mobile' : ''} 9D ${name} ${mode}`;
+        const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE + url); await ready9d(p);
+        const m = await m9d(p);
+        let extra = true, note = '';
+        if (mode === 'print' && name !== 'list') {
+          const pr = await p.evaluate(() => { const l = document.querySelector('main .service-cta .btn-primary'), t = document.querySelector('main .service-cta__call'); const on = (e) => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0; return { line: on(l), call: on(t) && t.textContent.includes('091 824 2256') }; });
+          extra = pr.line && pr.call; note = `, LINE button ${pr.line}, phone ${pr.call}`;
+        }
+        if (mode === 'forced') { extra = m.targets.length === 0; note = `, targets under 44: ${m.targets.slice(0, 3).join(', ') || 'none'}`; }
+        check(m.h1Shown && m.mainShown && m.over.length === 0 && extra, `${label}: h1 shown ${m.h1Shown}, main shown ${m.mainShown}, past the screen ${m.over.slice(0, 3).join(', ') || 'nothing'}${note}`);
+        await ctx.close();
+      }
+    }
+  }
+  {
+    const ctx0 = await hCtx(1440, false); const p0 = await ctx0.newPage(); await p0.goto(BASE + P9D.list);
+    const all = await p0.evaluate(() => [...document.querySelectorAll('main .service-list-grid a')].map((a) => a.getAttribute('href')));
+    await ctx0.close();
+    for (const [w, mobile] of [[320, true], [360, true], [768, false], [1440, false]]) {
+      const bad = [];
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage();
+      for (const h of all) { await p.goto(BASE + 'services/' + h); await ready9d(p); const m = await m9d(p); if (m.over.length || m.sw[0] > m.sw[1]) bad.push(`${h.split('/')[0]} (${m.sw.join('/')}, ${m.over[0] || ''})`); }
+      await ctx.close();
+      check(all.length === 11 && bad.length === 0, `${w}${mobile ? ' mobile' : ''} 9D sweep: ${all.length} service pages, overflow on: ${bad.join('; ') || 'none'}`);
     }
   }
 

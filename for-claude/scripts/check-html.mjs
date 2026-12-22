@@ -183,10 +183,12 @@ for (const part of ['ทำฟันกับเดนเต้', 'ใช้ป�
     ['hero lead', all((e) => hasClass(e, 'hero__lead'))[0], 'ขูดหินปูน อุดฟัน ถอนฟัน ผ่าฟันคุด ฟันปลอม ใช้สิทธิได้ แค่พกบัตรประชาชนมาด้วยนะคะ'],
     ['Why script phrase', all((e) => hasClass(e, 'why__quote'))[0], 'ไม่ต้องกล้า แค่มาก่อนก็พอ'],
     ['First visit subtitle', subOf('first-visit'), 'เล่าให้ลูกฟังก่อนมาได้เลย ว่าวันนั้นจะเจออะไรบ้าง'],
-    ['Services subtitle', subOf('services'), 'ตั้งแต่ตรวจฟันน้ำนม จนถึงจัดฟันและรากฟันเทียม'],
     ['Articles subtitle', subOf('articles'), 'เรื่องฟันที่พ่อแม่ถามบ่อย อ่านจบในไม่กี่นาที'],
   ];
   for (const [what, el, s] of want) if (!el || norm(text(el)) !== s) r.fail(`${what} must be "${s}" (Task 8A-3), found "${el ? norm(text(el)) : 'nothing'}"`);
+  // P1-A7 (Task 3a, Pao 2026-12-22): the Services sub-line "ตั้งแต่ตรวจฟันน้ำนม จนถึงจัดฟันและรากฟันเทียม" is removed
+  // (it named services the home no longer shows the same way); the section has no sub-line.
+  if (subOf('services')) r.fail(`Services has no sub-line since P1-A7 (Pao 2026-12-22), found "${norm(text(subOf('services')))}"`);
   // Task 8A-3: 7 dentists (confirmed-facts.md 2026-11-30) in the hero trust row
   if (!hero || !within(hero, (e) => e.tag === 'span' && norm(text(e)) === 'ทันตแพทย์ 7 ท่าน').length) r.fail('hero trust row must say "ทันตแพทย์ 7 ท่าน" (Task 8A-3)');
   // Task 8A-5 (Pao 2026-11-30): "ใช้สิทธิได้" stays whole in the hero lead with invisible WORD JOINERs (U+2060) between
@@ -303,15 +305,26 @@ else {
   for (const it of items) {
     if (it.tag !== 'a') r.fail(`.service-item should be the link itself, found <${it.tag}>`);
     if (within(it, (e) => e.tag === 'a' || e.tag === 'button').length) r.fail('.service-item contains a nested link/button');
+    // P1-A7 (Task 3a): the description comes from services.json "summary" and is shown only when it is set (all are
+    // null until the client approves text: Pao 2026-12-15); when shown it stays ≤ 40 characters.
     const desc = byClass(it, 'service-item__desc')[0];
-    if (!desc) r.fail(`service "${text(it).trim().slice(0, 20)}" has no .service-item__desc`);
-    else if (chars(text(desc)) > 40) r.fail(`service description "${text(desc).trim()}" is ${chars(text(desc))} chars (max 40)`);
+    if (desc && chars(text(desc)) > 40) r.fail(`service description "${text(desc).trim()}" is ${chars(text(desc))} chars (max 40)`);
+    if (!byClass(it, 'service-item__name').length || !text(byClass(it, 'service-item__name')[0]).trim()) r.fail(`service link "${it.attrs.href ?? ''}" has no .service-item__name`);
   }
+  // P1-A7: the 7 featured services in services.json order (Pao 2026-12-15), labels short-or-full, links to their pages
+  const FEATURED = [['ทันตกรรมทั่วไป', 'general-dentistry'], ['ทันตกรรมสำหรับเด็ก', 'pediatric-dentistry'], ['จัดฟัน', 'braces'], ['รากฟันเทียม', 'dental-implants'], ['ฟอกสีฟัน', 'whitening'], ['ฟันปลอม', 'dentures'], ['รักษารากฟัน', 'root-canal']];
+  const got = items.map((it) => [norm(text(byClass(it, 'service-item__name')[0] ?? it)), it.attrs.href]);
+  const wantF = FEATURED.map(([n, id]) => [n, `services/${id}/index.html`]);
+  if (JSON.stringify(got) !== JSON.stringify(wantF)) r.fail(`home services must be the featured 7 in order with links to their pages, found ${got.map(([n, h]) => `${n} → ${h}`).join(', ')}`);
   const lis = serviceLists[0].children.filter((c) => c.tag);
   if (lis.some((li) => li.tag !== 'li')) r.fail('.service-list children must be <li>');
 }
 if (services && !within(services, (e) => e.tag === 'a' && text(e).includes('ดูบริการทั้งหมด')).length) {
   r.fail('#services has no "ดูบริการทั้งหมด" link');
+}
+// P1-A7: "ดูบริการทั้งหมด" opens the services page (all 11)
+if (services && !within(services, (e) => e.tag === 'a' && text(e).includes('ดูบริการทั้งหมด') && e.attrs.href === 'services/index.html').length) {
+  r.fail('"ดูบริการทั้งหมด" must link to services/index.html (P1-A7)');
 }
 
 // Why Dente: 6 .feature-tile in a <ul>, none clickable, each ≤ 30 chars.
@@ -704,6 +717,40 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
       if (kb > max) r.fail(`assets/img/${f} is ${kb.toFixed(1)} KB (max ${max} KB)`);
     }
   }
+}
+
+// ---------- P1-A7 (Task 3a): every built page ----------
+// Every index.html of the build (home, en home, /services/, the 11 service pages): lang (th, or en under en/), the skip
+// link is the first focusable element and points at the main landmark, exactly one h1 and it is the first heading,
+// heading levels never skip, one <header>, <main id="main">, <footer>, a non-empty <title> unique across the build.
+if (!process.env.CHECK_ROOT) {
+  const pagesFound = [];
+  const scan = (dir, rel) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) { if (f !== 'assets') scan(p, `${rel}${f}/`); } else if (f === 'index.html') pagesFound.push(`${rel}index.html`); } };
+  scan(SITE, '');
+  const titles = new Map();
+  for (const rel of pagesFound) {
+    const d = parse(read(join(SITE, rel)));
+    const ell = (pred) => { const out = []; const w = (n) => { for (const c of n.children) if (c.tag) { if (pred(c)) out.push(c); w(c); } }; w(d); return out; };
+    const at = `${rel}:`;
+    const wantLang = rel.startsWith('en/') ? 'en' : 'th';
+    const h = ell((e) => e.tag === 'html')[0];
+    if (!h || h.attrs.lang !== wantLang) r.fail(`${at} <html lang="${wantLang}"> missing`);
+    const first = ell(isFocusable)[0];
+    if (!first || !hasClass(first, 'skip-link') || first.attrs.href !== '#main') r.fail(`${at} first focusable element is not the skip link to #main (found ${first ? label(first) : 'none'})`);
+    const heads = ell((e) => /^h[1-6]$/.test(e.tag)).map((e) => Number(e.tag[1]));
+    if (heads.filter((l) => l === 1).length !== 1 || heads[0] !== 1) r.fail(`${at} needs exactly one h1 as the first heading (levels ${heads.join(',')})`);
+    if (heads.some((l, i) => i > 0 && l > heads[i - 1] + 1)) r.fail(`${at} heading level skips (${heads.join(',')})`);
+    const mains = ell((e) => e.tag === 'main');
+    if (mains.length !== 1 || mains[0].attrs.id !== 'main') r.fail(`${at} needs one <main id="main">, found ${mains.length}`);
+    if (ell((e) => e.tag === 'header').length < 1 || ell((e) => e.tag === 'footer').length < 1) r.fail(`${at} needs <header> and <footer> landmarks`);
+    const t = ell((e) => e.tag === 'title')[0];
+    const tt = t ? text(t).replace(/\s+/g, ' ').trim() : '';
+    if (!tt) r.fail(`${at} <title> is empty`);
+    else if (titles.has(tt)) r.fail(`${at} <title> "${tt}" is the same as ${titles.get(tt)}`);
+    else titles.set(tt, rel);
+  }
+  if (pagesFound.length < 14) r.fail(`expected at least 14 built pages (home, en home, services, 11 service pages), found ${pagesFound.length}`);
+  r.note(`${pagesFound.length} built pages checked (lang, skip link, one h1, heading order, landmarks, unique titles)`);
 }
 
 r.note(`${all(() => true).length} elements parsed`);

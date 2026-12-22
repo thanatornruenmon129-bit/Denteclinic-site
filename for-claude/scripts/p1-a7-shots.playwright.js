@@ -4,7 +4,7 @@
 // Usage: set TAG, then browser_run_code_unsafe { filename: "for-claude/scripts/p1-a7-shots.playwright.js" }
 //   → for-claude/screenshots/p1-a7-<TAG>-<name>-<width>.png
 async (page) => {
-  const TAG = 'before';
+  const TAG = 'after';
   const DIR = 'C:/Users/hp/Desktop/dente web/for-claude/screenshots';
   const BASE = 'http://127.0.0.1:8123/';
   const SIZES = [[360, 740, true], [1440, 900, false]];

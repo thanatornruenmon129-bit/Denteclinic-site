@@ -61,7 +61,8 @@ async (page) => {
           const d = a[i].b.map((v, j) => Math.round((b[i].b[j] - v) * 10) / 10);
           if (a[i].sec) { continue; }   // the section's own box: reported below
           // 0.15: both boxes are rounded to 0.1px, so a shift can read ±0.1 off (float noise on top)
-          if (a[i].b[1] >= secEnd - 0.05 && d[0] === 0 && d[2] === 0 && d[3] === 0 && Math.abs(d[1] - grow) <= 0.15) { shifted++; continue; }
+          // "below": starts at or after the section's bottom edge, both rounded to 0.1px (the next band starts exactly there)
+          if (a[i].b[1] >= secEnd - 0.15 && d[0] === 0 && d[2] === 0 && d[3] === 0 && Math.abs(d[1] - grow) <= 0.15) { shifted++; continue; }
           if (a[i].k === 'main.' && d[0] === 0 && d[1] === 0 && d[2] === 0 && Math.abs(d[3] - grow) <= 0.15) { shifted++; continue; }
           diffs.push(`${a[i].k}: ${a[i].b.join(',')} → ${b[i].b.join(',')} (Δx ${d[0]}, Δy ${d[1]}, Δw ${d[2]}, Δh ${d[3]})`);
         }
@@ -71,7 +72,8 @@ async (page) => {
       const fmt = (e) => `${e.k}${e.t ? ` "${e.t}"` : ''} ${e.b.join(',')}`;
       out.push(`   inside services: ${inA.length} → ${inB.length} elements`);
       // Pair inside elements by tag+class in order, per key, to list each moved/resized element (before → after).
-      const byKey = (list) => list.reduce((m, e) => ((m[e.k] ??= []).push(e), m), {});
+      // SVG shapes (path, rect, circle) follow their <svg>, which is listed: left out to keep the list readable.
+      const byKey = (list) => list.filter((e) => !/^(path|rect|circle)\./.test(e.k)).reduce((m, e) => ((m[e.k] ??= []).push(e), m), {});
       const ka = byKey(inA), kb = byKey(inB);
       for (const key of new Set([...Object.keys(ka), ...Object.keys(kb)])) {
         const xa = ka[key] ?? [], xb = kb[key] ?? [];
