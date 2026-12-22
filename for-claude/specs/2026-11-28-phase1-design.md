@@ -63,6 +63,7 @@ Build modes:
 1. Engine, data schema, seed data from the confirmed facts and both client batches, shared layout (header, footer, language switcher) for TH + EN; amend CLAUDE.md; update confirmed-facts.md. Unit-tested with `node:test`. No visible page change; Phase 0 `index.html` stays as the reference.
 2. Home page from data (TH + EN): real phone/LINE/hours/address, phone-first CTAs, Maps button; Phase 0 checks retargeted to `dist/`.
 3. Services: /services/ + 11 service pages; decide how the home shows 11 services (currently 7 circles).
+   Split (P1-A7, Pao 2026-12-15): **3a** (done 2026-12-22) services data (featured / short / icon), collection pages in the engine, the home's 7 featured circles + "ดูบริการทั้งหมด", the /services/ wrap grid of 11, minimal service pages (h1, pending note, LINE + phone, §8.2 disclaimer); **3b** the full service-page sections (MASTER §1.2.3) from approved client text only, plus per-page checks. English services pages stay in Task 9.
 4. About (+ first visit) and Dentists (7 dentists; photos pending; EN spellings from the clinic).
 5. Promotions page + card + expiry rules (braces promo ends 2026-11-30; built from approved text, not the poster).
 6. Reviews page (names hidden; each review names the procedure; clinic-approved).

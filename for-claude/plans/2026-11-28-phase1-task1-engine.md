@@ -25,6 +25,10 @@
 18. The release report ends with a section "To confirm before launch": every fact that appears on a published page while still unverified (licence number, Maps link, address), plus items skipped for lack of English or approval. It informs; it does not fail the build (only the gate markers and validation errors fail it).
 19. Hours and phone are rendered with the same `span.nowrap` / `.nobreak` units as Phase 0 (the P1-A1 fix), generated from structured data (`open`/`close`, `phone.display`), so a data edit cannot reintroduce a split "09.00–17.00 น." or phone number.
 
+## Amendment 2026-12-22 (P1-A7)
+
+20. Spec Task 3 is split into **3a** (done, plan `for-claude/plans/2026-12-15-phase1-task3a-services.md`) and **3b** (full service-page sections from approved client text, per-page checks). Amendment 5 is updated: the nav item "บริการของเรา" is `{ "page": "services", "anchor": null }` (the services page), no longer `#services`; it is left out (with a report warning) while no services page is built. `services.json` items gain `featured` (1–7 or null, unique), `icon` (a file in `templates/partials/icons/`) and an optional `short` label; pages can be collections (`collection: "services"` → one page per published item).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A dependency-free Node build that turns `content/` + `templates/` into a static Thai (`/`) and English (`/en/`) site in `dist/`, with preview and release modes and an automated release gate. No visible page change yet: the page body is a stub; the Phase 0 `index.html` stays untouched as the reference.
