@@ -307,7 +307,45 @@ function checkList(name, list, errors, warnings) {
   if (drafts > 0) warnings.push(`${name}: ${drafts} English ${drafts === 1 ? 'text is a draft' : 'texts are drafts'} (en_draft: true)`);
 }
 
-export function validateContent(content) {
+// Thai characters as they take room on a line: combining vowels and tone marks above/below a consonant
+// (U+0E31, U+0E34–U+0E3A, U+0E47–U+0E4E) do not count.
+const THAI_MARKS = /[ัิ-ฺ็-๎]/gu;
+const visibleLength = (s) => [...s.replace(THAI_MARKS, '')].length;
+const SHORT_LIMIT = 20;
+
+// Task 3a: services carry featured (home order 1–7 or null, unique), short ({th, en}, the circle label; optional)
+// and icon (a file templates/partials/icons/<icon>.svg). opts.icons (a Set of keys) is passed by the build; without it
+// the icon files are not checked.
+function checkServices(list, errors, warnings, icons) {
+  if (!Array.isArray(list)) return;
+  const byFeatured = new Map();
+  list.forEach((item, i) => {
+    if (!isPlainObject(item)) return;
+    const where = typeof item.id === 'string' && item.id ? `services[${i}] (id "${item.id}")` : `services[${i}]`;
+    const f = item.featured;
+    if (f !== null && f !== undefined) {
+      if (!Number.isInteger(f) || f < 1 || f > 7) errors.push(`${where}: featured ${JSON.stringify(f)} must be a whole number from 1 to 7 (its place on the home page), or null`);
+      else (byFeatured.get(f) ?? byFeatured.set(f, []).get(f)).push(item.id);
+    }
+    if ('short' in item && item.short !== null && !(isPlainObject(item.short) && Object.keys(item.short).every((k) => k === 'th' || k === 'en'))) {
+      errors.push(`${where}: short must be {"th": ..., "en": ...} (the circle label) or left out`);
+    }
+    if (icons) {
+      if (typeof item.icon !== 'string' || item.icon === '') errors.push(`${where}: icon is missing (a file name in templates/partials/icons/, without .svg)`);
+      else if (!icons.has(item.icon)) errors.push(`${where}: icon "${item.icon}" has no file templates/partials/icons/${item.icon}.svg`);
+    }
+    const th = isPlainObject(item.name) ? item.name.th : null;
+    const hasShort = isPlainObject(item.short) && typeof item.short.th === 'string' && item.short.th !== '';
+    if (typeof th === 'string' && visibleLength(th) > SHORT_LIMIT && !hasShort) {
+      warnings.push(`${where}: the Thai name "${th}" is longer than ${SHORT_LIMIT} characters and has no short name for its circle label (add "short")`);
+    }
+  });
+  for (const [f, ids] of byFeatured) {
+    if (ids.length > 1) errors.push(`services: featured ${f} is used by ${ids.map((id) => `"${id}"`).join(' and ')}; each featured number may be used once`);
+  }
+}
+
+export function validateContent(content, opts = {}) {
   const errors = [];
   const warnings = [];
   for (const name of FILES) {
@@ -319,5 +357,6 @@ export function validateContent(content) {
   for (const name of LISTS) {
     if (content[name] !== undefined) checkList(name, content[name], errors, warnings);
   }
+  checkServices(content.services, errors, warnings, opts.icons);
   return { errors, warnings };
 }

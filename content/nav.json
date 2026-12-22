@@ -2,7 +2,7 @@
   { "key": "home", "page": "home", "anchor": null, "footer_order": 1 },
   { "key": "promotions", "page": "home", "anchor": "promotions", "footer_order": 4 },
   { "key": "about", "page": "home", "anchor": "why", "footer_order": 2 },
-  { "key": "services", "page": "home", "anchor": "services", "footer_order": 3 },
+  { "key": "services", "page": "services", "anchor": null, "footer_order": 3 },
   { "key": "reviews", "page": "home", "anchor": "reviews", "footer_order": 6 },
   { "key": "faq", "page": "home", "anchor": "faq", "footer_order": 7 },
   { "key": "articles", "page": "home", "anchor": "articles", "footer_order": 5 },

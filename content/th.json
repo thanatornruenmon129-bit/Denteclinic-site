@@ -17,6 +17,14 @@
   "hero": {
     "call_or": "หรือโทร"
   },
+  "services": {
+    "view_all": "ดูบริการทั้งหมด"
+  },
+  "service": {
+    "book_line": "จองคิวผ่าน LINE",
+    "line_prefill_prefix": "สนใจนัดหมาย: ",
+    "pending_note": "ข้อความรอลูกค้า"
+  },
   "nav": {
     "home": "หน้าแรก",
     "promotions": "โปรโมชัน",

@@ -27,7 +27,8 @@
               <p class="hero__call">{{ui.hero.call_or}} {{{phone_html}}}</p>
               <p class="cta-note" data-ph="sample">แอดมินตอบกลับในเวลาทำการ <span class="sample-badge">ตัวอย่าง</span></p>
             </div>
-            <a class="btn btn-secondary" href="#services">ดูบริการของเรา</a>
+{{#if section_ids.services}}            <a class="btn btn-secondary" href="#services">ดูบริการของเรา</a>
+{{/if}}
           </div>
 
           <!-- Trust facts must be verifiable (MASTER §6.2.3, §8.1). Licence (real, number in the footer) and 7 dentists:

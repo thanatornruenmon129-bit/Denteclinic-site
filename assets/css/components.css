@@ -559,7 +559,8 @@
 /* P1-A6 (Task 2b): "หรือโทร <phone>" directly under the LINE button. A plain text link (no fill: LINE stays the only
    orange button, MASTER §6.2), the number one nowrap unit from the phone helper, its link a 44px target as in the
    contact block (.contact-row__value a). */
-.hero__call a {
+.hero__call a,
+.service-cta__call a {                           /* Task 3a: the same phone line on the service pages */
   display: inline-flex;
   align-items: center;
   min-block-size: var(--target-min);             /* 44px */
@@ -712,14 +713,15 @@
   box-shadow: inset 0 0 0 1px var(--color-border-subtle);
   color: var(--color-text-accent);
 }
-/* Task 8B-2 (MASTER v1.14 §6.2.4): one warm tint per service, in service order */
-.service-list > li:nth-child(1) .service-item__circle { background-color: var(--color-service-tint-1); }
-.service-list > li:nth-child(2) .service-item__circle { background-color: var(--color-service-tint-2); }
-.service-list > li:nth-child(3) .service-item__circle { background-color: var(--color-service-tint-3); }
-.service-list > li:nth-child(4) .service-item__circle { background-color: var(--color-service-tint-4); }
-.service-list > li:nth-child(5) .service-item__circle { background-color: var(--color-service-tint-5); }
-.service-list > li:nth-child(6) .service-item__circle { background-color: var(--color-service-tint-6); }
-.service-list > li:nth-child(7) .service-item__circle { background-color: var(--color-service-tint-7); }
+/* Task 8B-2 (MASTER v1.14 §6.2.4): one warm tint per service, in service order. Task 3a: the 7 tints cycle (7n+k), so
+   the 11 circles of /services/ reuse them in order (no new colours); the home's 7 are unchanged. */
+.service-list > li:nth-child(7n+1) .service-item__circle { background-color: var(--color-service-tint-1); }
+.service-list > li:nth-child(7n+2) .service-item__circle { background-color: var(--color-service-tint-2); }
+.service-list > li:nth-child(7n+3) .service-item__circle { background-color: var(--color-service-tint-3); }
+.service-list > li:nth-child(7n+4) .service-item__circle { background-color: var(--color-service-tint-4); }
+.service-list > li:nth-child(7n+5) .service-item__circle { background-color: var(--color-service-tint-5); }
+.service-list > li:nth-child(7n+6) .service-item__circle { background-color: var(--color-service-tint-6); }
+.service-list > li:nth-child(7n+7) .service-item__circle { background-color: var(--color-service-tint-7); }
 .service-item__icon {
   inline-size: 2.5rem;
   block-size: 2.5rem;
@@ -772,6 +774,71 @@
   }
   .service-list > li { flex: 1 1 0; min-inline-size: 0; }
   .service-item__circle { inline-size: min(100%, 8.75rem); }  /* 120–140px (MASTER §6.2.4) */
+}
+
+/* ---------- Services list page /services/ (Task 3a, Pao 2026-12-15) ---------- */
+/* Same circle component as the home, in a wrap grid: never a sideways scroller on this page, so every service shows
+   without scrolling sideways. 2 per row below 768px, 4 per row from 768px (11 = 4 + 4 + 3, the last row centred). */
+.service-list.service-list-grid {
+  --svc-gap: var(--space-4);
+  flex-wrap: wrap;
+  justify-content: center;
+  overflow-x: visible;
+  scroll-snap-type: none;
+  row-gap: var(--space-5);
+}
+.service-list.service-list-grid > li {
+  flex: 0 0 calc((100% - var(--svc-gap)) / 2);
+  min-inline-size: 0;
+  scroll-margin-inline-start: 0;
+}
+@media (min-width: 768px) {
+  .service-list.service-list-grid > li { flex-basis: calc((100% - 3 * var(--svc-gap)) / 4); }
+}
+/* A circle never wider than its grid cell (text-only 200 % at 320px: 12rem = 192px in a 136px cell), as the ≥ 1024px
+   home rule does with min(100%, 8.75rem); at normal text sizes the cells are wider than the circles. */
+.service-list.service-list-grid .service-item__circle { max-inline-size: 100%; }
+
+/* ---------- Page header + body of inner pages (Task 3a: /services/, service pages) ---------- */
+/* The header is its own wrapper (peach-50 band, as the hero) so Phase 2 can add a visual without restructuring. */
+.page-header {
+  padding-block: var(--space-7) var(--space-6);
+  background-color: var(--color-surface-tint);
+}
+.page-header > .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.page-header__title { min-inline-size: 0; }
+/* Preview only: where the approved service text will go (never fake content). */
+.pending-note {
+  max-inline-size: 68ch;
+  margin-block-end: var(--space-6);
+  padding: var(--space-5);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+.pending-note > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* Handoff block: LINE primary (the page's one orange button, MASTER §6.2), the phone as a text link under it. */
+.service-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.service-disclaimer {
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--color-border-subtle);
+  color: var(--color-text-muted);
 }
 
 /* ---------- Why Dente (MASTER §6.2.5, §2.2.4) ---------- */

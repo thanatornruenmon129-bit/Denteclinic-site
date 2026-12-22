@@ -161,7 +161,7 @@ test('release: nested pages link with "/"-ending relative URLs; only approved se
   assert.ok(page.includes('href="../../assets/css/main.css"'));
   assert.ok(page.includes('class="site-logo" href="../../"'));
   assert.equal(hrefOf(links(page, HEADER_NAV).find((l) => l.text === 'บริการของเรา').attrs), '../');
-  assert.equal(hrefOf(links(page, HEADER_NAV).find((l) => l.text === 'ติดต่อเรา').attrs), '../../#contact');
+  assert.equal(hrefOf(links(page, HEADER_NAV).find((l) => l.text === 'หน้าแรก').attrs), '../../');
   const list = read(outDir, 'services/index.html');
   assert.deepEqual(items(list).map((i) => i.href), ['braces/', 'whitening/']);
   assert.ok(has(r.report, 'services: th 2 of 11', '9 not approved'), r.report.join('\n'));

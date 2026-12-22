@@ -1,0 +1,17 @@
+  <main id="main">
+    <!-- Task 3a: /services/ lists every published service (services.json order) in a wrap grid (Pao 2026-12-15:
+         2 per row below 768px, 4 per row from 768px, the last row centred; never a sideways scroller here).
+         No breadcrumb (MASTER has no breadcrumb rule); no lead line until approved copy exists. -->
+    <div class="page-header"{{#if services_preview}} data-ph="list"{{/if}}>
+      <div class="container">
+        <h1 class="page-header__title">{{page.title}}</h1>
+{{#if services_preview}}        <span class="sample-badge">ตัวอย่าง</span>
+{{/if}}      </div>
+    </div>
+    <div class="section page-body">
+      <div class="container">
+        <ul class="service-list service-list-grid" role="list">
+{{#each services}}{{> service-item}}{{/each}}        </ul>
+      </div>
+    </div>
+  </main>

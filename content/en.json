@@ -17,6 +17,14 @@
   "hero": {
     "call_or": "or call"
   },
+  "services": {
+    "view_all": "See all services"
+  },
+  "service": {
+    "book_line": "Book via LINE",
+    "line_prefill_prefix": "Interested in booking: ",
+    "pending_note": "Waiting for the clinic's text"
+  },
   "nav": {
     "home": "Home",
     "promotions": "Promotions",

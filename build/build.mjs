@@ -16,7 +16,7 @@ import { relUrl } from './urls.mjs';
 import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
 import { phoneHtml, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
-import { pages as registeredPages, templateFor } from './pages.mjs';
+import { pages as registeredPages, templateFor, pageInstances } from './pages.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['th', 'en'];
@@ -50,9 +50,9 @@ function checkOutDir(outDir, sources) {
   }
 }
 
-// Reads the layout, partials and the page templates of the languages being built (a release that skips
-// English does not need the English templates).
-function readTemplates(dir, pageList, langs) {
+// Reads the layout, partials and the page templates of the pages being built (a release that skips English, or
+// builds no services page, does not need those templates).
+function readTemplates(dir, names) {
   const read = (p) => readFileSync(join(dir, p), 'utf8').replace(/^﻿/, '');
   const partials = {};
   const partialDir = join(dir, 'partials');
@@ -60,7 +60,6 @@ function readTemplates(dir, pageList, langs) {
     for (const f of readdirSync(partialDir)) if (f.endsWith('.html')) partials[f.slice(0, -5)] = read(join('partials', f));
   }
   const pageTemplates = {};
-  const names = new Set(pageList.flatMap((p) => langs.map((lang) => templateFor(p, lang))));
   for (const t of names) {
     pageTemplates[t] = read(join('pages', `${t}.html`));
     // Section partials of a page (Task 2a): templates/pages/<t>/<name>.html → {{> <t>/<name>}}.
@@ -70,6 +69,31 @@ function readTemplates(dir, pageList, langs) {
     }
   }
   return { layout: read('layout.html'), partials, pageTemplates };
+}
+
+// Task 3a: service icons, templates/partials/icons/<key>.svg → key → inline SVG (file comments removed, so a
+// "PROVISIONAL" note stays in the source only). null when the folder does not exist (then icons are not checked, and a
+// template that prints one fails loudly with "Missing value").
+function readIcons(dir) {
+  const iconDir = join(dir, 'partials', 'icons');
+  if (!existsSync(iconDir)) return null;
+  const icons = new Map();
+  for (const f of readdirSync(iconDir)) {
+    if (f.endsWith('.svg')) icons.set(f.slice(0, -4), readFileSync(join(iconDir, f), 'utf8').replace(/^﻿/, '').replace(/<!--[\s\S]*?-->/g, '').trim());
+  }
+  return icons;
+}
+
+// The items of a content list a page may show in this language: filtered for the mode and flattened to the
+// language; in a release an item with missing text in this language is left out (as the report counts it).
+function publishList(list, mode, lang, today) {
+  const out = [];
+  for (const item of filterForMode(list, { mode, lang, today }).published) {
+    let missing = false;
+    const flat = pickLang(item, lang, () => (missing = true));
+    if (!(missing && mode === 'release')) out.push(flat);
+  }
+  return out;
 }
 
 // Every id="…" in a rendered page body: the anchors a nav item may point to.
@@ -101,7 +125,8 @@ function navFor(content, ui, page, lang, langPages, here, mode, idsByPage) {
     const href = item.anchor
       ? samePage ? `#${item.anchor}` : relUrl(here, `${sitePath(target, lang)}#${item.anchor}`, mode)
       : relUrl(here, sitePath(target, lang), mode);
-    return { label: ui.nav[item.key], href, current: samePage && !item.anchor };
+    // Task 3a: a page with nav_parent (a service page) marks its parent's item (services) as current too.
+    return { label: ui.nav[item.key], href, current: (samePage || page.nav_parent === item.page) && !item.anchor };
   };
   const footer = visible
     .filter((item) => typeof item.footer_order === 'number')
@@ -109,28 +134,61 @@ function navFor(content, ui, page, lang, langPages, here, mode, idsByPage) {
   return { nav: visible.map(link), footer_nav: footer.map(link) };
 }
 
-function pageContext({ content, page, lang, langPages, builtLangs, enPages, mode, idsByPage = {} }) {
+function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, idsByPage = {} }) {
   const here = sitePath(page, lang);
   const ui = content[lang];
   const clinic = { ...pickLang(content.clinic, lang, () => {}), line_url: lineProfileUrl(content.clinic) };
   const asset = (p) => relUrl(here, `/assets/${p}`, mode);
 
+  // The switcher goes to this page in the other language when that page is built, else to the other home
+  // (Task 3a: the Thai services pages have no English twin until Task 9).
   let lang_switch = null;
   const other = OTHER[lang];
   if (builtLangs.includes(other)) {
-    const hasTwin = other === 'th' || enPages.includes(page.id);
-    const target = hasTwin ? sitePath(page, other) : sitePath({ path: '/' }, other);
+    const twin = sitePath(page, other);
+    const target = builtPaths[other].has(twin) ? twin : sitePath({ path: '/' }, other);
     lang_switch = { href: relUrl(here, target, mode), lang: other, label: ui.lang_switch[other] };
   }
+
+  // Task 3a: services from services.json (published for this mode and language, in file order). label = the short
+  // name for the circle when there is one; preview = unapproved (shown with the ตัวอย่าง badge in preview).
+  const servicesPath = pageList.find((p) => p.collection === 'services')?.path ?? '/services/';
+  // label: the circle text: the short name on the home (featured), the full name on the services list.
+  const view = (s, short = false) => ({
+    id: s.id,
+    name: s.name,
+    label: short ? s.short ?? s.name : s.name,
+    summary: s.summary ?? null,
+    preview: s._preview === true,
+    href: relUrl(here, sitePath({ path: `${servicesPath}${s.id}/` }, lang), mode),
+    icon_html: icons?.get(s.icon),
+  });
+  const services = published.services.map((s) => view(s));
+  const featured = published.services
+    .filter((s) => Number.isInteger(s.featured))
+    .sort((a, b) => a.featured - b.featured)
+    .map((s) => view(s, true));
+  const service = page.item
+    ? { ...view(page.item), line_book_url: lineBookUrl(clinic, { line_prefill: ui.service ? `${ui.service.line_prefill_prefix}${page.item.name}` : null }) }
+    : null;
+  const ids = idsByPage[page.id];
 
   return {
     lang,
     ui,
     clinic,
     brand: content.clinic.name.en,
-    page: { id: page.id, title: ui.nav[page.title_key] },
+    page: { id: page.id, title: page.title ?? ui.nav[page.title_key] },
+    services,
+    services_preview: services.some((s) => s.preview),
+    featured_services: featured,
+    featured_preview: featured.some((s) => s.preview),
+    service,
+    // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
+    section_ids: { services: ids ? ids.has('services') : true },
     u: {
       home: relUrl(here, sitePath({ path: '/' }, lang), mode),
+      services: relUrl(here, sitePath({ path: servicesPath }, lang), mode),
       css_main: asset('css/main.css'),
       css_motion: asset('css/motion.css'),
       js_main: asset('js/main.js'),
@@ -250,7 +308,8 @@ export function build(opts) {
   const loaded = loadContent(contentDir);
   if (loaded.errors.length) return fail('Content files could not be read:', loaded.errors);
   const content = loaded.content;
-  const { errors, warnings } = validateContent(content);
+  const icons = readIcons(templatesDir);
+  const { errors, warnings } = validateContent(content, { icons: icons ? new Set(icons.keys()) : undefined });
   if (errors.length) return fail(`Content errors (${errors.length}), fix these first:`, errors);
 
   // Languages and pages.
@@ -267,27 +326,51 @@ export function build(opts) {
     builtLangs.push(lang);
   }
 
+  // Task 3a: the pages of each language, expanded over the published items (one page per service); a page whose
+  // list has nothing published, or that waits for a later task in this language, is left out with a warning.
+  const navWarnings = [];
+  const plans = {};
+  const builtPaths = {};
+  for (const lang of builtLangs) {
+    const defs = lang === 'th' ? pageList : pageList.filter((p) => enPages.includes(p.id));
+    const published = { services: publishList(content.services, mode, lang, today) };
+    const { instances, leftOut } = pageInstances(defs, lang, published);
+    for (const l of leftOut) navWarnings.push(`${l.id} (${lang}): page not built: ${l.why}`);
+    plans[lang] = { instances, leftOut, published };
+    builtPaths[lang] = new Set(instances.map((p) => sitePath(p, lang)));
+  }
+
   let templates;
   try {
-    templates = readTemplates(templatesDir, pageList, builtLangs);
+    templates = readTemplates(templatesDir, new Set(builtLangs.flatMap((lang) => plans[lang].instances.map((p) => templateFor(p, lang)))));
   } catch (e) {
     return fail('Templates could not be read:', [e.message]);
   }
 
   const files = [];
-  const navWarnings = [];
   try {
     for (const lang of builtLangs) {
-      const langPages = lang === 'th' ? pageList : pageList.filter((p) => enPages.includes(p.id));
-      const opts = (page) => ({ content, page, lang, langPages, builtLangs, enPages, mode });
+      const { instances: langPages, leftOut, published } = plans[lang];
+      const opts = (page) => ({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList });
       const partialsFor = (page) => ({ ...templates.partials, body: templates.pageTemplates[templateFor(page, lang)] });
       // Pass 1: each page body alone, to learn which ids (nav anchors) exist in this language.
       const idsByPage = {};
-      for (const page of langPages) idsByPage[page.id] = idsIn(render('{{> body}}', pageContext(opts(page)), partialsFor(page)));
+      for (const page of langPages) {
+        const body = render('{{> body}}', pageContext(opts(page)), partialsFor(page));
+        idsByPage[page.id] = idsIn(body);
+        // Task 3a: the hero's "ดูบริการของเรา" button points at #services; without that section it is left out.
+        if (body.includes('href="#services"') && !idsByPage[page.id].has('services')) {
+          navWarnings.push(`hero (${lang}): the "ดูบริการของเรา" button (#services) left out: no id="services" on the ${page.id} page (no featured service published)`);
+        }
+      }
       for (const item of content.nav) {
         const target = langPages.find((p) => p.id === item.page);
         if (target && item.anchor && !idsByPage[target.id].has(item.anchor)) {
           navWarnings.push(`nav (${lang}): "${item.key}" (#${item.anchor}) left out of the header and footer menus: no id="${item.anchor}" on the ${target.id} page yet`);
+        }
+        const gone = leftOut.find((l) => l.id === item.page);
+        if (!target && gone) {
+          navWarnings.push(`nav (${lang}): "${item.key}" left out of the header and footer menus: no ${item.page} page is built (${gone.why})`);
         }
       }
       // Pass 2: the whole page, with the nav limited to anchors that exist.
@@ -296,7 +379,9 @@ export function build(opts) {
         files.push({ path: fileFor(sitePath(page, lang)), html: render(templates.layout, ctx, partialsFor(page)) });
       }
       const built = files.filter((f) => (lang === 'th' ? !f.path.startsWith('en/') : f.path.startsWith('en/'))).map((f) => f.path);
-      const thaiOnly = lang === 'en' ? pageList.filter((p) => !enPages.includes(p.id)).map((p) => p.id) : [];
+      const thaiOnly = lang === 'en'
+        ? pageList.filter((p) => !langPages.some((i) => i.id === p.id || i.id.startsWith(`${p.id}:`))).map((p) => p.id)
+        : [];
       report.push(`  ${LANG_NAME[lang]} (${lang}): ${built.length} ${built.length === 1 ? 'page' : 'pages'} built: ${built.join(', ')}${thaiOnly.length ? `; Thai only (no English page): ${thaiOnly.join(', ')}` : ''}`);
     }
   } catch (e) {
@@ -306,7 +391,7 @@ export function build(opts) {
 
   const summary = contentSummary(content, mode, builtLangs, today);
   const listNote = mode === 'release' ? 'approved items only' : 'unapproved items count, shown with the ตัวอย่าง badge';
-  report.push(`Content items per language (${listNote}; the pages in this task show none of them yet):`, ...summary.lines);
+  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, the other lists on no page yet):`, ...summary.lines);
   warnings.push(...navWarnings);
   report.push(`Warnings (${warnings.length}):`, ...warnings.map((w) => `  - ${w}`));
 
