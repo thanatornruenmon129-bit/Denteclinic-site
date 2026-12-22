@@ -355,6 +355,72 @@ test('seed: reviews, articles and faq are empty lists', () => {
   assert.deepEqual(seed.content.faq, []);
 });
 
+// ---------- Task 3a (P1-A7): services data model (featured, short, icon) ----------
+
+const ICONS = new Set(['general', 'pediatric', 'braces', 'implants', 'whitening', 'root-canal', 'crowns', 'dentures', 'flexible-dentures', 'night-guard', 'gap-bonding']);
+const svc = (over) => ({ id: 's1', name: { th: 'ก', en: 'A' }, featured: null, icon: 'braces', approved: { th: false, en: false }, ...over });
+
+test('seed: the 7 featured services in Pao\'s order, a short name only for general dentistry, an icon for every service', () => {
+  const s = seed.content.services;
+  const featured = s.filter((x) => x.featured !== null).sort((a, b) => a.featured - b.featured).map((x) => x.id);
+  assert.deepEqual(featured, ['general-dentistry', 'pediatric-dentistry', 'braces', 'dental-implants', 'whitening', 'dentures', 'root-canal']);
+  assert.deepEqual(s.filter((x) => x.short).map((x) => [x.id, x.short.th]), [['general-dentistry', 'ทันตกรรมทั่วไป']]);
+  assert.deepEqual(Object.fromEntries(s.map((x) => [x.id, x.icon])), {
+    braces: 'braces', 'general-dentistry': 'general', 'pediatric-dentistry': 'pediatric', 'root-canal': 'root-canal',
+    crowns: 'crowns', dentures: 'dentures', 'dental-implants': 'implants', 'flexible-dentures': 'flexible-dentures',
+    'night-guard': 'night-guard', 'gap-bonding': 'gap-bonding', whitening: 'whitening',
+  });
+  const r = validateContent(seed.content, { icons: ICONS });
+  assert.deepEqual(r.errors, []);
+  assert.ok(!has(r.warnings, 'short name'), r.warnings.join('\n'));
+});
+
+test('validateContent: featured must be a whole number 1–7 or null', () => {
+  for (const bad of [0, 8, 1.5, '1', true]) {
+    const c = base();
+    c.services = [svc({ featured: bad })];
+    assert.ok(has(validateContent(c).errors, 'services[0]', 'featured'), String(bad));
+  }
+  for (const ok of [1, 7, null]) {
+    const c = base();
+    c.services = [svc({ featured: ok })];
+    assert.deepEqual(validateContent(c).errors, [], String(ok));
+  }
+});
+
+test('validateContent: two services with the same featured number are an error', () => {
+  const c = base();
+  c.services = [svc({ id: 'a', featured: 2 }), svc({ id: 'b', featured: 2 })];
+  assert.ok(has(validateContent(c).errors, 'featured 2', '"a"', '"b"'), validateContent(c).errors.join('\n'));
+});
+
+test('validateContent: an unknown or missing icon key is an error when the icon files are known', () => {
+  const c = base();
+  c.services = [svc({ icon: 'clear-aligners' }), svc({ id: 's2', icon: undefined })];
+  const { errors } = validateContent(c, { icons: ICONS });
+  assert.ok(has(errors, 'services[0]', 'icon "clear-aligners"', 'templates/partials/icons/clear-aligners.svg'), errors.join('\n'));
+  assert.ok(has(errors, 'services[1]', 'icon is missing'), errors.join('\n'));
+});
+
+test('validateContent: short must be {th, en} text when present', () => {
+  const c = base();
+  c.services = [svc({ short: 'สั้น' })];
+  assert.ok(has(validateContent(c).errors, 'services[0]', 'short'));
+  c.services = [svc({ short: { th: 'สั้น', en: 'Short' } })];
+  assert.deepEqual(validateContent(c).errors, []);
+});
+
+test('validateContent: a Thai name longer than 20 characters with no short name gets a warning', () => {
+  const c = base();
+  const long = 'ทันตกรรมทั่วไป (ขูดหินปูน อุดฟัน ถอนฟัน)';
+  c.services = [svc({ name: { th: long, en: 'A' } })];
+  assert.ok(has(validateContent(c).warnings, 'services[0]', 'short name', long));
+  c.services = [svc({ name: { th: long, en: 'A' }, short: { th: 'ทันตกรรมทั่วไป', en: 'General dentistry' } })];
+  assert.ok(!has(validateContent(c).warnings, 'short name'));
+  c.services = [svc({ name: { th: 'ทันตกรรมสำหรับเด็ก', en: 'A' } })];   // 18 characters: no warning
+  assert.ok(!has(validateContent(c).warnings, 'short name'));
+});
+
 test('seed: the MASTER §8.2 disclaimer, Thai verbatim and English draft', () => {
   assert.equal(seed.content.th.disclaimer,
     'ข้อมูลในเว็บไซต์นี้เป็นความรู้ทั่วไป ไม่ใช่การวินิจฉัยหรือการรักษา ผลการรักษาขึ้นอยู่กับแต่ละบุคคล กรุณาปรึกษาทันตแพทย์เพื่อรับการตรวจและคำแนะนำที่เหมาะสม');

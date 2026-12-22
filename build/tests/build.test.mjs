@@ -171,10 +171,14 @@ test('hours: the hero and the contact table print the Phase 0 markup, character 
 
 // Task 2b (P1-A6): the hero phone line is the one addition to the Phase 0 <main>; with it taken out, the rest is equal.
 const HERO_CALL = /\s*<p class="hero__call">[^\n]*?<\/p>/;
-test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line', () => {
-  const main = (html) => /<main id="main">[\s\S]*?<\/main>/.exec(html)[0].replace(/\s+/g, ' ');
+// Task 3a (P1-A7): the services section is built from services.json (its own tests: services.test.mjs), so it is
+// compared apart: everything else in <main> still equals Phase 0.
+const SERVICES = /\s*(?:<!-- \[PH - confirm list\][^\n]*-->\s*)?<section id="services"[\s\S]*?<\/section>/;
+test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line and the services section', () => {
+  const main = (html) => /<main id="main">[\s\S]*?<\/main>/.exec(html)[0].replace(SERVICES, '').replace(/\s+/g, ' ');
   const built = /<main id="main">[\s\S]*?<\/main>/.exec(read(seedPreview().outDir, 'index.html'))[0];
   assert.match(built, HERO_CALL, 'the hero phone line is present');
+  assert.match(built, SERVICES, 'the services section is present');
   assert.equal(main(built.replace(HERO_CALL, '')), main(read(ROOT, 'index.html')));
 });
 
