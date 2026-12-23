@@ -22,8 +22,7 @@
   },
   "service": {
     "book_line": "Book via LINE",
-    "line_prefill_prefix": "Interested in booking: ",
-    "pending_note": "Waiting for the clinic's text"
+    "line_prefill_prefix": "Interested in booking: "
   },
   "nav": {
     "home": "Home",

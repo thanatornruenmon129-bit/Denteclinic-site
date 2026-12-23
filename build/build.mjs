@@ -8,14 +8,14 @@
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, cpSync, rmSync, renameSync } from 'node:fs';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContent, validateContent } from './content.mjs';
-import { pickLang } from './lang.mjs';
+import { loadContent, validateContent, SERVICE_TEXTS, SERVICE_LISTS } from './content.mjs';
+import { pickLang, isBlank } from './lang.mjs';
 import { filterForMode } from './filter.mjs';
 import { todayBangkok } from './promos.mjs';
 import { relUrl } from './urls.mjs';
 import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
-import { phoneHtml, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
+import { phoneHtml, phrasesHtml, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
 import { pages as registeredPages, templateFor, pageInstances } from './pages.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -82,6 +82,14 @@ function readIcons(dir) {
     if (f.endsWith('.svg')) icons.set(f.slice(0, -4), readFileSync(join(iconDir, f), 'utf8').replace(/^﻿/, '').replace(/<!--[\s\S]*?-->/g, '').trim());
   }
   return icons;
+}
+
+// Task 3b: a service text that is not set, or has no Thai yet, becomes null: its section is left out and it does not
+// count as a missing translation (which would drop the whole service from a release).
+function blankTextsToNull(service) {
+  const out = { ...service };
+  for (const f of [...SERVICE_TEXTS, ...SERVICE_LISTS]) if (isBlank(out[f]) || isBlank(out[f].th)) out[f] = null;
+  return out;
 }
 
 // The items of a content list a page may show in this language: filtered for the mode and flattened to the
@@ -168,9 +176,18 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     .filter((s) => Number.isInteger(s.featured))
     .sort((a, b) => a.featured - b.featured)
     .map((s) => view(s, true));
-  const service = page.item
-    ? { ...view(page.item), line_book_url: lineBookUrl(clinic, { line_prefill: ui.service ? `${ui.service.line_prefill_prefix}${page.item.name}` : null }) }
-    : null;
+  // Task 3b: the texts of a service page; a null one leaves its section out. cost_lines: the known facts about price and
+  // time, each the clinic's own full sentence; none known = the neutral line in the template.
+  const servicePage = (s) => ({
+    ...view(s),
+    name_html: phrasesHtml(s.name),
+    line_book_url: lineBookUrl(clinic, { line_prefill: ui.service ? `${ui.service.line_prefill_prefix}${s.name}` : null }),
+    ...Object.fromEntries(['subtitle', 'suits', 'feel', 'hygiene', 'aftercare'].map((f) => [f, s[f] ?? null])),
+    steps: s.steps?.map((text, i) => ({ n: i + 1, text })) ?? null,
+    cost_lines: [s.price, ...(s.packages ?? []), s.duration, s.visits].filter((line) => !isBlank(line)),
+    meaning_unverified: s.meaning_verified === false,
+  });
+  const service = page.item ? servicePage(page.item) : null;
   const ids = idsByPage[page.id];
 
   return {
@@ -311,6 +328,7 @@ export function build(opts) {
   const icons = readIcons(templatesDir);
   const { errors, warnings } = validateContent(content, { icons: icons ? new Set(icons.keys()) : undefined });
   if (errors.length) return fail(`Content errors (${errors.length}), fix these first:`, errors);
+  content.services = content.services.map(blankTextsToNull);
 
   // Languages and pages.
   const enPages = content.clinic.en_pages;

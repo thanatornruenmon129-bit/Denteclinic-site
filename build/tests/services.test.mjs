@@ -85,7 +85,11 @@ test('a service page: one h1 = the full Thai name inside its own page header wra
     const esc = s.name.th.replace(/[()]/g, '\\$&');
     assert.equal(html.match(/<h1[\s>]/g).length, 1, s.id);
     // Task 3b: the header has a text column and, beside it, the place for the Phase 2 visual
-    assert.match(html, new RegExp(`<div class="page-header">\\s*<div class="container service-head">\\s*<div class="service-head__text">\\s*<h1[^>]*>${esc}</h1>`), s.id);
+    // a name of several phrases breaks only between them (each phrase one .nowrap unit); a one-phrase name is plain text
+    const parts = s.name.th.split(' ');
+    const inner = parts.length === 1 ? s.name.th : parts.map((x) => `<span class="nowrap">${x}</span>`).join(' ');
+    const h1 = /<div class="page-header">\s*<div class="container service-head">\s*<div class="service-head__text">\s*<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html);
+    assert.equal(h1?.[1], inner, s.id);
     assert.match(html, /<div class="service-head__visual" aria-hidden="true">/, s.id);
     assert.match(html, new RegExp(`<title>${esc} \\| Dente Clinic นครศรีธรรมราช</title>`), s.id);
     assert.match(html, /<html lang="th">/);

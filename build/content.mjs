@@ -313,6 +313,24 @@ const THAI_MARKS = /[ัิ-ฺ็-๎]/gu;
 const visibleLength = (s) => [...s.replace(THAI_MARKS, '')].length;
 const SHORT_LIMIT = 20;
 
+// Task 3b: the texts of a service page. Each is null (its section is left out) or {"th": ..., "en": ...}; a language
+// side is null, a text, or (SERVICE_LISTS) a list of non-empty texts.
+export const SERVICE_TEXTS = ['subtitle', 'feel', 'hygiene', 'price', 'duration', 'visits'];
+export const SERVICE_LISTS = ['suits', 'steps', 'aftercare', 'packages'];
+
+function checkServiceTexts(item, where, errors) {
+  const filled = (v) => typeof v === 'string' && v.trim() !== '';
+  const check = (field, sideOk, want) => {
+    const v = item[field];
+    if (v === null || v === undefined) return;
+    const ok = isPlainObject(v) && Object.entries(v).every(([lang, side]) => (lang === 'th' || lang === 'en') && (side === null || side === '' || sideOk(side)));
+    if (!ok) errors.push(`${where}: ${field} must be null or ${want}`);
+  };
+  for (const f of SERVICE_TEXTS) check(f, filled, '{"th": "text", "en": "text" or null}');
+  for (const f of SERVICE_LISTS) check(f, (side) => Array.isArray(side) && side.every(filled), '{"th": ["text", ...], "en": ["text", ...] or null}, a list of non-empty texts');
+  if ('meaning_verified' in item && typeof item.meaning_verified !== 'boolean') errors.push(`${where}: meaning_verified must be true or false`);
+}
+
 // Task 3a: services carry featured (home order 1–7 or null, unique), short ({th, en}, the circle label; optional)
 // and icon (a file templates/partials/icons/<icon>.svg). opts.icons (a Set of keys) is passed by the build; without it
 // the icon files are not checked.
@@ -334,6 +352,7 @@ function checkServices(list, errors, warnings, icons) {
       if (typeof item.icon !== 'string' || item.icon === '') errors.push(`${where}: icon is missing (a file name in templates/partials/icons/, without .svg)`);
       else if (!icons.has(item.icon)) errors.push(`${where}: icon "${item.icon}" has no file templates/partials/icons/${item.icon}.svg`);
     }
+    checkServiceTexts(item, where, errors);
     const th = isPlainObject(item.name) ? item.name.th : null;
     const hasShort = isPlainObject(item.short) && typeof item.short.th === 'string' && item.short.th !== '';
     if (typeof th === 'string' && visibleLength(th) > SHORT_LIMIT && !hasShort) {

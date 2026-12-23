@@ -10,6 +10,13 @@ export function phoneHtml(phone) {
   return `<a class="nowrap" href="${esc(phone.tel)}">${esc(phone.display)}</a>`;
 }
 
+// A title of several phrases (Task 3b, service page h1): each phrase is one span.nowrap, so a line never breaks inside
+// a word of it, "(ขูด|หินปูน"; a phrase wider than its line still wraps (base.css). One phrase stays plain text.
+export function phrasesHtml(text) {
+  const parts = String(text).split(' ');
+  return parts.length === 1 ? esc(text) : parts.map((p) => `<span class="nowrap">${esc(p)}</span>`).join(' ');
+}
+
 function hhmm(value, sep) {
   const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(value));
   if (!m) throw new Error(`Opening hours: ${JSON.stringify(value)} must be a time in HH:MM form, e.g. "09:00"`);

@@ -812,20 +812,134 @@
   gap: var(--space-2) var(--space-3);
 }
 .page-header__title { min-inline-size: 0; }
-/* Preview only: where the approved service text will go (never fake content). */
-.pending-note {
-  max-inline-size: 68ch;
-  margin-block-end: var(--space-6);
-  padding: var(--space-5);
-  border: 2px dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
-}
-.pending-note > p {
+
+/* ---------- Service page (Task 3b, MASTER §1.2.3) ---------- */
+/* Header: text column + the place for the Phase 2 visual. On phones there is no visual, so the LINE button stays in the
+   first view (MASTER §1.2.5). */
+.service-head__text {
   display: flex;
+  flex: 1 1 0;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-2) var(--space-3);
+  min-inline-size: 0;
+}
+.page-header__sub {
+  flex-basis: 100%;
+  max-inline-size: 100%;                         /* a full row (not 68ch), so the badge never stands beside it; one short line */
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+}
+.service-head .service-cta {
+  flex-basis: 100%;
+  margin-block-start: var(--space-3);
+}
+.service-head__visual { display: none; }
+@media (min-width: 768px) {
+  .page-header > .service-head {
+    flex-wrap: nowrap;
+    gap: var(--space-7);
+  }
+  .service-head__visual { display: block; flex: none; }
+  .service-head__visual .service-item__circle {
+    inline-size: 12rem;                          /* 192px */
+    background-color: var(--color-surface);
+  }
+  .service-head__visual .service-item__icon { inline-size: 5rem; block-size: 5rem; }   /* 80px */
+}
+@media (min-width: 1024px) {
+  .service-head__visual { margin-inline-end: var(--space-8); }
+  .service-head__visual .service-item__circle { inline-size: 15rem; }                  /* 240px */
+  .service-head__visual .service-item__icon { inline-size: 6.5rem; block-size: 6.5rem; }   /* 104px */
+}
+/* Body: open rows on the page colour, not cards. From 1024px the heading stands left of its text. */
+.service-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+}
+.info-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-6);
+  align-items: start;
+}
+.info-row__lead {
+  text-wrap: balance;                            /* no single word alone on the last line */
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+}
+.info-row__lines > p + p { margin-block-start: var(--space-2); }
+.dot-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.dot-list > li {
+  position: relative;
+  padding-inline-start: var(--space-5);
+}
+.dot-list > li::before {                         /* small round dab, a decorative bit (--color-chip-apricot, never text) */
+  content: "";
+  position: absolute;
+  inset-block-start: calc((1lh - 0.625rem) / 2);
+  inset-inline-start: 0;
+  inline-size: 0.625rem;                         /* 10px */
+  block-size: 0.625rem;
+  border-radius: 58% 42% 52% 48%;
+  background-color: var(--color-chip-apricot);
+}
+/* Steps: the number circles of "First visit" (.step__num), joined by a thin line instead of sitting in cards. */
+.care-steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.care-steps > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-4);
+  align-items: start;
+  padding-block-end: var(--space-5);
+}
+.care-steps > li:last-child { padding-block-end: 0; }
+.care-steps > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-block: 2.75rem 0;                        /* from under this circle to the next one */
+  inset-inline-start: calc(1.375rem - 1px);      /* the middle of the 2.75rem circle */
+  inline-size: 2px;
+  background-color: var(--color-border-subtle);
+}
+.care-steps__text { padding-block-start: calc((2.75rem - 1lh) / 2); }   /* first line centred on the circle */
+/* "How it feels": the one tinted panel of the page. */
+.info-row--feel {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-tint);
+}
+@media (min-width: 1024px) {
+  .info-row {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: baseline;                       /* heading on the first line of its text */
+  }
+  .info-row--feel {
+    margin-inline: calc(-1 * var(--space-6));    /* the panel hangs outside; its text stays on the page's two edges */
+    padding: var(--space-6);
+  }
+}
+/* Large text (text-only 200 %), as "Large text" below: container widths in em of the page text. */
+.service-head { container: service-head / inline-size; }
+.service-info { container: service-info / inline-size; }
+@container service-head (width < 30em) {
+  .service-head__visual { display: none; }       /* the title keeps the whole row (39em at 768px and 100 % text) */
+}
+@container service-info (width < 13em) {         /* 17em at 320px and 100 % text */
+  .care-steps > li {
+    grid-template-columns: minmax(0, 1fr);       /* number above its text, no joining line */
+    row-gap: var(--space-1);
+  }
+  .care-steps > li:not(:last-child)::before { display: none; }
 }
 /* Handoff block: LINE primary (the page's one orange button, MASTER §6.2), the phone as a text link under it. */
 .service-cta {
@@ -835,7 +949,7 @@
   gap: var(--space-2);
 }
 .service-disclaimer {
-  margin-block-start: var(--space-6);
+  margin-block-start: var(--space-7);            /* Task 3b: the rhythm of the rows above it */
   padding-block-start: var(--space-5);
   border-block-start: 1px solid var(--color-border-subtle);
   color: var(--color-text-muted);
