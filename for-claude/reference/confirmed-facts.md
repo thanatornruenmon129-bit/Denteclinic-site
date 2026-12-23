@@ -8,10 +8,10 @@ Rule: where this file and MASTER disagree on a FACT, this file wins. On design r
 - Clinic name: Dente Clinic
 - Phone: 091 824 2256 → `tel:+66918242256`
 - Address: 175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช
-  (Pao to re-confirm before launch: the Facebook URL says "khon")
+  (confirmed: the client gave this address herself on 2026-11-28, together with the opening hours)
 - Logo: white tooth, gold crown, winking smile, pink cheeks (file not yet in this folder)
 - Facebook page: https://www.facebook.com/denteclinic.khon (URL confirmed by the client 2026-11-29; shown in the footer since Task 7K)
-- Dentists: 7 (stated by Pao 2026-11-30, from the client)
+- Dentists: 7, listed in "Dentists" below
 - LINE Official Account ID: @dente (stated by Pao 2026-11-25). Still unverified: whether the OA accepts prefilled `oaMessage` links and staff see them; the official LINE icon/QR.
 - Opening hours: จันทร์–ศุกร์ 17.00–20.00 น.; เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์ 09.00–17.00 น. (first read on the Facebook page 2026-11-30; confirmed by Pao 2026-12-11, as already shown on the page)
 - Clinic operating licence (ใบอนุญาตประกอบกิจการสถานพยาบาล): 80103008462 (source: Pao, staff info file, 2026-12-11)
@@ -19,8 +19,12 @@ Rule: where this file and MASTER disagree on a FACT, this file wins. On design r
 
 ## From the clinic's Facebook page (read 2026-11-30, approved by Pao; confirm with the client before launch)
 - Thai name used by the clinic: คลินิกทันตกรรมเดนเต้ (people call it "เดนเต้")
-- Google Maps: https://maps.app.goo.gl/BXjr3trpoaer4Pxg9
+- Google Maps: https://maps.app.goo.gl/BXjr3trpoaer4Pxg9 (Pao opened it 2026-12-22: it leads to the clinic)
 - Social security (ประกันสังคม) dental coverage, no up-front payment (ไม่ต้องสำรองจ่าย): ขูดหินปูน, อุดฟัน, ถอนฟัน, ผ่าฟันคุด, ฟันปลอม. Patients bring their national ID card.
+
+## Dentists
+7 dentists. Names, licence numbers, qualifications and portraits are known, but Pao decided (2026-12-23) they must NOT go into git/GitHub.
+They live only on this computer in the gitignored folder `for-claude/staff-photos/`. Never copy them into a tracked file (this one, `content/`, tests, docs, commit messages).
 
 ## Services — the client's list of 11 (client batch via Pao, 2026-11-28)
 Supersedes the Facebook and mockup lists (the old conflict table). Still needs the clinic's written approval before launch.
@@ -32,7 +36,7 @@ In the client's order, Thai names exactly as supplied (English slug in brackets;
 5. ครอบฟัน (`crowns`)
 6. ฟันปลอม (`dentures`)
 7. รากฟันเทียม (`dental-implants`)
-8. ฟันยาง (`flexible-dentures`)
+8. ฟันยาง (`flexible-dentures`) — meaning NOT confirmed by the client (flexible denture or sports mouthguard); keep provisional
 9. เฝือกนอนกัดฟัน (`night-guard`)
 10. อุดปิดช่องว่าง (`gap-bonding`)
 11. ฟอกสีฟัน (`whitening`)
@@ -50,7 +54,7 @@ Phase 0 (`index.html`) still shows the 7-item mockup list marked `[PH - confirm 
 - Main audience: working adults, mainly women (Pao's estimate 2026-12-11; the client has not confirmed it yet).
 
 ## Still unknown — never invent
-LINE oaMessage support (the ID @dente is confirmed), prices (total prices, what "เริ่มต้น 6,000" includes), promotion details and terms, approved reviews and texts, FAQ questions and answers, dentist names and licenses.
+LINE oaMessage support (the ID @dente is confirmed), prices (total prices, what "เริ่มต้น 6,000" includes), promotion details and terms, approved reviews and texts, FAQ questions and answers, English spellings of the dentists' names.
 
 ## Do not confuse
 "หมอแพรว", "แม่เมย์", "พริม" are fictional characters from the clinic's video ads. Never use them as dentists or patients on the website.
