@@ -995,7 +995,7 @@ async (page) => {
   // Tapping each link (phones: through the open mobile menu) lands with the section heading below the sticky header and
   // above the action bar, closes the mobile menu, and the next Tab goes into (or past) that section, never back up the page.
   // P1-A7 (Task 3a, Pao): "บริการของเรา" opens the services page (services/index.html), no longer #services.
-  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', 'promotions/index.html'], ['เกี่ยวกับเรา', 'about/index.html'], ['บริการของเรา', 'services/index.html'], ['รีวิวจากผู้ใช้บริการ', '#reviews'], ['บทความ', '#articles'], ['ติดต่อเรา', '#contact']];
+  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', 'promotions/index.html'], ['เกี่ยวกับเรา', 'about/index.html'], ['บริการของเรา', 'services/index.html'], ['รีวิวจากผู้ใช้บริการ', 'reviews/index.html'], ['บทความ', '#articles'], ['ติดต่อเรา', '#contact']];
   {
     const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.goto(BASE);
     const r = await p.evaluate(() => ({
@@ -1027,7 +1027,8 @@ async (page) => {
       // P1-A10 (Task 4b): "เกี่ยวกับเรา" opens the about page the same way. The #why landing rows (same limits) stay, because
       // #why is the link's target while that page is not built: here the URL jumps to #why directly.
       // P1-A11 (Task 5): "โปรโมชัน" opens the promotions page; the #promotions landing rows (same limits) stay, reached by URL.
-      const opensPage = !navHref.startsWith('#'), byUrl = { about: '#why', promotions: '#promotions' }[navHref.split('/')[0]];
+      // P1-A12 (Task 6): "รีวิวจากผู้ใช้บริการ" opens the reviews page; the #reviews landing rows (same limits) stay, reached by URL.
+      const opensPage = !navHref.startsWith('#'), byUrl = { about: '#why', promotions: '#promotions', reviews: '#reviews' }[navHref.split('/')[0]];
       const href = byUrl ?? (opensPage ? '#services' : navHref);
       if (opensPage) {
         await Promise.all([p.waitForURL((u) => u.pathname.endsWith(`/${navHref}`)), link.click()]);
@@ -1490,10 +1491,12 @@ async (page) => {
     if (!hrefs.includes('#services')) hrefs.splice(2, 0, '#services');
     // P1-A11 (Task 5): "โปรโมชัน" opens the promotions page; #promotions (same limit) by its URL, as #why.
     if (!hrefs.includes('#promotions')) hrefs.unshift('#promotions');
+    // P1-A12 (Task 6): "รีวิวจากผู้ใช้บริการ" opens the reviews page; #reviews (same limit) by its URL too.
+    if (!hrefs.includes('#reviews')) hrefs.push('#reviews');
     const res = [];
     for (const href of hrefs) {
       await p.evaluate(() => window.scrollTo(0, 0));
-      if (href === '#services' && !(await p.$('#site-nav a[href="#services"]'))) { await p.click('.hero .btn-secondary[href="#services"]'); await p.waitForTimeout(80); } else if (['#why', '#promotions'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) { await p.evaluate((h) => { location.hash = h; }, href); await p.waitForTimeout(80); } else {
+      if (href === '#services' && !(await p.$('#site-nav a[href="#services"]'))) { await p.click('.hero .btn-secondary[href="#services"]'); await p.waitForTimeout(80); } else if (['#why', '#promotions', '#reviews'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) { await p.evaluate((h) => { location.hash = h; }, href); await p.waitForTimeout(80); } else {
       if (await p.isVisible('.menu-toggle')) await p.click('.menu-toggle');
       await p.click(`#site-nav a[href="${href}"]`); await p.waitForTimeout(80);
       }
@@ -2346,7 +2349,8 @@ async (page) => {
   const rgb8e = (s) => s.match(/[\d.]+/g).slice(0, 3).map(Number);
   const near8e = (a, b, t = 4) => a.every((v, i) => Math.abs(v - b[i]) <= t);
   const tok8e = (p, name, prop = 'backgroundColor') => p.evaluate(([n, pr]) => { const d = document.createElement('div'); d.style[pr] = `var(${n})`; document.body.append(d); const c = getComputedStyle(d)[pr]; d.remove(); return c; }, [name, prop]);
-  const REVIEW_TEXTS = ['อธิบายขั้นตอนก่อนเริ่ม ทำให้เข้าใจว่าจะเกิดอะไรขึ้น', 'พาลูกมาตรวจฟันครั้งแรก ให้เวลาลูกทำความคุ้นเคยกับห้องก่อน นัดหมายผ่าน LINE ได้สะดวก', 'มาขูดหินปูนตามนัด ได้รับแจ้งค่าใช้จ่ายก่อนเริ่ม ระหว่างทำมีการถามความรู้สึกเป็นระยะ ห้องรอเรียบร้อย ที่จอดรถหาได้ไม่ยาก แต่ช่วงเย็นวันศุกร์อาจต้องรอคิวนานหน่อย'];
+  // P1-A12 (Task 6): the three home reviews of content/reviews.json, word for word (were three invented samples)
+  const REVIEW_TEXTS = ['พาลูกสาวอายุขวบกว่าๆไป โดยนัดคุณหมอล่วงหน้า และไปถึงตามเวลาที่นัดคุณหมอไว้ ลูกสาวก็ได้รับดูแลจากคุณหมออย่างดี ให้คำแนะนำที่ดี มีของขวัญเล็กๆน้อยๆให้ลูกสาวด้วย พร้อมกับนัดมาพบอย่างต่อเนื่อง เพื่อให้เด็กมีความเคยชินกับการมาหาหมอฟัน แนะนำครับที่นี่เลยครับ', 'หมอน่ารักมากถอนฟันมือเบามาก ชวนคุย แนะนำนู้นนี้ตลอด แนะนำคะ', 'เคลือบฟลูออไรด์เด็ก ราคามิตรภาพค่ะ คุณหมอและเจ้าหน้าที่ใจดีมาก ดูแลบริการเป็นอย่างดี'];
   const m8ea = (p) => p.evaluate(() => {
     const sec = document.querySelector('#reviews');
     const lis = [...sec.querySelectorAll('.carousel__track > li')];
@@ -2386,7 +2390,7 @@ async (page) => {
     check(m.texts[0] === longest && [...m.texts].sort().join('|') === [...REVIEW_TEXTS].sort().join('|'), `${label} longest-first: card 1 "${m.texts[0].slice(0, 24)}…" (want the longest sample); same 3 texts ${[...m.texts].sort().join('|') === [...REVIEW_TEXTS].sort().join('|')}`);
     const [a, b, c] = m.li;
     const visualOrder = w >= 1024 ? a.l < b.l && b.t < c.t - 0.5 : a.l < b.l && b.l < c.l;
-    check(visualOrder && m.labels.every((x) => /^รีวิวตัวอย่างจาก คุณ .\.$/.test(x)), `${label} dom-order-is-visual: ${visualOrder} (${m.labels.join(' → ')})`);
+    check(visualOrder && m.labels.every((x) => /^รีวิวจาก คุณ .\.$/.test(x)), `${label} dom-order-is-visual: ${visualOrder} (${m.labels.join(' → ')})`);
     if (w >= 1024) {
       check(m.clamp[0] === '6' && m.clamp[1] === '3' && m.clamp[2] === '3' && m.lines1 <= 6 && m.lines1 > 3, `${label} card1-6-lines: clamp ${m.clamp.join('/')} (want 6/3/3), card 1 shows ${m.lines1} lines (> 3, ≤ 6), whole text ${m.full1}`);
       check(Math.abs(m.oh[0] - (c.b - b.t)) <= 2, `${label} card1-height: ${m.oh[0]}px vs cards 2 + 3 + gap ${(c.b - b.t).toFixed(1)}px (±2)`);
@@ -3313,11 +3317,12 @@ async (page) => {
       if (!hrefs.includes('#services')) hrefs.splice(2, 0, '#services');
       // P1-A11 (Task 5): "โปรโมชัน" opens the promotions page; #promotions (same limits) is reached by its URL too.
       if (!hrefs.includes('#promotions')) hrefs.unshift('#promotions');
+      if (!hrefs.includes('#reviews')) hrefs.push('#reviews');   // P1-A12 (Task 6): the menu opens the reviews page; same limits, by URL
       const res = [];
       for (const href of hrefs) {
         await p.evaluate(() => window.scrollTo(0, 0));
         const viaHero = href === '#services' && !(await p.$('#site-nav a[href="#services"]'));
-        if (['#why', '#promotions'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) {
+        if (['#why', '#promotions', '#reviews'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) {
           await p.evaluate((h) => { location.hash = h; }, href);
         } else if (viaHero) {
           try { await p.click('.hero .btn-secondary[href="#services"]'); } catch (e) { res.push({ href, gap: 'hero button not clickable', ok: false }); continue; }
@@ -3481,12 +3486,12 @@ async (page) => {
     const ctx = await hCtx(320, true); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
     const d = await p.evaluate(() => [...document.querySelectorAll('.review-card__meta')].map((m) => {
       const tw = document.createTreeWalker(m, NodeFilter.SHOW_TEXT); let t; for (t = tw.nextNode(); t && !t.textContent.includes('·'); t = tw.nextNode());
-      if (!t) return 'no "·"';
+      if (!t) return null;   // P1-A12 (Task 6): the date is optional; of the three home reviews only the Facebook one has it
       const g = document.createRange(); g.setStart(t, t.textContent.indexOf('·')); g.setEnd(m, m.childNodes.length);
       const ys = [...g.getClientRects()].filter((q) => q.width > 0.5).map((q) => (q.top + q.bottom) / 2);
       return `"${g.toString().trim()}" ${Math.max(...ys) - Math.min(...ys) > 4 ? '2+ lines' : '1 line'}`;
     }));
-    check(d.length === 3 && d.every((s) => s.endsWith('1 line')), `320 mobile 9B review-date: ${d.join(', ')}`);
+    check(d.length === 3 && d.filter(Boolean).join() === '"· มีนาคม 2563" 1 line' && d[1] !== null, `320 mobile 9B review-date: ${d.map((s) => s ?? 'no date').join(', ')} (want only card 2, "· มีนาคม 2563", on one line)`);
     await ctx.close();
   }
   // info-layout (QA 8G F11, Pao 2026-12-14 option C): below 1280 the Articles + Contact band stays stacked (contact
@@ -4040,6 +4045,100 @@ async (page) => {
       const n = await p.locator('.promo-block').count(), dates = await p.getByText('ถึง 29 ธันวาคม 2642').isVisible(), empty = await p.locator('[data-promo-empty]').isVisible();
       await ctx.close();
       check(n === 4 && dates && !empty, `9H without JavaScript: ${n} promotions, end date visible ${dates}, empty state ${empty}`);
+    }
+  }
+
+  // ---------- Task 9I: reviews on /reviews/ and in the home section (P1-A12, Phase 1 Task 6) ----------
+  // Needs dist/ (site data) and the fixture sites of review-fixtures.mjs in for-claude/scratch/ (reviews-0, -1, -2, -6, -fit).
+  // /reviews/ with site data, 1, 2 and 6 reviews at 320 / 360 / 390 (mobile), 768 / 1024 / 1440 / 1920: no-overflow, targets,
+  //   headings, contrast (the 9D measures); every text whole (no clamp); the cards at their natural height, never stretched to
+  //   one another; no card broken over two columns; two columns from 768; the note above the first card; Google link, LINE,
+  //   phone in this order below the last card; a review link lands on its card below the sticky header.
+  // Home section at the same widths, 0 / 1 / 2 / 6: none = no section, and the scallop in the colour of the next band;
+  //   1–2 = the plain row, 3 slots = the carousel. A text that is cut has its "อ่านต่อ"; a text without one shows whole.
+  // Text-only 200 %, forced colours and print: no overflow, every text inside its box.
+  {
+    const FX = 'for-claude/scratch/', ALL9I = [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]];
+    const f9i = async (url, w, mobile, prep = {}) => {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage();
+      if (prep.media) await p.emulateMedia(prep.media);
+      await p.goto(`${BASE}${url}`);
+      if (prep.css) await p.addStyleTag({ content: prep.css });
+      await ready9d(p);
+      const base = await m9d(p);
+      const m = await p.evaluate(() => {
+        const R = (e) => e.getBoundingClientRect(), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const cw = document.documentElement.clientWidth, root = $('#reviews') ?? $('.review-list')?.closest('main');
+        const card = (c) => {
+          const q = $('.review-card__quote p', c), foot = $('.review-card__footer', c), pad = parseFloat(getComputedStyle(c).paddingBottom) + parseFloat(getComputedStyle(c).borderBottomWidth), b = R(c);
+          return { id: c.id, l: b.left, t: b.top, b: b.bottom, w: b.width, slack: b.bottom - pad - R(foot).bottom, boxes: c.getClientRects().length,
+            // hidden whole lines: Thai glyph boxes stand a few px above and below the line box, which is not a cut line
+            cut: ['hidden', 'clip'].includes(getComputedStyle(q).overflowY) ? Math.round((q.scrollHeight - q.clientHeight) / parseFloat(getComputedStyle(q).lineHeight)) : 0, em: q.clientWidth / parseFloat(getComputedStyle(q).fontSize), more: !!$('.review-card__more', c),
+            side: $$('*', c).filter((e) => !e.closest('svg, .card-tape') && R(e).width > 0 && (R(e).right > b.right + 0.5 || R(e).left < b.left - 0.5)).length };
+        };
+        const y = (s) => { const e = $(s); return e ? [R(e).top, R(e).bottom] : null; };
+        const sv = $('#services');
+        return {
+          cards: root ? $$('.review-card', root).map(card) : [], sec: !!$('#reviews'), carousel: !!$('#reviews [data-carousel]'), row: !!$('#reviews .review-row'),
+          over: $('#reviews') ? $$('#reviews *').filter((e) => !e.closest('.carousel__track') && R(e).width > 0 && (R(e).right > cw + 1 || R(e).left < -1)).map((e) => `${e.tagName} ${e.getAttribute('class')}`) : [],
+          note: y('.review-lead'), google: y('.review-cta > .btn'), line: y('.review-cta .service-cta .btn-primary'), tel: y('.review-cta a[href^="tel:"]'),
+          scallop: sv && getComputedStyle(sv, '::after').backgroundColor, next: sv && getComputedStyle(sv.nextElementSibling).backgroundColor, body: getComputedStyle(document.body).backgroundColor,
+        };
+      });
+      await ctx.close();
+      return { base, m };
+    };
+    // the page
+    for (const [url, name, n] of [['reviews/index.html', 'site data', 6], [`${FX}reviews-1/reviews/index.html`, 'one', 1], [`${FX}reviews-2/reviews/index.html`, 'two', 2], [`${FX}reviews-6/reviews/index.html`, 'six', 6]]) {
+      for (const [w, mobile] of ALL9I) {
+        const label = `${w}${mobile ? ' mobile' : ''} 9I page ${name}`, { base, m } = await f9i(url, w, mobile), c = m.cards;
+        check(base.over.length === 0 && base.sw[0] <= base.sw[1] && base.outBox.length === 0, `${label} no-overflow: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}; text past its box: ${base.outBox.slice(0, 3).join('; ') || 'none'}`);
+        check(base.targets.length === 0, `${label} targets: under 44 × 44: ${base.targets.join(', ') || 'none'}`);
+        check(base.h1s === 1 && base.h1First && base.skips === 0 && base.h1 === 'รีวิวจากผู้ใช้บริการ', `${label} headings: ${base.h1s} h1 "${base.h1}", first in main ${base.h1First}, ${base.skips} level skips`);
+        check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, below the limit: ${base.lowC.join('; ') || 'none'}`);
+        check(c.length === n && c.every((x) => x.cut === 0 && x.side === 0), `${label} whole texts: ${c.length} cards (want ${n}), cut ${c.filter((x) => x.cut).map((x) => x.id).join(', ') || 'none'}`);
+        check(c.every((x) => x.boxes === 1 && Math.abs(x.slack) <= 1), `${label} natural heights: empty space under the text ${c.map((x) => x.slack.toFixed(0)).join('/')}px, cards in one piece ${c.every((x) => x.boxes === 1)}`);
+        const cols = new Set(c.map((x) => Math.round(x.l))).size;
+        check(cols === (w >= 768 && n > 1 ? 2 : 1), `${label} columns: ${cols}`);
+        const last = Math.max(...c.map((x) => x.b));
+        check(m.note[1] <= Math.min(...c.map((x) => x.t)) && m.google[0] >= last && m.line[0] >= m.google[1] && m.tel[0] >= m.google[1], `${label} order: note above the cards, then Google, LINE and phone below them`);
+      }
+    }
+    // a link to one review lands on it, below the sticky header
+    for (const [w, mobile] of [[360, true], [768, false], [1440, false]]) {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await ready9d(p);
+      const a = p.locator('#reviews .review-card__more').first(), href = await a.getAttribute('href');
+      await Promise.all([p.waitForURL((u) => u.pathname.endsWith('/reviews/index.html')), a.click()]); await ready9d(p);
+      const d = await p.evaluate(() => { const c = document.getElementById(location.hash.slice(1)), h = document.querySelector('.site-header').getBoundingClientRect(); return c && { top: c.getBoundingClientRect().top, head: h.bottom, tag: c.className }; });
+      check(!!d && d.tag === 'review-card' && d.top >= d.head - 0.5 && d.top < 600, `${w}${mobile ? ' mobile' : ''} 9I read-more ${href}: card top ${d?.top.toFixed(0)}, header bottom ${d?.head.toFixed(0)}`);
+      await ctx.close();
+    }
+    // the home section
+    for (const [url, name, n] of [['index.html', 'site data', 3], [`${FX}reviews-0/index.html`, 'none', 0], [`${FX}reviews-1/index.html`, 'one', 1], [`${FX}reviews-2/index.html`, 'two', 2], [`${FX}reviews-6/index.html`, 'six', 3], [`${FX}reviews-fit/index.html`, 'longest text without a link', 3], [`${FX}reviews-fit2/index.html`, 'longest text without a link, two', 2]]) {
+      for (const [w, mobile] of ALL9I) {
+        const label = `${w}${mobile ? ' mobile' : ''} 9I home ${name}`, { base, m } = await f9i(url, w, mobile), c = m.cards;
+        check(base.over.length === 0 && base.sw[0] <= base.sw[1] && base.targets.length === 0, `${label} no-overflow: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}; targets under 44 × 44: ${base.targets.join(', ') || 'none'}`);
+        const next = m.next === 'rgba(0, 0, 0, 0)' ? m.body : m.next;
+        check(m.scallop === next, `${label} services scallop: ${m.scallop} = the next band ${next}`);
+        if (n === 0) { check(!m.sec, `${label}: no reviews section`); continue; }
+        check(m.sec && c.length === n && m.carousel === (n === 3) && m.row === (n < 3), `${label} layout: ${c.length} cards (want ${n}), carousel ${m.carousel}, row ${m.row}`);
+        check(c.every((x) => x.cut === 0 || x.more) && (!name.startsWith('longest') || c.every((x) => !x.more)), `${label} read-more: hidden lines ${c.map((x) => `${x.cut}${x.more ? ' + link' : ''} at ${x.em.toFixed(1)}em`).join(', ')} (a cut text needs its link)`);
+      }
+    }
+    // text-only 200 %, forced colours, print
+    for (const [url, name] of [['reviews/index.html', 'page'], [`${FX}reviews-6/reviews/index.html`, 'page six'], ['index.html', 'home'], [`${FX}reviews-1/index.html`, 'home one'], [`${FX}reviews-2/index.html`, 'home two']]) {
+      const home = name.startsWith('home');
+      for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+        const { base, m } = await f9i(url, w, mobile, { css: 'html{font-size:200% !important}' });
+        const over = home ? m.over : base.over, out = home ? [] : base.outBox;   // home: this section only, as in 9H
+        check(over.length === 0 && base.sw[0] <= base.sw[1] && out.length === 0 && m.cards.length > 0 && m.cards.every((x) => (x.cut === 0 || (m.row && x.more && x.em >= 12)) && x.side === 0), `${w}${mobile ? ' mobile' : ''} text 200% 9I ${name}: scroll ${base.sw.join('/')}, past the screen: ${over.slice(0, 4).join('; ') || 'none'}; text past its box: ${out.slice(0, 4).join('; ') || 'none'}; hidden lines ${m.cards.map((x) => `${x.cut} at ${x.em.toFixed(1)}em`).join(' / ')} (the plain row keeps its excerpt + link while a line is ≥ 12em, as at normal size on a 320px phone)`);
+      }
+      for (const [mode, media] of [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]]) {
+        for (const [w, mobile] of [[360, true], [1440, false]]) {
+          const { base, m } = await f9i(url, w, mobile, { media });
+          check(base.h1Shown && base.over.length === 0 && m.cards.length > 0 && m.cards.every((x) => x.side === 0 && (home || x.cut === 0)), `${w}${mobile ? ' mobile' : ''} 9I ${name} ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, ${m.cards.length} cards`);
+        }
+      }
     }
   }
 

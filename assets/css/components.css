@@ -1629,6 +1629,7 @@
 .review-card__footer > :last-child {
   flex: 1 1 4.5rem;                              /* 72px, the width of "Facebook" */
   min-inline-size: 0;
+  max-inline-size: max-content;                  /* as wide as its text: stays clear of the big quote mark */
 }
 .review-card__avatar {                           /* initials avatar on peach-100 (MASTER §6.2.7 rule 4) */
   display: grid;

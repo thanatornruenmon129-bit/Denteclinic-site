@@ -368,9 +368,17 @@ const promoData = (() => {
 })();
 const wantPromos = promoData ? promoData.length : 4;
 const wantPromoPhotos = promoData ? promoData.filter((p) => p.image).length : 4;
+// P1-A12 (Phase 1 Task 6): the home shows the reviews of content/reviews.json with a home slot, in slot order. None = no
+// section, 1–2 = the plain .review-row, 3 = the carousel. (Before: always 3 invented cards in a carousel, all with stars.)
+const reviewData = (() => {
+  const src = read(join(ROOT, 'content', 'reviews.json'));
+  return src === null ? null : JSON.parse(src);
+})();
+const homeReviews = reviewData && reviewData.filter((v) => v.home).sort((a, b) => a.home - b.home);
+const wantReviews = homeReviews ? homeReviews.length : 3;
 const carousels = all((e) => 'data-carousel' in e.attrs);
-const wantCarousels = 1 + (wantPromos > 1 ? 1 : 0);
-if (carousels.length !== wantCarousels) r.fail(`expected ${wantCarousels} [data-carousel] (reviews${wantPromos > 1 ? ', promotions' : ''}), found ${carousels.length}`);
+const wantCarousels = (wantReviews > 2 ? 1 : 0) + (wantPromos > 1 ? 1 : 0);
+if (carousels.length !== wantCarousels) r.fail(`expected ${wantCarousels} [data-carousel] (${[wantReviews > 2 && 'reviews', wantPromos > 1 && 'promotions'].filter(Boolean).join(', ') || 'none'}), found ${carousels.length}`);
 for (const c of carousels) {
   const name = c.attrs['aria-label'] ?? '(no label)';
   if (c.attrs['aria-roledescription'] !== 'carousel') r.fail(`[data-carousel] "${name}" lacks aria-roledescription="carousel"`);
@@ -391,13 +399,15 @@ const promos = all((e) => hasClass(e, 'promo-card'));
 const reviews = all((e) => hasClass(e, 'review-card'));
 if (promos.length !== wantPromos) r.fail(`expected ${wantPromos} .promo-card (promotions running today), found ${promos.length}`);
 if (promos.length && (!hasClass(promos[0], 'promo-card--featured') || promos.filter((c) => hasClass(c, 'promo-card--featured')).length !== 1)) r.fail('the first promo card, and only it, must be .promo-card--featured');
-if (reviews.length !== 3) r.fail(`expected 3 .review-card, found ${reviews.length}`);
+if (reviews.length !== wantReviews) r.fail(`expected ${wantReviews} .review-card (reviews with a home slot), found ${reviews.length}`);
 for (const card of [...promos, ...reviews]) {
   const kind = hasClass(card, 'promo-card') ? 'promo' : 'review';
   if (card.tag !== 'article') r.fail(`.${kind}-card must be an <article>`);
   if (card.attrs['data-ph'] !== 'sample') r.fail(`.${kind}-card must carry data-ph="sample"`);
   if (kind === 'promo' && wantPromos === 1) {
     if (!hasClass(card.parent ?? { attrs: {} }, 'promo-solo')) r.fail('a single .promo-card must sit in .promo-solo, not in a carousel');
+  } else if (kind === 'review' && wantReviews < 3) {
+    if (card.parent?.tag !== 'li' || !hasClass(card.parent.parent ?? { attrs: {} }, 'review-row')) r.fail('one or two .review-card must sit in the <li> of a .review-row');
   } else if (card.parent?.tag !== 'li' || !hasClass(card.parent.parent ?? { attrs: {} }, 'carousel__track')) r.fail(`.${kind}-card must sit in an <li> of a .carousel__track`);
 }
 
@@ -424,7 +434,10 @@ for (const [i, card] of promos.entries()) {
   if (!d?.condition && byClass(card, 'promo-card__condition').length) r.fail(`promo "${t}": shows a condition the data does not have`);
   const validity = byClass(card, 'promo-card__validity')[0];
   if (d?.end ? !validity || !text(validity).includes('ถึง') : !!validity) r.fail(`promo "${t}": the validity line "ถึง …" must show exactly when the data has an end date`);
-  if (!within(card, (e) => e.tag === 'a' && text(e).includes('ดูเงื่อนไข')).length) r.fail(`promo "${t}": no "ดูเงื่อนไข" link`);
+  // P1-A12 (Task 6): exactly one link, the button "ดูเงื่อนไข"; "โปรเด่น" on the first card only, and only with 2 or more
+  const cardLinks = within(card, (e) => e.tag === 'a');
+  if (cardLinks.length !== 1 || text(cardLinks[0]).trim() !== 'ดูเงื่อนไข') r.fail(`promo "${t}": wants one link "ดูเงื่อนไข", found ${cardLinks.map((a) => text(a).trim()).join(', ') || 'none'}`);
+  if (byClass(card, 'promo-ribbon').length !== (i === 0 && wantPromos > 1 ? 1 : 0)) r.fail(`promo "${t}": the "โปรเด่น" ribbon belongs on the first of 2 or more promotions only`);
   const badge = byClass(card, 'promo-badge')[0];
   if (!badge || !text(badge).trim() || !within(badge, (e) => e.tag === 'svg').length) r.fail(`promo "${t}": badge needs a gift icon + text`);
   const btn = byClass(card, 'promo-card__cta')[0];
@@ -435,9 +448,19 @@ for (const [i, card] of promos.entries()) {
 }
 
 // Review card anatomy (MASTER §6.2.7, §14.2.2 D).
-for (const card of reviews) {
+// P1-A12: a Facebook recommendation (rating null) says "แนะนำบน Facebook" and has no stars; the text is the data's, unchanged.
+for (const [i, card] of reviews.entries()) {
   const stars = byClass(card, 'stars')[0];
-  if (!stars) r.fail('review card has no .stars');
+  const d = homeReviews?.[i];
+  if (d) {
+    const shown = text(byClass(card, 'review-card__quote')[0] ?? { children: [] });
+    if (shown !== d.text) r.fail(`review "${d.id}": the text on the card is not the text of content/reviews.json`);
+    if (d.rating !== null && stars && !stars.attrs['aria-label']?.startsWith(`คะแนน ${d.rating} `)) r.fail(`review "${d.id}": the stars do not say ${d.rating}`);
+  }
+  if (d && d.rating === null) {
+    if (stars) r.fail(`review "${d.id}": a recommendation has no score, so no .stars`);
+    if (!text(card).includes('แนะนำบน Facebook')) r.fail(`review "${d.id}": no "แนะนำบน Facebook"`);
+  } else if (!stars) r.fail('review card has no .stars');
   else {
     if (stars.attrs.role !== 'img') r.fail('.stars needs role="img"');
     if (!/^คะแนน \d จาก 5$/.test(stars.attrs['aria-label'] ?? '')) r.fail(`.stars aria-label "${stars.attrs['aria-label']}" must match "คะแนน N จาก 5"`);
@@ -450,10 +473,11 @@ const allStars = all((e) => hasClass(e, 'stars'));
 for (const s of allStars) {
   if (s.attrs.role !== 'img' || !/^คะแนน \d จาก 5$/.test(s.attrs['aria-label'] ?? '')) r.fail('every .stars needs role="img" + aria-label "คะแนน N จาก 5"');
 }
-if (!visible.includes('รีวิวเป็นประสบการณ์เฉพาะบุคคล')) r.fail('reviews section note "รีวิวเป็นประสบการณ์เฉพาะบุคคล" missing');
+if (wantReviews && !visible.includes('รีวิวเป็นประสบการณ์เฉพาะบุคคล')) r.fail('reviews section note "รีวิวเป็นประสบการณ์เฉพาะบุคคล" missing');
 for (const [id, label] of [['promotions', 'ดูโปรโมชันทั้งหมด'], ['reviews', 'ดูรีวิวทั้งหมด']]) {
   const sec = all((e) => e.attrs.id === id)[0];
   if (id === 'promotions' && wantPromos === 0) { if (sec) r.fail('no promotion runs today: section#promotions must be left out'); continue; }
+  if (id === 'reviews' && wantReviews === 0) { if (sec) r.fail('no review has a home slot: section#reviews must be left out'); continue; }
   if (!sec) r.fail(`no section#${id}`);
   else if (!within(sec, (e) => e.tag === 'a' && text(e).includes(label)).length) r.fail(`#${id} has no "${label}" link`);
 }
@@ -785,8 +809,9 @@ if (!process.env.CHECK_ROOT) {
     else if (titles.has(tt)) r.fail(`${at} <title> "${tt}" is the same as ${titles.get(tt)}`);
     else titles.set(tt, rel);
   }
-  const wantPages = 16 + (HAS_DENTISTS ? 1 : 0);                         // P1-A11: was 15 +, now with /promotions/
-  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about, promotions${HAS_DENTISTS ? ', dentists' : ''}), found ${pagesFound.length}`);
+  const hasReviews = !!reviewData?.length;                               // P1-A12: /reviews/ is built with at least one review
+  const wantPages = 16 + (hasReviews ? 1 : 0) + (HAS_DENTISTS ? 1 : 0);  // P1-A11: was 15 +, now with /promotions/
+  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about, promotions${hasReviews ? ', reviews' : ''}${HAS_DENTISTS ? ', dentists' : ''}), found ${pagesFound.length}`);
   r.note(`${pagesFound.length} built pages checked (lang, skip link, one h1, heading order, landmarks, unique titles)`);
 }
 

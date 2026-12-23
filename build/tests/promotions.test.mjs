@@ -191,7 +191,9 @@ test('home, one: no "โปรเด่น", neither the ribbon nor the hidden l
 });
 
 test('home: the subtitle is "ดูเงื่อนไขก่อนนัดหมาย"', () => {
-  assert.equal(/<p class="section-head__sub">([^<]*)<\/p>/.exec(section(seed()))[1], 'ดูเงื่อนไขก่อนนัดหมาย');
+  const sub = /<p class="section-head__sub">(.*?)<\/p>/.exec(section(seed()))[1];
+  assert.equal(sub.replace(/<[^>]+>/g, ''), 'ดูเงื่อนไขก่อนนัดหมาย');
+  assert.ok(sub.includes('<span class="nowrap">นัดหมาย</span>'), 'the word นัดหมาย stays in one piece at large text (layout check 9A thai-words)');
 });
 
 test('home, four: the carousel, the featured promotion first and only one featured', () => {
