@@ -2283,7 +2283,7 @@ async (page) => {
     return out;
   });
   const PROMO_TITLES = ['รากฟันเทียม', 'โปรแกรมฟันเด็ก', 'จัดฟัน', 'ฟอกสีฟัน'];
-  const PROMO_ORDER = ['ดูโปรโมชันทั้งหมด', ...PROMO_TITLES.flatMap((t) => [`ดูเงื่อนไข ${t}`, `ดูรายละเอียด ${t}`])];
+  const PROMO_ORDER = ['ดูโปรโมชันทั้งหมด', ...PROMO_TITLES.map((t) => `ดูเงื่อนไข ${t}`)];   // P1-A12 (Task 6): one link per card (was a text link + a button to the same place)
   for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 8D-Promotions`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
@@ -3957,7 +3957,7 @@ async (page) => {
           home: !!hero,
           sec: sec && { carousel: !!$('[data-carousel]', sec), solo: !!$('.promo-solo', sec), arrows: $$('.carousel__controls button', sec).filter((b) => !b.hidden).length, contW: cont.width,
             over: $$('*', sec).filter((e) => !e.closest('.carousel__track, .visually-hidden') && R(e).width > 0 && (R(e).right > document.documentElement.clientWidth + 1 || R(e).left < -1)).map((e) => `${e.tagName} ${e.getAttribute('class')}`),
-            cards: $$('.promo-card', sec).map((c) => ({ title: $('.promo-card__title', c).textContent, featured: c.classList.contains('promo-card--featured'), w: R(c).width, pic: pic($('.promo-card__img', c), $('.promo-card__body', c)),
+            cards: $$('.promo-card', sec).map((c) => ({ title: $('.promo-card__title', c).textContent, featured: c.classList.contains('promo-card--featured'), ribbons: $$('.promo-ribbon', c).length, name: c.getAttribute('aria-labelledby').split(' ').map((id) => document.getElementById(id)?.textContent.trim() ?? `#${id} missing`).join(' '), links: $$('a', c).map((a) => a.textContent.trim()).join(), w: R(c).width, pic: pic($('.promo-card__img', c), $('.promo-card__body', c)),
               cut: $$('p, h3, a', c).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').length, out: R($('.promo-card__body', c)).right > R(c).right + 0.5 })) },
           wave: hero && getComputedStyle(hero, '::after').backgroundColor, next: hero && getComputedStyle(hero.nextElementSibling).backgroundColor, body: getComputedStyle(document.body).backgroundColor,
         };
@@ -3986,6 +3986,9 @@ async (page) => {
         check(m.wave === next, `${label} hero wave: ${m.wave} = the next band ${next}`);
         if (n === 0) { check(!s, `${label}: no promotions section`); continue; }
         check(!!s && s.cards.length === n && s.cards.filter((c) => c.featured).length === 1 && s.cards[0].featured && s.cards.every((c) => c.pic.loaded && c.cut === 0 && !c.out), `${label} cards: ${s?.cards.length} (want ${n}), first one featured, photos loaded, no text cut`);
+        // P1-A12 (Task 6, Pao 2026-12-23): "โปรเด่น" only with 2 or more promotions; one link per card, the button "ดูเงื่อนไข"
+        const c0 = s.cards[0], wantName = n > 1 ? `โปรเด่น ${c0.title}` : c0.title;
+        check(c0.ribbons === (n > 1 ? 1 : 0) && c0.name === wantName && s.cards.every((c) => c.links === 'ดูเงื่อนไข'), `${label} ribbon and link: ${c0.ribbons} ribbon(s) on card 1 (want ${n > 1 ? 1 : 0}), its name "${c0.name}", links per card ${s.cards.map((c) => c.links).join(' / ')}`);
         if (n === 1) {
           const c = s.cards[0], share = c.pic.w / c.w;
           check(!s.carousel && s.solo && Math.abs(c.w - s.contW) <= 1 && picOk(c.pic, w >= 768) && (w < 768 || (share >= 0.5 && share <= 0.6)), `${label} solo: carousel ${s.carousel}, card ${c.w.toFixed(0)}px of ${s.contW.toFixed(0)}, photo ${(share * 100).toFixed(0)} % ${w >= 768 ? 'beside' : 'above'} the text`);
@@ -4021,6 +4024,11 @@ async (page) => {
         const shape = left === 0 ? !s : !!s && s.cards[0].featured && s.cards.filter((c) => c.featured).length === 1 && s.carousel === (left > 1) && s.solo === (left === 1) && (left > 1 || (s.arrows === 0 && Math.abs(s.cards[0].w - s.contW) <= 1));
         check(cards === TITLES.slice(4 - left).join() && shape && m.wave === next && base.over.length === 0, `${label}, home: ${cards || 'no section'} (want ${left}); carousel ${s?.carousel}, solo ${s?.solo}, first featured ${s?.cards[0]?.featured}, wave = next band ${m.wave === next}`);
       }
+    }
+    // P1-A12: the featured one outlives the other: the solo card has no ribbon and no hidden "โปรเด่น" either
+    for (const [now, left] of [['2099-12-29T16:59:59Z', 2], ['2099-12-29T17:00:00Z', 1]]) {
+      const { m } = await f9h(`${FX}promo-2/index.html`, 1440, false, { now }), c = m.sec.cards[0];
+      check(m.sec.cards.length === left && c.ribbons === left - 1 && c.name === (left > 1 ? 'โปรเด่น รากฟันเทียม' : 'รากฟันเทียม') && m.sec.solo === (left === 1), `9H expiry, featured one with ${left - 1} other left: ${c.ribbons} ribbon(s), card name "${c.name}", solo ${m.sec.solo}`);
     }
     {
       const one = await f9h(`${FX}promo-1b/index.html`, 1440, false, { now: '2099-12-31T17:00:00Z' });

@@ -1378,13 +1378,6 @@
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
 }
-.promo-card__terms {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--target-min);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-}
 .promo-card__cta {
   align-self: stretch;
   margin-block-start: auto;                      /* pinned to the bottom: equal card heights */

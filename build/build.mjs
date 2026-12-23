@@ -273,6 +273,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const promotions = (page.id === 'home' ? homePromos : activePromos).map((p, i, list) => ({
     ...promoView(p),
     featured: i === 0,
+    ribbon: i === 0 && list.length > 1,   // Task 6 (Pao): "โปรเด่น" only when there is another one beside it
     sizes: PROMO_SIZES[page.id !== 'home' ? 'page' : list.length === 1 ? 'solo' : i === 0 ? 'featured' : 'card'],
   }));
 

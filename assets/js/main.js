@@ -185,6 +185,9 @@
     if (first) first.classList.add('promo-card--featured');
     var carousel = list.querySelector('[data-carousel]');
     if (carousel && left === 1) {
+      // Task 6: "โปรเด่น" only beside another promotion: the ribbon and its hidden label go, the title names the card
+      Array.prototype.forEach.call(first.querySelectorAll('.promo-ribbon, [id$="-featured"]'), function (e) { e.remove(); });
+      first.setAttribute('aria-labelledby', first.querySelector('.promo-card__title').id);
       var solo = document.createElement('div');
       solo.className = 'promo-solo';
       solo.appendChild(first);
