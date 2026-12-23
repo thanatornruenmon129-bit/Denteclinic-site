@@ -755,8 +755,8 @@ if (!process.env.CHECK_ROOT) {
     else if (titles.has(tt)) r.fail(`${at} <title> "${tt}" is the same as ${titles.get(tt)}`);
     else titles.set(tt, rel);
   }
-  const wantPages = 14 + (HAS_DENTISTS ? 1 : 0);
-  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages${HAS_DENTISTS ? ', dentists' : ''}), found ${pagesFound.length}`);
+  const wantPages = 15 + (HAS_DENTISTS ? 1 : 0);
+  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about${HAS_DENTISTS ? ', dentists' : ''}), found ${pagesFound.length}`);
   r.note(`${pagesFound.length} built pages checked (lang, skip link, one h1, heading order, landmarks, unique titles)`);
 }
 

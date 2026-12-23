@@ -992,7 +992,7 @@ async (page) => {
   // Tapping each link (phones: through the open mobile menu) lands with the section heading below the sticky header and
   // above the action bar, closes the mobile menu, and the next Tab goes into (or past) that section, never back up the page.
   // P1-A7 (Task 3a, Pao): "บริการของเรา" opens the services page (services/index.html), no longer #services.
-  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', '#promotions'], ['เกี่ยวกับเรา', '#why'], ['บริการของเรา', 'services/index.html'], ['รีวิวจากผู้ใช้บริการ', '#reviews'], ['บทความ', '#articles'], ['ติดต่อเรา', '#contact']];
+  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', '#promotions'], ['เกี่ยวกับเรา', 'about/index.html'], ['บริการของเรา', 'services/index.html'], ['รีวิวจากผู้ใช้บริการ', '#reviews'], ['บทความ', '#articles'], ['ติดต่อเรา', '#contact']];
   {
     const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.goto(BASE);
     const r = await p.evaluate(() => ({
@@ -1021,8 +1021,10 @@ async (page) => {
       // P1-A7 (Task 3a): a menu item that opens another page (services/index.html). Its tap row: the page opens, the menu
       // is closed there and the page's h1 sits under the sticky header and above the action bar. The #services landing
       // rows (same limits as before) then run from the hero button "ดูบริการของเรา", which still targets #services.
-      const opensPage = !navHref.startsWith('#');
-      const href = opensPage ? '#services' : navHref;
+      // P1-A10 (Task 4b): "เกี่ยวกับเรา" opens the about page the same way. The #why landing rows (same limits) stay, because
+      // #why is the link's target while that page is not built: here the URL jumps to #why directly.
+      const opensPage = !navHref.startsWith('#'), about = navHref.startsWith('about/');
+      const href = about ? '#why' : opensPage ? '#services' : navHref;
       if (opensPage) {
         await Promise.all([p.waitForURL((u) => u.pathname.endsWith(`/${navHref}`)), link.click()]);
         await ready();
@@ -1033,9 +1035,10 @@ async (page) => {
         });
         const landed = m.path.endsWith(`/${navHref}`) && m.top >= m.headBottom - 0.5 && m.bottom <= m.barTop + 0.5;
         if (usesMenu) check(landed && m.expanded === 'false' && !m.menu, `${label} ${navHref}: mobile menu closed after the tap (aria-expanded ${m.expanded}; opened ${m.path}, h1 ${m.top}…${m.bottom}, header bottom ${m.headBottom}, bar top ${m.barTop})`);
-        else check(landed, `${label} ${navHref}: the services page opens with its h1 under the header and above the action bar (h1 ${m.top}…${m.bottom}, header bottom ${m.headBottom}, bar top ${m.barTop})`);
+        else check(landed, `${label} ${navHref}: the ${navHref.split('/')[0]} page opens with its h1 under the header and above the action bar (h1 ${m.top}…${m.bottom}, header bottom ${m.headBottom}, bar top ${m.barTop})`);
         await p.goto(BASE); await ready();
-        await p.locator('.hero .btn-secondary[href="#services"]').click();
+        if (about) await p.evaluate(() => { location.hash = '#why'; });
+        else await p.locator('.hero .btn-secondary[href="#services"]').click();
       } else {
         await link.click();
       }
@@ -1065,7 +1068,7 @@ async (page) => {
   // Pixel method: the Why section is shot with its text transparent, its band white, the photo box painted pure black
   // (img hidden; the mask still applies), the apricot back layer pure red and the droplets pure blue. Each pixel then says
   // exactly which shape paints there, masks included. Content boxes (text lines, tiles, quote, badge) come from the DOM.
-  const I_STYLE = '.why { background: #fff !important; } .why, .why * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .why svg, .why img.decor-accent, .why .photo img { visibility: hidden !important; } .why .feature-tile, .why .sample-badge { background: transparent !important; border-color: transparent !important; box-shadow: none !important; } .why .photo { background: #000 !important; } .why__edge-back { background: #f00 !important; } .why__drop { background: #00f !important; } .site-header, .action-bar { visibility: hidden !important; }';
+  const I_STYLE = '.why { background: #fff !important; } .why, .why * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .why svg, .why img.decor-accent, .why .photo img { visibility: hidden !important; } .why .feature-tile, .why .sample-badge, .why .btn { background: transparent !important; border-color: transparent !important; box-shadow: none !important; } .why .photo { background: #000 !important; } .why__edge-back { background: #f00 !important; } .why__drop { background: #00f !important; } .site-header, .action-bar { visibility: hidden !important; }';
   const whyPaint = async (p) => {
     await p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; await document.fonts.ready; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
     const vp = p.viewportSize();
@@ -1077,7 +1080,7 @@ async (page) => {
       const sec = document.querySelector('.why'), photo = sec.querySelector('.photo'), img = photo.querySelector('img'), ps = getComputedStyle(photo);
       const runs = []; const wk = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) });
       for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (el.closest('.visually-hidden, [hidden]')) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) runs.push({ name: el.className.split(' ')[0] || el.tagName.toLowerCase(), left: q.left, top: q.top, right: q.right, bottom: q.bottom }); }
-      const boxes = [...sec.querySelectorAll('.feature-tile, .why__quote, .sample-badge, .section-head__title')].map((e) => ({ name: e.className.split(' ')[0], ...R(e) }));
+      const boxes = [...sec.querySelectorAll('.feature-tile, .why__quote, .sample-badge, .section-head__title, .btn')].map((e) => ({ name: e.className.split(' ')[0], ...R(e) }));
       // counter box (image fractions x 0.34–0.89, y 0.51–0.94, as in the 7B check) through object-fit: cover + object-position
       const ir = R(img), s = Math.max(ir.w / img.naturalWidth, ir.h / img.naturalHeight), dw = img.naturalWidth * s, dh = img.naturalHeight * s;
       const [px, py] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
@@ -1476,13 +1479,15 @@ async (page) => {
     const label = `${w}${mobile ? ' mobile' : ''} 7M anchor-glyphs`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
     const hrefs = await p.evaluate(() => [...document.querySelectorAll('#site-nav a[href^="#"]')].map((a) => a.getAttribute('href')));
+    // P1-A10 (Task 4b): "เกี่ยวกับเรา" opens the about page; #why (its target while that page is not built) by its URL.
+    if (!hrefs.includes('#why')) hrefs.splice(1, 0, '#why');
     // P1-A7 (Task 3a): the menu's "บริการของเรา" opens the services page; #services is still reached by the hero button
     // "ดูบริการของเรา", so the 6 targets keep the same limit and #services is followed through that button.
     if (!hrefs.includes('#services')) hrefs.splice(2, 0, '#services');
     const res = [];
     for (const href of hrefs) {
       await p.evaluate(() => window.scrollTo(0, 0));
-      if (href === '#services' && !(await p.$('#site-nav a[href="#services"]'))) { await p.click('.hero .btn-secondary[href="#services"]'); await p.waitForTimeout(80); } else {
+      if (href === '#services' && !(await p.$('#site-nav a[href="#services"]'))) { await p.click('.hero .btn-secondary[href="#services"]'); await p.waitForTimeout(80); } else if (href === '#why' && !(await p.$('#site-nav a[href="#why"]'))) { await p.evaluate(() => { location.hash = '#why'; }); await p.waitForTimeout(80); } else {
       if (await p.isVisible('.menu-toggle')) await p.click('.menu-toggle');
       await p.click(`#site-nav a[href="${href}"]`); await p.waitForTimeout(80);
       }
@@ -3296,12 +3301,17 @@ async (page) => {
       // P1-A7 (Task 3a): the menu's "บริการของเรา" now opens the services page, so #services is reached by the hero
       // button "ดูบริการของเรา" (still #services): the 6 in-page targets and their limits stay the same.
       const hrefs = await p.evaluate(() => [...document.querySelectorAll('#site-nav a[href^="#"]')].map((a) => a.getAttribute('href')));
+      // P1-A10 (Task 4b): "เกี่ยวกับเรา" opens the about page; #why (its target while that page is not built) is reached by
+      // its URL, so the 6 targets and their limits stay the same.
+      if (!hrefs.includes('#why')) hrefs.splice(1, 0, '#why');
       if (!hrefs.includes('#services')) hrefs.splice(2, 0, '#services');
       const res = [];
       for (const href of hrefs) {
         await p.evaluate(() => window.scrollTo(0, 0));
         const viaHero = href === '#services' && !(await p.$('#site-nav a[href="#services"]'));
-        if (viaHero) {
+        if (href === '#why' && !(await p.$('#site-nav a[href="#why"]'))) {
+          await p.evaluate(() => { location.hash = '#why'; });
+        } else if (viaHero) {
           try { await p.click('.hero .btn-secondary[href="#services"]'); } catch (e) { res.push({ href, gap: 'hero button not clickable', ok: false }); continue; }
         } else {
         if (await p.isVisible('.menu-toggle')) await p.click('.menu-toggle');
@@ -3766,8 +3776,9 @@ async (page) => {
   // ---------- Task 9F: dentists page (P1-A9, Phase 1 Task 4a; brief 2026-12-23) ----------
   // Needs a build with content-private/ (real data). PRIVACY: rows print counts and card numbers, never a text of the page.
   // At 320 / 360 / 390 (mobile), 768 / 1024 / 1440 / 1920: no-overflow, targets, headings, contrast (the 9D measures), and
-  //   grid: 7 cards, one per row below 768, 4 + 3 from 768 with the last row centred; every portrait the same size, 4:5;
-  //   cards: photo loaded, alt = the visible name; name on ≤ 2 lines broken only at its space; licence on one line; text
+  //   grid: 7 cards, one per row below 768, 4 + 3 from 768 with the last row centred; every portrait the same size, 3:4 (P1-A10,
+  //     MASTER v1.24; was 4:5) and uncropped;
+  //   cards: photo loaded, alt = the visible name; name on ≤ 2 lines broken only at its space; licence label and number each whole, on one line (two at 320 and 768); text
   //     beside the photo below 768, under it from 768; body text ≥ 17px; no text over the tilted frame;
   //   page: one badge; only the h1 and the badge above the cards; LINE button (general prefill) and phone after them;
   //   footer: "ทันตแพทย์" is the last footer link and current; the header has no dentists link.
@@ -3793,7 +3804,7 @@ async (page) => {
           rows: rows.map((r) => r.n.length), centred: Math.abs((R(last[0]).left - u.left) - (u.right - R(last[last.length - 1]).right)) <= 1.5,
           cards: cards.map((c) => { const i = c.querySelector('img'), h = c.querySelector('h2'), ph = c.querySelector('.dentist-card__photo'), tx = c.querySelector('.dentist-card__text'), lic = c.querySelector('.dentist-card__licence'), a = R(ph), b = R(tx);
             return { loaded: !!i && i.complete && i.naturalWidth > 0, alt: !!i && i.alt !== '' && i.alt === h.textContent.trim(), w: i ? i.offsetWidth : 0, h: i ? i.offsetHeight : 0, fw: ph.offsetWidth, tilt: getComputedStyle(ph).transform,
-              nameLines: tops(h).length, unitLines: Math.max(...$$('.nowrap', h).map((n) => tops(n).length)), licLines: tops(lic).length, beside: b.left >= a.right - 0.5, under: b.top >= a.bottom - 0.5, minBody: Math.min(...$$('p', c).map((e) => parseFloat(getComputedStyle(e).fontSize))), qual: $$('p', c).length === 2 }; }),
+              nameLines: tops(h).length, unitLines: Math.max(...$$('.nowrap', h).map((n) => tops(n).length)), licLines: tops(lic).length, licParts: $$('.nowrap', lic).map((n) => tops(n).length).join(), beside: b.left >= a.right - 0.5, under: b.top >= a.bottom - 0.5, minBody: Math.min(...$$('p', c).map((e) => parseFloat(getComputedStyle(e).fontSize))), qual: $$('p', c).length === 2 }; }),
           badges: $$('main .sample-badge').length, header: document.querySelector('main .page-header').textContent.replace(/\s+/g, ' ').trim(),
           cta: (() => { const l = document.querySelector('main .service-cta .btn-primary'), t = document.querySelector('main .service-cta__call'); return { after: R(l).top >= u.bottom && R(t).top >= R(l).bottom - 0.5, line: decodeURIComponent(l.getAttribute('href').split('?')[1] || ''), call: t.textContent.replace(/\s+/g, ' ').trim() }; })(),
           foot: footer.length && footer[footer.length - 1].textContent.trim() === 'ทันตแพทย์' && footer[footer.length - 1].getAttribute('aria-current') === 'page', head: $$('.site-header a').filter((a) => /dentists/.test(a.getAttribute('href'))).length,
@@ -3805,22 +3816,25 @@ async (page) => {
     const nums = (cards, bad) => cards.map((c, i) => (bad(c) ? i + 1 : 0)).filter(Boolean).join(', ') || 'none';
     for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]]) {
       const label = `${w}${mobile ? ' mobile' : ''} 9F dentists`, wide = w >= 768;
+      // P1-A10 (Task 4b): "เลขที่ใบอนุญาต ท.xxxxx" is about 175px wide at 17px; the text column is 136px at 320 and 158px at
+      // 768, so there (only) it takes 2 lines, broken between label and number.
+      const licMax = w === 320 || w === 768 ? 2 : 1;
       const { base, m } = await f9(w, mobile);
       check(base.over.length === 0 && base.sw[0] <= base.sw[1], `${label} no-overflow: scroll ${base.sw.join('/')}, ${base.over.length} elements past the screen`);
       check(base.targets.length === 0, `${label} targets: ${base.targets.length} links or buttons under 44 × 44`);
       check(base.h1s === 1 && base.h1First && base.skips === 0, `${label} headings: ${base.h1s} h1, first in main ${base.h1First}, ${base.skips} level skips`);
       check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, ${base.lowC.length} below the limit`);
       const want = wide ? [4, 3] : [1, 1, 1, 1, 1, 1, 1], c0 = m.cards[0];
-      const same = m.cards.every((c) => c.w === c0.w && c.h === c0.h && c.fw === c0.fw) && Math.abs(c0.w / c0.h - 0.8) <= 0.01;
+      const same = m.cards.every((c) => c.w === c0.w && c.h === c0.h && c.fw === c0.fw) && Math.abs(c0.w / c0.h - 0.75) <= 0.01;
       check(JSON.stringify(m.rows) === JSON.stringify(want) && m.centred && same, `${label} grid: rows ${m.rows.join('+')} (want ${want.join('+')}), last row centred ${m.centred}, portraits all ${c0.w}×${c0.h}: ${same}`);
-      const bad = (c) => !(c.loaded && c.alt && c.qual && c.nameLines <= 2 && c.unitLines === 1 && c.licLines === 1 && c.minBody >= 17 && (wide ? c.under : c.beside));
-      check(m.cards.length === 7 && !m.cards.some(bad), `${label} cards: photo, alt, name ≤ 2 lines, licence 1 line, text ${wide ? 'under' : 'beside'} the photo; wrong on card(s): ${nums(m.cards, bad)}`);
+      const bad = (c) => !(c.loaded && c.alt && c.qual && c.nameLines <= 2 && c.unitLines === 1 && c.licParts === '1,1' && c.licLines <= licMax && c.minBody >= 17 && (wide ? c.under : c.beside));
+      check(m.cards.length === 7 && !m.cards.some(bad), `${label} cards: photo, alt, name ≤ 2 lines, licence label and number whole on ≤ ${licMax} line(s), text ${wide ? 'under' : 'beside'} the photo; wrong on card(s): ${nums(m.cards, bad)}`);
       check(m.badges === 1 && m.header === 'ทันตแพทย์ของเรา ตัวอย่าง' && m.cta.after && m.cta.line === 'สวัสดีค่ะ/ครับ ต้องการนัดหมาย' && m.cta.call === 'หรือโทร 091 824 2256', `${label} page: ${m.badges} badge, no lead text ${m.header === 'ทันตแพทย์ของเรา ตัวอย่าง'}, LINE then phone after the cards ${m.cta.after}`);
       check(m.foot && m.head === 0, `${label} footer: "ทันตแพทย์" last and current ${m.foot}; dentists links in the header: ${m.head}`);
     }
     for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false]]) {
       const { base, m } = await f9(w, mobile, { css: 'html{font-size:200% !important}' });
-      const bad = (c) => c.unitLines !== 1 || c.licLines !== 1;
+      const bad = (c) => c.unitLines !== 1 || c.licParts !== '1,1';
       check(base.over.length === 0 && base.sw[0] <= base.sw[1] && base.outBox.length === 0 && !m.cards.some(bad), `${w}${mobile ? ' mobile' : ''} text 200% 9F dentists: scroll ${base.sw.join('/')}, ${base.over.length} past the screen, ${base.outBox.length} texts past their box, name part or licence broken on card(s): ${nums(m.cards, bad)}; rows ${m.rows.join('+')}`);
     }
     for (const [mode, media] of [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]]) {
@@ -3828,6 +3842,76 @@ async (page) => {
         const { base, m } = await f9(w, mobile, { media });
         const bad = (c) => !(c.loaded && c.w > 0 && c.tilt === 'none');
         check(base.h1Shown && base.over.length === 0 && m.cards.length === 7 && !m.cards.some(bad) && (mode === 'print' || base.targets.length === 0), `${w}${mobile ? ' mobile' : ''} 9F dentists ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, portrait missing or tilted on card(s): ${nums(m.cards, bad)}`);
+      }
+    }
+  }
+
+  // ---------- Task 9G: about page (P1-A10, Phase 1 Task 4b; brief 2026-12-23) ----------
+  // Needs a build with content-private/ (the dentists section links to /dentists/). At 320 / 360 / 390 (mobile), 768 / 1024 /
+  // 1440 / 1920: no-overflow, targets, headings, contrast (the 9D measures), and
+  //   order: h2s as in the brief, one badge, "เกี่ยวกับเรา" current in both menus, LINE button and phone last;
+  //   photo: loaded, 3:4; above its text below 768, beside it from 768;
+  //   steps: 4 circles; one column below 1024, 4 across from 1024; the dotted path is drawn, clear of every step text;
+  //     body text ≥ 17px;
+  //   place: address and hours side by side from 768, stacked below; no Thai compound of keep_together split.
+  // Text-only 200 % (320 / 360 / 390 / 768 / 1024 / 1440): no-overflow, every text inside its box, path clear of the text.
+  // Forced colours and print (360, 1440): h1 and photo shown, no overflow, no path.
+  {
+    const f9g = async (w, mobile, prep) => {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage();
+      if (prep && prep.media) await p.emulateMedia(prep.media);
+      await p.goto(`${BASE}about/index.html`);
+      if (prep && prep.css) await p.addStyleTag({ content: prep.css });
+      await ready9d(p);
+      await p.evaluate(async () => { for (const i of document.querySelectorAll('main img')) await i.decode().catch(() => {}); await new Promise((r) => setTimeout(r, 200)); });
+      const base = await m9d(p);
+      const m = await p.evaluate(() => {
+        const R = (e) => e.getBoundingClientRect(), $ = (s) => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const img = $('.about-kids img'), ph = R($('.about-kids__photo')), tx = R($('.about-kids__text')), steps = $$('.about-step'), svg = $('.steps__path'), line = $('.steps__path-line');
+        const pathShown = getComputedStyle(svg).display !== 'none' && (line.getAttribute('d') || '').length > 0;
+        // the path's own points (3px dots) against every line of step text
+        let hits = 0;
+        if (pathShown) {
+          const o = R(svg), len = line.getTotalLength(), boxes = $$('.about-step h3, .about-step p').flatMap((e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; });
+          for (let i = 0; i <= 200; i++) { const q = line.getPointAtLength((len * i) / 200), x = o.left + q.x, y = o.top + q.y; if (boxes.some((b) => x > b.left - 2 && x < b.right + 2 && y > b.top - 2 && y < b.bottom + 2)) hits++; }
+        }
+        const rows = $$('.about-place .contact-row').map(R), cta = R($('main .service-cta .btn-primary')), call = R($('main .service-cta__call'));
+        const cur = (s) => $$(`${s} a[aria-current="page"]`).map((a) => a.textContent.trim()).join();
+        return {
+          h2: $$('main h2').map((h) => h.textContent.trim()), badges: $$('main .sample-badge').length, head: cur('.site-header nav'), foot: cur('.site-footer nav'),
+          photo: { loaded: img.complete && img.naturalWidth > 0, ratio: ph.width / ph.height, w: Math.round(ph.width), beside: tx.left >= ph.right, under: tx.top >= ph.bottom },
+          steps: steps.length, tops: new Set(steps.map((e) => Math.round(R(e).top))).size, pathShown, hits,
+          minBody: Math.min(...$$('main p, main address, main td').filter((e) => !e.closest('.sample-badge')).map((e) => parseFloat(getComputedStyle(e).fontSize))),
+          place: { beside: Math.abs(rows[0].top - rows[1].top) < 1, stacked: rows[1].top >= rows[0].bottom },
+          last: cta.top >= rows[1].bottom && call.top >= cta.bottom - 0.5,
+          split: $$('main .nobreak').filter((e) => e.getClientRects().length > 1).map((e) => e.textContent),
+        };
+      });
+      await ctx.close();
+      return { base, m };
+    };
+    const H2_9G = ['ระหว่างรอ มีมุมให้เด็กเล่น', 'มาครั้งแรก ทำอะไรบ้าง', 'ทันตแพทย์ 7 ท่าน', 'เวลาเปิดและที่ตั้ง'];
+    for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]]) {
+      const label = `${w}${mobile ? ' mobile' : ''} 9G about`, wide = w >= 768;
+      const { base, m } = await f9g(w, mobile);
+      check(base.over.length === 0 && base.sw[0] <= base.sw[1], `${label} no-overflow: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}`);
+      check(base.targets.length === 0, `${label} targets: under 44 × 44: ${base.targets.join(', ') || 'none'}`);
+      check(base.h1s === 1 && base.h1First && base.skips === 0, `${label} headings: ${base.h1s} h1, first in main ${base.h1First}, ${base.skips} level skips`);
+      check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, below the limit: ${base.lowC.join('; ') || 'none'}`);
+      check(JSON.stringify(m.h2) === JSON.stringify(H2_9G) && m.badges === 1 && m.head === 'เกี่ยวกับเรา' && m.foot === 'เกี่ยวกับเรา' && m.last, `${label} order: ${m.h2.join(' > ')}; ${m.badges} badge; current "${m.head}" / "${m.foot}"; LINE then phone last ${m.last}`);
+      check(m.photo.loaded && Math.abs(m.photo.ratio - 0.75) <= 0.01 && (wide ? m.photo.beside : m.photo.under), `${label} photo: loaded ${m.photo.loaded}, ${m.photo.w}px wide, ratio ${m.photo.ratio.toFixed(3)}, text ${wide ? `beside ${m.photo.beside}` : `under ${m.photo.under}`}`);
+      check(m.steps === 4 && m.tops === (w >= 1024 ? 1 : 4) && m.pathShown && m.hits === 0 && m.minBody >= 17, `${label} steps: ${m.steps} in ${m.tops} row(s), path drawn ${m.pathShown}, path points on text ${m.hits}, smallest body text ${m.minBody}px`);
+      check((wide ? m.place.beside : m.place.stacked) && m.split.length === 0, `${label} place: address and hours ${wide ? `side by side ${m.place.beside}` : `stacked ${m.place.stacked}`}; words split over two lines: ${m.split.join(', ') || 'none'}`);
+    }
+    for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+      const { base, m } = await f9g(w, mobile, { css: 'html{font-size:200% !important}' });
+      base.outBox = base.outBox.filter((t) => !t.startsWith('caption.visually-hidden'));   // a 1px box on purpose, never seen
+      check(base.over.length === 0 && base.sw[0] <= base.sw[1] && base.outBox.length === 0 && m.hits === 0, `${w}${mobile ? ' mobile' : ''} text 200% 9G about: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}; text past its box: ${base.outBox.slice(0, 4).join('; ') || 'none'}; path points on text ${m.hits}`);
+    }
+    for (const [mode, media] of [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]]) {
+      for (const [w, mobile] of [[360, true], [1440, false]]) {
+        const { base, m } = await f9g(w, mobile, { media });
+        check(base.h1Shown && base.over.length === 0 && m.photo.loaded && m.photo.w > 0 && !m.pathShown && (mode === 'print' || base.targets.length === 0), `${w}${mobile ? ' mobile' : ''} 9G about ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, photo ${m.photo.w}px, path hidden ${!m.pathShown}`);
       }
     }
   }
