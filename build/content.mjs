@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pickLang } from './lang.mjs';
 
-export const FILES = ['clinic', 'nav', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'th', 'en'];
+export const FILES = ['clinic', 'nav', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'about', 'th', 'en'];
 const LISTS = ['services', 'dentists', 'promotions', 'reviews', 'articles', 'faq'];
 const LANG_NAME = { th: 'Thai', en: 'English' };
 
@@ -256,6 +256,11 @@ function checkNav(content, errors) {
     if (item.anchor !== null && item.anchor !== undefined && typeof item.anchor !== 'string') {
       errors.push(`nav[${i}] (key "${item.key}"): anchor must be text or null`);
     }
+    // Task 4b: where the item goes while its own page is not built.
+    const fb = item.fallback;
+    if (fb !== undefined && !(isPlainObject(fb) && [fb.page, fb.anchor].every((v) => typeof v === 'string' && v !== ''))) {
+      errors.push(`nav[${i}] (key "${item.key}"): fallback must be {"page": "home", "anchor": "why"} or left out`);
+    }
     const label = isPlainObject(content.th) && isPlainObject(content.th.nav) ? content.th.nav[item.key] : undefined;
     if (typeof label !== 'string' || label === '') errors.push(`nav: key "${item.key}" has no label in th.json (nav.${item.key})`);
   });
@@ -394,6 +399,32 @@ function checkDentists(list, errors) {
   });
 }
 
+// Task 4b: the about page is one object: all its texts and one approval for the whole page.
+const ABOUT_TEXTS = ['title', 'intro', 'kids_title', 'kids_alt', 'kids_text', 'steps_title', 'steps_note', 'dentists_title', 'dentists_link', 'place_title', 'home_link'];
+
+function checkAbout(about, errors, warnings) {
+  if (about === undefined) return;               // reported as a missing file
+  if (!isPlainObject(about)) return void errors.push('about.json must be an object ({ ... })');
+  if (!isApproval(about.approved)) errors.push('about.json: approved must be {"th": true or false, "en": true or false}');
+  const isText = (v) => isPlainObject(v) && typeof v.th === 'string' && v.th.trim() !== '' && Object.entries(v).every(([k, side]) => k === 'th' || (k === 'en' && (side === null || typeof side === 'string')));
+  const want = 'must be {"th": "text", "en": "text" or null}';
+  for (const f of ABOUT_TEXTS) if (!isText(about[f])) errors.push(`about.json: ${f} ${want}`);
+  if (isText(about.dentists_title) && !about.dentists_title.th.includes('{count}')) {
+    errors.push('about.json: dentists_title needs {count} where the number of dentists goes');
+  }
+  const words = about.keep_together;             // optional: Thai words that must not split over two lines
+  if (words !== undefined && !(Array.isArray(words) && words.every((w) => typeof w === 'string' && w !== ''))) {
+    errors.push('about.json: keep_together must be a list of words');
+  }
+  if (!Array.isArray(about.steps) || about.steps.length === 0) return void errors.push('about.json: steps must be a list of {"title": ..., "text": ...}');
+  about.steps.forEach((step, i) => {
+    for (const f of ['title', 'text']) if (!isPlainObject(step) || !isText(step[f])) errors.push(`about.json: steps[${i}].${f} ${want}`);
+  });
+  let missing = 0;
+  pickLang(about, 'en', () => missing++);
+  if (missing) warnings.push(`about: ${missing} texts have no English yet (the page is Thai only)`);
+}
+
 export function validateContent(content, opts = {}) {
   const errors = [];
   const warnings = [];
@@ -408,5 +439,6 @@ export function validateContent(content, opts = {}) {
   }
   checkServices(content.services, errors, warnings, opts.icons);
   checkDentists(content.dentists, errors);
+  checkAbout(content.about, errors, warnings);
   return { errors, warnings };
 }

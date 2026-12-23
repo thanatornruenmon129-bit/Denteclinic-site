@@ -1,0 +1,63 @@
+  <main id="main">
+    <!-- Task 4b: /about/ (MASTER §1.1). Every text comes from content/about.json; the badge stays until the clinic approves the
+         page ("approved" there). No founding year, awards or sterilisation claims: unknown (MASTER §8.1). -->
+    <div class="page-header"{{#if about.preview}} data-ph="about-copy"{{/if}}>
+      <div class="container about-head">
+        <h1 class="page-header__title">{{about.title}}</h1>
+{{#if about.preview}}        <span class="sample-badge">ตัวอย่าง</span>
+{{/if}}        <p class="page-header__sub">{{{about.intro_html}}}</p>
+      </div>
+    </div>
+    <section class="section" aria-labelledby="kids-title">
+      <div class="container about-kids">
+        <!-- [REAL] owner's photo, not retouched; owner's sign-off pending on the small framed photos and licence cards on the wall -->
+        <div class="photo about-kids__photo" style="--ph-ratio: 3 / 4" data-real="photo">
+          <img src="{{about.kids_photo.src}}" srcset="{{about.kids_photo.srcset}}" sizes="(min-width: 1200px) 440px, (min-width: 768px) 38vw, 92vw" width="669" height="892" alt="{{about.kids_alt}}" decoding="async">
+        </div>
+        <div class="about-kids__text">
+          <h2 id="kids-title">{{about.kids_title}}</h2>
+          <p class="info-row__lead">{{{about.kids_text_html}}}</p>
+        </div>
+      </div>
+    </section>
+    <section id="first-visit" class="section about-visit" aria-labelledby="first-visit-title">
+      <div class="container">
+        <h2 id="first-visit-title">{{about.steps_title}}</h2>
+        <!-- Open steps on the band, no cards; the dotted journey path of the home (main.js draws it from the circles). -->
+        <div class="first-visit__body">
+          <ol class="steps about-steps" role="list">
+{{#each about.steps}}            <li class="about-step">
+              <span class="step__num" aria-hidden="true">{{this.n}}</span>
+              <h3>{{this.title}}</h3>
+              <p>{{{this.text_html}}}</p>
+            </li>
+{{/each}}          </ol>
+          <svg class="steps__path" aria-hidden="true" focusable="false"><defs><marker id="steps-path-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5 1.2 8.5 5 1.5 8.8"/></marker></defs><path class="steps__path-line" marker-end="url(#steps-path-arrow)"/></svg>
+        </div>
+        <p class="about-visit__note info-row__lead">{{{about.steps_note_html}}}</p>
+      </div>
+    </section>
+    <div class="section">
+      <div class="container">
+        <div class="service-info">
+{{#if about.dentists_title}}          <section class="info-row" aria-labelledby="dentists-title">
+            <h2 id="dentists-title" class="info-row__title">{{about.dentists_title}}</h2>
+            <div><a class="view-all view-all-pen" href="{{u.dentists}}">{{about.dentists_link}}<svg class="doodle-arrow" viewBox="0 0 28 16" aria-hidden="true" focusable="false"><path d="M2.4 9.9c2.6-1.7 4.9.8 7.6-.5s4.7-1.6 7.4-.6s3.9.4 6.1-.5"/><path d="M18.2 4.2c1.9 1.2 3.7 2.6 5.5 4.2-2.1 1.2-3.7 2.9-5 4.7"/></svg></a></div>
+          </section>
+{{/if}}          <section class="info-row" aria-labelledby="place-title">
+            <h2 id="place-title" class="info-row__title">{{about.place_title}}</h2>
+            <div class="about-place">
+              <dl class="contact-list">
+{{> contact-place}}              </dl>
+              <a class="btn btn-pill-link" href="{{clinic.maps_url}}" target="_blank" rel="noopener"{{#if unverified.maps}} data-ph="map-link"{{/if}}>ดูเส้นทางใน <span lang="en">Google Maps</span></a>
+            </div>
+          </section>
+          <!-- Handoff (MASTER §8.3): the LINE button and phone of the service pages, general prefill. -->
+          <div class="info-row about-cta">
+            <div class="service-cta">
+{{> line-cta}}            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>

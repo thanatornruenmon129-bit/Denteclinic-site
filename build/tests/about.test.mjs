@@ -7,6 +7,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
+import * as units from '../units.mjs';
+
+const keepTogether = (...args) => units.keepTogether(...args);
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-23T05:00:00Z');
@@ -30,7 +33,7 @@ let cached;
 const preview = () => (cached ??= run());
 const mainOf = (html) => /<main id="main">([\s\S]*?)<\/main>/.exec(html)[1];
 const page = () => mainOf(preview().read('about/index.html'));
-const strip = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(?:caption|svg)[\s\S]*?<\/(?:caption|svg)>/g, '').replace(/<\/(?:p|h\d|li|div|span|dt|dd|th|td)>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const strip = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<span class="nobreak">([^<]*)<\/span>/g, '$1').replace(/<(?:caption|svg)[\s\S]*?<\/(?:caption|svg)>/g, '').replace(/<\/(?:p|h\d|li|div|span|dt|dd|th|td)>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const h2s = (html) => [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => strip(m[1]));
 const links = (html, re) => [...re.exec(html)[1].matchAll(/<a ([^>]*)>([^<]+)<\/a>/g)].map((m) => ({ attrs: m[1], text: m[2], href: /href="([^"]*)"/.exec(m[1])[1] }));
 const HEADER = /<nav id="site-nav"[^>]*>([\s\S]*?)<\/nav>/;
@@ -72,6 +75,17 @@ test('first visit: id first-visit, four numbered steps word for word, then the n
   assert.ok(strip(section).endsWith('กลัวหมอฟัน หรือลูกเคยร้องไม่ยอมอ้าปาก บอกเราตั้งแต่ตอนนัดได้เลย'));
   assert.match(section, /<ol [^>]*role="list"/);
   assert.match(section, /class="steps__path" aria-hidden="true"/);
+});
+
+test('Thai words the browser would split ("วัน|ธรรมดา", "แพ้|ยา", "ที่นั่ง|รอ") are one no-break unit each', () => {
+  for (const word of ['วันธรรมดา', 'แพ้ยา', 'ที่นั่งรอ']) {
+    assert.ok(page().includes(`<span class="nobreak">${word}</span>`), word);
+  }
+});
+
+test('keepTogether: escapes the text and wraps only the listed words', () => {
+  assert.equal(keepTogether('ก<ข แพ้ยา ค', ['แพ้ยา']), 'ก&lt;ข <span class="nobreak">แพ้ยา</span> ค');
+  assert.equal(keepTogether('ก & ข', []), 'ก &amp; ข');
 });
 
 test('dentists section: the number is the data count, with a link to the dentists page and no names', () => {

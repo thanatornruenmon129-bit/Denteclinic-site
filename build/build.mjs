@@ -17,14 +17,14 @@ import { todayBangkok } from './promos.mjs';
 import { relUrl } from './urls.mjs';
 import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
-import { phoneHtml, phrasesHtml, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
+import { phoneHtml, phrasesHtml, keepTogether, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
 import { pages as registeredPages, templateFor, pageInstances } from './pages.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['th', 'en'];
 const LANG_NAME = { th: 'Thai', en: 'English' };
 const OTHER = { th: 'en', en: 'th' };
-const LISTS = ['services', 'dentists', 'promotions', 'reviews', 'articles', 'faq'];
+const LISTS = ['services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'about'];   // about (Task 4b): one object, counted as a list of one
 const REASON = {
   unapproved: 'not approved',
   placeholder: 'placeholder',
@@ -135,8 +135,13 @@ function lineBookUrl(clinic, ui) {
 // Nav omission rule (Task 2a): an item whose anchor is not an id on its target page is left out (it would be a
 // dead link, e.g. #faq before the FAQ section exists); it comes back by itself once the id exists. Home (no
 // anchor) always shows. idsByPage: page id → Set of ids in that page's body in this language.
+// Task 4b: an item whose own page is not built goes to its fallback (about → the home #why).
+function navItem(item, langPages) {
+  return item.fallback && !langPages.some((p) => p.id === item.page) ? { ...item, ...item.fallback } : item;
+}
+
 function navFor(content, ui, page, lang, langPages, here, mode, idsByPage) {
-  const visible = content.nav.filter((item) => langPages.some((p) => p.id === item.page)
+  const visible = content.nav.map((item) => navItem(item, langPages)).filter((item) => langPages.some((p) => p.id === item.page)
     && (!item.anchor || idsByPage[item.page]?.has(item.anchor)));
   const link = (item) => {
     const target = langPages.find((p) => p.id === item.page);
@@ -212,6 +217,21 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       preview: d._preview === true,
     };
   });
+  // Task 4b: links to other pages of this language; null while the page is not built.
+  const pageUrl = (path) => (builtPaths[lang].has(sitePath({ path }, lang)) ? relUrl(here, sitePath({ path }, lang), mode) : null);
+  const dentistsUrl = pageUrl('/dentists/');
+  const aboutText = published.about[0];
+  const aboutHtml = (text) => keepTogether(text, aboutText.keep_together ?? []);
+  const about = aboutText ? {
+    ...aboutText,
+    kids_photo: { src: asset('img/about-kids-480.webp'), srcset: [480, 669].map((width) => `${asset(`img/about-kids-${width}.webp`)} ${width}w`).join(', ') },
+    intro_html: aboutHtml(aboutText.intro),
+    kids_text_html: aboutHtml(aboutText.kids_text),
+    steps_note_html: aboutHtml(aboutText.steps_note),
+    steps: aboutText.steps.map((step, i) => ({ n: i + 1, title: step.title, text_html: aboutHtml(step.text) })),
+    dentists_title: dentistsUrl ? aboutText.dentists_title.replace('{count}', dentists.length) : null,
+    preview: aboutText._preview === true,
+  } : null;
   const ids = idsByPage[page.id];
 
   return {
@@ -219,7 +239,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     ui,
     clinic,
     brand: content.clinic.name.en,
-    page: { id: page.id, title: page.title ?? ui[page.id]?.title ?? ui.nav[page.title_key] },
+    page: { id: page.id, title: page.title ?? (page.id === 'about' ? about.title : null) ?? ui[page.id]?.title ?? ui.nav[page.title_key] },
     services,
     services_preview: services.some((s) => s.preview),
     featured_services: featured,
@@ -227,6 +247,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     service,
     dentists,
     dentists_preview: dentists.some((d) => d.preview),
+    about,
     // the LINE button of partials/line-cta.html: a service page prefills its service, other pages the general text.
     cta_line_url: service ? service.line_book_url : lineBookUrl(clinic, ui),
     // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
@@ -234,6 +255,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     u: {
       home: relUrl(here, sitePath({ path: '/' }, lang), mode),
       services: relUrl(here, sitePath({ path: servicesPath }, lang), mode),
+      about: pageUrl('/about/'),
+      dentists: dentistsUrl,
       css_main: asset('css/main.css'),
       css_motion: asset('css/motion.css'),
       js_main: asset('js/main.js'),
@@ -266,8 +289,9 @@ function contentSummary(content, mode, langs, today) {
   const skippedByLang = {};
   for (const name of LISTS) {
     const parts = [];
+    const items = [].concat(content[name]);
     for (const lang of langs) {
-      const { published, skipped } = filterForMode(content[name], { mode, lang, today });
+      const { published, skipped } = filterForMode(items, { mode, lang, today });
       const reasons = skipped.map((s) => s.reason);
       let shown = 0;
       for (const item of published) {
@@ -279,7 +303,7 @@ function contentSummary(content, mode, langs, today) {
       const counts = {};
       for (const r of reasons) counts[r] = (counts[r] || 0) + 1;
       const why = Object.entries(counts).map(([r, n]) => `${n} ${REASON[r]}`).join(', ');
-      parts.push(`${lang} ${shown} of ${content[name].length}${why ? ` (left out: ${why})` : ''}`);
+      parts.push(`${lang} ${shown} of ${items.length}${why ? ` (left out: ${why})` : ''}`);
       const toConfirm = Object.entries(counts).filter(([r]) => r !== 'expired' && r !== 'not-started');
       if (toConfirm.length) {
         (skippedByLang[lang] ??= []).push(`${name}: ${toConfirm.map(([r, n]) => `${n} ${REASON[r]}`).join(', ')}`);
@@ -386,7 +410,7 @@ export function build(opts) {
   for (const lang of builtLangs) {
     const defs = lang === 'th' ? pageList : pageList.filter((p) => enPages.includes(p.id));
     const dentists = showableDentists(publishList(content.dentists, mode, lang, today));
-    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown };
+    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown, about: publishList([content.about], mode, lang, today) };
     const { instances, leftOut } = pageInstances(defs, lang, published);
     if (dentists.leftOut && lang === 'th') navWarnings.push(`dentists (${lang}): ${dentists.leftOut} left out of the dentists page: no name or no licence number yet`);
     for (const l of leftOut) navWarnings.push(`${l.id} (${lang}): page not built: ${l.why}`);
@@ -426,8 +450,12 @@ export function build(opts) {
           navWarnings.push(`hero (${lang}): the "ดูบริการของเรา" button (#services) left out: no id="services" on the ${page.id} page (no featured service published)`);
         }
       }
-      for (const item of content.nav) {
+      for (const navEntry of content.nav) {
+        const item = navItem(navEntry, langPages);
         const target = langPages.find((p) => p.id === item.page);
+        if (item !== navEntry && target && idsByPage[target.id].has(item.anchor)) {
+          navWarnings.push(`nav (${lang}): "${item.key}" goes to #${item.anchor} on the ${item.page} page instead: no ${navEntry.page} page is built (${leftOut.find((l) => l.id === navEntry.page)?.why ?? `not built in ${lang}`})`);
+        }
         if (target && item.anchor && !idsByPage[target.id].has(item.anchor)) {
           navWarnings.push(`nav (${lang}): "${item.key}" (#${item.anchor}) left out of the header and footer menus: no id="${item.anchor}" on the ${target.id} page yet`);
         }
@@ -454,7 +482,7 @@ export function build(opts) {
 
   const summary = contentSummary(content, mode, builtLangs, today);
   const listNote = mode === 'release' ? 'approved items only' : 'unapproved items count, shown with the ตัวอย่าง badge';
-  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, dentists on the dentists page, the other lists on no page yet):`, ...summary.lines);
+  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, dentists on the dentists page, about is the text of the about page, the other lists on no page yet):`, ...summary.lines);
   warnings.push(...navWarnings);
   report.push(`Warnings (${warnings.length}):`, ...warnings.map((w) => `  - ${w}`));
 

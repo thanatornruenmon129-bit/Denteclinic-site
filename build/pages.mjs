@@ -8,7 +8,8 @@
 // Task 3a:
 // collection (optional): the page expands to one page per published item of that content list, at
 //   <path><item id>/, titled with the item's name; its instances are named "<id>:<item id>".
-// needs (optional): the page is built only when that content list has at least one published item.
+// needs (optional): the page is built only when that content list has at least one published item;
+//   needs_why (optional): the reason printed when it has none.
 // nav_parent (optional): the nav item of that page is aria-current on this page too.
 // langs (optional): the languages the page is built in (default: all); later: why the other languages wait.
 // Section partials of a page live in templates/pages/<template>/ and are included as {{> <template>/<name>}}.
@@ -21,6 +22,8 @@ export const pages = [
   { id: 'service', path: '/services/', template: 'service', collection: 'services', nav_parent: 'services', langs: ['th'], later: SERVICES_LATER },
   // Task 4a: Thai only (client answer 2026-11-29). Its title and h1 are th.json "dentists.title".
   { id: 'dentists', path: '/dentists/', template: 'dentists', title_key: 'dentists', needs: 'dentists', langs: ['th'], later: 'Thai only' },
+  // Task 4b: Thai only. All its copy, its title and its one approval are in content/about.json.
+  { id: 'about', path: '/about/', template: 'about', title_key: 'about', needs: 'about', needs_why: 'content/about.json is not approved', langs: ['th'], later: 'Thai only' },
 ];
 
 export const templateFor = (page, lang) => page.template_by_lang?.[lang] ?? page.template;
@@ -36,7 +39,7 @@ export function pageInstances(pageList, lang, published) {
       continue;
     }
     if (page.needs && !(published[page.needs]?.length > 0)) {
-      leftOut.push({ id: page.id, why: `no published ${page.needs.replace(/s$/, '')}` });
+      leftOut.push({ id: page.id, why: page.needs_why ?? `no published ${page.needs.replace(/s$/, '')}` });
       continue;
     }
     if (!page.collection) {

@@ -18,7 +18,7 @@
             <div class="dentist-card__text">
               <h2 class="dentist-card__name">{{{this.name_html}}}</h2>
 {{#if this.qualification_html}}              <p>{{{this.qualification_html}}}</p>
-{{/if}}              <p class="dentist-card__licence"><span class="nowrap">{{this.licence_no}}</span></p>
+{{/if}}              <p class="dentist-card__licence"><span class="nowrap">{{ui.dentists.licence_label}}</span> <span class="nowrap">{{this.licence_no}}</span></p>
             </div>
           </li>
 {{/each}}        </ul>

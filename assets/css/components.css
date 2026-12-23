@@ -987,7 +987,7 @@
   display: block;
   inline-size: 100%;
   block-size: auto;
-  aspect-ratio: 4 / 5;                           /* MASTER §5.2.3 portrait; the 3:4 files lose a strip at the bottom only */
+  aspect-ratio: 3 / 4;                           /* MASTER v1.24 §5.2.3 portrait: the files' own ratio, so the coat logo shows in full */
   border-radius: 0.125rem;                       /* 2px, as the article prints */
   object-fit: cover;
   object-position: 50% 0;
@@ -1023,9 +1023,12 @@
   .dentist-cta { align-items: center; }
 }
 /* Large text (text-only 200 %): container widths in em of the page text, below every width at 100 % text. The h1 starts
-   with one long word, so its size is capped by its column as the home h1 (MASTER §4.2.5); no change at 100 % text. */
-.dentist-head { container: dentist-head / inline-size; }
-.dentist-head .page-header__title { font-size: min(var(--text-display), 18.5cqi); }
+   with one long word, so its size is capped by its column as the home h1 (MASTER §4.2.5); no change at 100 % text.
+   .about-head (Task 4b): the same. */
+.dentist-head,
+.about-head { container: page-head / inline-size; }
+.dentist-head .page-header__title,
+.about-head .page-header__title { font-size: min(var(--text-display), 18.5cqi); }
 @container dentist-list (width < 13em) {         /* 17em at 320px and 100 % text */
   .dentist-card { grid-template-columns: minmax(0, 1fr); }   /* photo above its text */
   .dentist-card__photo { max-inline-size: 15rem; }
@@ -1041,6 +1044,64 @@
 @media print {
   .dentist-card { break-inside: avoid; }
   .dentist-card:nth-child(n) .dentist-card__photo { padding: 0; border: 0; box-shadow: none; transform: none; background: none; }
+}
+
+/* ---------- About page /about/ (Task 4b, MASTER §1.1) ---------- */
+/* Rhythm: header band, photo beside text, open steps on a band, open rows (.info-row). No cards. */
+.about-head .page-header__sub { padding-inline-end: max(0px, 100% - 68ch); }   /* a full row, so the badge stays with the h1; lines ≤ 68ch */
+.about-kids {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-7);
+  align-items: center;
+}
+.about-kids__text > * + * { margin-block-start: var(--space-3); }
+@media (min-width: 768px) {
+  .about-kids { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .about-kids__photo { max-inline-size: 27.5rem; }   /* 440px: the file is 669px wide */
+}
+.about-visit { background-color: var(--color-surface-tint); }
+.about-visit .first-visit__body { margin-block-start: var(--space-6); }
+.about-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  align-content: start;
+}
+.about-step > .step__num {
+  grid-row: span 2;                              /* said again: from 1024px the home's .step__num drops it, also at large text */
+  background-color: var(--color-surface);        /* on the peach band */
+}
+.about-step > h3 { padding-block-start: calc((2.75rem - 1lh) / 2); }   /* first line centred on the circle */
+.about-visit__note { margin-block-start: var(--space-6); }
+/* One column with the path down the circles; four across once each step has room for its text (container width in em, so
+   large text stays in one column: 41em at 768px, 54em at 1024px). */
+.steps.about-steps {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+@container first-visit (width >= 44em) {
+  .steps.about-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .about-step { grid-template-columns: minmax(0, 1fr); }
+  .about-step > .step__num { grid-row: auto; }
+}
+@container first-visit (width < 13em) {
+  .about-step { grid-template-columns: minmax(0, 1fr); }
+  .about-step > .step__num { grid-row: auto; }
+}
+.about-place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  justify-items: start;
+}
+.about-place > .contact-list { inline-size: 100%; }
+@container service-info (width >= 36em) {        /* 41em at 768px: address | hours */
+  .about-place > .contact-list { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-5); }
+}
+@media (min-width: 1024px) {
+  .about-cta > .service-cta { grid-column: 2; }  /* on the text edge of the rows above */
 }
 
 /* ---------- Why Dente (MASTER §6.2.5, §2.2.4) ---------- */
@@ -1106,7 +1167,12 @@
     gap: var(--space-7);
     align-items: center;
   }
-  .feature-list { grid-auto-rows: 1fr; }         /* F6 option B (Pao, 8-0c): both tile rows as tall as the tallest tile */
+  /* Task 4b: the about link stands on the quote's line, so the section keeps its height (and the photo its crop). At
+     large text it drops to its own line. */
+  .why__quote:has(+ .btn) { display: inline-block; margin-inline-end: var(--space-5); }
+  .why__quote,
+  .why__quote + .btn { vertical-align: middle; }
+  .feature-list { grid-auto-rows: 1fr; }        /* F6 option B (Pao, 8-0c): both tile rows as tall as the tallest tile */
   .feature-tile {
     flex-direction: row;
     align-items: center;

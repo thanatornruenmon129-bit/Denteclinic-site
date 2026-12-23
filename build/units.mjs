@@ -17,6 +17,12 @@ export function phrasesHtml(text) {
   return parts.length === 1 ? esc(text) : parts.map((p) => `<span class="nowrap">${esc(p)}</span>`).join(' ');
 }
 
+// Running text (Task 4b): each listed word is one span.nobreak, because the browser's Thai line breaking splits some
+// compounds ("แพ้|ยา"). The words are hand-written data (about.json "keep_together"); the text itself never changes.
+export function keepTogether(text, words) {
+  return words.reduce((html, word) => html.replaceAll(esc(word), `<span class="nobreak">${esc(word)}</span>`), esc(text));
+}
+
 function hhmm(value, sep) {
   const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(value));
   if (!m) throw new Error(`Opening hours: ${JSON.stringify(value)} must be a time in HH:MM form, e.g. "09:00"`);
