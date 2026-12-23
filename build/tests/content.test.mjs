@@ -231,8 +231,8 @@ test('seed: nav mirrors the Phase 0 header, home first, faq between reviews and 
   assert.deepEqual(nav.map((x) => x.key), ['home', 'promotions', 'about', 'services', 'reviews', 'faq', 'articles', 'contact', 'dentists']);
   // Task 3a (Pao): "services" targets the services page (no anchor); Task 4b: "about" its own page, with the home #why
   // as the fallback while that page is not built; the others are home anchors.
-  assert.deepEqual(nav.map((x) => x.anchor), [null, 'promotions', null, null, 'reviews', 'faq', 'articles', 'contact', null]);
-  assert.deepEqual(nav.map((x) => x.page), ['home', 'home', 'about', 'services', 'home', 'home', 'home', 'home', 'dentists']);
+  assert.deepEqual(nav.map((x) => x.anchor), [null, null, null, null, 'reviews', 'faq', 'articles', 'contact', null]);   // Task 5: "promotions" its own page
+  assert.deepEqual(nav.map((x) => x.page), ['home', 'promotions', 'about', 'services', 'home', 'home', 'home', 'home', 'dentists']);
   assert.deepEqual(nav.filter((x) => x.fallback).map((x) => [x.key, x.fallback]), [['about', { page: 'home', anchor: 'why' }]]);
   assert.deepEqual(nav.map((x) => seed.content.th.nav[x.key]), [
     'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย', 'บทความ', 'ติดต่อเรา', 'ทันตแพทย์',
@@ -356,7 +356,7 @@ test('seed: 11 services in the client order, unapproved, English drafts', () => 
 
 test('seed: the braces promotion is kept as data and skipped as expired after 2026-11-30', () => {
   const p = seed.content.promotions;
-  assert.equal(p.length, 1);
+  assert.equal(p.length, 2);   // Task 5: the new year whitening promotion follows it (promotions.test.mjs)
   assert.equal(p[0].id, 'braces-2569-11');
   assert.equal(p[0].end, '2026-11-30');
   assert.deepEqual(p[0].title, { th: 'โปรโมชันจัดฟัน', en: null });

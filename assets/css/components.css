@@ -1013,6 +1013,11 @@
 .dentist-cta { margin-block-start: var(--space-7); }
 @media (min-width: 768px) {
   .dentist-list { row-gap: var(--space-7); }
+  .dentist-card { flex-basis: calc((100% - var(--space-5)) / 2); }   /* Task 5: 768–1023 two per row, portrait beside the text
+                                                    as on phones (four narrow columns split Thai words) */
+  .dentist-cta { align-items: center; }
+}
+@media (min-width: 1024px) {
   .dentist-card {
     flex-basis: calc((100% - 3 * var(--space-5)) / 4);
     grid-template-columns: minmax(0, 1fr);
@@ -1020,14 +1025,15 @@
     text-align: center;
   }
   .dentist-card__photo { padding: var(--space-2) var(--space-2) 1.25rem; }   /* 8 / 8 / 20px */
-  .dentist-cta { align-items: center; }
 }
 /* Large text (text-only 200 %): container widths in em of the page text, below every width at 100 % text. The h1 starts
    with one long word, so its size is capped by its column as the home h1 (MASTER §4.2.5); no change at 100 % text.
    .about-head (Task 4b): the same. */
 .dentist-head,
+.promo-head,
 .about-head { container: page-head / inline-size; }
 .dentist-head .page-header__title,
+.promo-head .page-header__title,
 .about-head .page-header__title { font-size: min(var(--text-display), 18.5cqi); }
 @container dentist-list (width < 13em) {         /* 17em at 320px and 100 % text */
   .dentist-card { grid-template-columns: minmax(0, 1fr); }   /* photo above its text */
@@ -1035,7 +1041,12 @@
 }
 @media (min-width: 768px) {
   @container dentist-list (width < 36em) {       /* 39em at 768px and 100 % text */
-    .dentist-card { flex-basis: calc((100% - var(--space-5)) / 2); }   /* 2 per row, the last one centred */
+    .dentist-card {
+      flex-basis: calc((100% - var(--space-5)) / 2);   /* 2 per row, the last one centred */
+      grid-template-columns: minmax(0, 1fr);     /* photo above its text */
+      align-content: start;
+      text-align: center;
+    }
   }
 }
 @media (forced-colors: active) {
@@ -1397,6 +1408,98 @@
     border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   }
 }
+/* Task 5: a fact the clinic has not given yet (preview only): plain small text with its ตัวอย่าง badge. */
+.promo-waiting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+/* Task 5: one active promotion = one card over the whole row instead of a carousel: photo on top on phones, from 768px
+   photo left (its full 16:9) and the text centred beside it. Also used by main.js when the others have ended. */
+.promo-solo { container: promo-solo / inline-size; }
+@media (min-width: 768px) {
+  .promo-solo .promo-card { flex-direction: row; }
+  .promo-solo .promo-card__img {
+    flex: 0 0 55%;
+    aspect-ratio: var(--ph-ratio, 16 / 9);
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  }
+  .promo-solo .promo-card__body {
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-6);
+  }
+  .promo-solo .promo-card__title { font-size: var(--text-h2); line-height: var(--leading-h2); }
+  .promo-solo .promo-card__cta { align-self: flex-start; margin-block-start: 0; }
+  @container promo-solo (width < 36em) {         /* large text (text-only 200 %): photo on top; 39em at 768px and 100 % text */
+    .promo-solo .promo-card { flex-direction: column; }
+    .promo-solo .promo-card__img { flex: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  }
+}
+/* No Promotions section (none active): the hero's wave takes the colour of the band that follows it, Why. */
+.hero:has(+ .why)::after { background-color: var(--color-surface-apricot); }
+
+/* ---------- Promotions page /promotions/ (Task 5, MASTER §14.3.2 C) ---------- */
+/* One open block per promotion on the page colour, not a card: photo, then title, terms and the LINE button. From 1024px
+   the photo stands left of the text. */
+.promo-blocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+.promo-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-7);
+  align-items: start;
+  container: promo-block / inline-size;
+}
+.promo-block + .promo-block {
+  padding-block-start: var(--space-8);
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+.promo-block__img { max-inline-size: 40rem; }    /* 640px */
+.promo-block__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+.promo-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+}
+.promo-facts__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1) var(--space-5);
+}
+.promo-facts dt { color: var(--color-text-muted); }
+.promo-facts dd { margin: 0; }
+.promo-facts__price {
+  color: var(--color-text-accent);
+  font-family: var(--font-heading);
+  font-size: var(--text-price);
+  font-weight: 600;
+  line-height: var(--leading-price);
+  font-variant-numeric: tabular-nums;
+}
+.promo-empty { gap: var(--space-4); }
+@container promo-block (width >= 34em) {         /* label left of its text: from 768px (39em), never at large text */
+  .promo-facts__row {
+    grid-template-columns: 11rem minmax(0, 1fr); /* 176px: "เลขที่อนุมัติโฆษณา" */
+    align-items: baseline;
+  }
+}
+@media (min-width: 1024px) {
+  .promo-block:has(> .promo-block__img) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+}
+
 /* Task 8E (Pao 2026-12-01, MASTER v1.17 §6.2.8 rule 9): at ≥ 1024 the Promotions scrollbar stays visible but thin
    (6px) and warm: --color-border-strong thumb (stone-500) on a --color-surface-soft track (peach-100), 3.83:1 (≥ 3).
    Chrome/Edge/Safari read ::-webkit-scrollbar (Chrome ignores it when scrollbar-width/-color are set, so those two are

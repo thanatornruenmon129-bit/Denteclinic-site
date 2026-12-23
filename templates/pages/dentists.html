@@ -12,7 +12,7 @@
         <ul class="dentist-list" role="list">
 {{#each dentists}}          <li class="dentist-card">
             <div class="dentist-card__photo">
-{{#if this.photo}}              <img src="{{this.photo.src}}" srcset="{{this.photo.srcset}}" sizes="(min-width: 1248px) 260px, (min-width: 768px) 21vw, 128px" width="640" height="853" alt="{{this.name}}" decoding="async"{{#if this.lazy}} loading="lazy"{{/if}}>
+{{#if this.photo}}              <img src="{{this.photo.src}}" srcset="{{this.photo.srcset}}" sizes="(min-width: 1248px) 260px, (min-width: 1024px) 21vw, 128px" width="640" height="853" alt="{{this.name}}" decoding="async"{{#if this.lazy}} loading="lazy"{{/if}}>
 {{else}}              <svg class="dentist-card__blank" viewBox="0 0 80 100" aria-hidden="true" focusable="false"><circle cx="40" cy="38" r="16"/><path d="M10 92c2-20 14-30 30-30s28 10 30 30"/></svg>
 {{/if}}            </div>
             <div class="dentist-card__text">

@@ -179,7 +179,7 @@ function cleanTemplates() {
   cpSync(join(ROOT, 'templates/partials'), join(dir, 'partials'), { recursive: true });
   cpSync(join(ROOT, 'templates/pages/dentists.html'), join(dir, 'pages/dentists.html'));
   writeFileSync(join(dir, 'layout.html'), '<title>{{page.title}}</title>{{> body}}<nav class="site-footer__nav">{{#each footer_nav}}<a href="{{this.href}}">{{this.label}}</a>{{/each}}</nav>');
-  writeFileSync(join(dir, 'pages/home.html'), '<main id="main"><h1>{{page.title}}</h1></main>');
+  for (const f of ['home', 'promotions']) writeFileSync(join(dir, `pages/${f}.html`), '<main id="main"><h1>{{page.title}}</h1></main>');   // promotions: always built (Task 5)
   return dir;
 }
 function release(approvedIds) {

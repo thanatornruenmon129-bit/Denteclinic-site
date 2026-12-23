@@ -151,6 +151,7 @@ function cleanTemplates() {
   cpSync(join(ROOT, 'templates/partials'), join(dir, 'partials'), { recursive: true });
   for (const f of ['about', 'dentists']) cpSync(join(ROOT, `templates/pages/${f}.html`), join(dir, `pages/${f}.html`));
   writeFileSync(join(dir, 'layout.html'), '<title>{{page.title}}</title><nav id="site-nav">{{#each nav}}<a href="{{this.href}}">{{this.label}}</a>{{/each}}</nav>{{> body}}');
+  writeFileSync(join(dir, 'pages/promotions.html'), '<main id="main"><h1>{{page.title}}</h1></main>');   // Task 5: always built
   writeFileSync(join(dir, 'pages/home.html'), '<main id="main"><h1>{{page.title}}</h1><section id="why">{{#if u.about}}<a href="{{u.about}}">{{about.home_link}}</a>{{/if}}</section></main>');
   return dir;
 }

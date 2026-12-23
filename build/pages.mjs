@@ -24,6 +24,8 @@ export const pages = [
   { id: 'dentists', path: '/dentists/', template: 'dentists', title_key: 'dentists', needs: 'dentists', langs: ['th'], later: 'Thai only' },
   // Task 4b: Thai only. All its copy, its title and its one approval are in content/about.json.
   { id: 'about', path: '/about/', template: 'about', title_key: 'about', needs: 'about', needs_why: 'content/about.json is not approved', langs: ['th'], later: 'Thai only' },
+  // Task 5: always built (no "needs"): with no active promotion it shows its empty state.
+  { id: 'promotions', path: '/promotions/', template: 'promotions', title_key: 'promotions', langs: ['th'], later: 'Thai only' },
 ];
 
 export const templateFor = (page, lang) => page.template_by_lang?.[lang] ?? page.template;

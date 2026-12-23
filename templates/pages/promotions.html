@@ -1,0 +1,60 @@
+  <main id="main">
+    <!-- Task 5: /promotions/ (MASTER §14.3.2 C). Every active promotion with its full terms on the page: nothing waits behind
+         a click. Data: content/promotions.json; a null text leaves its line out. data-promo-end: main.js takes out a promotion
+         that ended after the last build and then shows the empty state. -->
+    <div class="page-header">
+      <div class="container promo-head">
+        <h1 class="page-header__title">{{page.title}}</h1>
+      </div>
+    </div>
+    <div class="section page-body">
+      <div class="container">
+{{#if promotions}}        <div class="promo-blocks" data-promo-list>
+{{#each promotions}}          <article class="promo-block" id="{{this.id}}" aria-labelledby="{{this.id}}-title" data-promo{{#if this.end}} data-promo-end="{{this.end}}"{{/if}}{{#if this.preview}} data-ph="sample"{{/if}}>
+{{#if this.image}}            <div class="photo promo-block__img" style="--ph-ratio: 16 / 9"{{#if this.image.sample}} data-ph="image"{{/if}}>{{> promo-image}}</div>
+{{/if}}            <div class="promo-block__body">
+              <h2 id="{{this.id}}-title">{{this.title}}</h2>
+              <dl class="promo-facts">
+                <div class="promo-facts__row">
+                  <dt>{{ui.promotions.price}}</dt>
+                  <dd>{{#if this.price}}<span class="promo-facts__price">{{this.price}}</span>{{else}}{{ui.promotions.waiting}}{{/if}}{{#if this.preview}} <span class="sample-badge">ตัวอย่าง</span>{{/if}}</dd>
+                </div>
+                <div class="promo-facts__row">
+                  <dt>{{ui.promotions.dates}}</dt>
+                  <dd>{{#if this.dates_html}}{{{this.dates_html}}}{{else}}{{ui.promotions.waiting}}{{/if}}{{#if this.preview}} <span class="sample-badge">ตัวอย่าง</span>{{/if}}</dd>
+                </div>
+{{#each this.facts}}                <div class="promo-facts__row">
+                  <dt>{{this.label}}</dt>
+                  <dd>{{this.text}}</dd>
+                </div>
+{{/each}}{{#if this.terms}}                <div class="promo-facts__row">
+                  <dt>{{ui.promotions.terms}}</dt>
+                  <dd>
+                    <ul class="dot-list" role="list">
+{{#each this.terms}}                      <li>{{this}}</li>
+{{/each}}                    </ul>
+                  </dd>
+                </div>
+{{/if}}{{#if this.approval_ref}}                <div class="promo-facts__row">
+                  <dt>{{ui.promotions.approval_ref}}</dt>
+                  <dd>{{this.approval_ref}}</dd>
+                </div>
+{{/if}}              </dl>
+              <!-- Handoff (MASTER §14.1.2): after the conditions, LINE prefilled "สนใจโปรโมชัน: <title>", the phone as a text link. -->
+              <div class="service-cta">
+                <a class="btn btn-primary" href="{{this.line_url}}"{{#if unverified.line}} data-ph="line-id"{{/if}}>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                  <span>{{ui.service.book_line}} <span class="nowrap">{{clinic.line_id}}</span></span>
+                </a>
+                <p class="service-cta__call">{{ui.hero.call_or}} {{{phone_html}}}</p>
+              </div>
+            </div>
+          </article>
+{{/each}}        </div>
+{{/if}}        <div class="promo-empty service-cta" data-promo-empty{{#if promotions}} hidden{{/if}}>
+          <p class="info-row__lead">{{ui.promotions.empty}}</p>
+{{#if u.services_page}}          <a class="btn btn-pill-link" href="{{u.services_page}}">{{ui.promotions.empty_services}}</a>
+{{/if}}{{> line-cta}}        </div>
+      </div>
+    </div>
+  </main>

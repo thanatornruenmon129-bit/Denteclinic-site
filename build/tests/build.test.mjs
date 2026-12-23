@@ -42,7 +42,7 @@ function cleanTemplates() {
   mkdirSync(join(dir, 'partials'));
   mkdirSync(join(dir, 'pages'));
   writeFileSync(join(dir, 'layout.html'), '<!doctype html>\n<html lang="{{lang}}">\n<head><title>{{page.title}}</title></head>\n<body>\n{{> body}}\n</body>\n</html>\n');
-  writeFileSync(join(dir, 'pages', 'home.html'), '<main><h1>{{page.title}}</h1></main>\n');
+  for (const f of ['home', 'promotions']) writeFileSync(join(dir, 'pages', `${f}.html`), '<main><h1>{{page.title}}</h1></main>\n');   // promotions: always built (Task 5)
   return dir;
 }
 
@@ -176,8 +176,10 @@ const HERO_CALL = /\s*<p class="hero__call">[^\n]*?<\/p>/;
 const SERVICES = /\s*(?:<!-- \[PH - confirm list\][^\n]*-->\s*)?<section id="services"[\s\S]*?<\/section>/;
 // Task 4b (P1-A10): the link to the about page at the end of the Why section is the third addition.
 const ABOUT_LINK = /\s*<a class="btn btn-pill-link" href="about\/index\.html">[^<]*<\/a>/;
-test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link and the services section', () => {
-  const main = (html) => /<main id="main">[\s\S]*?<\/main>/.exec(html)[0].replace(SERVICES, '').replace(/\s+/g, ' ');
+// Task 5 (P1-A11): the promotions section is built from promotions.json (its own tests: promotions.test.mjs), compared apart.
+const PROMOTIONS = /\s*<!-- (?:\[PH\] promotions:|Task 5: the active promotions)(?:(?!-->)[\s\S])*-->\s*<section id="promotions"[\s\S]*?<\/section>/;
+test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link, the promotions and the services section', () => {
+  const main = (html) => /<main id="main">[\s\S]*?<\/main>/.exec(html)[0].replace(SERVICES, '').replace(PROMOTIONS, '').replace(/\s+/g, ' ');
   const built = /<main id="main">[\s\S]*?<\/main>/.exec(read(seedPreview().outDir, 'index.html'))[0];
   assert.match(built, HERO_CALL, 'the hero phone line is present');
   assert.match(built, ABOUT_LINK, 'the about link is present');
@@ -315,13 +317,13 @@ test('release build of the seed: Thai built, English skipped as not approved, ex
   const r = build({ mode: 'release', outDir, now: NOW });
   const text = r.report.join('\n');
   assert.ok(has(r.report, 'English not approved'), text);
-  assert.ok(has(r.report, 'Thai (th): 1 page built: index.html'), text);
+  assert.ok(has(r.report, 'Thai (th): 2 pages built: index.html, promotions/index.html'), text);   // Task 5: the promotions page always exists
   assert.ok(!has(r.report, 'en/index.html'), text);
   const gateFailed = has(r.report, 'Release gate: FAILED');
   assert.ok(gateFailed || has(r.report, 'Release gate: PASSED'), text);
   assert.equal(r.exitCode, gateFailed ? 1 : 0);
   // `written` lists files actually written: none when the gate fails.
-  assert.deepEqual(r.written, gateFailed ? [] : ['index.html']);
+  assert.deepEqual(r.written, gateFailed ? [] : ['index.html', 'promotions/index.html']);
   assert.equal(existsSync(outDir), !gateFailed);
   assert.ok(has(r.report, 'To confirm before launch'), text);
   assert.ok(has(r.report, '80103008462'), text);

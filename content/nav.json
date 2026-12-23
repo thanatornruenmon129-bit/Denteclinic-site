@@ -1,6 +1,6 @@
 [
   { "key": "home", "page": "home", "anchor": null, "footer_order": 1 },
-  { "key": "promotions", "page": "home", "anchor": "promotions", "footer_order": 4 },
+  { "key": "promotions", "page": "promotions", "anchor": null, "footer_order": 4 },
   { "key": "about", "page": "about", "anchor": null, "fallback": { "page": "home", "anchor": "why" }, "footer_order": 2 },
   { "key": "services", "page": "services", "anchor": null, "footer_order": 3 },
   { "key": "reviews", "page": "home", "anchor": "reviews", "footer_order": 6 },

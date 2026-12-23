@@ -1,10 +1,36 @@
 [
   {
     "id": "braces-2569-11",
+    "service": "braces",
     "title": { "th": "โปรโมชันจัดฟัน", "en": null },
-    "body": null,
+    "price": null,
+    "condition": null,
+    "includes": null,
+    "excludes": null,
+    "not_with": null,
+    "terms": null,
     "start": null,
     "end": "2026-11-30",
+    "image": "promo-braces",
+    "featured": false,
+    "approval_ref": null,
+    "approved": { "th": false, "en": false }
+  },
+  {
+    "id": "whitening-newyear-2570",
+    "service": "whitening",
+    "title": { "th": "ฟอกสีฟันรับปีใหม่", "en": null },
+    "price": null,
+    "condition": null,
+    "includes": null,
+    "excludes": null,
+    "not_with": null,
+    "terms": null,
+    "start": null,
+    "end": null,
+    "image": "promo-whitening",
+    "featured": false,
+    "approval_ref": null,
     "approved": { "th": false, "en": false }
   }
 ]

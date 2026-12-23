@@ -10,10 +10,10 @@
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, cpSync, rmSync, renameSync } from 'node:fs';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContent, loadPrivateDentists, validateContent, SERVICE_TEXTS, SERVICE_LISTS } from './content.mjs';
+import { loadContent, loadPrivateDentists, validateContent, SERVICE_TEXTS, SERVICE_LISTS, PROMO_TEXTS, PROMO_LISTS } from './content.mjs';
 import { pickLang, isBlank } from './lang.mjs';
 import { filterForMode } from './filter.mjs';
-import { todayBangkok } from './promos.mjs';
+import { todayBangkok, isPromoActive, formatDate } from './promos.mjs';
 import { relUrl } from './urls.mjs';
 import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
@@ -86,13 +86,24 @@ function readIcons(dir) {
   return icons;
 }
 
-// Task 3b: a service text that is not set, or has no Thai yet, becomes null: its section is left out and it does not
-// count as a missing translation (which would drop the whole service from a release).
-function blankTextsToNull(service) {
-  const out = { ...service };
-  for (const f of [...SERVICE_TEXTS, ...SERVICE_LISTS]) if (isBlank(out[f]) || isBlank(out[f].th)) out[f] = null;
+// Task 3b: a text of a service (Task 5: or a promotion) that is not set, or has no Thai yet, becomes null: its section or
+// line is left out and it does not count as a missing translation (which would drop the whole item from a release).
+function blankTextsToNull(item, fields) {
+  const out = { ...item };
+  for (const f of fields) if (isBlank(out[f]) || isBlank(out[f].th)) out[f] = null;
   return out;
 }
+
+// Task 5: promotion images are assets/img/<image>-<width>.webp, 16:9. The four AI pictures of Phase 0 always carry the
+// ตัวอย่าง badge, so a release stops on them; a real picture gets a new name.
+const PROMO_WIDTHS = [320, 640, 960];
+const AI_PROMO_IMAGES = new Set(['promo-braces', 'promo-implant', 'promo-kids', 'promo-whitening']);
+const PROMO_SIZES = {
+  page: '(min-width: 1200px) 480px, (min-width: 1024px) 40vw, 92vw',
+  solo: '(min-width: 1248px) 660px, (min-width: 768px) 52vw, 92vw',
+  featured: '(min-width: 768px) 960px, calc((100vw - 56px) / 1.15)',   // cropped tall from 768px, so it asks for the 960w file
+  card: '(min-width: 1296px) 286px, (min-width: 1024px) calc(25vw - 38px), (min-width: 768px) calc(50vw - 44px), calc((100vw - 56px) / 1.15)',
+};
 
 // The items of a content list a page may show in this language: filtered for the mode and flattened to the
 // language; in a release an item with missing text in this language is left out (as the report counts it).
@@ -233,6 +244,37 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     preview: aboutText._preview === true,
   } : null;
   const ids = idsByPage[page.id];
+  // Task 5: the active promotions: on the page in file order, on the home with the featured one first. A null price is
+  // "สอบถามราคา" once the promotion is approved; before that (preview) the price and the end date are waiting for the clinic.
+  const promoView = (p) => {
+    const preview = p._preview === true;
+    const date = (iso) => `<span class="nowrap">${formatDate(iso, lang)}</span>`;
+    const url = (width) => asset(`img/${p.image}-${width}.webp`);
+    const text = ui.promotions ?? {};
+    return {
+      id: p.id,
+      title: p.title,
+      preview,
+      price: p.price ?? (preview ? null : text.ask_price),
+      condition: p.condition ?? null,
+      end: p.end ?? null,
+      until: p.end ? formatDate(p.end, lang) : null,
+      dates_html: p.end ? (p.start ? `${date(p.start)} – ${date(p.end)}` : `${esc(text.until)} ${date(p.end)}`) : null,
+      facts: ['condition', 'not_with', 'includes', 'excludes'].filter((f) => p[f]).map((f) => ({ label: text[f], text: p[f] })),
+      terms: p.terms ?? null,
+      approval_ref: p.approval_ref ?? null,
+      image: p.image ? { src: url(640), srcset: PROMO_WIDTHS.map((width) => `${url(width)} ${width}w`).join(', '), sample: AI_PROMO_IMAGES.has(p.image) } : null,
+      href: `${relUrl(here, sitePath({ path: '/promotions/' }, lang), mode)}#${p.id}`,
+      line_url: lineBookUrl(clinic, { line_prefill: text.line_prefill_prefix ? `${text.line_prefill_prefix}${p.title}` : null }),
+    };
+  };
+  const activePromos = published.promotions ?? [];
+  const homePromos = [...activePromos].sort((a, b) => (b.featured === true) - (a.featured === true));
+  const promotions = (page.id === 'home' ? homePromos : activePromos).map((p, i, list) => ({
+    ...promoView(p),
+    featured: i === 0,
+    sizes: PROMO_SIZES[page.id !== 'home' ? 'page' : list.length === 1 ? 'solo' : i === 0 ? 'featured' : 'card'],
+  }));
 
   return {
     lang,
@@ -248,6 +290,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     dentists,
     dentists_preview: dentists.some((d) => d.preview),
     about,
+    promotions,
+    promotions_many: promotions.length > 1,
     // the LINE button of partials/line-cta.html: a service page prefills its service, other pages the general text.
     cta_line_url: service ? service.line_book_url : lineBookUrl(clinic, ui),
     // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
@@ -255,6 +299,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     u: {
       home: relUrl(here, sitePath({ path: '/' }, lang), mode),
       services: relUrl(here, sitePath({ path: servicesPath }, lang), mode),
+      services_page: pageUrl(servicesPath),   // null while the page is not built
+      promotions: pageUrl('/promotions/'),
       about: pageUrl('/about/'),
       dentists: dentistsUrl,
       css_main: asset('css/main.css'),
@@ -385,7 +431,8 @@ export function build(opts) {
   const icons = readIcons(templatesDir);
   const { errors, warnings } = validateContent(content, { icons: icons ? new Set(icons.keys()) : undefined });
   if (errors.length) return fail(`Content errors (${errors.length}), fix these first:`, errors);
-  content.services = content.services.map(blankTextsToNull);
+  content.services = content.services.map((s) => blankTextsToNull(s, [...SERVICE_TEXTS, ...SERVICE_LISTS]));
+  content.promotions = content.promotions.map((p) => blankTextsToNull(p, [...PROMO_TEXTS, ...PROMO_LISTS]));
   if (realDentists.value === undefined) warnings.push('content-private/dentists.json not found: the empty skeleton entries of content/dentists.json are used');
 
   // Languages and pages.
@@ -410,7 +457,7 @@ export function build(opts) {
   for (const lang of builtLangs) {
     const defs = lang === 'th' ? pageList : pageList.filter((p) => enPages.includes(p.id));
     const dentists = showableDentists(publishList(content.dentists, mode, lang, today));
-    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown, about: publishList([content.about], mode, lang, today) };
+    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown, about: publishList([content.about], mode, lang, today), promotions: publishList(content.promotions, mode, lang, today) };
     const { instances, leftOut } = pageInstances(defs, lang, published);
     if (dentists.leftOut && lang === 'th') navWarnings.push(`dentists (${lang}): ${dentists.leftOut} left out of the dentists page: no name or no licence number yet`);
     for (const l of leftOut) navWarnings.push(`${l.id} (${lang}): page not built: ${l.why}`);
@@ -426,6 +473,11 @@ export function build(opts) {
   const photoPath = (file) => join(privateDir ?? '', 'dentists', file);
   const missingPhotos = photoNamesWithSize.filter((file) => !privateDir || !existsSync(photoPath(file)));
   if (missingPhotos.length) return fail('Dentist photos are missing:', missingPhotos.map((file) => `content-private/dentists/${file}: file not found`));
+
+  // Task 5: the images of the promotions that are shown.
+  const promoImages = new Set(builtLangs.flatMap((lang) => plans[lang].published.promotions.map((p) => p.image).filter(Boolean)));
+  const missingImages = [...promoImages].flatMap((image) => PROMO_WIDTHS.map((width) => `${image}-${width}.webp`)).filter((file) => !existsSync(join(assetsDir, 'img', file)));
+  if (missingImages.length) return fail('Promotion images are missing:', missingImages.map((file) => `assets/img/${file}: file not found`));
 
   let templates;
   try {
@@ -482,7 +534,7 @@ export function build(opts) {
 
   const summary = contentSummary(content, mode, builtLangs, today);
   const listNote = mode === 'release' ? 'approved items only' : 'unapproved items count, shown with the ตัวอย่าง badge';
-  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, dentists on the dentists page, about is the text of the about page, the other lists on no page yet):`, ...summary.lines);
+  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, dentists on the dentists page, about is the text of the about page, promotions on the home and the promotions page, the other lists on no page yet):`, ...summary.lines);
   warnings.push(...navWarnings);
   report.push(`Warnings (${warnings.length}):`, ...warnings.map((w) => `  - ${w}`));
 
@@ -498,6 +550,12 @@ export function build(opts) {
 
   report.push('To confirm before launch (informs only; does not fail the build):');
   const confirm = [...unverifiedFacts(content.clinic, files)];
+  // Task 5 (Pao): a promotion may go live without its advertising approval number, but it is named here every time.
+  for (const p of content.promotions) {
+    if (Object.values(p.approved).includes(true) && isPromoActive(p, today) && isBlank(p.approval_ref)) {
+      confirm.push(`  - Promotion "${p.title.th}" (${p.id}) has no advertising approval number yet (promotions.json approval_ref is null)`);
+    }
+  }
   for (const line of skippedLangs) confirm.push(`  - ${line}`);
   for (const lang of builtLangs) {
     for (const s of summary.skippedByLang[lang] ?? []) confirm.push(`  - ${LANG_NAME[lang]}: ${s}`);

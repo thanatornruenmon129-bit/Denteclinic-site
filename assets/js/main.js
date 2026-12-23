@@ -159,8 +159,42 @@
     draw();
   }
 
+  /**
+   * Promotions that ended after the last build (Task 5): the build leaves ended ones out, this covers the days until the
+   * next build. The end day itself still counts, in Bangkok time (UTC+7, no summer time). None left: the promotions page
+   * shows its empty state, the home drops the section. One left on the home: the single wide card, no carousel.
+   */
+  function initPromoExpiry() {
+    var list = document.querySelector('[data-promo-list]');
+    if (!list) return;
+    var today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+    var ended = Array.prototype.filter.call(list.querySelectorAll('[data-promo-end]'), function (item) {
+      return item.getAttribute('data-promo-end') < today;
+    });
+    if (!ended.length) return;
+    ended.forEach(function (item) { item.remove(); });
+
+    var left = list.querySelectorAll('[data-promo]').length;
+    if (!left) {
+      var empty = document.querySelector('[data-promo-empty]');
+      if (empty) empty.hidden = false;
+      list.remove();
+      return;
+    }
+    var first = list.querySelector('.promo-card');
+    if (first) first.classList.add('promo-card--featured');
+    var carousel = list.querySelector('[data-carousel]');
+    if (carousel && left === 1) {
+      var solo = document.createElement('div');
+      solo.className = 'promo-solo';
+      solo.appendChild(first);
+      carousel.replaceWith(solo);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initCtaPreview();
+    initPromoExpiry();                           // before the carousels: it may take one away
     initMenu();
     initCarousels();
     initStepsPath();

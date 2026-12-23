@@ -61,6 +61,7 @@ function cleanTemplates() {
   writeFileSync(join(dir, 'pages', 'home.html'), '<main id="main"><h1>{{page.title}}</h1>{{#if featured_services}}<section id="services"></section>{{/if}}{{#if section_ids.services}}<a class="btn btn-secondary" href="#services">x</a>{{/if}}</main>\n');
   writeFileSync(join(dir, 'pages', 'services.html'), '<main id="main"><h1>{{page.title}}</h1><ul>{{#each services}}<li><a class="service-item" href="{{this.href}}"><span class="service-item__name">{{this.name}}</span>\n</a></li>{{/each}}</ul></main>\n');
   writeFileSync(join(dir, 'pages', 'service.html'), '<main id="main"><h1>{{service.name}}</h1></main>\n');
+  writeFileSync(join(dir, 'pages', 'promotions.html'), '<main id="main"><h1>{{page.title}}</h1></main>\n');   // Task 5: always built
   return dir;
 }
 
@@ -75,7 +76,7 @@ test('preview: /services/ and one page per service at /services/<id>/ (all 11, E
     assert.ok(result.written.includes(`services/${id}/index.html`), id);
     assert.ok(existsSync(join(outDir, 'services', id, 'index.html')), id);
   }
-  assert.ok(has(result.report, 'Thai (th): 14 pages built', 'about/index.html', 'services/index.html', 'services/braces/index.html'), result.report.join('\n'));
+  assert.ok(has(result.report, 'Thai (th): 15 pages built', 'about/index.html', 'promotions/index.html', 'services/index.html', 'services/braces/index.html'), result.report.join('\n'));
 });
 
 test('a service page: one h1 = the full Thai name inside its own page header wrapper; title "<name> | Dente Clinic นครศรีธรรมราช"', () => {
@@ -146,7 +147,7 @@ test('preview: nested pages use relative URLs for assets, home, nav, skip link a
     assert.match(html, new RegExp(`class="lang-switch"[\\s\\S]*?href="${up.replace(/\./g, '\\.')}en/index\\.html"`));
   }
   const nav = links(page, HEADER_NAV);
-  assert.equal(hrefOf(nav.find((l) => l.text === 'โปรโมชัน').attrs), '../../index.html#promotions');
+  assert.equal(hrefOf(nav.find((l) => l.text === 'โปรโมชัน').attrs), '../../promotions/index.html');   // Task 5: its own page
   assert.equal(hrefOf(nav.find((l) => l.text === 'หน้าแรก').attrs), '../../index.html');
   assert.equal(hrefOf(nav.find((l) => l.text === 'บริการของเรา').attrs), '../index.html');
   assert.equal(hrefOf(links(list, HEADER_NAV).find((l) => l.text === 'บริการของเรา').attrs), 'index.html');
@@ -290,7 +291,7 @@ test('release of the seed (nothing approved): still fails on the home markers, b
   const r = build({ mode: 'release', outDir, now: NOW });
   assert.equal(r.exitCode, 1);
   assert.ok(!existsSync(outDir));
-  assert.ok(has(r.report, 'Thai (th): 1 page built: index.html'), r.report.join('\n'));
+  assert.ok(has(r.report, 'Thai (th): 2 pages built: index.html, promotions/index.html'), r.report.join('\n'));
   assert.ok(!has(r.report, 'services/index.html'), r.report.join('\n'));
   assert.ok(has(r.report, 'services: th 0 of 11', '11 not approved'), r.report.join('\n'));
   for (const marker of ['"sample-badge"', '"ตัวอย่าง badge"', '"[PH"', '"data-ph"']) {

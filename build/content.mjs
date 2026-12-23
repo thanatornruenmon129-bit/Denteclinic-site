@@ -399,6 +399,45 @@ function checkDentists(list, errors) {
   });
 }
 
+// Task 5: the texts of a promotion. Each is null (its line is left out) or {"th": ..., "en": ...}; terms: lists of texts.
+export const PROMO_TEXTS = ['price', 'condition', 'includes', 'excludes', 'not_with'];
+export const PROMO_LISTS = ['terms'];
+
+// An approved promotion needs an end date and a condition (MASTER §14.3.2 C, §15.2.2). Its price is a text, or null, which
+// shows "สอบถามราคา"; a price object without text is a slip, so it is an error. approval_ref may stay null (Pao, Task 5):
+// the build report lists it.
+function checkPromotions(list, services, errors, warnings) {
+  if (!Array.isArray(list)) return;
+  const filled = (v) => typeof v === 'string' && v.trim() !== '';
+  const isText = (v, sideOk) => isPlainObject(v) && Object.entries(v).every(([lang, side]) => (lang === 'th' || lang === 'en') && (side === null || side === '' || sideOk(side)));
+  const serviceIds = new Set(Array.isArray(services) ? services.map((s) => s?.id) : []);
+  list.forEach((item, i) => {
+    if (!isPlainObject(item)) return;
+    const where = typeof item.id === 'string' && item.id ? `promotions[${i}] (id "${item.id}")` : `promotions[${i}]`;
+    const set = (f) => item[f] !== null && item[f] !== undefined;
+    if (typeof item.id === 'string' && !/^[\w-]*$/.test(item.id)) errors.push(`${where}: id may hold only letters, digits, "-" and "_" (it is the link to the promotion)`);
+    if (!isText(item.title, filled) || !filled(item.title.th)) errors.push(`${where}: title must be {"th": "text", "en": "text" or null}`);
+    for (const f of PROMO_TEXTS) if (set(f) && !isText(item[f], filled)) errors.push(`${where}: ${f} must be null or {"th": "text", "en": "text" or null}`);
+    for (const f of PROMO_LISTS) {
+      if (set(f) && !isText(item[f], (side) => Array.isArray(side) && side.every(filled))) errors.push(`${where}: ${f} must be null or {"th": ["text", ...], "en": ["text", ...] or null}`);
+    }
+    if (set('service') && !serviceIds.has(item.service)) errors.push(`${where}: service ${JSON.stringify(item.service)} is not an id in services.json (or null)`);
+    if (set('image') && !(typeof item.image === 'string' && /^[\w-]+$/.test(item.image))) {
+      errors.push(`${where}: image must be null or a base name in assets/img (no folder, no size, no .webp)`);
+    }
+    if (set('featured') && typeof item.featured !== 'boolean') errors.push(`${where}: featured must be true or false`);
+    if (set('approval_ref') && !filled(item.approval_ref)) errors.push(`${where}: approval_ref must be null or a text`);
+    for (const lang of ['th', 'en']) {
+      if (item.approved?.[lang] !== true) continue;
+      const missing = (what) => errors.push(`${where}: approved (${lang}) but ${what}`);
+      if (!set('end')) missing('end is missing: every promotion needs an end date');
+      if (!filled(item.condition?.[lang])) missing('condition is missing');
+      if (!set('price')) warnings.push(`${where}: price is null, so the page says "สอบถามราคา"`);
+      else if (!filled(item.price?.[lang])) missing('price has no text: write it, or set price to null to show "สอบถามราคา"');
+    }
+  });
+}
+
 // Task 4b: the about page is one object: all its texts and one approval for the whole page.
 const ABOUT_TEXTS = ['title', 'intro', 'kids_title', 'kids_alt', 'kids_text', 'steps_title', 'steps_note', 'dentists_title', 'dentists_link', 'place_title', 'home_link'];
 
@@ -439,6 +478,7 @@ export function validateContent(content, opts = {}) {
   }
   checkServices(content.services, errors, warnings, opts.icons);
   checkDentists(content.dentists, errors);
+  checkPromotions(content.promotions, content.services, errors, warnings);
   checkAbout(content.about, errors, warnings);
   return { errors, warnings };
 }
