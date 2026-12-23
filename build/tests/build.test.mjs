@@ -174,12 +174,15 @@ const HERO_CALL = /\s*<p class="hero__call">[^\n]*?<\/p>/;
 // Task 3a (P1-A7): the services section is built from services.json (its own tests: services.test.mjs), so it is
 // compared apart: everything else in <main> still equals Phase 0.
 const SERVICES = /\s*(?:<!-- \[PH - confirm list\][^\n]*-->\s*)?<section id="services"[\s\S]*?<\/section>/;
-test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line and the services section', () => {
+// Task 4b (P1-A10): the link to the about page at the end of the Why section is the third addition.
+const ABOUT_LINK = /\s*<a class="btn btn-pill-link" href="about\/index\.html">[^<]*<\/a>/;
+test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link and the services section', () => {
   const main = (html) => /<main id="main">[\s\S]*?<\/main>/.exec(html)[0].replace(SERVICES, '').replace(/\s+/g, ' ');
   const built = /<main id="main">[\s\S]*?<\/main>/.exec(read(seedPreview().outDir, 'index.html'))[0];
   assert.match(built, HERO_CALL, 'the hero phone line is present');
+  assert.match(built, ABOUT_LINK, 'the about link is present');
   assert.match(built, SERVICES, 'the services section is present');
-  assert.equal(main(built.replace(HERO_CALL, '')), main(read(ROOT, 'index.html')));
+  assert.equal(main(built.replace(HERO_CALL, '').replace(ABOUT_LINK, '')), main(read(ROOT, 'index.html')));
 });
 
 // ---------- Task 2b (P1-A6): contact facts from data, flags drive the markers, phone beside LINE ----------
@@ -292,15 +295,16 @@ test('the output tree has no private folders and no .json files', () => {
 
 test('missing English gives warnings but exit 0, and only en_pages get an English page', () => {
   const outDir = join(tmp('enpages'), 'dist');
-  const pages = [...registeredPages, { id: 'about', path: '/about/', template: 'home', title_key: 'about' }];
+  // an extra page of every language (until Task 4b this fixture was called "about")
+  const pages = [...registeredPages, { id: 'extra', path: '/extra/', template: 'home', title_key: 'about' }];
   const r = build({ mode: 'preview', outDir, now: NOW, pages });
   assert.equal(r.exitCode, 0, r.report.join('\n'));
   assert.ok(has(r.report, 'address.en'), r.report.join('\n'));
-  assert.ok(existsSync(join(outDir, 'about', 'index.html')));
+  assert.ok(existsSync(join(outDir, 'extra', 'index.html')));
   assert.ok(existsSync(join(outDir, 'en', 'index.html')));
-  assert.ok(!existsSync(join(outDir, 'en', 'about')), 'about is not in en_pages');
+  assert.ok(!existsSync(join(outDir, 'en', 'extra')), 'extra is not in en_pages');
   assert.deepEqual(readdirSync(join(outDir, 'en')), ['index.html']);
-  assert.match(read(outDir, 'about/index.html'), /class="lang-switch"[\s\S]*?href="\.\.\/en\/index\.html"/);
+  assert.match(read(outDir, 'extra/index.html'), /class="lang-switch"[\s\S]*?href="\.\.\/en\/index\.html"/);
   assert.match(read(outDir, 'index.html'), /class="lang-switch"[\s\S]*?href="en\/index\.html"/);
 });
 

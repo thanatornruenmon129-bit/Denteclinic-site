@@ -16,6 +16,15 @@ function seedCopy() {
   return dir;
 }
 
+// The about page (Task 4b): every text of content/about.json, filled in for both languages.
+function aboutBase() {
+  const t = { th: 'ก', en: 'A' };
+  return {
+    approved: { th: false, en: false }, title: t, intro: t, kids_title: t, kids_alt: t, kids_text: t, steps_title: t,
+    steps: [{ title: t, text: t }], steps_note: t, dentists_title: { th: '{count}', en: '{count}' }, dentists_link: t, place_title: t, home_link: t,
+  };
+}
+
 // The smallest valid content; each validate test breaks exactly one thing.
 function base() {
   return {
@@ -27,6 +36,7 @@ function base() {
     reviews: [],
     articles: [],
     faq: [{ id: 'q1', question: { th: 'ก', en: 'A' }, answer: { th: 'ข', en: 'B' }, approved: { th: false, en: false } }],
+    about: aboutBase(),
     th: { _approved: true, nav: { home: 'หน้าแรก' } },
     en: { _approved: false, nav: { home: 'Home' } },
   };
@@ -219,9 +229,11 @@ test('seed: no content file holds a dentist licence number', () => {
 test('seed: nav mirrors the Phase 0 header, home first, faq between reviews and articles', () => {
   const nav = seed.content.nav;
   assert.deepEqual(nav.map((x) => x.key), ['home', 'promotions', 'about', 'services', 'reviews', 'faq', 'articles', 'contact', 'dentists']);
-  // Task 3a (Pao): "services" targets the services page (no anchor); every other item is still a home anchor.
-  assert.deepEqual(nav.map((x) => x.anchor), [null, 'promotions', 'why', null, 'reviews', 'faq', 'articles', 'contact', null]);
-  assert.deepEqual(nav.map((x) => x.page), ['home', 'home', 'home', 'services', 'home', 'home', 'home', 'home', 'dentists']);
+  // Task 3a (Pao): "services" targets the services page (no anchor); Task 4b: "about" its own page, with the home #why
+  // as the fallback while that page is not built; the others are home anchors.
+  assert.deepEqual(nav.map((x) => x.anchor), [null, 'promotions', null, null, 'reviews', 'faq', 'articles', 'contact', null]);
+  assert.deepEqual(nav.map((x) => x.page), ['home', 'home', 'about', 'services', 'home', 'home', 'home', 'home', 'dentists']);
+  assert.deepEqual(nav.filter((x) => x.fallback).map((x) => [x.key, x.fallback]), [['about', { page: 'home', anchor: 'why' }]]);
   assert.deepEqual(nav.map((x) => seed.content.th.nav[x.key]), [
     'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย', 'บทความ', 'ติดต่อเรา', 'ทันตแพทย์',
   ]);

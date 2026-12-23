@@ -115,10 +115,10 @@ test('page: h1 and title from the brief, no lead text, one badge', () => {
   assert.equal(strip(page().slice(0, page().indexOf('class="dentist-list"')).replace(/<ul $/, '')), 'ทันตแพทย์ของเรา ตัวอย่าง');
 });
 
-test('page: 7 cards in file order, each only name, qualification and licence number, exactly as in the data', () => {
+test('page: 7 cards in file order, each only name, qualification and labelled licence number, exactly as in the data', () => {
   const list = people();
   const esc = (s) => s.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  assert.deepEqual(cards(page()).map(strip), list.map((d) => esc(`${d.name.th} ${d.qualification.th} ${d.licence_no}`)));
+  assert.deepEqual(cards(page()).map(strip), list.map((d) => esc(`${d.name.th} ${d.qualification.th} เลขที่ใบอนุญาต ${d.licence_no}`)));   // label: Task 4b
   assert.deepEqual(cards(page()).map((c) => strip(/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(c)[1])), NAMES);
 });
 
