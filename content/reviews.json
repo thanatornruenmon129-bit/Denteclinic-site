@@ -1,1 +1,98 @@
-[]
+[
+  {
+    "id": "kids-first-visit",
+    "source": "google",
+    "initial": "R",
+    "rating": 5,
+    "recommends": false,
+    "date": null,
+    "service": "pediatric-dentistry",
+    "lang": "th",
+    "text": "พาลูกสาวอายุขวบกว่าๆไป โดยนัดคุณหมอล่วงหน้า และไปถึงตามเวลาที่นัดคุณหมอไว้ ลูกสาวก็ได้รับดูแลจากคุณหมออย่างดี ให้คำแนะนำที่ดี มีของขวัญเล็กๆน้อยๆให้ลูกสาวด้วย พร้อมกับนัดมาพบอย่างต่อเนื่อง เพื่อให้เด็กมีความเคยชินกับการมาหาหมอฟัน แนะนำครับที่นี่เลยครับ",
+    "home": 1,
+    "approved": {
+      "th": false,
+      "en": false
+    }
+  },
+  {
+    "id": "extraction",
+    "source": "facebook",
+    "initial": "น",
+    "rating": null,
+    "recommends": true,
+    "date": "2020-03",
+    "service": "general-dentistry",
+    "lang": "th",
+    "text": "หมอน่ารักมากถอนฟันมือเบามาก ชวนคุย แนะนำนู้นนี้ตลอด แนะนำคะ",
+    "home": 2,
+    "approved": {
+      "th": false,
+      "en": false
+    }
+  },
+  {
+    "id": "kids-fluoride",
+    "source": "google",
+    "initial": "L",
+    "rating": 5,
+    "recommends": false,
+    "date": null,
+    "service": "pediatric-dentistry",
+    "lang": "th",
+    "text": "เคลือบฟลูออไรด์เด็ก ราคามิตรภาพค่ะ คุณหมอและเจ้าหน้าที่ใจดีมาก ดูแลบริการเป็นอย่างดี",
+    "home": 3,
+    "approved": {
+      "th": false,
+      "en": false
+    }
+  },
+  {
+    "id": "patient-dentist",
+    "source": "google",
+    "initial": "ว",
+    "rating": 5,
+    "recommends": false,
+    "date": null,
+    "service": null,
+    "lang": "th",
+    "text": "เคยไปใช่บริการเมื่อปีที่แล้ว คุณหมอพูดจาน่ารัก😊\nโดยปกติเราเป็นคนชอบอ้วกเวลารักษาช่องปากแต่คุณหมอใจเย็นมากไม่มีหงุดหงิดหรือใส่อารมณ์กับคนไข้เลยค่ะ\nบริการดีมากค่ะ แล้วจะกลับไปใช้บริการอีกค่ะ",
+    "home": null,
+    "approved": {
+      "th": false,
+      "en": false
+    }
+  },
+  {
+    "id": "explains-steps",
+    "source": "facebook",
+    "initial": "ส",
+    "rating": null,
+    "recommends": true,
+    "date": "2024-06",
+    "service": null,
+    "lang": "th",
+    "text": "คุณหมอมือเบามาก..พูดเพราะ พูดคุยแนะนำในทุกขั้นตอน น้องๆพนักงานก็น่ารัก ยิ้มแย้มแจ่มใส ราคาก็ไม่แพง..ท่านใดกำลังมองหาคลินิกทันตกรรมอยู่.แนะนำที่นี่เลยค่ะ",
+    "home": null,
+    "approved": {
+      "th": false,
+      "en": false
+    }
+  },
+  {
+    "id": "cleaning-en",
+    "source": "google",
+    "initial": "G",
+    "rating": 5,
+    "recommends": false,
+    "date": null,
+    "service": "general-dentistry",
+    "lang": "en",
+    "text": "I had my teeth cleaned here. Very friendly place.\nPrices are within the range of everywhere else in the city. For foreigners, the prices would be extremely affordable.\nClinic is clean inside and out.\nThere is no anesthesia for cleaning. But they are fairly quick and I didn't feel much pain.",
+    "home": null,
+    "approved": {
+      "th": false,
+      "en": false
+    }
+  }
+]

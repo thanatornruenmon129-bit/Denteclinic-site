@@ -10,10 +10,10 @@
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, cpSync, rmSync, renameSync } from 'node:fs';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContent, loadPrivateDentists, validateContent, SERVICE_TEXTS, SERVICE_LISTS, PROMO_TEXTS, PROMO_LISTS } from './content.mjs';
+import { loadContent, loadPrivateDentists, validateContent, SERVICE_TEXTS, SERVICE_LISTS, PROMO_TEXTS, PROMO_LISTS, visibleLength } from './content.mjs';
 import { pickLang, isBlank } from './lang.mjs';
 import { filterForMode } from './filter.mjs';
-import { todayBangkok, isPromoActive, formatDate } from './promos.mjs';
+import { todayBangkok, isPromoActive, formatDate, formatMonth } from './promos.mjs';
 import { relUrl } from './urls.mjs';
 import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
@@ -104,6 +104,11 @@ const PROMO_SIZES = {
   featured: '(min-width: 768px) 960px, calc((100vw - 56px) / 1.15)',   // cropped tall from 768px, so it asks for the 960w file
   card: '(min-width: 1296px) 286px, (min-width: 1024px) calc(25vw - 38px), (min-width: 768px) calc(50vw - 44px), calc((100vw - 56px) / 1.15)',
 };
+
+// Task 6: a home review up to this many characters (Thai marks not counted) always fits its 3 lines, from 320px up, so it
+// needs no "อ่านต่อ" (layout check 9I: a text that is cut has the link).
+const REVIEW_FITS = 50;
+const REVIEW_SOURCE = { google: 'Google', facebook: 'Facebook' };
 
 // The items of a content list a page may show in this language: filtered for the mode and flattened to the
 // language; in a release an item with missing text in this language is left out (as the report counts it).
@@ -277,6 +282,28 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     sizes: PROMO_SIZES[page.id !== 'home' ? 'page' : list.length === 1 ? 'solo' : i === 0 ? 'featured' : 'card'],
   }));
 
+  // Task 6: reviews, the text exactly as stored: on the page in file order, on the home the slots 1–3. No average, count or
+  // summary is ever made here: the reviews are a selection. Three on the home = the carousel / asymmetric layout with its
+  // tapes and big quote mark; fewer = a plain row.
+  const reviewsPath = sitePath({ path: '/reviews/' }, lang);
+  const allReviews = published.reviews ?? [];
+  const onHome = allReviews.filter((r) => Number.isInteger(r.home)).sort((a, b) => a.home - b.home);
+  const reviews = (page.id === 'home' ? onHome : allReviews).map((r, i, list) => ({
+    id: r.id,
+    text: r.text,
+    text_lang: r.lang === lang ? null : r.lang,
+    initial: r.initial,
+    rating: r.rating,
+    stars: r.rating === null ? null : [1, 2, 3, 4, 5].map((n) => ({ empty: n > r.rating })),
+    source: REVIEW_SOURCE[r.source],
+    date: r.date ? formatMonth(r.date, lang) : null,
+    service: services.find((s) => s.id === r.service && builtPaths[lang].has(sitePath({ path: `${servicesPath}${s.id}/` }, lang))) ?? null,
+    preview: r._preview === true,
+    more: visibleLength(r.text) > REVIEW_FITS || r.text.includes('\n') ? `${relUrl(here, reviewsPath, mode)}#${r.id}` : null,
+    large: list.length === 3 && i === 0,
+    tape: list.length === 3 ? ['end', null, 'start'][i] : null,
+  }));
+
   return {
     lang,
     ui,
@@ -293,6 +320,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     about,
     promotions,
     promotions_many: promotions.length > 1,
+    reviews,
+    reviews_many: reviews.length > 2,
     // the LINE button of partials/line-cta.html: a service page prefills its service, other pages the general text.
     cta_line_url: service ? service.line_book_url : lineBookUrl(clinic, ui),
     // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
@@ -302,6 +331,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       services: relUrl(here, sitePath({ path: servicesPath }, lang), mode),
       services_page: pageUrl(servicesPath),   // null while the page is not built
       promotions: pageUrl('/promotions/'),
+      reviews: pageUrl('/reviews/'),
       about: pageUrl('/about/'),
       dentists: dentistsUrl,
       css_main: asset('css/main.css'),
@@ -458,7 +488,7 @@ export function build(opts) {
   for (const lang of builtLangs) {
     const defs = lang === 'th' ? pageList : pageList.filter((p) => enPages.includes(p.id));
     const dentists = showableDentists(publishList(content.dentists, mode, lang, today));
-    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown, about: publishList([content.about], mode, lang, today), promotions: publishList(content.promotions, mode, lang, today) };
+    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown, about: publishList([content.about], mode, lang, today), promotions: publishList(content.promotions, mode, lang, today), reviews: publishList(content.reviews, mode, lang, today) };
     const { instances, leftOut } = pageInstances(defs, lang, published);
     if (dentists.leftOut && lang === 'th') navWarnings.push(`dentists (${lang}): ${dentists.leftOut} left out of the dentists page: no name or no licence number yet`);
     for (const l of leftOut) navWarnings.push(`${l.id} (${lang}): page not built: ${l.why}`);
@@ -535,7 +565,7 @@ export function build(opts) {
 
   const summary = contentSummary(content, mode, builtLangs, today);
   const listNote = mode === 'release' ? 'approved items only' : 'unapproved items count, shown with the ตัวอย่าง badge';
-  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, dentists on the dentists page, about is the text of the about page, promotions on the home and the promotions page, the other lists on no page yet):`, ...summary.lines);
+  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, dentists on the dentists page, about is the text of the about page, promotions on the home and the promotions page, reviews on the home and the reviews page, the other lists on no page yet):`, ...summary.lines);
   warnings.push(...navWarnings);
   report.push(`Warnings (${warnings.length}):`, ...warnings.map((w) => `  - ${w}`));
 

@@ -1,0 +1,11 @@
+              <article class="review-card"{{#if this.preview}} data-ph="sample"{{/if}} aria-label="รีวิวจาก คุณ {{this.initial}}.">
+{{#if this.tape}}                <span class="card-tape card-tape--{{this.tape}}" aria-hidden="true"></span>
+{{/if}}{{#if this.large}}                <svg class="review-card__bigmark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5C6.6 7.2 4.5 9.6 4.5 12.6V17h5v-5H7.2c.2-1.7 1.2-2.9 2.9-3.4zM19.5 6.5c-2.9.7-5 3.1-5 6.1V17h5v-5h-2.3c.2-1.7 1.2-2.9 2.9-3.4z"/></svg>
+{{/if}}                <div class="review-card__top">
+                  <svg class="review-card__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5C6.6 7.2 4.5 9.6 4.5 12.6V17h5v-5H7.2c.2-1.7 1.2-2.9 2.9-3.4zM19.5 6.5c-2.9.7-5 3.1-5 6.1V17h5v-5h-2.3c.2-1.7 1.2-2.9 2.9-3.4z"/></svg>
+{{#if this.preview}}                  <span class="sample-badge">ตัวอย่าง</span>
+{{/if}}                </div>
+{{> review-rating}}                <blockquote class="review-card__quote"><p{{#if this.text_lang}} lang="{{this.text_lang}}"{{/if}}>{{this.text}}</p></blockquote>
+{{#if this.more}}                <a class="review-card__more" href="{{this.more}}" aria-label="{{ui.reviews.more}} รีวิวจาก คุณ {{this.initial}}.">{{ui.reviews.more}}</a>
+{{else}}                <span class="review-card__more-slot" aria-hidden="true"></span>
+{{/if}}{{> review-who}}              </article>

@@ -286,7 +286,7 @@ function checkList(name, list, errors, warnings) {
     const dates = {};
     for (const field of ['start', 'end', 'date']) {
       const v = item[field];
-      if (v === null || v === undefined) continue;
+      if (v === null || v === undefined || (name === 'reviews' && field === 'date')) continue;   // a review has a month (checkReviews)
       if (isIsoDate(v)) dates[field] = v;
       else errors.push(`${where}: ${field} ${JSON.stringify(v)} must be a date in YYYY-MM-DD form`);
     }
@@ -329,7 +329,7 @@ function checkList(name, list, errors, warnings) {
 // Thai characters as they take room on a line: combining vowels and tone marks above/below a consonant
 // (U+0E31, U+0E34–U+0E3A, U+0E47–U+0E4E) do not count.
 const THAI_MARKS = /[ัิ-ฺ็-๎]/gu;
-const visibleLength = (s) => [...s.replace(THAI_MARKS, '')].length;
+export const visibleLength = (s) => [...s.replace(THAI_MARKS, '')].length;
 const SHORT_LIMIT = 20;
 
 // Task 3b: the texts of a service page. Each is null (its section is left out) or {"th": ..., "en": ...}; a language
@@ -438,6 +438,39 @@ function checkPromotions(list, services, errors, warnings) {
   });
 }
 
+// Task 6: real reviews, stored word for word. The clinic wants no reviewer names, so "initial" is one letter and nothing
+// else fits. rating null = a Facebook recommendation (no score exists, so none may be shown). date is a month or null.
+const REVIEW_SOURCES = ['google', 'facebook'];
+function checkReviews(list, services, errors) {
+  if (!Array.isArray(list)) return;
+  const serviceIds = new Set(Array.isArray(services) ? services.map((s) => s?.id) : []);
+  const bySlot = new Map();
+  list.forEach((item, i) => {
+    if (!isPlainObject(item)) return;
+    const where = typeof item.id === 'string' && item.id ? `reviews[${i}] (id "${item.id}")` : `reviews[${i}]`;
+    const fail = (what) => errors.push(`${where}: ${what}`);
+    const show = (f) => `${f} ${JSON.stringify(item[f])}`;
+    const set = (f) => item[f] !== null && item[f] !== undefined;
+    if (typeof item.id === 'string' && !/^[\w-]*$/.test(item.id)) fail('id may hold only letters, digits, "-" and "_" (it is the link to the review)');
+    if (typeof item.text !== 'string' || item.text.trim() === '') fail('text is missing (the review, word for word)');
+    if (!REVIEW_SOURCES.includes(item.source)) fail(`source must be ${REVIEW_SOURCES.map((s) => `"${s}"`).join(' or ')}`);
+    if (typeof item.initial !== 'string' || !/^\p{L}$/u.test(item.initial)) fail('initial must be one letter (never a name)');
+    if (item.rating === null) {
+      if (item.source !== 'facebook' || item.recommends !== true) fail('rating null is only for a Facebook recommendation ("source": "facebook", "recommends": true)');
+    } else if (!Number.isInteger(item.rating) || item.rating < 1 || item.rating > 5) fail('rating must be a whole number from 1 to 5, or null');
+    if (set('date') && !(typeof item.date === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(item.date))) fail(`${show('date')} must be a month in YYYY-MM form, or null`);
+    if (set('service') && !serviceIds.has(item.service)) fail(`${show('service')} is not an id in services.json (or null)`);
+    if (item.lang !== 'th' && item.lang !== 'en') fail('lang must be "th" or "en" (the language of the text)');
+    if (set('home')) {
+      if (![1, 2, 3].includes(item.home)) fail(`${show('home')} must be 1, 2 or 3 (its place on the home page), or null`);
+      else (bySlot.get(item.home) ?? bySlot.set(item.home, []).get(item.home)).push(item.id);
+    }
+  });
+  for (const [slot, ids] of bySlot) {
+    if (ids.length > 1) errors.push(`reviews: home ${slot} is used by ${ids.map((id) => `"${id}"`).join(' and ')}; each place may be used once`);
+  }
+}
+
 // Task 4b: the about page is one object: all its texts and one approval for the whole page.
 const ABOUT_TEXTS = ['title', 'intro', 'kids_title', 'kids_alt', 'kids_text', 'steps_title', 'steps_note', 'dentists_title', 'dentists_link', 'place_title', 'home_link'];
 
@@ -479,6 +512,7 @@ export function validateContent(content, opts = {}) {
   checkServices(content.services, errors, warnings, opts.icons);
   checkDentists(content.dentists, errors);
   checkPromotions(content.promotions, content.services, errors, warnings);
+  checkReviews(content.reviews, content.services, errors);
   checkAbout(content.about, errors, warnings);
   return { errors, warnings };
 }

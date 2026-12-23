@@ -1,0 +1,32 @@
+  <main id="main">
+    <!-- Task 6: /reviews/ (MASTER §6.2.7, §14.2.2 D). Every published review of content/reviews.json in file order, word for word
+         and in full. No average, count or star summary and no review structured data: these are a selection. -->
+    <div class="page-header">
+      <div class="container review-head">
+        <h1 class="page-header__title">{{page.title}}</h1>
+      </div>
+    </div>
+    <div class="section page-body">
+      <div class="container">
+        <p class="review-lead">{{ui.reviews.note}}</p>
+        <ul class="review-list" role="list">
+{{#each reviews}}          <li>
+              <article class="review-card" id="{{this.id}}"{{#if this.preview}} data-ph="sample"{{/if}} aria-label="รีวิวจาก คุณ {{this.initial}}.">
+                <div class="review-card__top">
+                  <svg class="review-card__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5C6.6 7.2 4.5 9.6 4.5 12.6V17h5v-5H7.2c.2-1.7 1.2-2.9 2.9-3.4zM19.5 6.5c-2.9.7-5 3.1-5 6.1V17h5v-5h-2.3c.2-1.7 1.2-2.9 2.9-3.4z"/></svg>
+{{#if this.preview}}                  <span class="sample-badge">ตัวอย่าง</span>
+{{/if}}                </div>
+{{> review-rating}}                <blockquote class="review-card__quote"><p{{#if this.text_lang}} lang="{{this.text_lang}}"{{/if}}>{{this.text}}</p></blockquote>
+{{#if this.service}}                <a class="review-card__service" href="{{this.service.href}}">{{this.service.name}}</a>
+{{/if}}{{> review-who}}              </article>
+          </li>
+{{/each}}        </ul>
+        <!-- Handoff (MASTER §8.3): the source of the reviews, then the LINE button and phone, general prefill. -->
+        <div class="review-cta">
+          <a class="btn btn-pill-link" href="{{clinic.maps_url}}" target="_blank" rel="noopener"{{#if unverified.maps}} data-ph="map-link"{{/if}}>ดูรีวิวบน <span lang="en">Google</span></a>
+          <div class="service-cta">
+{{> line-cta}}          </div>
+        </div>
+      </div>
+    </div>
+  </main>

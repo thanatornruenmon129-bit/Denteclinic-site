@@ -24,6 +24,12 @@ export function isPromoActive(promo, today) {
   return true;
 }
 
+// Task 6: the month of a review, "YYYY-MM" → "มีนาคม 2563" / "March 2020".
+export function formatMonth(ym, lang) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) throw new Error(`Not a month (YYYY-MM): ${ym}`);
+  return formatDate(`${ym}-01`, lang).replace(/^1 /, '');
+}
+
 export function formatDate(iso, lang) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   const month = m ? Number(m[2]) : 0;
