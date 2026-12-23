@@ -24,7 +24,7 @@ Rule: where this file and MASTER disagree on a FACT, this file wins. On design r
 
 ## Dentists
 7 dentists. Names, licence numbers, qualifications and portraits are known, but Pao decided (2026-12-23) they must NOT go into git/GitHub.
-They live only on this computer in the gitignored folder `for-claude/staff-photos/`. Never copy them into a tracked file (this one, `content/`, tests, docs, commit messages).
+They live only on this computer, in two gitignored folders: `content-private/` holds the data and the portraits the build uses; `for-claude/staff-photos/` keeps the originals. Never copy them into a tracked file (this one, `content/`, tests, docs, commit messages).
 
 ## Services — the client's list of 11 (client batch via Pao, 2026-11-28)
 Supersedes the Facebook and mockup lists (the old conflict table). Still needs the clinic's written approval before launch.

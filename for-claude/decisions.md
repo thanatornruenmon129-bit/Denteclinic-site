@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-23 — P1-A10: Task 4b, about page, plus 4a fixes
+- **Pao (brief), portraits 3:4** (was 4:5; MASTER v1.24) and the label "เลขที่ใบอนุญาต" before the number. Label and number never break inside; at 320 and 768 the line is too narrow for both, so there they stand on two lines.
+- **Pao (brief), about page:** Thai only, copy is a draft by Claude used verbatim, one badge, one approval for the whole page. Not on the page: founding year, history, awards, sterilisation claims.
+- **Claude (build), `content/about.json`:** all copy of the page with `approved: {th, en}`. Set `th` to `true` once the clinic approves the text; then the page and the links to it are released.
+- **Claude (build), menu fallback:** `nav.json` "about" has `fallback: {page: "home", anchor: "why"}`, used while the page is not built.
+- **Claude (build), `keep_together`:** three words of the copy ("วันธรรมดา", "แพ้ยา", "ที่นั่งรอ") that the browser split over two lines are no-break units. The text is unchanged.
+- **Claude (design, for Pao's review):** steps without cards on the peach band, with the home's dotted path (4 across from 1024px, one column below). The home link is an outline pill like the Maps link, not a fifth "view all" link (MASTER fixes those at four). From 1024px it stands beside the quote: below it, the taller section cropped the reception counter in the photo to 82 % at 1024 (limit 85 %).
+
 ## 2026-12-23 — P1-A9: Task 4a, dentists page
 - **Pao (brief), private data:** names, licence numbers and portraits live only in `content-private/` (gitignored). `check-private.mjs` (in `check.mjs`) fails when a tracked file holds one; it prints file and line only.
 - **Pao, 2026-12-23, exceptions:** the licensee's name was also in 5 more tracked files than the brief listed. They are allowed by exact path, for the licensee's own entry only: the name is already in pushed history.

@@ -46,6 +46,7 @@ If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. D
 ### Phase 1 rules
 
 - Exception to "Do not create any other top-level folder": Phase 1 may use exactly these top-level entries, and nothing else: `build/` (pure modules and their tests in `build/tests/`), `build.mjs` (the CLI), `content/` (the data files, the single source of facts), `templates/` (layout, partials, page templates) and `dist/` (generated output, gitignored).
+- `content-private/` is also allowed at the top level (gitignored): the real dentists' names, licence numbers and portraits. It may be read (by the build and by Claude), never committed, and nothing from it may be copied into a tracked file, a commit message or a report. `check-private.mjs` guards this.
 - `dist/` is generated: never edit it by hand. `node build.mjs --preview | --release [--out <folder>]` may delete and recreate its output folder (`dist/` by default; `for-claude/scratch/...` for smoke runs) and nothing else. It writes a temp folder first and replaces the output only on success.
 - Placeholders exist only in preview builds. A release build must fail (exit 1) on any placeholder marker (`data-ph`, `sample-badge`, `[PH`, an unreplaced `{{`, the "ตัวอย่าง" badge). Never weaken the release gate to make a release pass; replace the placeholder with approved data instead.
 - Only `dist/` contents are ever uploaded. `content/`, `build/`, `templates/` and `for-claude/` never appear in `dist/`.

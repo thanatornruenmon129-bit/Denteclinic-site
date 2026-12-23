@@ -1519,3 +1519,21 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open questions: (1) portraits 4:5 or 3:4; (2) a label before the licence number; (3) each dentist's written consent and approval (`approved` in the private file); (4) confirmed-facts.md still says the names live in `for-claude/staff-photos/`, now also `content-private/`; (5) CLAUDE.md §3 does not list `content-private/` as an allowed top-level folder; (6) `content-private/` is in no backup made by git.
 - Decisions made: see decisions.md 2026-12-23 (P1-A9).
 - Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. Slip: the plan and the first test files were written through the shell, not the editor tool; the content was checked by the tests.
+
+## Task P1-A10 — Phase 1 Task 4b: about page, plus 4a fixes (2026-12-23)
+
+- Start: HEAD 89060e2, level with origin; brief and kids corner photo committed first (`docs: task 4b brief, kids corner photo`). Plan: `plans/2026-12-23-phase1-task4b-about.md`.
+- RED (f6e7170): 210 tests, 19 fail, all for the missing features; two more (no-break words) were RED after looking at the screenshots.
+- Done, 4a fixes: portraits 3:4 (MASTER v1.24), licence label, the new portrait 1 is in the build, `CLAUDE.md` and `confirmed-facts.md` name `content-private/`.
+- Done, about: `content/about.json`, `/about/`, menu link with the home #why as fallback, dentists count from the data, home link in the Why section. The address and hours rows are now one partial for the home and the about page (same HTML).
+- Fixed after the screenshots: three Thai compounds split over two lines.
+- Found by the layout check: step text under its circle, on the dotted path, at text-only 200 % from 1024px; the reception counter in the Why photo cropped to 82 % at 1024 (the link now stands beside the quote from 1024px).
+- Checks on the final code: tests **212/212**; check.mjs **6/6**; layout check, 21 groups one at a time: **2592 PASS / 0 FAIL / 20 INFO** (2525 + 1 new 7H-2 row + new block 9G 66).
+- Changed check rows: menu targets (7H-2, 7M, 9A): "เกี่ยวกับเรา" → about/index.html, the #why landing rows stay and are reached by URL; 9F portraits 3:4 (same tolerance) and licence row: label and number each unbroken, one line, two allowed at 320 and 768 and at text-only 200 % (was one line for the bare number everywhere). This row is LESS STRICT than before, because of the longer text; Pao has to accept it (open question 5); 7I knows the new link: its paint is hidden like the tiles', and its box must keep 24px from the photo edge too; check-html page count 16.
+- Box diff old/new (`p1-a10-boxdiff.playwright.js`): /services/ at 9 widths and 11 service pages at 360 and 1440: 0 differences. Home at 9 widths: 0 differences outside the Why section, except that what follows it moves down by its extra height (68px below 1024, 8–9px from 1024). Inside it, the boxes of the quote and photo are not compared.
+- Release build: exit 1 on the home placeholders, nothing written; about not approved, so no page, and the menu goes to #why.
+- Screenshots: `screenshots/p1-a10-{about,home-why}-{360,768,1440}.png`; real people only in `scratch/p1-a10-dentists-{360,768,1440}.png` (gitignored).
+- Next: Task 5, not started.
+- Open questions: (1) the clinic's approval of the about copy (`approved.th` in `content/about.json`); (2) the owner's sign-off on the framed photos and licence cards in the kids corner photo; (3) the home "First visit" (3 sample steps) and the about page (4 steps) tell the same story with different steps: align them?; (4) each dentist's consent and approval (from P1-A9); (5) accept the licence on two lines at 320, 768 and large text (check row 9F changed for it), or shorten the label there?
+- Decisions made: see decisions.md 2026-12-23 (P1-A10).
+- Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. All tracked files edited with the editor tool.
