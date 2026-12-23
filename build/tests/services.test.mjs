@@ -84,27 +84,23 @@ test('a service page: one h1 = the full Thai name inside its own page header wra
     const html = read(outDir, `services/${s.id}/index.html`);
     const esc = s.name.th.replace(/[()]/g, '\\$&');
     assert.equal(html.match(/<h1[\s>]/g).length, 1, s.id);
-    assert.match(html, new RegExp(`<div class="page-header">\\s*<div class="container">\\s*<h1[^>]*>${esc}</h1>`), s.id);
+    // Task 3b: the header has a text column and, beside it, the place for the Phase 2 visual
+    assert.match(html, new RegExp(`<div class="page-header">\\s*<div class="container service-head">\\s*<div class="service-head__text">\\s*<h1[^>]*>${esc}</h1>`), s.id);
+    assert.match(html, /<div class="service-head__visual" aria-hidden="true">/, s.id);
     assert.match(html, new RegExp(`<title>${esc} \\| Dente Clinic นครศรีธรรมราช</title>`), s.id);
     assert.match(html, /<html lang="th">/);
   }
   assert.match(read(outDir, 'services/index.html'), /<title>บริการของเรา \| Dente Clinic นครศรีธรรมราช<\/title>/);
 });
 
-test('preview: an unapproved service page carries the sample markers and the boxed note "ข้อความรอลูกค้า" (no invented content)', () => {
-  const html = main(read(seedPreview().outDir, 'services/braces/index.html'));
-  assert.match(html, /<span class="sample-badge">ตัวอย่าง<\/span>/);
-  assert.match(html, /<div class="pending-note" data-ph="service-copy">[\s\S]*?ข้อความรอลูกค้า[\s\S]*?<span class="sample-badge">ตัวอย่าง<\/span>[\s\S]*?<\/div>/);
-  assert.doesNotMatch(html, /service-item__desc|เหมาะกับใคร|ขั้นตอน/);
-});
-
-test('preview: an approved service page has no sample badge and no note; the others keep theirs', () => {
+// Task 3b replaced the boxed note "ข้อความรอลูกค้า" by the real sections and one badge: service-pages.test.mjs.
+test('preview: an approved service page has no sample badge; the others keep theirs', () => {
   const outDir = join(tmp('approved'), 'dist');
   const r = build({ mode: 'preview', outDir, now: NOW, contentDir: contentWith(approve(['braces'])) });
   assert.equal(r.exitCode, 0, r.report.join('\n'));
   const braces = main(read(outDir, 'services/braces/index.html'));
-  assert.doesNotMatch(braces, /sample-badge|pending-note|data-ph="service-copy"/);
-  assert.match(main(read(outDir, 'services/whitening/index.html')), /pending-note/);
+  assert.doesNotMatch(braces, /sample-badge|data-ph="service-copy"/);
+  assert.match(main(read(outDir, 'services/whitening/index.html')), /sample-badge/);
 });
 
 test('service page CTA: LINE primary with "สนใจนัดหมาย: <name>" prefilled, LINE marker while unverified, phone link as secondary', () => {

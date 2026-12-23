@@ -1,0 +1,645 @@
+✔ phoneHtml keeps the phone number in one nowrap link (2.0269ms)
+✔ timeRangeHtml keeps a Thai time range in one nobreak unit (0.7687ms)
+✔ timeRangeText is the plain Thai time range of the contact table (0.2549ms)
+✔ daysHtml: each group is one nowrap unit; later words in a group are nobreak (Phase 0 contact table) (0.3462ms)
+✔ daysShortHtml: groups are not wrapped; later words are nobreak (Phase 0 hero) (0.3175ms)
+✔ preview build writes the Thai and English home pages (142.912ms)
+✔ preview pages show the phone, use relative URLs only, and EN links back to ../index.html (2.4267ms)
+✔ the phone is emitted inside the Phase 0 nowrap unit (amendment 19) (1.4726ms)
+✔ nav omission: an item whose anchor is not on the page is left out, with a warning naming key and anchor (2.9412ms)
+✔ nav omission: the item comes back once a section with that id exists (FAQ after reviews in the footer) (185.4725ms)
+✔ per-language body: the Thai home has the full body, the English home keeps the stub (h1 only) and its home item (1.1286ms)
+✔ hours: the hero and the contact table print the Phase 0 markup, character for character (0.4927ms)
+✔ the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line and the services section (3.9488ms)
+✔ LINE id from data: a fixture id changes the hero button, the contact link and every LINE URL (126.8398ms)
+✔ seed (all flags false): the LINE and Maps markers stay exactly as in Phase 0 (0.7931ms)
+✔ line_verified and maps_verified true: their markers go and the release gate no longer counts them (256.9546ms)
+✔ a missing line_verified or maps_verified counts as not verified: the markers stay (116.8953ms)
+✔ release report: "To confirm before launch" names each false flag; a true flag is not listed (46.4464ms)
+✔ hero: "หรือโทร <phone>" sits in .hero__primary directly under the LINE button, before the sample note (1.1223ms)
+✔ release gate still fails on the home body: its sample content carries the markers (9.6735ms)
+✔ the output tree has no private folders and no .json files (4.5417ms)
+✔ missing English gives warnings but exit 0, and only en_pages get an English page (115.5198ms)
+✔ release build of the seed: Thai built, English skipped as not approved, exit code follows the gate (10.8415ms)
+✔ release with clean templates passes, has no switcher to an unbuilt English site, and lists unverified facts (73.5353ms)
+✔ a failed release (data-ph in a template) exits 1 and leaves the old dist untouched (15.1737ms)
+✔ a validation error stops the build with exit 1 and writes nothing (17.2477ms)
+✔ build refuses an output folder that holds the source (0.3742ms)
+✔ build accepts an output folder inside the project, such as dist/ or a scratch folder (115.4256ms)
+✔ structure parity: header matches the Phase 0 index.html (2.3138ms)
+✔ structure parity: footer matches the Phase 0 index.html (1.2506ms)
+✔ structure parity: action bar matches the Phase 0 index.html (1.1609ms)
+✔ loadContent strips a UTF-8 BOM and accepts CRLF line endings (26.3549ms)
+✔ loadContent reports a syntax error (trailing comma) with file, line and column (22.3765ms)
+✔ loadContent reports a missing file by name (19.5368ms)
+✔ validateContent accepts the minimal fixture (0.9579ms)
+✔ validateContent: duplicate id is an error (0.447ms)
+✔ validateContent: an item without an id is an error (0.5405ms)
+✔ validateContent: end before start is an error (0.5508ms)
+✔ validateContent: a non-ISO or impossible date is an error (0.7745ms)
+✔ validateContent: approved missing or not {th,en} booleans is an error (1.1274ms)
+✔ validateContent: dentist licence_no must look like ท.12345, but null is allowed (0.9376ms)
+✔ validateContent: faq item missing question, answer or approved is an error (0.8035ms)
+✔ validateContent: faq approved not {th,en} booleans is an error (0.6439ms)
+✔ validateContent: _approved of th.json / en.json must be a boolean (1.2034ms)
+✔ validateContent: a nav key without a Thai label is an error; without an English label a warning (0.496ms)
+✔ validateContent: missing names in a list become ONE summary warning per field (0.4232ms)
+✔ seed: loads and validates with zero errors (0.1718ms)
+✔ seed: warnings mention address.en and the missing dentist names in ONE line; none for facebook_url (0.2188ms)
+✔ seed: 7 skeleton dentists, placeholders with no name, licence, qualification or photo (0.48ms)
+✔ seed: no content file holds a dentist licence number (2.5877ms)
+✔ seed: nav mirrors the Phase 0 header, home first, faq between reviews and articles (0.3511ms)
+✔ seed: clinic facts from confirmed-facts.md and the amendments (0.2409ms)
+✔ validateContent: verified flags may be true, false or missing; anything else is an error (0.9386ms)
+✔ seed: line_verified is false; the LINE profile URL is not stored (built from line_id) (0.2ms)
+✔ seed: th.json and en.json carry ui.hero.call_or (0.1696ms)
+✔ validateContent: hours units that spell the Thai labels are accepted (0.3829ms)
+✔ validateContent: hours units that do not spell the Thai label are an error (full and short) (0.7755ms)
+✔ validateContent: hours units missing, empty or not lists of words are an error (1.5904ms)
+✔ seed: the hours rows carry the Phase 0 short labels and no-break units (0.2057ms)
+✔ seed: 11 services in the client order, unapproved, English drafts (0.2738ms)
+✔ seed: the braces promotion is kept as data and skipped as expired after 2026-11-30 (0.3944ms)
+✔ seed: reviews, articles and faq are empty lists (0.147ms)
+✔ seed: the 7 featured services in Pao's order, a short name only for general dentistry, an icon for every service (1.8853ms)
+✔ validateContent: featured must be a whole number 1–7 or null (1.7809ms)
+✔ validateContent: two services with the same featured number are an error (0.4307ms)
+✔ validateContent: an unknown or missing icon key is an error when the icon files are known (0.3619ms)
+✔ validateContent: short must be {th, en} text when present (0.2481ms)
+✔ validateContent: a Thai name longer than 20 characters with no short name gets a warning (0.2837ms)
+✔ seed: the MASTER §8.2 disclaimer, Thai verbatim and English draft (0.2016ms)
+✔ filterForMode release en: drops approved.en=false, placeholders, expired and not-started (3.0639ms)
+✔ filterForMode release th: keeps an item approved for th even when en is false (0.4788ms)
+✔ filterForMode preview: keeps unapproved and placeholder items, marked _preview (1.7401ms)
+✔ filterForMode: an item without approved counts as unapproved (0.3397ms)
+✔ filterForMode does not mutate its input items (0.3818ms)
+✔ filterForMode rejects an unknown mode or lang (0.8213ms)
+✔ releaseGate passes a page with no placeholder markers (2.6511ms)
+✔ releaseGate flags data-ph with the file and the marker (0.6689ms)
+✔ releaseGate flags sample-badge with the file and the marker (1.3105ms)
+✔ releaseGate flags [PH with the file and the marker (0.2362ms)
+✔ releaseGate flags {{ with the file and the marker (0.3862ms)
+✔ releaseGate flags ตัวอย่าง badge with the file and the marker (0.3099ms)
+✔ releaseGate reports each marker once per file, with how many times it occurs (0.7087ms)
+✔ releaseGate does not flag the word ตัวอย่าง in running text (0.3165ms)
+✔ pickLang flattens a bilingual leaf to the chosen language (3.1317ms)
+✔ pickLang: a null English field warns with the full path and yields undefined (1.9123ms)
+✔ pickLang: missing and empty English also warn (0.3859ms)
+✔ pickLang: a null English field deep inside a nested item warns with the full path (0.3719ms)
+✔ pickLang recurses through nested arrays (0.3225ms)
+✔ pickLang: a plain object like {th_extra:1} is not treated as bilingual (0.3341ms)
+✖ pickLang flattens a bilingual list of texts as one leaf (Task 3b); null or empty counts as missing (2.5776ms)
+✔ pickLang leaves approved flags {th:bool, en:bool} untouched (0.3611ms)
+✔ pickLang keeps scalars and does not mutate its input (0.5609ms)
+✔ pickLang: the root path defaults to empty, so a top-level field path has no leading dot (0.6574ms)
+✔ todayBangkok: 16:59:59Z is still the same Bangkok day (1.607ms)
+✔ todayBangkok: 17:00:00Z is already the next Bangkok day (midnight UTC+7) (1.5613ms)
+✔ todayBangkok: year change at Bangkok midnight (0.3476ms)
+✔ isPromoActive: end date is inclusive (0.2557ms)
+✔ isPromoActive: start date is inclusive (0.1343ms)
+✔ isPromoActive: null or missing start/end means active (0.1105ms)
+✔ Bangkok midnight: a promo ending 2026-11-30 is live at 23:59 Bangkok and gone at 00:00 (0.2918ms)
+✔ formatDate th uses พ.ศ. and Thai month names (0.4233ms)
+✔ formatDate en uses the Gregorian year and English month names (0.2823ms)
+✔ formatDate covers every month in both languages (0.4417ms)
+✔ formatDate rejects a non-ISO date (0.6364ms)
+✔ render escapes & < > " ' in {{path}} (3.6532ms)
+✔ render keeps Thai tone marks and combining characters byte for byte (1.1431ms)
+✔ render does not escape {{{path}}} (0.1916ms)
+✔ render resolves dotted paths and numbers (0.3021ms)
+✔ render strict: a missing path throws with the path in the message (0.6873ms)
+✔ render strict: a null or undefined value in an output tag throws (0.2832ms)
+✔ render strict: a missing path inside a partial names the partial (0.2628ms)
+✔ render each: this, this.field and @index (0.2837ms)
+✔ render each: outer context is still reachable inside the loop (0.6379ms)
+✔ render each: an empty list renders nothing; a missing list throws (0.6403ms)
+✔ render if / else (0.3485ms)
+✔ render if: a path that does not exist at all throws (typo guard) (0.2533ms)
+✔ render nests each and if (0.3279ms)
+✔ render partials get the current context (0.4438ms)
+✔ render: an unknown partial throws (0.2604ms)
+✔ render: an unclosed block throws (0.3255ms)
+✖ seed: every service has the drafted copy as {th, en: null}; the unknown facts are null; people-only notes stay out (3.3672ms)
+✔ validator: null and empty fields are fine (111.8855ms)
+✖ validator: suits, steps and aftercare must be lists of non-empty texts; the error names the service (3.0163ms)
+✖ validator: subtitle and feel must be text; the error names the service (3.0153ms)
+✖ validator: meaning_verified must be true or false (8.6733ms)
+✖ page order: h1, subtitle, LINE and phone, suits, steps, feel, aftercare, cost, disclaimer last (139.6744ms)
+✖ page copy: every service shows its own texts, whole and in order: lists for suits and aftercare, a numbered list for steps (0.6998ms)
+✖ each section is labelled by its own heading (1.054ms)
+✖ a null or empty field leaves out its whole section, heading included (123.7603ms)
+✖ a null subtitle leaves out its element; with every text null the page still builds with the cost line only (122.5156ms)
+✖ hygiene shows between "feel" and "aftercare" once it has a text (118.2152ms)
+✖ cost: one neutral line and never a number while price, packages, duration and visits are null (0.831ms)
+✖ cost: a known fact replaces the neutral line, in the order price, packages, duration, visits (122.1036ms)
+✖ preview: exactly one ตัวอย่าง badge on an unapproved service page, and no pending note (0.6413ms)
+✖ preview: only flexible-dentures carries the [PH] comment about its unconfirmed meaning (2.5626ms)
+✖ release: an approved service page has no marker of its own even with blank optional fields; unapproved ones get no page (29.383ms)
+✖ release: flexible-dentures approved while its meaning is unconfirmed adds a [PH] marker of its own for the gate (27.2769ms)
+✔ preview: /services/ and one page per service at /services/<id>/ (all 11, English slugs from ids) (139.8657ms)
+✖ a service page: one h1 = the full Thai name inside its own page header wrapper; title "<name> | Dente Clinic นครศรีธรรมราช" (1.6746ms)
+✔ preview: an approved service page has no sample badge; the others keep theirs (122.8831ms)
+✔ service page CTA: LINE primary with "สนใจนัดหมาย: <name>" prefilled, LINE marker while unverified, phone link as secondary (0.8037ms)
+✔ service page: line_verified true removes the LINE marker on the CTA (119.8278ms)
+✔ service page ends its content with the MASTER §8.2 disclaimer (plus the footer one) (0.9987ms)
+✔ preview: nested pages use relative URLs for assets, home, nav, skip link and the switcher (1.6243ms)
+✔ release: nested pages link with "/"-ending relative URLs; only approved services get pages (112.1088ms)
+✔ nav: "บริการของเรา" targets the services page (not #services) in the header and the footer (0.9809ms)
+✔ nav: aria-current="page" on the services item on /services/ and on every service page, and on no other item (1.1318ms)
+✔ release with zero approved services: no services pages, the services menu items and the hero button are left out, with warnings (94.789ms)
+✔ hero: "ดูบริการของเรา" stays while the home has #services and is left out (warning) when it has none (117.3819ms)
+✔ English services pages are not built (Task 9): warning, and the Thai service pages switch to the English home (1.0199ms)
+✔ home: the 7 featured services in featured order, labels short-or-full, links to /services/<id>/, no description (1.2601ms)
+✔ home: the section badge and data-ph="list" show while a shown service is unapproved, and go when all shown are approved (120.7595ms)
+✔ home: the Phase 0 icons are reused byte for byte (general, kids, braces, implants, whitening) (1.6953ms)
+✔ /services/: h1 "บริการของเรา", all 11 in services.json order, full names, the wrap-grid list, no description (1.1501ms)
+✔ icons: every service has an icon file: one inline 24px stroke SVG, no fill, no external reference (3.8479ms)
+✔ icons: the built pages carry no comment from the icon files (0.9163ms)
+✔ release of the seed (nothing approved): still fails on the home markers, builds no services page, reports 11 not approved (10.1353ms)
+✔ release with an approved service: its page carries no sample marker (the gate only finds layout markers there) (24.3898ms)
+✔ relUrl: file link from a nested page climbs to the root (1.5755ms)
+✔ relUrl: page link ends in index.html in preview (works from file://) (0.3395ms)
+✔ relUrl: page link ends in / in release (0.2384ms)
+✔ relUrl: sibling pages and deeper pages (1.6113ms)
+✔ relUrl: an anchor stays after index.html in preview and after / in release (0.229ms)
+✔ relUrl never returns a root-absolute URL (0.4452ms)
+✔ relUrl rejects paths that are not site paths (0.7659ms)
+ℹ tests 165
+ℹ suites 0
+ℹ pass 147
+ℹ fail 18
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1462.6378
+
+✖ failing tests:
+
+test at build\tests\lang.test.mjs:67:1
+✖ pickLang flattens a bilingual list of texts as one leaf (Task 3b); null or empty counts as missing (2.5776ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   steps: {
+  +     en: null,
+  +     th: [
+  +       'ก',
+  +       'ข'
+  +     ]
+  +   },
+  +   suits: {
+  +     en: [],
+  +     th: [
+  +       'ค'
+  +     ]
+  +   }
+  -   steps: [
+  -     'ก',
+  -     'ข'
+  -   ],
+  -   suits: [
+  -     'ค'
+  -   ]
+    }
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/lang.test.mjs:70:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { steps: { th: [Array], en: null }, suits: { th: [Array], en: [] } },
+    expected: { steps: [ 'ก', 'ข' ], suits: [ 'ค' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:51:1
+✖ seed: every service has the drafted copy as {th, en: null}; the unknown facts are null; people-only notes stay out (3.3672ms)
+  AssertionError [ERR_ASSERTION]: braces.subtitle
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:54:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:83:1
+✖ validator: suits, steps and aftercare must be lists of non-empty texts; the error names the service (3.0163ms)
+  AssertionError [ERR_ASSERTION]: suits "ก"
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:86:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:91:1
+✖ validator: subtitle and feel must be text; the error names the service (3.0153ms)
+  AssertionError [ERR_ASSERTION]: subtitle "ก"
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:94:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:99:1
+✖ validator: meaning_verified must be true or false (8.6733ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(has(errorsFor({ meaning_verified: 'no' }), '(id "crowns")', 'meaning_verified'))
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:100:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:106:1
+✖ page order: h1, subtitle, LINE and phone, suits, steps, feel, aftercare, cost, disclaimer last (139.6744ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'เหมาะกับใคร',
+  -   'ขั้นตอน',
+  -   'รู้สึกอย่างไร',
+  -   'การดูแลหลังทำ',
+  -   'ค่าใช้จ่ายและเวลา'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:109:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'เหมาะกับใคร', 'ขั้นตอน', 'รู้สึกอย่างไร', 'การดูแลหลังทำ', 'ค่าใช้จ่ายและเวลา' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:117:1
+✖ page copy: every service shows its own texts, whole and in order: lists for suits and aftercare, a numbered list for steps (0.6998ms)
+  TypeError: Cannot read properties of undefined (reading 'th')
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:120:44)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at build\tests\service-pages.test.mjs:131:1
+✖ each section is labelled by its own heading (1.054ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 5
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:134:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:138:1
+✖ a null or empty field leaves out its whole section, heading included (123.7603ms)
+  AssertionError [ERR_ASSERTION]: suits
+  + actual - expected
+  
+  + []
+  - [
+  -   'ขั้นตอน',
+  -   'รู้สึกอย่างไร',
+  -   'การดูแลหลังทำ',
+  -   'ค่าใช้จ่ายและเวลา'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:143:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'ขั้นตอน', 'รู้สึกอย่างไร', 'การดูแลหลังทำ', 'ค่าใช้จ่ายและเวลา' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:147:1
+✖ a null subtitle leaves out its element; with every text null the page still builds with the cost line only (122.5156ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'ค่าใช้จ่ายและเวลา'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:151:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'ค่าใช้จ่ายและเวลา' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:154:1
+✖ hygiene shows between "feel" and "aftercare" once it has a text (118.2152ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'เหมาะกับใคร',
+  -   'ขั้นตอน',
+  -   'รู้สึกอย่างไร',
+  -   'ความสะอาดและการฆ่าเชื้อ',
+  -   'การดูแลหลังทำ',
+  -   'ค่าใช้จ่ายและเวลา'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:156:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'เหมาะกับใคร', 'ขั้นตอน', 'รู้สึกอย่างไร', 'ความสะอาดและการฆ่าเชื้อ', 'การดูแลหลังทำ', 'ค่าใช้จ่ายและเวลา' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:160:1
+✖ cost: one neutral line and never a number while price, packages, duration and visits are null (0.831ms)
+  TypeError: Cannot read properties of undefined (reading 'replace')
+      at strip (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:43:30)
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:163:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at build\tests\service-pages.test.mjs:168:1
+✖ cost: a known fact replaces the neutral line, in the order price, packages, duration, visits (122.1036ms)
+  TypeError: Cannot read properties of undefined (reading 'matchAll')
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:174:28)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at build\tests\service-pages.test.mjs:180:1
+✖ preview: exactly one ตัวอย่าง badge on an unapproved service page, and no pending note (0.6413ms)
+  AssertionError [ERR_ASSERTION]: braces
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:183:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:189:1
+✖ preview: only flexible-dentures carries the [PH] comment about its unconfirmed meaning (2.5626ms)
+  AssertionError [ERR_ASSERTION]: flexible-dentures
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:190:32)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:197:1
+✖ release: an approved service page has no marker of its own even with blank optional fields; unapproved ones get no page (29.383ms)
+  AssertionError [ERR_ASSERTION]: Dente Clinic build: release mode, today 2026-12-23 (Bangkok)
+  Pages:
+    Thai (th): 1 page built: index.html
+    English (en): skipped: English not approved (en.json "_approved" is false)
+  Content items per language (approved items only; services are shown on the home and the services pages, the other lists on no page yet):
+    services: th 0 of 11 (left out: 10 not approved, 1 English text missing)
+    dentists: th 0 of 7 (left out: 7 placeholder)
+    promotions: th 0 of 1 (left out: 1 expired)
+    reviews: th 0 of 0
+    articles: th 0 of 0
+    faq: th 0 of 0
+  Warnings (20):
+    - clinic.address.en: missing English text
+    - clinic.hours[0].short.en: missing English text
+    - clinic.hours[1].short.en: missing English text
+    - clinic.landmark: not set yet
+    - clinic.operator: not set yet
+    - clinic.site_url: not set yet
+    - clinic.licence.number: not verified yet
+    - en.json: missing "meta.description" (Thai has it)
+    - en.json: missing "line_prefill" (Thai has it)
+    - services: 1 entry has no feel yet (Thai and English)
+    - services: 11 English texts are drafts (en_draft: true)
+    - dentists: 7 entries have no name yet (Thai and English)
+    - promotions: 1 entry has no title yet (English)
+    - reviews: no entries yet
+    - articles: no entries yet
+    - faq: no entries yet
+    - services (th): page not built: no published service
+    - hero (th): the "ดูบริการของเรา" button (#services) left out: no id="services" on the home page (no featured service published)
+    - nav (th): "services" left out of the header and footer menus: no services page is built (no published service)
+    - nav (th): "faq" (#faq) left out of the header and footer menus: no id="faq" on the home page yet
+  Release gate: FAILED: these placeholders are still on pages to be published:
+    - index.html: placeholder marker "data-ph" found 42 times (first on line 57)
+    - index.html: placeholder marker "sample-badge" found 20 times (first on line 92)
+    - index.html: placeholder marker "[PH" found 23 times (first on line 6)
+    - index.html: placeholder marker "ตัวอย่าง badge" found 20 times (first on line 92)
+  To confirm before launch (informs only; does not fail the build):
+    - Licence number "80103008462" is not verified yet (clinic.json licence.verified is not true; to verify: compare with the licence certificate); shown on index.html
+    - Address (Thai) "175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช" is not verified yet (clinic.json address_verified is not true; to verify: the clinic confirms it in writing); shown on index.html
+    - English (en): skipped: English not approved (en.json "_approved" is false)
+    - Thai: services: 10 not approved, 1 English text missing
+    - Thai: dentists: 7 placeholder
+  Result: FAILED (exit 1). Nothing was written; dist/ was not changed.
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:199:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at build\tests\service-pages.test.mjs:210:1
+✖ release: flexible-dentures approved while its meaning is unconfirmed adds a [PH] marker of its own for the gate (27.2769ms)
+  AssertionError [ERR_ASSERTION]: Dente Clinic build: release mode, today 2026-12-23 (Bangkok)
+  Pages:
+    Thai (th): 4 pages built: index.html, services/index.html, services/braces/index.html, services/flexible-dentures/index.html
+    English (en): skipped: English not approved (en.json "_approved" is false)
+  Content items per language (approved items only; services are shown on the home and the services pages, the other lists on no page yet):
+    services: th 2 of 11 (left out: 9 not approved)
+    dentists: th 0 of 7 (left out: 7 placeholder)
+    promotions: th 0 of 1 (left out: 1 expired)
+    reviews: th 0 of 0
+    articles: th 0 of 0
+    faq: th 0 of 0
+  Warnings (16):
+    - clinic.address.en: missing English text
+    - clinic.hours[0].short.en: missing English text
+    - clinic.hours[1].short.en: missing English text
+    - clinic.landmark: not set yet
+    - clinic.operator: not set yet
+    - clinic.site_url: not set yet
+    - clinic.licence.number: not verified yet
+    - en.json: missing "meta.description" (Thai has it)
+    - en.json: missing "line_prefill" (Thai has it)
+    - services: 11 English texts are drafts (en_draft: true)
+    - dentists: 7 entries have no name yet (Thai and English)
+    - promotions: 1 entry has no title yet (English)
+    - reviews: no entries yet
+    - articles: no entries yet
+    - faq: no entries yet
+    - nav (th): "faq" (#faq) left out of the header and footer menus: no id="faq" on the home page yet
+  Release gate: FAILED: these placeholders are still on pages to be published:
+    - index.html: placeholder marker "data-ph" found 42 times (first on line 58)
+    - index.html: placeholder marker "sample-badge" found 20 times (first on line 93)
+    - index.html: placeholder marker "[PH" found 23 times (first on line 6)
+    - index.html: placeholder marker "ตัวอย่าง badge" found 20 times (first on line 93)
+    - services/index.html: placeholder marker "data-ph" found 3 times (first on line 58)
+    - services/index.html: placeholder marker "[PH" found 5 times (first on line 6)
+    - services/braces/index.html: placeholder marker "data-ph" found 3 times (first on line 58)
+    - services/braces/index.html: placeholder marker "[PH" found 5 times (first on line 6)
+    - services/flexible-dentures/index.html: placeholder marker "data-ph" found 3 times (first on line 58)
+    - services/flexible-dentures/index.html: placeholder marker "[PH" found 5 times (first on line 6)
+  To confirm before launch (informs only; does not fail the build):
+    - Licence number "80103008462" is not verified yet (clinic.json licence.verified is not true; to verify: compare with the licence certificate); shown on index.html, services/index.html, services/braces/index.html, services/flexible-dentures/index.html
+    - Address (Thai) "175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช" is not verified yet (clinic.json address_verified is not true; to verify: the clinic confirms it in writing); shown on index.html, services/index.html, services/braces/index.html, services/flexible-dentures/index.html
+    - English (en): skipped: English not approved (en.json "_approved" is false)
+    - Thai: services: 9 not approved
+    - Thai: dentists: 7 placeholder
+  Result: FAILED (exit 1). Nothing was written; dist/ was not changed.
+  
+  5 !== 6
+  
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/service-pages.test.mjs:215:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 5,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at build\tests\services.test.mjs:81:1
+✖ a service page: one h1 = the full Thai name inside its own page header wrapper; title "<name> | Dente Clinic นครศรีธรรมราช" (1.6746ms)
+  AssertionError [ERR_ASSERTION]: braces
+      at TestContext.<anonymous> (file:///C:/Users/hp/Desktop/dente%20web/build/tests/services.test.mjs:88:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: `<!doctype html>\n<html lang="th">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n  <!-- [PH] title area/neighbourhood (ย่าน) [TBD]; MASTER §7.2 -->\n  <title>จัดฟัน | Dente Clinic นครศรีธรรมราช</title>\n  <!-- [PH] meta description wording to confirm -->\n  <meta name="description" content="Dente Clinic คลินิกทันตกรรม ถ.ราชนิคม อ.เมือง นครศรีธรรมราช ดูแลสุขภาพช่องปากสำหรับทุกคนในครอบครัว นัดหมายผ่าน LINE หรือโทร 091 824 2256">\n  <!-- [PH] <link rel="canonical" href="https://{domain [TBD]}/"> — added once the domain is confirmed -->\n\n  <!-- Marks JS as available before first paint, so the closed mobile menu never flashes open. -->\n  <script>document.documentElement.classList.add('js');</script>\n\n  <link rel="icon" type="image/png" href="../../assets/img/dente-logo-120.png"><!-- [PH] square favicon set from the transparent logo in Phase 1 -->\n  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Noto+Sans+Thai+Looped:wght@400;500&family=Mali:wght@400&display=swap">\n\n  <link rel="stylesheet" href="../../assets/css/main.css">\n  <link rel="stylesheet" href="../../assets/css/motion.css"><!-- linked last; empty until Phase 2 (MASTER §7.7) -->\n  <script defer src="../../assets/js/main.js"></script>\n\n</head>\n<body>\n  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>\n\n  <header class="site-header">\r\n    <div class="container site-header__inner">\r\n      <a class="site-logo" href="../../index.html">\r\n        <img src="../../assets/img/dente-logo-120.png" srcset="../../assets/img/dente-logo-120.png 1x, ../../assets/img/dente-logo-240.png 2x" alt="Dente Clinic" width="120" height="124">\r\n      </a>\r\n\r\n      <button class="btn-icon menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">\r\n        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>\r\n        <span>เมนู</span>\r\n      </button>\r\n\r\n      <nav id="site-nav" class="site-nav" aria-label="เมนูหลัก">\r\n        <ul class="site-nav__list" role="list">\r\n          <li><a href="../../index.html">หน้าแรก</a></li>\r\n          <li><a href="../../index.html#promotions">โปรโมชัน</a></li>\r\n          <li><a href="../../index.html#why">เกี่ยวกับเรา</a></li>\r\n          <li><a href="../index.html" aria-current="page">บริการของเรา</a></li>\r\n          <li><a href="../../index.html#reviews">รีวิวจากผู้ใช้บริการ</a></li>\r\n          <li><a href="../../index.html#articles">บทความ</a></li>\r\n          <li><a href="../../index.html#contact">ติดต่อเรา</a></li>\r\n        </ul>\r\n      </nav>\r\n\r\n      <div class="site-header__actions">\r\n        <!-- [PH] LINE ID @dente + oaMessage support to confirm with the clinic (MASTER §14.1.2 C) -->\r\n        <a class="btn btn-primary" href="https://line.me/R/oaMessage/%40dente/?%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%AA%E0%B8%94%E0%B8%B5%E0%B8%84%E0%B9%88%E0%B8%B0%2F%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%9A%20%E0%B8%95%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%99%E0%B8%B1%E0%B8%94%E0%B8%AB%E0%B8%A1%E0%B8%B2%E0%B8%A2" data-ph="line-id">\r\n          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>\r\n          จองคิว\r\n        </a>\r\n        <a class="btn-icon btn-line" href="https://line.me/R/oaMessage/%40dente/?%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%AA%E0%B8%94%E0%B8%B5%E0%B8%84%E0%B9%88%E0%B8%B0%2F%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%9A%20%E0%B8%95%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%99%E0%B8%B1%E0%B8%94%E0%B8%AB%E0%B8%A1%E0%B8%B2%E0%B8%A2" aria-label="แชท LINE @dente" data-ph="line-id">\r\n          <!-- [PH] simple stand-in bubble, NOT the official LINE logo; replace with the official asset -->\r\n          <svg class="icon-line" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ph="official-line-asset"><path class="icon-line__bubble" d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9l-.6 2.6c-.1.4.3.7.7.5L15 19c4.1-1.2 7-4.3 7-8 0-4.4-4.5-8-10-8z"/><circle class="icon-line__dot" cx="8" cy="11" r="1.4"/><circle class="icon-line__dot" cx="12" cy="11" r="1.4"/><circle class="icon-line__dot" cx="16" cy="11" r="1.4"/></svg>\r\n        </a>\r\n      </div>\r\n    </div>\r\n  </header>\r\n\n\n  <main id="main">\n    <!-- Task 3a: minimal service page. The page header has its own wrapper so a visual can be added in Phase 2\n         without restructuring. The full sections (MASTER §1.2.3) come in Task 3b, from approved client text only. -->\n    <div class="page-header">\n      <div class="container">\n        <h1 class="page-header__title">จัดฟัน</h1>\n        <span class="sample-badge">ตัวอย่าง</span>\n      </div>\n    </div>\n    <div class="section page-body">\n      <div class="container">\n        <!-- [PH] service text waits for the client's approved copy (no invented content). -->\n        <div class="pending-note" data-ph="service-copy">\n          <p>ข้อความรอลูกค้า <span class="sample-badge">ตัวอย่าง</span></p>\n        </div>\n        <!-- Handoff (MASTER §8.3): LINE primary with "สนใจนัดหมาย: <service>" prefilled (MASTER §6.2), phone as the text link. -->\n        <div class="service-cta">\n          <a class="btn btn-primary" href="https://line.me/R/oaMessage/%40dente/?%E0%B8%AA%E0%B8%99%E0%B9%83%E0%B8%88%E0%B8%99%E0%B8%B1%E0%B8%94%E0%B8%AB%E0%B8%A1%E0%B8%B2%E0%B8%A2%3A%20%E0%B8%88%E0%B8%B1%E0%B8%94%E0%B8%9F%E0%B8%B1%E0%B8%99" data-ph="line-id">\n            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>\n            <span>จองคิวผ่าน LINE <span class="nowrap">@dente</span></span>\n          </a>\n          <p class="service-cta__call">หรือโทร <a class="nowrap" href="tel:+66918242256">091 824 2256</a></p>\n        </div>\n        <!-- MASTER §8.2 disclaimer at the end of each service page (and in the footer). Final wording [TBD - owner/legal review]. -->\n        <p class="service-disclaimer">ข้อมูลในเว็บไซต์นี้เป็นความรู้ทั่วไป ไม่ใช่การวินิจฉัยหรือการรักษา ผลการรักษาขึ้นอยู่กับแต่ละบุคคล กรุณาปรึกษาทันตแพทย์เพื่อรับการตรวจและคำแนะนำที่เหมาะสม</p>\n      </div>\n    </div>\n  </main>\n\n\n  <footer class="site-footer">\r\n    <div class="container">\r\n      <div class="site-footer__grid">\r\n        <div class="site-footer__brand">\r\n          <p class="site-footer__name" lang="en">Dente Clinic<svg class="site-footer__doodle" viewBox="0 0 120 10" aria-hidden="true" focusable="false"><path d="M2.5 6.6c13.6-3.1 27.4-4 41.6-2.5s25.8 3.2 39.6 2.1 21.4-3.5 33.8-3"/></svg></p>\r\n          <!-- Facility licence number: real (confirmed-facts.md, Pao 2026-12-11; MASTER §8.1, §9.8). No operator line (Task 7K). -->\r\n          <p class="site-footer__licence">ใบอนุญาตประกอบกิจการ<span class="nobreak">สถานพยาบาล</span> เลขที่ <span class="nowrap">80103008462</span></p>\r\n        </div>\r\n        <!-- Address: re-confirm before launch (see contact block). -->\r\n        <address class="site-footer__contact">\r\n          <p>175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช</p>\r\n          <p>โทร <a class="nowrap" href="tel:+66918242256">091 824 2256</a></p>\r\n          <p><span lang="en">LINE</span> <a class="nowrap" href="https://line.me/R/ti/p/%40dente" data-ph="line-id">@dente</a></p><!-- ID confirmed; link [PH] -->\r\n          <p><span lang="en">Facebook</span> <a class="nowrap" href="https://www.facebook.com/denteclinic.khon" rel="noopener">Dente Clinic</a></p><!-- page confirmed by the client 2026-11-29; open once on a phone before launch -->\r\n        </address>\r\n        <nav class="site-footer__nav" aria-label="เมนูท้ายเว็บไซต์">\r\n          <ul role="list">\r\n            <li><a href="../../index.html">หน้าแรก</a></li>\r\n            <li><a href="../../index.html#why">เกี่ยวกับเรา</a></li>\r\n            <li><a href="../index.html" aria-current="page">บริการของเรา</a></li>\r\n            <li><a href="../../index.html#promotions">โปรโมชัน</a></li>\r\n            <li><a href="../../index.html#articles">บทความ</a></li>\r\n            <li><a href="../../index.html#reviews">รีวิวจากผู้ใช้บริการ</a></li>\r\n            <li><a href="../../index.html#contact">ติดต่อเรา</a></li>\r\n          </ul>\r\n        </nav>\r\n      </div>\r\n      <!-- MASTER §8.2 disclaimer, verbatim. Final wording [TBD - owner/legal review]. -->\r\n      <p class="site-footer__disclaimer">ข้อมูลในเว็บไซต์นี้เป็นความรู้ทั่วไป ไม่ใช่การวินิจฉัยหรือการรักษา ผลการรักษาขึ้นอยู่กับแต่ละบุคคล กรุณาปรึกษาทันตแพทย์เพื่อรับการตรวจและคำแนะนำที่เหมาะสม</p>\r\n      <div class="site-footer__bottom">\r\n        <a href="#" data-ph="page-todo">นโยบายความเป็นส่วนตัว</a>\r\n        <p class="lang-switch"><span class="visually-hidden">เปลี่ยนภาษา: </span><a href="../../en/index.html" lang="en" hreflang="en">English</a></p>\n\r\n        <p>© <span lang="en">Dente Clinic</span></p>\r\n      </div>\r\n    </div>\r\n  </footer>\r\n\n\n  <nav class="action-bar" aria-label="ติดต่อด่วน">\r\n    <ul class="action-bar__list" role="list">\r\n      <li>\r\n        <a class="action-bar__item" href="tel:+66918242256" aria-label="โทร 091 824 2256">\r\n          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>\r\n          <span>โทร</span>\r\n        </a>\r\n      </li>\r\n      <li>\r\n        <a class="action-bar__item" href="https://line.me/R/ti/p/%40dente" aria-label="แชท LINE @dente" data-ph="line-id">\r\n          <svg class="icon-line" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-ph="official-line-asset"><path class="icon-line__bubble" d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9l-.6 2.6c-.1.4.3.7.7.5L15 19c4.1-1.2 7-4.3 7-8 0-4.4-4.5-8-10-8z"/><circle class="icon-line__dot" cx="8" cy="11" r="1.`... 630 more characters,
+    expected: /<div class="page-header">\s*<div class="container service-head">\s*<div class="service-head__text">\s*<h1[^>]*>จัดฟัน<\/h1>/,
+    operator: 'match',
+    diff: 'simple'
+  }

@@ -64,6 +64,15 @@ test('pickLang: a plain object like {th_extra:1} is not treated as bilingual', (
   assert.equal(calls.length, 0);
 });
 
+test('pickLang flattens a bilingual list of texts as one leaf (Task 3b); null or empty counts as missing', () => {
+  const { calls, warn } = collector();
+  const item = { steps: { th: ['ก', 'ข'], en: null }, suits: { th: ['ค'], en: [] } };
+  assert.deepEqual(pickLang(item, 'th', warn), { steps: ['ก', 'ข'], suits: ['ค'] });
+  assert.equal(calls.length, 0);
+  assert.deepEqual(pickLang(item, 'en', warn), { steps: undefined, suits: undefined });
+  assert.deepEqual(calls.map((c) => c.path), ['steps', 'suits']);
+});
+
 test('pickLang leaves approved flags {th:bool, en:bool} untouched', () => {
   const { calls, warn } = collector();
   assert.deepEqual(pickLang({ approved: { th: true, en: false } }, 'en', warn), { approved: { th: true, en: false } });
