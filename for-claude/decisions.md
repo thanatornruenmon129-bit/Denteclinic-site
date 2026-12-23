@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-23 — P1-A8: Task 3b, full service pages
+- **Pao, 2026-12-23, order of work:** Tasks 3b, 4 and 5 are built now with drafted copy; the client is asked for the missing facts afterwards. Claude (tech lead) wrote the service copy; it stays `approved: false` until a dentist has checked every line.
+- **Pao, 2026-12-23, dentists' names** and licence numbers never go into a tracked file (confirmed-facts.md "Dentists").
+- **Brief, sections:** suits, steps, feel, hygiene (null, left out), aftercare, cost and time, disclaimer. A null or empty text leaves its whole section out. No price fact = the neutral line "สอบถามค่าใช้จ่ายและเวลาได้ทาง LINE หรือโทร".
+- **Claude (build), data shape:** lists are `{ "th": [texts], "en": null }`. A field with no Thai text counts as not set, so it never drops the service from a release.
+- **Claude (build), price fields (for Pao to confirm before the first price):** `price`, `duration`, `visits` hold one full approved sentence each, `packages` a list of them, printed as written without labels. MASTER §15 wants a price and its condition together, so the sentence must carry the condition.
+- **Claude (build), `meaning_verified: false` on flexible-dentures:** the page carries a `[PH]` comment until it is true, so the release gate stops this page even if its copy is approved.
+- **Claude (design, for Pao's review):** the LINE button and phone moved from the body into the header band; the place of the Phase 2 visual shows the service's existing circle icon from 768px (hidden on phones and at large text); open rows instead of cards, one tinted panel ("รู้สึกอย่างไร") with the page's one marker swipe.
+- **Claude, h1:** a name of several phrases breaks only between phrases (`phrasesHtml`, the existing `.nowrap` unit); it broke as "(ขูด / หินปูน".
+
 ## 2026-12-22 — P1-A7: Task 3a, services data, home 7 + "ดูบริการทั้งหมด", /services/ list, minimal service pages
 - **Pao, 2026-12-15, home shows 7 of 11 (PROVISIONAL, data-driven):** the home keeps the 7-circle design with the featured services in this order: general-dentistry, pediatric-dentistry, braces, dental-implants, whitening, dentures, root-canal (`featured` 1–7 in `services.json`; change the numbers to change the home), plus "ดูบริการทั้งหมด" → /services/ (all 11).
 - **Pao, 2026-12-15, two mockup services leave the home:** "จัดฟันใส" and "ทันตกรรมความงาม" (Phase 0 / mockup names) are no longer on the home: they are not in the client's 11. **Open client question:** does the clinic offer clear aligners / cosmetic dentistry as separate services? (Phase 0 `index.html` keeps them as the frozen reference.)
