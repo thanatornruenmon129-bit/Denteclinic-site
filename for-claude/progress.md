@@ -1553,3 +1553,21 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open questions: (1) the clinic's price, dates, conditions and advertising approval number for "ฟอกสีฟันรับปีใหม่"; (2) a real promotion image; (3) keep the "โปรเด่น" ribbon when there is only one promotion?; (4) the subtitle "ดูเงื่อนไขของแต่ละรายการก่อนนัดหมาย" speaks of several items even when there is one.
 - Decisions made: see decisions.md 2026-12-23 (P1-A11).
 - Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. All tracked files edited with the editor tool.
+
+## Task P1-A12 — Phase 1 Task 6: reviews, promotion card fixes first (2026-12-23)
+
+- Start: HEAD 7c01636; brief committed first (96552c8). Plan: `plans/2026-12-23-phase1-task6-reviews.md`.
+- RED (51c8719): 264 tests, 29 fail, all for the missing features. The new promotion rows of 9H were RED too (22 fails) before the fix.
+- Done, section A on its own (e378494): ribbon only with 2 or more (also when the others expire in the browser), one link per card, subtitle.
+- Done, reviews (e438149): data (byte copy of the source file) and validator, `/reviews/`, home section (0 / 1–2 / 3), header and footer link. MASTER v1.26.
+- Fixed after the checks and screenshots: service link narrower than 44px; "Facebook" and long English words past the card at 320px with 200 % text; the name box too close to the big quote mark; "นัดหมาย" broken in the new subtitle at 320px with 200 % text; more air above the promotion button and above the reviewer when there is no service link.
+- Checks on the final code: tests **264/264**; check.mjs **6/6** (privacy check included); layout check, 23 groups one at a time: **3362 PASS / 0 FAIL / 20 INFO** (2872 + 1 new 7H-2 row + 23 new promotion rows in 9H + new block 9I 466). Groups 01–17 on the four-promotion site, 18–23 on `dist/`.
+- Changed check rows: menu target "รีวิวจากผู้ใช้บริการ" → reviews/index.html (7H-2, 7M, 9A; the #reviews landing rows keep their limits and are reached by URL); 8D-Promotions tab order: one link per card (was two); 8E-A: the three real texts and the label "รีวิวจาก คุณ X." (were the samples); 9B review-date: only the dated card, still on one line (was a date on all three); check-html: number of review cards and carousels, stars or recommendation and the exact text follow the data (was 3 cards, all with stars), one link and the ribbon rule on promotion cards, page count 18 (was 17). No limit was loosened.
+- New rule in 9I to know about: with 1 or 2 home reviews at 200 % text, the 3-line excerpt with its "อ่านต่อ" stays while a line is at least 12em wide; below that the whole text shows. With 3 reviews the existing rule (never cut at 200 %) is unchanged.
+- Box diff old/new (`p1-a12-boxdiff.playwright.js`): home, /services/, /about/, /promotions/, /dentists/, /en/ at 9 widths, 11 service pages at 360 and 1440: **0 differences** outside the two sections and the menu link. One run showed 57 at 1440 (page scrolled, a button hovered: mouse input in the open window); 3 repeats and a full rerun gave 0.
+- Release build: exit 1 on the home placeholders, nothing written; reviews th 0 of 6 (not approved), so no page, section or menu item.
+- Screenshots: `screenshots/p1-a12-{reviews,home-reviews,home-promotions}-{360,1440}.png`; fixtures only in `scratch/` (gitignored).
+- Next: Task 7, not started.
+- Open questions: (1) the clinic's agreement to the six reviews (`approved.th` in `content/reviews.json`) and advertising approval (MASTER §8.1); (2) name line "คุณ R.": keep it, or show the letter only?; (3) the home subtitle "ประสบการณ์จากผู้ที่เคยมาใช้บริการ" is still our own wording; (4) `maps_url` is not verified yet, so "ดูรีวิวบน Google" is a release blocker with the map link; (5) the English review is on a Thai page and /en/ has no reviews.
+- Decisions made: see decisions.md 2026-12-23 (P1-A12).
+- Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. Tracked files edited with the editor tool; `content/reviews.json` is a file copy, so that no text was retyped.

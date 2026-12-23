@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-23 — P1-A12: Task 6, reviews, plus promotion card fixes
+- **Pao (brief), promotion card:** "โปรเด่น" only with 2 or more promotions; subtitle "ดูเงื่อนไขก่อนนัดหมาย"; one link per card, the button "ดูเงื่อนไข"; a later start date appears after a rebuild on or after that day (no browser logic).
+- **Pao (brief), reviews:** `content/reviews.json`, word for word; only the initial, never a name; source required, date optional (MASTER v1.26); a Facebook recommendation has no score, so "แนะนำบน Facebook" and no stars; no average, count or star summary, no review structured data; all six unapproved.
+- **Claude (build), validator, stricter than the brief:** the initial is exactly one letter, `rating: null` only for a Facebook recommendation, each home place once, ids only letters, digits, "-" and "_".
+- **Claude (build), "อ่านต่อ":** on home texts over 50 characters (Thai marks not counted) or with a line break, the longest that always fits 3 lines from 320px up (measured, layout block 9I). It is decided at build time, so on wide screens it also stands under a text that fits.
+- **Claude (build), no published review:** no `/reviews/` page, no home section, no menu item. The release build is in this state today.
+- **Claude (design, for Pao's review):** name line "คุณ R." from the initial; date as "มีนาคม 2563"; `/reviews/` in two columns from 768px, read down the first column, then the second; one or two home reviews as a plain row without panel, tilt or tape.
+
 ## 2026-12-23 — P1-A11: Task 5, promotions, plus the dentists page on tablets
 - **Pao (brief), /dentists/ at 768–1023:** two per row, portrait beside the text, the seventh centred; 4 + 3 from 1024 stays. The licence label and number may stand on two lines, each unbroken. On a tablet at 768 they fit on one line; a desktop window there (15px scrollbar) needs two.
 - **Pao (brief), promotions:** data in `content/promotions.json`, page `/promotions/` (Thai only, always built), the home section follows the data (0 / 1 / 2+, MASTER v1.25), an unknown price, date or condition stays null, AI images keep the badge.
