@@ -1537,3 +1537,19 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open questions: (1) the clinic's approval of the about copy (`approved.th` in `content/about.json`); (2) the owner's sign-off on the framed photos and licence cards in the kids corner photo; (3) the home "First visit" (3 sample steps) and the about page (4 steps) tell the same story with different steps: align them?; (4) each dentist's consent and approval (from P1-A9); (5) accept the licence on two lines at 320, 768 and large text (check row 9F changed for it), or shorten the label there?
 - Decisions made: see decisions.md 2026-12-23 (P1-A10).
 - Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. All tracked files edited with the editor tool.
+
+## Task P1-A11 — Phase 1 Task 5: promotions, plus /dentists/ on tablets (2026-12-23)
+
+- Start: HEAD f941be9; brief committed first (c9ab973). Plan: `plans/2026-12-23-phase1-task5-promotions.md`.
+- RED (7a5f971): 236 tests, 22 fail, all for the missing features. The browser expiry rows (9H) were RED too, 13 fails, before the script in main.js was written.
+- Done: `/dentists/` two per row at 768–1023; promotions data and validator; `/promotions/`; home section from data (0 / 1 / 2+); menu and footer link; expiry in the build and in the browser.
+- Checks on the final code: tests **236/236**; check.mjs **6/6** (privacy check included); layout check, 22 groups one at a time: **2872 PASS / 0 FAIL / 20 INFO** (2592 + 1 new 7H-2 row + new block 9H 279). Groups 01–17 on the four-promotion fixture site, 18–22 on `dist/`.
+- Changed check rows: menu target "โปรโมชัน" → promotions/index.html (7H-2, 7M, 9A; the #promotions landing rows keep their limits and are reached by URL); 9F at 768: rows 2+2+2+1 and text beside the photo (was 4+3, text under), licence limit unchanged; check-html: number of promo cards, photos and carousels, condition, price and end date now follow the data (was a fixed 4 cards with price, condition and date, 2 carousels, 8 AI photos), a missing price or date must show the waiting line with a badge, page count 17 (was 16). Older unit tests: page lists and the menu target; the Phase 0 `<main>` comparison leaves out the promotions section.
+- Box diff old/new (`p1-a11-boxdiff.playwright.js`): home, /services/, /about/, /en/ at 9 widths, /dentists/ at 9 widths outside 768–1023, 11 service pages at 360 and 1440: **0 differences** outside the promotions section and the menu link. The home gets shorter by the section's own height change.
+- Release build: exit 1 on the home placeholders, nothing written; promotions 1 not approved, the page shows the empty state.
+- Screenshots: `screenshots/p1-a11-{promotions,home-promotions}-{360,1440}.png`; fixtures and `/dentists/` at 768 only in `scratch/` (gitignored).
+- Known, from before this task: at text-only 200 % some heading stickers on the home pass the screen edge (clipped, no sideways scroll). Seen by a first version of 9H; its home rows now look at the promotions section only.
+- Next: Task 6, not started.
+- Open questions: (1) the clinic's price, dates, conditions and advertising approval number for "ฟอกสีฟันรับปีใหม่"; (2) a real promotion image; (3) keep the "โปรเด่น" ribbon when there is only one promotion?; (4) the subtitle "ดูเงื่อนไขของแต่ละรายการก่อนนัดหมาย" speaks of several items even when there is one.
+- Decisions made: see decisions.md 2026-12-23 (P1-A11).
+- Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. All tracked files edited with the editor tool.

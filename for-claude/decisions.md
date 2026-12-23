@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-23 — P1-A11: Task 5, promotions, plus the dentists page on tablets
+- **Pao (brief), /dentists/ at 768–1023:** two per row, portrait beside the text, the seventh centred; 4 + 3 from 1024 stays. The licence label and number may stand on two lines, each unbroken. On a tablet at 768 they fit on one line; a desktop window there (15px scrollbar) needs two.
+- **Pao (brief), promotions:** data in `content/promotions.json`, page `/promotions/` (Thai only, always built), the home section follows the data (0 / 1 / 2+, MASTER v1.25), an unknown price, date or condition stays null, AI images keep the badge.
+- **Claude (build), empty price or date:** in a preview they read "รอข้อมูลจากคลินิก" with a badge. An approved promotion without a price reads "สอบถามราคา" (MASTER §15) and gives a warning; a price object without Thai text is an error.
+- **Claude (build), order:** featured first, then file order; the first card is always the featured one, so a single promotion carries the "โปรเด่น" ribbon too.
+- **Claude (build), AI images:** their names are listed in `build/build.mjs` (`AI_PROMO_IMAGES`), so they always carry the badge and stop a release. A real image needs a new name and three files (-320, -640, -960.webp, 16:9).
+- **Claude (build), expiry:** the build and main.js both use the Bangkok date; the last day counts. Without JavaScript an ended promotion stays until the next build, with its end date visible. A promotion with a later start appears only after a build on or after that day.
+- **Claude (checks):** the layout blocks written for the four-card carousel run on a fixture site with four promotions; block 9H checks the site data and 0 / 1 / 4.
+
 ## 2026-12-23 — P1-A10: Task 4b, about page, plus 4a fixes
 - **Pao (brief), portraits 3:4** (was 4:5; MASTER v1.24) and the label "เลขที่ใบอนุญาต" before the number. Label and number never break inside; at 320 and 768 the line is too narrow for both, so there they stand on two lines.
 - **Pao (brief), about page:** Thai only, copy is a draft by Claude used verbatim, one badge, one approval for the whole page. Not on the page: founding year, history, awards, sterilisation claims.
