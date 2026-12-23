@@ -1,6 +1,8 @@
 // The build (Phase 1 build engine). Node built-ins only.
-// build({ mode, outDir?, contentDir?, templatesDir?, assetsDir?, pages?, now? })
+// build({ mode, outDir?, contentDir?, privateDir?, templatesDir?, assetsDir?, pages?, now? })
 //   → { exitCode: 0|1, report: string[], written: string[] }
+// privateDir (Task 4a): the folder with the real dentists.json and dentists/<photo>-<width>.webp (content-private/,
+// never in git). There is no default: only build.mjs and check-html pass it, so tests never read real people's data.
 // Reads content/ + templates/, renders every registered page per language, runs the
 // release gate, and writes a temp folder that replaces outDir only when everything passed.
 // A failed build leaves the old outDir untouched and creates nothing new.
@@ -8,7 +10,7 @@
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, cpSync, rmSync, renameSync } from 'node:fs';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContent, validateContent, SERVICE_TEXTS, SERVICE_LISTS } from './content.mjs';
+import { loadContent, loadPrivateDentists, validateContent, SERVICE_TEXTS, SERVICE_LISTS } from './content.mjs';
 import { pickLang, isBlank } from './lang.mjs';
 import { filterForMode } from './filter.mjs';
 import { todayBangkok } from './promos.mjs';
@@ -104,6 +106,15 @@ function publishList(list, mode, lang, today) {
   return out;
 }
 
+// Task 4a: a dentist without a name or a licence number gets no card (MASTER §15.2.2), so the empty skeleton
+// entries of content/dentists.json give no page. Returns the dentists to show and how many were left out.
+const PHOTO_WIDTHS = [320, 640];
+const photoFile = (photo, width) => `${photo}-${width}.webp`;
+function showableDentists(list) {
+  const shown = list.filter((d) => !isBlank(d.name) && !isBlank(d.licence_no));
+  return { shown, leftOut: list.length - shown.length };
+}
+
 // Every id="…" in a rendered page body: the anchors a nav item may point to.
 const idsIn = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 
@@ -139,7 +150,7 @@ function navFor(content, ui, page, lang, langPages, here, mode, idsByPage) {
   const footer = visible
     .filter((item) => typeof item.footer_order === 'number')
     .sort((a, b) => a.footer_order - b.footer_order);
-  return { nav: visible.map(link), footer_nav: footer.map(link) };
+  return { nav: visible.filter((item) => item.footer_only !== true).map(link), footer_nav: footer.map(link) };
 }
 
 function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, idsByPage = {} }) {
@@ -188,6 +199,19 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     meaning_unverified: s.meaning_verified === false,
   });
   const service = page.item ? servicePage(page.item) : null;
+  // Task 4a: the dentists page, in file order; the first row of portraits (4 from 768px) loads at once, the rest lazily.
+  const dentists = published.dentists.map((d, i) => {
+    const url = (width) => asset(`img/dentists/${photoFile(d.photo, width)}`);
+    return {
+      name: d.name,
+      name_html: phrasesHtml(d.name),
+      qualification_html: isBlank(d.qualification) ? null : phrasesHtml(d.qualification),
+      licence_no: d.licence_no,
+      photo: d.photo ? { src: url(PHOTO_WIDTHS[0]), srcset: PHOTO_WIDTHS.map((width) => `${url(width)} ${width}w`).join(', ') } : null,
+      lazy: i >= 4,
+      preview: d._preview === true,
+    };
+  });
   const ids = idsByPage[page.id];
 
   return {
@@ -195,12 +219,16 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     ui,
     clinic,
     brand: content.clinic.name.en,
-    page: { id: page.id, title: page.title ?? ui.nav[page.title_key] },
+    page: { id: page.id, title: page.title ?? ui[page.id]?.title ?? ui.nav[page.title_key] },
     services,
     services_preview: services.some((s) => s.preview),
     featured_services: featured,
     featured_preview: featured.some((s) => s.preview),
     service,
+    dentists,
+    dentists_preview: dentists.some((d) => d.preview),
+    // the LINE button of partials/line-cta.html: a service page prefills its service, other pages the general text.
+    cta_line_url: service ? service.line_book_url : lineBookUrl(clinic, ui),
     // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
     section_ids: { services: ids ? ids.has('services') : true },
     u: {
@@ -287,7 +315,7 @@ function unverifiedFacts(clinic, files) {
 }
 
 // Writes into a temp folder next to outDir, then swaps it in.
-function writeOutput(outDir, files, assetsDir) {
+function writeOutput(outDir, files, assetsDir, photos) {
   const tmp = `${outDir}.tmp-${process.pid}-${Date.now()}`;
   try {
     for (const f of files) {
@@ -296,6 +324,7 @@ function writeOutput(outDir, files, assetsDir) {
       writeFileSync(target, f.html);
     }
     cpSync(assetsDir, join(tmp, 'assets'), { recursive: true });
+    for (const photo of photos) cpSync(photo, join(tmp, 'assets', 'img', 'dentists', basename(photo)));
     if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
     renameSync(tmp, outDir);
   } catch (e) {
@@ -311,8 +340,9 @@ export function build(opts) {
   const templatesDir = resolve(opts.templatesDir ?? join(ROOT, 'templates'));
   const assetsDir = resolve(opts.assetsDir ?? join(ROOT, 'assets'));
   const outDir = resolve(opts.outDir ?? join(ROOT, 'dist'));
+  const privateDir = opts.privateDir ? resolve(opts.privateDir) : null;
   const pageList = opts.pages ?? registeredPages;
-  checkOutDir(outDir, [contentDir, templatesDir, assetsDir]);
+  checkOutDir(outDir, [contentDir, templatesDir, assetsDir, ...(privateDir ? [privateDir] : [])]);
 
   const today = todayBangkok(opts.now ?? new Date());
   const report = [`Dente Clinic build: ${mode} mode, today ${today} (Bangkok)`];
@@ -325,10 +355,14 @@ export function build(opts) {
   const loaded = loadContent(contentDir);
   if (loaded.errors.length) return fail('Content files could not be read:', loaded.errors);
   const content = loaded.content;
+  const realDentists = loadPrivateDentists(privateDir);
+  if (realDentists.error) return fail('The private dentists file could not be read:', [realDentists.error]);
+  if (realDentists.value !== undefined) content.dentists = realDentists.value;
   const icons = readIcons(templatesDir);
   const { errors, warnings } = validateContent(content, { icons: icons ? new Set(icons.keys()) : undefined });
   if (errors.length) return fail(`Content errors (${errors.length}), fix these first:`, errors);
   content.services = content.services.map(blankTextsToNull);
+  if (realDentists.value === undefined) warnings.push('content-private/dentists.json not found: the empty skeleton entries of content/dentists.json are used');
 
   // Languages and pages.
   const enPages = content.clinic.en_pages;
@@ -351,12 +385,23 @@ export function build(opts) {
   const builtPaths = {};
   for (const lang of builtLangs) {
     const defs = lang === 'th' ? pageList : pageList.filter((p) => enPages.includes(p.id));
-    const published = { services: publishList(content.services, mode, lang, today) };
+    const dentists = showableDentists(publishList(content.dentists, mode, lang, today));
+    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown };
     const { instances, leftOut } = pageInstances(defs, lang, published);
+    if (dentists.leftOut && lang === 'th') navWarnings.push(`dentists (${lang}): ${dentists.leftOut} left out of the dentists page: no name or no licence number yet`);
     for (const l of leftOut) navWarnings.push(`${l.id} (${lang}): page not built: ${l.why}`);
     plans[lang] = { instances, leftOut, published };
     builtPaths[lang] = new Set(instances.map((p) => sitePath(p, lang)));
   }
+
+  // Task 4a: the photos of the dentists on a built page, and only those; a missing file stops the build.
+  const photoNames = new Set(builtLangs
+    .filter((lang) => plans[lang].instances.some((p) => p.id === 'dentists'))
+    .flatMap((lang) => plans[lang].published.dentists.map((d) => d.photo).filter(Boolean)));
+  const photoNamesWithSize = [...photoNames].flatMap((photo) => PHOTO_WIDTHS.map((width) => photoFile(photo, width)));
+  const photoPath = (file) => join(privateDir ?? '', 'dentists', file);
+  const missingPhotos = photoNamesWithSize.filter((file) => !privateDir || !existsSync(photoPath(file)));
+  if (missingPhotos.length) return fail('Dentist photos are missing:', missingPhotos.map((file) => `content-private/dentists/${file}: file not found`));
 
   let templates;
   try {
@@ -388,7 +433,7 @@ export function build(opts) {
         }
         const gone = leftOut.find((l) => l.id === item.page);
         if (!target && gone) {
-          navWarnings.push(`nav (${lang}): "${item.key}" left out of the header and footer menus: no ${item.page} page is built (${gone.why})`);
+          navWarnings.push(`nav (${lang}): "${item.key}" left out of the ${item.footer_only ? 'footer menu' : 'header and footer menus'}: no ${item.page} page is built (${gone.why})`);
         }
       }
       // Pass 2: the whole page, with the nav limited to anchors that exist.
@@ -409,7 +454,7 @@ export function build(opts) {
 
   const summary = contentSummary(content, mode, builtLangs, today);
   const listNote = mode === 'release' ? 'approved items only' : 'unapproved items count, shown with the ตัวอย่าง badge';
-  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, the other lists on no page yet):`, ...summary.lines);
+  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, dentists on the dentists page, the other lists on no page yet):`, ...summary.lines);
   warnings.push(...navWarnings);
   report.push(`Warnings (${warnings.length}):`, ...warnings.map((w) => `  - ${w}`));
 
@@ -435,7 +480,7 @@ export function build(opts) {
     report.push(`Result: FAILED (exit 1). Nothing was written; ${outName}/ was not changed.`);
     return { exitCode: 1, report, written: [] };
   }
-  writeOutput(outDir, files, assetsDir);
+  writeOutput(outDir, files, assetsDir, photoNamesWithSize.map(photoPath));
   report.push(`Result: OK (exit 0). Wrote ${files.length} ${files.length === 1 ? 'page' : 'pages'} and assets/ to ${outName}/.`);
   return { exitCode: 0, report, written: files.map((f) => f.path) };
 }

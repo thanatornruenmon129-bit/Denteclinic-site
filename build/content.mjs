@@ -104,28 +104,42 @@ function lineAndColumn(text, pos) {
   return { line, column: pos - lineStart + 1 };
 }
 
+// One JSON file → { value } or { error, notFound }.
+function readJsonFile(path, label) {
+  let text;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (e) {
+    const notFound = e.code === 'ENOENT';
+    return { notFound, error: notFound ? `${label}: file not found` : `${label}: cannot be read (${e.code || e.message})` };
+  }
+  text = text.replace(/^\uFEFF/, ''); // Windows editors may save a BOM; CRLF is plain JSON whitespace
+  try {
+    return { value: JSON.parse(text) };
+  } catch (e) {
+    const found = locateJsonError(text) || { pos: 0, what: e.message };
+    const { line, column } = lineAndColumn(text, found.pos);
+    return { error: `${label}: line ${line}, column ${column}: ${found.what}` };
+  }
+}
+
 export function loadContent(dir) {
   const content = {};
   const errors = [];
   for (const name of FILES) {
-    const label = `content/${name}.json`;
-    let text;
-    try {
-      text = readFileSync(join(dir, `${name}.json`), 'utf8');
-    } catch (e) {
-      errors.push(e.code === 'ENOENT' ? `${label}: file not found` : `${label}: cannot be read (${e.code || e.message})`);
-      continue;
-    }
-    text = text.replace(/^﻿/, ''); // Windows editors may save a BOM; CRLF is plain JSON whitespace
-    try {
-      content[name] = JSON.parse(text);
-    } catch (e) {
-      const found = locateJsonError(text) || { pos: 0, what: e.message };
-      const { line, column } = lineAndColumn(text, found.pos);
-      errors.push(`${label}: line ${line}, column ${column}: ${found.what}`);
-    }
+    const { value, error } = readJsonFile(join(dir, `${name}.json`), `content/${name}.json`);
+    if (error) errors.push(error);
+    else content[name] = value;
   }
   return { content, errors };
+}
+
+// Task 4a: the real dentists live outside git, in content-private/dentists.json. Returns { value } (the list),
+// { error } (the file is broken) or {} (no folder given, or no such file: the skeleton in content/ is used).
+export function loadPrivateDentists(dir) {
+  if (!dir) return {};
+  const { value, error, notFound } = readJsonFile(join(dir, 'dentists.json'), 'content-private/dentists.json');
+  return notFound ? {} : { value, error };
 }
 
 // ---------- validation ----------
@@ -364,6 +378,22 @@ function checkServices(list, errors, warnings, icons) {
   }
 }
 
+// Task 4a: name {th, en}; qualification null or {th, en}; photo null or the base name of its files
+// (content-private/dentists/<photo>-320.webp and -640.webp), so never a path.
+function checkDentists(list, errors) {
+  if (!Array.isArray(list)) return;
+  const isText = (v) => isPlainObject(v) && Object.entries(v).every(([k, side]) => (k === 'th' || k === 'en') && (side === null || typeof side === 'string'));
+  list.forEach((item, i) => {
+    if (!isPlainObject(item)) return;
+    const where = `dentists[${i}]`;
+    if (!isText(item.name)) errors.push(`${where}: name must be {"th": "text" or null, "en": "text" or null}`);
+    if (item.qualification !== null && item.qualification !== undefined && !isText(item.qualification)) errors.push(`${where}: qualification must be null or {"th": "text", "en": "text" or null}`);
+    if (item.photo !== null && item.photo !== undefined && !(typeof item.photo === 'string' && /^[\w-]+$/.test(item.photo))) {
+      errors.push(`${where}: photo must be null or a base name of letters, digits, "-" and "_" (no folder, no size, no .webp)`);
+    }
+  });
+}
+
 export function validateContent(content, opts = {}) {
   const errors = [];
   const warnings = [];
@@ -377,5 +407,6 @@ export function validateContent(content, opts = {}) {
     if (content[name] !== undefined) checkList(name, content[name], errors, warnings);
   }
   checkServices(content.services, errors, warnings, opts.icons);
+  checkDentists(content.dentists, errors);
   return { errors, warnings };
 }

@@ -955,6 +955,94 @@
   color: var(--color-text-muted);
 }
 
+/* ---------- Dentists page /dentists/ (Task 4a, MASTER §15.2.2) ---------- */
+/* Phones: one person per row, photo left, so 7 people never leave an odd card. From 768px 4 + 3, the last row centred
+   (as /services/). Every card has the same size. */
+.dentist-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-6) var(--space-5);
+  container: dentist-list / inline-size;
+}
+.dentist-card {
+  display: grid;
+  flex: 0 0 100%;
+  grid-template-columns: 8.5rem minmax(0, 1fr);  /* 136px frame */
+  gap: var(--space-4);
+  align-items: center;
+  min-inline-size: 0;
+}
+/* The portrait sits in the articles' polaroid frame (MASTER §5.2.2: cream paper, thicker bottom, ±1° alternating). */
+.dentist-card__photo {
+  padding: 0.375rem 0.375rem var(--space-4);     /* 6 / 6 / 16px */
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-warm);
+  box-shadow: var(--shadow-card);
+}
+.dentist-card:nth-child(odd) .dentist-card__photo { transform: rotate(-1deg); }
+.dentist-card:nth-child(even) .dentist-card__photo { transform: rotate(1deg); }
+.dentist-card__photo > * {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 5;                           /* MASTER §5.2.3 portrait; the 3:4 files lose a strip at the bottom only */
+  border-radius: 0.125rem;                       /* 2px, as the article prints */
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.dentist-card__blank {                           /* no photo: a drawn silhouette, never a stock face (MASTER §15.2.2) */
+  background-color: var(--color-surface-soft);
+  fill: none;
+  stroke: var(--color-text-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.dentist-card__text {
+  text-wrap: balance;                            /* no short syllable alone on the last line */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+.dentist-card__name {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+.dentist-card__licence { color: var(--color-text-muted); }
+.dentist-cta { margin-block-start: var(--space-7); }
+@media (min-width: 768px) {
+  .dentist-list { row-gap: var(--space-7); }
+  .dentist-card {
+    flex-basis: calc((100% - 3 * var(--space-5)) / 4);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    text-align: center;
+  }
+  .dentist-card__photo { padding: var(--space-2) var(--space-2) 1.25rem; }   /* 8 / 8 / 20px */
+  .dentist-cta { align-items: center; }
+}
+/* Large text (text-only 200 %): container widths in em of the page text, below every width at 100 % text. The h1 starts
+   with one long word, so its size is capped by its column as the home h1 (MASTER §4.2.5); no change at 100 % text. */
+.dentist-head { container: dentist-head / inline-size; }
+.dentist-head .page-header__title { font-size: min(var(--text-display), 18.5cqi); }
+@container dentist-list (width < 13em) {         /* 17em at 320px and 100 % text */
+  .dentist-card { grid-template-columns: minmax(0, 1fr); }   /* photo above its text */
+  .dentist-card__photo { max-inline-size: 15rem; }
+}
+@media (min-width: 768px) {
+  @container dentist-list (width < 36em) {       /* 39em at 768px and 100 % text */
+    .dentist-card { flex-basis: calc((100% - var(--space-5)) / 2); }   /* 2 per row, the last one centred */
+  }
+}
+@media (forced-colors: active) {
+  .dentist-card:nth-child(n) .dentist-card__photo { border-color: CanvasText; box-shadow: none; transform: none; }
+}
+@media print {
+  .dentist-card { break-inside: avoid; }
+  .dentist-card:nth-child(n) .dentist-card__photo { padding: 0; border: 0; box-shadow: none; transform: none; background: none; }
+}
+
 /* ---------- Why Dente (MASTER §6.2.5, §2.2.4) ---------- */
 .why { background-color: var(--color-surface-apricot); }   /* Task 7E: apricot band (Task 7H neighbours: Promotions + First visit, both cream-50) */
 .why__inner {
@@ -2434,7 +2522,8 @@
   }
 }
 
-@container footer-nav (width < 8em) {
+/* Task 4a: 8em → 10.25em. "ทันตแพทย์" is one 4.5em word, so two columns need 10.05em; at 100 % text the menu is ≥ 16.7em. */
+@container footer-nav (width < 10.25em) {
   .site-footer__nav ul { grid-template-columns: minmax(0, 1fr); }
 }
 

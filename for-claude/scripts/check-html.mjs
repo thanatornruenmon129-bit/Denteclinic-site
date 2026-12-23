@@ -14,13 +14,15 @@ let SITE = ROOT;
 if (!process.env.CHECK_ROOT) {
   SITE = join(ROOT, 'for-claude', 'scratch', `check-html-${process.pid}`);
   process.on('exit', () => rmSync(SITE, { recursive: true, force: true }));
-  const res = build({ mode: 'preview', outDir: SITE });
+  const res = build({ mode: 'preview', outDir: SITE, privateDir: join(ROOT, 'content-private') });
   if (res.exitCode !== 0) {
     r.fail(`the preview build failed:\n${res.report.join('\n')}`);
     r.done();
   }
   r.note(`checking a fresh preview build (${res.report.at(-1)})`);
 }
+// Task 4a: the dentists page exists only on a computer that has the private data (content-private/, never in git).
+const HAS_DENTISTS = !process.env.CHECK_ROOT && existsSync(join(ROOT, 'content-private', 'dentists.json'));
 const html = read(join(SITE, 'index.html'));
 if (html === null) {
   r.fail('index.html does not exist');
@@ -499,7 +501,11 @@ else {
   const privacy = within(footer, (e) => e.tag === 'a' && text(e).includes('นโยบายความเป็นส่วนตัว'))[0];
   if (!privacy || privacy.attrs['data-ph'] !== 'page-todo') r.fail('footer needs a "นโยบายความเป็นส่วนตัว" link with data-ph="page-todo"');
   const fnav = within(footer, (e) => e.tag === 'nav')[0];
-  if (!fnav || within(fnav, (e) => e.tag === 'a').length !== 7) r.fail('footer needs a <nav> repeating the 7 menu links');
+  // Task 4a: plus "ทันตแพทย์" as the last one, exactly when the dentists page is built (never in the header).
+  const wantFoot = 7 + (HAS_DENTISTS ? 1 : 0);
+  const footLinks = fnav ? within(fnav, (e) => e.tag === 'a') : [];
+  if (footLinks.length !== wantFoot) r.fail(`footer needs a <nav> repeating the 7 menu links${HAS_DENTISTS ? ' plus "ทันตแพทย์"' : ''}, found ${footLinks.length}`);
+  if (HAS_DENTISTS && (text(footLinks.at(-1)).trim() !== 'ทันตแพทย์' || footLinks.at(-1).attrs.href !== 'dentists/index.html')) r.fail('the last footer menu link must be "ทันตแพทย์" → dentists/index.html');
   if (!within(footer, (e) => e.tag === 'a' && e.attrs.href === 'tel:+66918242256' && text(e).includes('091 824 2256')).length) r.fail('footer needs the visible tel link');
   if (!within(footer, (e) => e.tag === 'address').length) r.fail('footer needs an <address>');
   // Task 7K: the operator line ("ดำเนินการโดย …", .site-footer__legal-name) was removed at the owner's request; it must
@@ -749,7 +755,8 @@ if (!process.env.CHECK_ROOT) {
     else if (titles.has(tt)) r.fail(`${at} <title> "${tt}" is the same as ${titles.get(tt)}`);
     else titles.set(tt, rel);
   }
-  if (pagesFound.length < 14) r.fail(`expected at least 14 built pages (home, en home, services, 11 service pages), found ${pagesFound.length}`);
+  const wantPages = 14 + (HAS_DENTISTS ? 1 : 0);
+  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages${HAS_DENTISTS ? ', dentists' : ''}), found ${pagesFound.length}`);
   r.note(`${pagesFound.length} built pages checked (lang, skip link, one h1, heading order, landmarks, unique titles)`);
 }
 

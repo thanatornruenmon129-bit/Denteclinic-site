@@ -122,6 +122,18 @@ test('page: 7 cards in file order, each only name, qualification and licence num
   assert.deepEqual(cards(page()).map((c) => strip(/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(c)[1])), NAMES);
 });
 
+test('page: names and qualifications break only between phrases (each phrase one .nowrap unit), never inside a word that fits', () => {
+  const card = cards(page())[0];
+  assert.ok(card.includes('<span class="nowrap">ทพญ.กานดา</span> <span class="nowrap">สมมุติหนึ่ง</span>'), card);
+  assert.ok(card.includes('<p><span class="nowrap">ท.บ.</span> <span class="nowrap">สถาบันสมมุติ</span> <span class="nowrap">&lt;1&gt;</span></p>'), card);
+});
+
+test('page: a "+" stays with the phrase after it, never alone on a line; the text itself is unchanged', () => {
+  const list = people(); list[0].qualification.th = 'ก.ข. คงจ + ฉชซ';
+  const card = cards(main(run({ privateDir: privateDir(list) }).read('dentists/index.html')))[0];
+  assert.ok(card.includes('<p><span class="nowrap">ก.ข.</span> <span class="nowrap">คงจ</span> <span class="nowrap">+ ฉชซ</span></p>'), card);
+});
+
 test('page: alt = the name; srcset and size attributes of the two files', () => {
   cards(page()).forEach((c, i) => {
     const img = /<img [^>]*>/.exec(c)[0];

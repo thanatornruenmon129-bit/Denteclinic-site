@@ -1,0 +1,30 @@
+  <main id="main">
+    <!-- Task 4a: /dentists/ (MASTER §1.1, §15.2.2). Names, qualifications and licence numbers exactly as in the private data
+         file (never in git); no titles, bios or claims (MASTER §8.1). -->
+    <div class="page-header"{{#if dentists_preview}} data-ph="list"{{/if}}>
+      <div class="container dentist-head">
+        <h1 class="page-header__title">{{page.title}}</h1>
+{{#if dentists_preview}}        <span class="sample-badge">ตัวอย่าง</span>
+{{/if}}      </div>
+    </div>
+    <div class="section page-body">
+      <div class="container">
+        <ul class="dentist-list" role="list">
+{{#each dentists}}          <li class="dentist-card">
+            <div class="dentist-card__photo">
+{{#if this.photo}}              <img src="{{this.photo.src}}" srcset="{{this.photo.srcset}}" sizes="(min-width: 1248px) 260px, (min-width: 768px) 21vw, 128px" width="640" height="853" alt="{{this.name}}" decoding="async"{{#if this.lazy}} loading="lazy"{{/if}}>
+{{else}}              <svg class="dentist-card__blank" viewBox="0 0 80 100" aria-hidden="true" focusable="false"><circle cx="40" cy="38" r="16"/><path d="M10 92c2-20 14-30 30-30s28 10 30 30"/></svg>
+{{/if}}            </div>
+            <div class="dentist-card__text">
+              <h2 class="dentist-card__name">{{{this.name_html}}}</h2>
+{{#if this.qualification_html}}              <p>{{{this.qualification_html}}}</p>
+{{/if}}              <p class="dentist-card__licence"><span class="nowrap">{{this.licence_no}}</span></p>
+            </div>
+          </li>
+{{/each}}        </ul>
+        <!-- Handoff (MASTER §8.3): the LINE button and phone of the service pages, general prefill. -->
+        <div class="service-cta dentist-cta">
+{{> line-cta}}        </div>
+      </div>
+    </div>
+  </main>

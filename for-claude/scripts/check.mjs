@@ -15,6 +15,7 @@ const checks = [
   { name: 'check-tokens', args: [join(here, 'check-tokens.mjs')] },
   { name: 'check-contrast', args: [join(here, 'check-contrast.mjs')] },
   { name: 'check-html', args: [join(here, 'check-html.mjs')] },
+  { name: 'check-private', args: [join(here, 'check-private.mjs')] },   // Task 4a: no dentist's name, licence number or portrait in git
   // Printed by this script, not by the child: node --test output is long, so only its totals are shown.
   { name: 'build-tests', args: ['--test', 'build/tests/*.test.mjs'], summary: true, own: true },
   { name: 'build-smoke', args: [join(root, 'build.mjs'), '--preview', '--out', smokeOut], own: true, cleanup: smokeOut },

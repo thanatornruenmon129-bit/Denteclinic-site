@@ -19,6 +19,8 @@ export const pages = [
   { id: 'home', path: '/', template: 'home', template_by_lang: { en: 'home-en' }, title_key: 'home' },
   { id: 'services', path: '/services/', template: 'services', title_key: 'services', needs: 'services', langs: ['th'], later: SERVICES_LATER },
   { id: 'service', path: '/services/', template: 'service', collection: 'services', nav_parent: 'services', langs: ['th'], later: SERVICES_LATER },
+  // Task 4a: Thai only (client answer 2026-11-29). Its title and h1 are th.json "dentists.title".
+  { id: 'dentists', path: '/dentists/', template: 'dentists', title_key: 'dentists', needs: 'dentists', langs: ['th'], later: 'Thai only' },
 ];
 
 export const templateFor = (page, lang) => page.template_by_lang?.[lang] ?? page.template;

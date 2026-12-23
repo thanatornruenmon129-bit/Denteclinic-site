@@ -3,7 +3,9 @@
 //   --preview  everything, unapproved and placeholder items shown with the "ตัวอย่าง" badge
 //   --release  approved items only; fails (exit 1) if any placeholder is left on a page
 //   --out      output folder (default dist/); it is replaced only when the build succeeds
-import { resolve } from 'node:path';
+// The real dentists come from content-private/ (gitignored, Task 4a); without it the empty skeleton in content/ is used.
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { build } from './build/build.mjs';
 
 const args = process.argv.slice(2);
@@ -22,6 +24,7 @@ try {
   const result = build({
     mode: modes[0].slice(2),
     outDir: outAt === -1 ? undefined : resolve(args[outAt + 1]),
+    privateDir: join(dirname(fileURLToPath(import.meta.url)), 'content-private'),
   });
   console.log(result.report.join('\n'));
   process.exit(result.exitCode);

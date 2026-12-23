@@ -13,7 +13,7 @@ export function phoneHtml(phone) {
 // A title of several phrases (Task 3b, service page h1): each phrase is one span.nowrap, so a line never breaks inside
 // a word of it, "(ขูด|หินปูน"; a phrase wider than its line still wraps (base.css). One phrase stays plain text.
 export function phrasesHtml(text) {
-  const parts = String(text).split(' ');
+  const parts = String(text).split(/(?<!(?:^| )\+) /);   // Task 4a: a lone "+" stays with the phrase after it
   return parts.length === 1 ? esc(text) : parts.map((p) => `<span class="nowrap">${esc(p)}</span>`).join(' ');
 }
 
