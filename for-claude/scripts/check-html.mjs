@@ -355,8 +355,22 @@ for (const a of all((e) => e.tag === 'a' && /^#.+/.test(e.attrs.href ?? ''))) {
 }
 
 // ---------- Task 4 checks (promotions + reviews carousels) ----------
+// P1-A11 (Phase 1 Task 5): the home shows the promotions of content/promotions.json that run today in Bangkok (start and end
+// included), so the expected cards come from the data, read here without the build's own code. None = no section, one = one
+// .promo-solo card without a carousel, more = the carousel. (Before: always 4 cards in a carousel, each with a condition and
+// an end date.) A mutated copy without content/ (CHECK_ROOT) keeps the old 4.
+const promoData = (() => {
+  const src = read(join(ROOT, 'content', 'promotions.json'));
+  if (src === null) return null;
+  const today = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+  const on = JSON.parse(src).filter((p) => (!p.start || p.start <= today) && (!p.end || p.end >= today));
+  return [...on.filter((p) => p.featured), ...on.filter((p) => !p.featured)];
+})();
+const wantPromos = promoData ? promoData.length : 4;
+const wantPromoPhotos = promoData ? promoData.filter((p) => p.image).length : 4;
 const carousels = all((e) => 'data-carousel' in e.attrs);
-if (carousels.length !== 2) r.fail(`expected 2 [data-carousel] (promotions, reviews), found ${carousels.length}`);
+const wantCarousels = 1 + (wantPromos > 1 ? 1 : 0);
+if (carousels.length !== wantCarousels) r.fail(`expected ${wantCarousels} [data-carousel] (reviews${wantPromos > 1 ? ', promotions' : ''}), found ${carousels.length}`);
 for (const c of carousels) {
   const name = c.attrs['aria-label'] ?? '(no label)';
   if (c.attrs['aria-roledescription'] !== 'carousel') r.fail(`[data-carousel] "${name}" lacks aria-roledescription="carousel"`);
@@ -375,27 +389,41 @@ for (const c of carousels) {
 
 const promos = all((e) => hasClass(e, 'promo-card'));
 const reviews = all((e) => hasClass(e, 'review-card'));
-if (promos.length !== 4) r.fail(`expected 4 .promo-card, found ${promos.length}`);
+if (promos.length !== wantPromos) r.fail(`expected ${wantPromos} .promo-card (promotions running today), found ${promos.length}`);
+if (promos.length && (!hasClass(promos[0], 'promo-card--featured') || promos.filter((c) => hasClass(c, 'promo-card--featured')).length !== 1)) r.fail('the first promo card, and only it, must be .promo-card--featured');
 if (reviews.length !== 3) r.fail(`expected 3 .review-card, found ${reviews.length}`);
 for (const card of [...promos, ...reviews]) {
   const kind = hasClass(card, 'promo-card') ? 'promo' : 'review';
   if (card.tag !== 'article') r.fail(`.${kind}-card must be an <article>`);
   if (card.attrs['data-ph'] !== 'sample') r.fail(`.${kind}-card must carry data-ph="sample"`);
-  if (card.parent?.tag !== 'li' || !hasClass(card.parent.parent ?? { attrs: {} }, 'carousel__track')) r.fail(`.${kind}-card must sit in an <li> of a .carousel__track`);
+  if (kind === 'promo' && wantPromos === 1) {
+    if (!hasClass(card.parent ?? { attrs: {} }, 'promo-solo')) r.fail('a single .promo-card must sit in .promo-solo, not in a carousel');
+  } else if (card.parent?.tag !== 'li' || !hasClass(card.parent.parent ?? { attrs: {} }, 'carousel__track')) r.fail(`.${kind}-card must sit in an <li> of a .carousel__track`);
 }
 
 // Promo card anatomy (MASTER §6.2.6, §14.3.2 B/C) — identical structure on every card.
-for (const card of promos) {
+// P1-A11: a price or end date the data leaves empty shows a "รอข้อมูลจากคลินิก" line with its own badge in its place, and a
+// condition is required exactly when the data has one. A price or date in the data must be on the card.
+for (const [i, card] of promos.entries()) {
   const title = byClass(card, 'promo-card__title')[0];
   const t = title ? text(title).trim() : '(no title)';
+  const d = promoData ? promoData[i] : { title: { th: t }, price: true, condition: true, end: true };
+  if (d && t !== d.title.th) r.fail(`promo ${i + 1}: title "${t}" is not the data's "${d.title.th}"`);
+  const waits = byClass(card, 'promo-waiting');
+  for (const w of waits) if (!text(w).includes('รอข้อมูลจากคลินิก') || !byClass(w, 'sample-badge').length) r.fail(`promo "${t}": a waiting line needs "รอข้อมูลจากคลินิก" and a ตัวอย่าง badge`);
+  const wantWaits = (d?.price ? 0 : 1) + (d?.end ? 0 : 1);
+  if (waits.length !== wantWaits) r.fail(`promo "${t}": expected ${wantWaits} waiting line(s) (empty price / end date), found ${waits.length}`);
   if (!title || title.tag !== 'h3') r.fail(`promo "${t}": title must be an <h3 class="promo-card__title">`);
   const block = byClass(card, 'promo-card__price-block')[0];
   const kids = block ? block.children.filter((k) => k.tag) : [];
   const pi = kids.findIndex((k) => hasClass(k, 'promo-card__price'));
-  if (pi === -1) r.fail(`promo "${t}": no .promo-card__price inside .promo-card__price-block`);
-  else if (!kids[pi + 1] || !hasClass(kids[pi + 1], 'promo-card__condition')) r.fail(`promo "${t}": .promo-card__condition must directly follow the price`);
+  const priceLine = pi === -1 ? kids.findIndex((k) => hasClass(k, 'promo-waiting')) : pi;
+  if (d?.price ? pi === -1 : pi !== -1) r.fail(`promo "${t}": .promo-card__price inside .promo-card__price-block must show exactly when the data has a price`);
+  if (priceLine === -1) r.fail(`promo "${t}": no price or waiting line inside .promo-card__price-block`);
+  else if (d?.condition && (!kids[priceLine + 1] || !hasClass(kids[priceLine + 1], 'promo-card__condition'))) r.fail(`promo "${t}": .promo-card__condition must directly follow the price`);
+  if (!d?.condition && byClass(card, 'promo-card__condition').length) r.fail(`promo "${t}": shows a condition the data does not have`);
   const validity = byClass(card, 'promo-card__validity')[0];
-  if (!validity || !text(validity).includes('ถึง')) r.fail(`promo "${t}": no validity line "ถึง …"`);
+  if (d?.end ? !validity || !text(validity).includes('ถึง') : !!validity) r.fail(`promo "${t}": the validity line "ถึง …" must show exactly when the data has an end date`);
   if (!within(card, (e) => e.tag === 'a' && text(e).includes('ดูเงื่อนไข')).length) r.fail(`promo "${t}": no "ดูเงื่อนไข" link`);
   const badge = byClass(card, 'promo-badge')[0];
   if (!badge || !text(badge).trim() || !within(badge, (e) => e.tag === 'svg').length) r.fail(`promo "${t}": badge needs a gift icon + text`);
@@ -425,6 +453,7 @@ for (const s of allStars) {
 if (!visible.includes('รีวิวเป็นประสบการณ์เฉพาะบุคคล')) r.fail('reviews section note "รีวิวเป็นประสบการณ์เฉพาะบุคคล" missing');
 for (const [id, label] of [['promotions', 'ดูโปรโมชันทั้งหมด'], ['reviews', 'ดูรีวิวทั้งหมด']]) {
   const sec = all((e) => e.attrs.id === id)[0];
+  if (id === 'promotions' && wantPromos === 0) { if (sec) r.fail('no promotion runs today: section#promotions must be left out'); continue; }
   if (!sec) r.fail(`no section#${id}`);
   else if (!within(sec, (e) => e.tag === 'a' && text(e).includes(label)).length) r.fail(`#${id} has no "${label}" link`);
 }
@@ -700,11 +729,12 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
       r.fail(`${where}: width/height ${img.attrs.width}×${img.attrs.height} ≠ largest file ${largest.w}×${largest.h}`);
     }
   }
-  for (const [k, n] of Object.entries({ hero: 1, why: 1, promo: 4, article: 3 })) {
+  for (const [k, n] of Object.entries({ hero: 1, why: 1, promo: wantPromoPhotos, article: 3 })) {
     if (counts[k] !== n) r.fail(`expected ${n} ${k} photo(s), found ${counts[k]}`);
   }
-  // Task 7D: the Why slot holds the owner's real reception photo; the other 8 stay AI placeholders.
-  if (counts.real !== 1 || counts.ph !== 8) r.fail(`expected 1 real photo + 8 AI placeholders, found ${counts.real} real + ${counts.ph} placeholder`);
+  // Task 7D: the Why slot holds the owner's real reception photo; the others (hero, 3 articles, the promotions) stay AI placeholders.
+  const wantPh = 4 + wantPromoPhotos;                                   // P1-A11: was 8 (4 + the fixed 4 promotions)
+  if (counts.real !== 1 || counts.ph !== wantPh) r.fail(`expected 1 real photo + ${wantPh} AI placeholders, found ${counts.real} real + ${counts.ph} placeholder`);
   const whyPhoto = photos.find((p) => kindOf(p) === 'why');
   if (whyPhoto && whyPhoto.attrs['data-real'] !== 'photo') r.fail('Why photo must be data-real="photo" (owner\'s reception photo, Task 7D)');
   if (!/<!--\s*\[REAL\][^>]*-->/.test(html)) r.fail('real photo needs a "<!-- [REAL] owner\'s phone photo; pending client sign-off ... -->" comment');
@@ -755,8 +785,8 @@ if (!process.env.CHECK_ROOT) {
     else if (titles.has(tt)) r.fail(`${at} <title> "${tt}" is the same as ${titles.get(tt)}`);
     else titles.set(tt, rel);
   }
-  const wantPages = 15 + (HAS_DENTISTS ? 1 : 0);
-  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about${HAS_DENTISTS ? ', dentists' : ''}), found ${pagesFound.length}`);
+  const wantPages = 16 + (HAS_DENTISTS ? 1 : 0);                         // P1-A11: was 15 +, now with /promotions/
+  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about, promotions${HAS_DENTISTS ? ', dentists' : ''}), found ${pagesFound.length}`);
   r.note(`${pagesFound.length} built pages checked (lang, skip link, one h1, heading order, landmarks, unique titles)`);
 }
 

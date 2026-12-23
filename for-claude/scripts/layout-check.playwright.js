@@ -3,6 +3,9 @@
 // Needs the local server on http://127.0.0.1:8123/. Returns a PASS/FAIL report string.
 // Since P1-A5 (Phase 1 Task 2a) the page under test is the BUILT site: `node build.mjs --preview`, then
 // `node for-claude/scripts/serve.mjs` (serves dist/ at / and for-claude/ at /for-claude/ for the saved baselines).
+// Since P1-A11 (Phase 1 Task 5) the home shows the active promotions of the data. The blocks before 9D check the carousel of
+// four cards, so they run on the four-promotion fixture site: node for-claude/scripts/promo-fixtures.mjs, then
+// node for-claude/scripts/serve.mjs 8123 for-claude/scratch/promo-4. Blocks 9D to 9H run on dist/.
 // Method (Pao, Task 5): every width below 768 runs in mobile emulation (isMobile + hasTouch,
 // overlay scrollbars) so results match a real phone; 768 and up run in desktop Chromium.
 async (page) => {
@@ -992,7 +995,7 @@ async (page) => {
   // Tapping each link (phones: through the open mobile menu) lands with the section heading below the sticky header and
   // above the action bar, closes the mobile menu, and the next Tab goes into (or past) that section, never back up the page.
   // P1-A7 (Task 3a, Pao): "บริการของเรา" opens the services page (services/index.html), no longer #services.
-  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', '#promotions'], ['เกี่ยวกับเรา', 'about/index.html'], ['บริการของเรา', 'services/index.html'], ['รีวิวจากผู้ใช้บริการ', '#reviews'], ['บทความ', '#articles'], ['ติดต่อเรา', '#contact']];
+  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', 'promotions/index.html'], ['เกี่ยวกับเรา', 'about/index.html'], ['บริการของเรา', 'services/index.html'], ['รีวิวจากผู้ใช้บริการ', '#reviews'], ['บทความ', '#articles'], ['ติดต่อเรา', '#contact']];
   {
     const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.goto(BASE);
     const r = await p.evaluate(() => ({
@@ -1023,8 +1026,9 @@ async (page) => {
       // rows (same limits as before) then run from the hero button "ดูบริการของเรา", which still targets #services.
       // P1-A10 (Task 4b): "เกี่ยวกับเรา" opens the about page the same way. The #why landing rows (same limits) stay, because
       // #why is the link's target while that page is not built: here the URL jumps to #why directly.
-      const opensPage = !navHref.startsWith('#'), about = navHref.startsWith('about/');
-      const href = about ? '#why' : opensPage ? '#services' : navHref;
+      // P1-A11 (Task 5): "โปรโมชัน" opens the promotions page; the #promotions landing rows (same limits) stay, reached by URL.
+      const opensPage = !navHref.startsWith('#'), byUrl = { about: '#why', promotions: '#promotions' }[navHref.split('/')[0]];
+      const href = byUrl ?? (opensPage ? '#services' : navHref);
       if (opensPage) {
         await Promise.all([p.waitForURL((u) => u.pathname.endsWith(`/${navHref}`)), link.click()]);
         await ready();
@@ -1037,7 +1041,7 @@ async (page) => {
         if (usesMenu) check(landed && m.expanded === 'false' && !m.menu, `${label} ${navHref}: mobile menu closed after the tap (aria-expanded ${m.expanded}; opened ${m.path}, h1 ${m.top}…${m.bottom}, header bottom ${m.headBottom}, bar top ${m.barTop})`);
         else check(landed, `${label} ${navHref}: the ${navHref.split('/')[0]} page opens with its h1 under the header and above the action bar (h1 ${m.top}…${m.bottom}, header bottom ${m.headBottom}, bar top ${m.barTop})`);
         await p.goto(BASE); await ready();
-        if (about) await p.evaluate(() => { location.hash = '#why'; });
+        if (byUrl) await p.evaluate((h) => { location.hash = h; }, byUrl);
         else await p.locator('.hero .btn-secondary[href="#services"]').click();
       } else {
         await link.click();
@@ -1484,10 +1488,12 @@ async (page) => {
     // P1-A7 (Task 3a): the menu's "บริการของเรา" opens the services page; #services is still reached by the hero button
     // "ดูบริการของเรา", so the 6 targets keep the same limit and #services is followed through that button.
     if (!hrefs.includes('#services')) hrefs.splice(2, 0, '#services');
+    // P1-A11 (Task 5): "โปรโมชัน" opens the promotions page; #promotions (same limit) by its URL, as #why.
+    if (!hrefs.includes('#promotions')) hrefs.unshift('#promotions');
     const res = [];
     for (const href of hrefs) {
       await p.evaluate(() => window.scrollTo(0, 0));
-      if (href === '#services' && !(await p.$('#site-nav a[href="#services"]'))) { await p.click('.hero .btn-secondary[href="#services"]'); await p.waitForTimeout(80); } else if (href === '#why' && !(await p.$('#site-nav a[href="#why"]'))) { await p.evaluate(() => { location.hash = '#why'; }); await p.waitForTimeout(80); } else {
+      if (href === '#services' && !(await p.$('#site-nav a[href="#services"]'))) { await p.click('.hero .btn-secondary[href="#services"]'); await p.waitForTimeout(80); } else if (['#why', '#promotions'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) { await p.evaluate((h) => { location.hash = h; }, href); await p.waitForTimeout(80); } else {
       if (await p.isVisible('.menu-toggle')) await p.click('.menu-toggle');
       await p.click(`#site-nav a[href="${href}"]`); await p.waitForTimeout(80);
       }
@@ -3305,12 +3311,14 @@ async (page) => {
       // its URL, so the 6 targets and their limits stay the same.
       if (!hrefs.includes('#why')) hrefs.splice(1, 0, '#why');
       if (!hrefs.includes('#services')) hrefs.splice(2, 0, '#services');
+      // P1-A11 (Task 5): "โปรโมชัน" opens the promotions page; #promotions (same limits) is reached by its URL too.
+      if (!hrefs.includes('#promotions')) hrefs.unshift('#promotions');
       const res = [];
       for (const href of hrefs) {
         await p.evaluate(() => window.scrollTo(0, 0));
         const viaHero = href === '#services' && !(await p.$('#site-nav a[href="#services"]'));
-        if (href === '#why' && !(await p.$('#site-nav a[href="#why"]'))) {
-          await p.evaluate(() => { location.hash = '#why'; });
+        if (['#why', '#promotions'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) {
+          await p.evaluate((h) => { location.hash = h; }, href);
         } else if (viaHero) {
           try { await p.click('.hero .btn-secondary[href="#services"]'); } catch (e) { res.push({ href, gap: 'hero button not clickable', ok: false }); continue; }
         } else {
@@ -3776,10 +3784,10 @@ async (page) => {
   // ---------- Task 9F: dentists page (P1-A9, Phase 1 Task 4a; brief 2026-12-23) ----------
   // Needs a build with content-private/ (real data). PRIVACY: rows print counts and card numbers, never a text of the page.
   // At 320 / 360 / 390 (mobile), 768 / 1024 / 1440 / 1920: no-overflow, targets, headings, contrast (the 9D measures), and
-  //   grid: 7 cards, one per row below 768, 4 + 3 from 768 with the last row centred; every portrait the same size, 3:4 (P1-A10,
+  //   grid: 7 cards, one per row below 768, two at 768–1023 (P1-A11), 4 + 3 from 1024, the last row centred; every portrait the same size, 3:4 (P1-A10,
   //     MASTER v1.24; was 4:5) and uncropped;
   //   cards: photo loaded, alt = the visible name; name on ≤ 2 lines broken only at its space; licence label and number each whole, on one line (two at 320 and 768); text
-  //     beside the photo below 768, under it from 768; body text ≥ 17px; no text over the tilted frame;
+  //     beside the photo below 1024, under it from 1024 (P1-A11; was 768); body text ≥ 17px; no text over the tilted frame;
   //   page: one badge; only the h1 and the badge above the cards; LINE button (general prefill) and phone after them;
   //   footer: "ทันตแพทย์" is the last footer link and current; the header has no dentists link.
   // Text-only 200 % (320 / 360 / 390 / 768 / 1024 / 1440): no-overflow, every text inside its box, no word broken inside
@@ -3815,16 +3823,18 @@ async (page) => {
     };
     const nums = (cards, bad) => cards.map((c, i) => (bad(c) ? i + 1 : 0)).filter(Boolean).join(', ') || 'none';
     for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]]) {
-      const label = `${w}${mobile ? ' mobile' : ''} 9F dentists`, wide = w >= 768;
-      // P1-A10 (Task 4b): "เลขที่ใบอนุญาต ท.xxxxx" is about 175px wide at 17px; the text column is 136px at 320 and 158px at
-      // 768, so there (only) it takes 2 lines, broken between label and number.
+      // P1-A11 (Task 5, Pao's brief A): 768–1023 has two per row (2 + 2 + 2 + 1) with the portrait beside the text; 4 + 3 from 1024.
+      const label = `${w}${mobile ? ' mobile' : ''} 9F dentists`, wide = w >= 1024;
+      // P1-A10 (Task 4b): "เลขที่ใบอนุญาต ท.xxxxx" is about 175px wide at 17px; the text column is 136px at 320 and, two cards per
+      // row (P1-A11), 181px at 768 with a desktop scrollbar (188px on a tablet: one line), so there (only) it may take 2 lines,
+      // broken between label and number (accepted in Pao's Task 5 brief).
       const licMax = w === 320 || w === 768 ? 2 : 1;
       const { base, m } = await f9(w, mobile);
       check(base.over.length === 0 && base.sw[0] <= base.sw[1], `${label} no-overflow: scroll ${base.sw.join('/')}, ${base.over.length} elements past the screen`);
       check(base.targets.length === 0, `${label} targets: ${base.targets.length} links or buttons under 44 × 44`);
       check(base.h1s === 1 && base.h1First && base.skips === 0, `${label} headings: ${base.h1s} h1, first in main ${base.h1First}, ${base.skips} level skips`);
       check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, ${base.lowC.length} below the limit`);
-      const want = wide ? [4, 3] : [1, 1, 1, 1, 1, 1, 1], c0 = m.cards[0];
+      const want = wide ? [4, 3] : w >= 768 ? [2, 2, 2, 1] : [1, 1, 1, 1, 1, 1, 1], c0 = m.cards[0];
       const same = m.cards.every((c) => c.w === c0.w && c.h === c0.h && c.fw === c0.fw) && Math.abs(c0.w / c0.h - 0.75) <= 0.01;
       check(JSON.stringify(m.rows) === JSON.stringify(want) && m.centred && same, `${label} grid: rows ${m.rows.join('+')} (want ${want.join('+')}), last row centred ${m.centred}, portraits all ${c0.w}×${c0.h}: ${same}`);
       const bad = (c) => !(c.loaded && c.alt && c.qual && c.nameLines <= 2 && c.unitLines === 1 && c.licParts === '1,1' && c.licLines <= licMax && c.minBody >= 17 && (wide ? c.under : c.beside));
@@ -3913,6 +3923,115 @@ async (page) => {
         const { base, m } = await f9g(w, mobile, { media });
         check(base.h1Shown && base.over.length === 0 && m.photo.loaded && m.photo.w > 0 && !m.pathShown && (mode === 'print' || base.targets.length === 0), `${w}${mobile ? ' mobile' : ''} 9G about ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, photo ${m.photo.w}px, path hidden ${!m.pathShown}`);
       }
+    }
+  }
+
+  // ---------- Task 9H: promotions page, home section with 0 / 1 / 4, expiry (P1-A11, Phase 1 Task 5; brief 2026-12-23) ----------
+  // Needs dist/ (site data) and the fixture sites of promo-fixtures.mjs in for-claude/scratch/ (promo-0, -1, -1b, -4).
+  // /promotions/ with site data, 4 and 0 promotions at 320 / 360 / 390 (mobile), 768 / 1024 / 1440 / 1920: no-overflow, targets,
+  //   headings, contrast (the 9D measures); blocks: photo loaded, 16:9, above the text below 1024 and left of it from 1024; the LINE
+  //   button after the terms; body text ≥ 15px; the empty state shown only with 0.
+  // Home section at the same widths: 0 = no section and the hero wave in the colour of the next band; 1 = one card as wide as the
+  //   container, no carousel, photo ≥ half the card beside the text from 768, above it below; 4 = the carousel. Nothing past the screen.
+  // Text-only 200 %, forced colours and print: no overflow, every text inside its box.
+  // Expiry in the browser (main.js), fixture ends 28–31 Dec 2099, the browser clock set around Bangkok midnight.
+  {
+    const FX = 'for-claude/scratch/', ALL9H = [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]];
+    const f9h = async (url, w, mobile, prep = {}) => {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage();
+      if (prep.media) await p.emulateMedia(prep.media);
+      if (prep.now) await p.clock.setFixedTime(new Date(prep.now));
+      await p.goto(`${BASE}${url}`);
+      if (prep.css) await p.addStyleTag({ content: prep.css });
+      await ready9d(p);
+      await p.evaluate(async () => { for (const i of document.querySelectorAll('.photo img')) { i.loading = 'eager'; await i.decode().catch(() => {}); } });
+      const base = await m9d(p);
+      const m = await p.evaluate(() => {
+        const R = (e) => e.getBoundingClientRect(), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const shown = (e) => !!e && getComputedStyle(e).display !== 'none' && R(e).height > 0;
+        const sec = $('#promotions'), cont = sec && R($('.container', sec)), hero = $('.hero');
+        const pic = (im, bd) => { if (!im) return null; const a = R(im), b = R(bd), i = $('img', im); return { loaded: i.complete && i.naturalWidth > 0, ratio: a.width / a.height, beside: b.left >= a.right - 0.5, under: b.top >= a.bottom - 0.5, w: a.width }; };
+        return {
+          blocks: $$('.promo-block').map((b) => ({ id: b.id, pic: pic($('.promo-block__img', b), $('.promo-block__body', b)), order: R($('.btn-primary', b)).top >= R($('.promo-facts', b)).bottom, text: $('.promo-facts', b).textContent.replace(/\s+/g, ' '), minFs: Math.min(...$$('dt, dd, dd *', b).map((e) => parseFloat(getComputedStyle(e).fontSize))) })),
+          empty: shown($('[data-promo-empty]')),
+          home: !!hero,
+          sec: sec && { carousel: !!$('[data-carousel]', sec), solo: !!$('.promo-solo', sec), arrows: $$('.carousel__controls button', sec).filter((b) => !b.hidden).length, contW: cont.width,
+            over: $$('*', sec).filter((e) => !e.closest('.carousel__track, .visually-hidden') && R(e).width > 0 && (R(e).right > document.documentElement.clientWidth + 1 || R(e).left < -1)).map((e) => `${e.tagName} ${e.getAttribute('class')}`),
+            cards: $$('.promo-card', sec).map((c) => ({ title: $('.promo-card__title', c).textContent, featured: c.classList.contains('promo-card--featured'), w: R(c).width, pic: pic($('.promo-card__img', c), $('.promo-card__body', c)),
+              cut: $$('p, h3, a', c).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').length, out: R($('.promo-card__body', c)).right > R(c).right + 0.5 })) },
+          wave: hero && getComputedStyle(hero, '::after').backgroundColor, next: hero && getComputedStyle(hero.nextElementSibling).backgroundColor, body: getComputedStyle(document.body).backgroundColor,
+        };
+      });
+      await ctx.close();
+      return { base, m };
+    };
+    const picOk = (c, side) => c.loaded && (side ? c.beside : c.under);
+    // the page
+    for (const [url, name, n] of [['promotions/index.html', 'site data', 1], [`${FX}promo-4/promotions/index.html`, 'four', 4], [`${FX}promo-0/promotions/index.html`, 'none', 0]]) {
+      for (const [w, mobile] of ALL9H) {
+        const label = `${w}${mobile ? ' mobile' : ''} 9H page ${name}`, { base, m } = await f9h(url, w, mobile);
+        check(base.over.length === 0 && base.sw[0] <= base.sw[1] && base.outBox.length === 0, `${label} no-overflow: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}; text past its box: ${base.outBox.slice(0, 3).join('; ') || 'none'}`);
+        check(base.targets.length === 0, `${label} targets: under 44 × 44: ${base.targets.join(', ') || 'none'}`);
+        check(base.h1s === 1 && base.h1First && base.skips === 0 && base.h1 === 'โปรโมชัน', `${label} headings: ${base.h1s} h1 "${base.h1}", first in main ${base.h1First}, ${base.skips} level skips`);
+        check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, below the limit: ${base.lowC.join('; ') || 'none'}`);
+        check(m.blocks.length === n && m.empty === (n === 0) && m.blocks.every((b) => picOk(b.pic, w >= 1024) && Math.abs(b.pic.ratio - 16 / 9) < 0.02 && b.order && b.minFs >= 15), `${label} blocks: ${m.blocks.length} (want ${n}), empty state ${m.empty}, photo ${w >= 1024 ? 'beside' : 'above'} its text at 16:9, LINE after the terms, text ≥ 15px: ${m.blocks.every((b) => picOk(b.pic, w >= 1024) && b.order && b.minFs >= 15)}`);
+      }
+    }
+    // the home section
+    for (const [url, name, n] of [['index.html', 'site data', 1], [`${FX}promo-1/index.html`, 'one', 1], [`${FX}promo-4/index.html`, 'four', 4], [`${FX}promo-0/index.html`, 'none', 0]]) {
+      for (const [w, mobile] of ALL9H) {
+        const label = `${w}${mobile ? ' mobile' : ''} 9H home ${name}`, { base, m } = await f9h(url, w, mobile), s = m.sec;
+        check(base.over.length === 0 && base.sw[0] <= base.sw[1], `${label} no-overflow: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}`);
+        const next = m.next === 'rgba(0, 0, 0, 0)' ? m.body : m.next;
+        check(m.wave === next, `${label} hero wave: ${m.wave} = the next band ${next}`);
+        if (n === 0) { check(!s, `${label}: no promotions section`); continue; }
+        check(!!s && s.cards.length === n && s.cards.filter((c) => c.featured).length === 1 && s.cards[0].featured && s.cards.every((c) => c.pic.loaded && c.cut === 0 && !c.out), `${label} cards: ${s?.cards.length} (want ${n}), first one featured, photos loaded, no text cut`);
+        if (n === 1) {
+          const c = s.cards[0], share = c.pic.w / c.w;
+          check(!s.carousel && s.solo && Math.abs(c.w - s.contW) <= 1 && picOk(c.pic, w >= 768) && (w < 768 || (share >= 0.5 && share <= 0.6)), `${label} solo: carousel ${s.carousel}, card ${c.w.toFixed(0)}px of ${s.contW.toFixed(0)}, photo ${(share * 100).toFixed(0)} % ${w >= 768 ? 'beside' : 'above'} the text`);
+        } else check(s.carousel && !s.solo, `${label} carousel: ${s.carousel}`);
+      }
+    }
+    // text-only 200 %, forced colours, print
+    for (const [url, name] of [['promotions/index.html', 'page'], [`${FX}promo-4/promotions/index.html`, 'page four'], [`${FX}promo-0/promotions/index.html`, 'page none'], ['index.html', 'home'], [`${FX}promo-1/index.html`, 'home one']]) {
+      for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+        const { base, m } = await f9h(url, w, mobile, { css: 'html{font-size:200% !important}' });
+        const cut = (m.sec?.cards ?? []).filter((c) => c.cut || c.out).length, out = m.home ? [] : base.outBox;
+        // the home row looks at the promotions section only: decoration stickers of other sections pass the edge at 200 % (clipped, in the build before Task 5 too)
+        if (m.home) base.over = m.sec.over;
+        check(base.over.length === 0 && base.sw[0] <= base.sw[1] && out.length === 0 && cut === 0, `${w}${mobile ? ' mobile' : ''} text 200% 9H ${name}: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}; text past its box: ${out.slice(0, 4).join('; ') || 'none'}; cards with cut text ${cut}`);
+      }
+      for (const [mode, media] of [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]]) {
+        for (const [w, mobile] of [[360, true], [1440, false]]) {
+          const { base, m } = await f9h(url, w, mobile, { media });
+          check(base.h1Shown && base.over.length === 0 && (m.home ? m.sec.cards.every((c) => c.pic.loaded && !c.cut) : m.blocks.every((b) => b.pic.loaded && b.pic.w > 0)), `${w}${mobile ? ' mobile' : ''} 9H ${name} ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, photos shown`);
+        }
+      }
+    }
+    // expiry in the browser
+    const TITLES = ['รากฟันเทียม', 'โปรแกรมฟันเด็ก', 'จัดฟัน', 'ฟอกสีฟัน'], IDS9H = ['fx-implant', 'fx-kids', 'fx-braces', 'fx-whitening'];
+    for (const [now, what, left] of [['2099-12-28T16:59:59Z', 'last day of the first, 23:59 Bangkok', 4], ['2099-12-28T17:00:00Z', 'the day after, 00:00 Bangkok', 3], ['2099-12-30T17:00:00Z', 'three ended', 1], ['2099-12-31T17:00:00Z', 'all ended', 0]]) {
+      for (const [w, mobile] of [[360, true], [1440, false]]) {
+        const label = `${w}${mobile ? ' mobile' : ''} 9H expiry, ${what}`;
+        const pg = await f9h(`${FX}promo-4/promotions/index.html`, w, mobile, { now });
+        check(pg.m.blocks.map((b) => b.id).join() === IDS9H.slice(4 - left).join() && pg.m.empty === (left === 0) && pg.base.over.length === 0, `${label}, page: ${pg.m.blocks.map((b) => b.id).join(', ') || 'no promotion'} (want ${left}); empty state ${pg.m.empty}`);
+        const { base, m } = await f9h(`${FX}promo-4/index.html`, w, mobile, { now }), s = m.sec;
+        const next = m.next === 'rgba(0, 0, 0, 0)' ? m.body : m.next;
+        const cards = (s?.cards ?? []).map((c) => c.title).join();
+        const shape = left === 0 ? !s : !!s && s.cards[0].featured && s.cards.filter((c) => c.featured).length === 1 && s.carousel === (left > 1) && s.solo === (left === 1) && (left > 1 || (s.arrows === 0 && Math.abs(s.cards[0].w - s.contW) <= 1));
+        check(cards === TITLES.slice(4 - left).join() && shape && m.wave === next && base.over.length === 0, `${label}, home: ${cards || 'no section'} (want ${left}); carousel ${s?.carousel}, solo ${s?.solo}, first featured ${s?.cards[0]?.featured}, wave = next band ${m.wave === next}`);
+      }
+    }
+    {
+      const one = await f9h(`${FX}promo-1b/index.html`, 1440, false, { now: '2099-12-31T17:00:00Z' });
+      check(!one.m.sec, `9H expiry, the only one ended, home: section gone ${!one.m.sec}`);
+      const open = await f9h('promotions/index.html', 1440, false, { now: '2099-12-31T17:00:00Z' });
+      check(open.m.blocks.length === 1 && !open.m.empty, `9H expiry, no end date yet (preview): ${open.m.blocks.length} block stays`);
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false }); const p = await ctx.newPage();
+      await p.goto(`${BASE}${FX}promo-4/promotions/index.html`);
+      const n = await p.locator('.promo-block').count(), dates = await p.getByText('ถึง 29 ธันวาคม 2642').isVisible(), empty = await p.locator('[data-promo-empty]').isVisible();
+      await ctx.close();
+      check(n === 4 && dates && !empty, `9H without JavaScript: ${n} promotions, end date visible ${dates}, empty state ${empty}`);
     }
   }
 
