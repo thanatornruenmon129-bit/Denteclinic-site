@@ -26,7 +26,7 @@ if (only && only.includes('..')) {   // 8A-1: one block range
   console.log(`lc-block ${only}: ${body.split('\n').length} lines of checks`);
   process.exit(0);
 }
-if (only && /^8[FH]-|^8[GZ]$|^9[ABCD]$/.test(only)) {   // 9D (P1-A7): services list and service pages   // Task 8F/8H/8G/8Z/9A/9B/9C: one self-contained block ('Task 8F-0', 'Task 8F-Articles', 'Task 8F-Contact', 'Task 8H-0', 'Task 8H-Phone', 'Task 8G', 'Task 8Z', 'Task 9A', 'Task 9B', 'Task 9C' (P1-A6)) up to the next block or the end
+if (only && /^8[FH]-|^8[GZ]$|^9[ABCDE]$/.test(only)) {   // 9D (P1-A7): services list and service pages; 9E (P1-A8): full service pages  // Task 8F/8H/8G/8Z/9A/9B/9C: one self-contained block ('Task 8F-0', 'Task 8F-Articles', 'Task 8F-Contact', 'Task 8H-0', 'Task 8H-Phone', 'Task 8G', 'Task 8Z', 'Task 9A', 'Task 9B', 'Task 9C' (P1-A6)) up to the next block or the end
   const from = src.indexOf(`  // ---------- Task ${only}:`);
   if (from < 0 || end < 0) throw new Error('block markers not found');
   const next = src.indexOf('  // ---------- Task ', from + 10);

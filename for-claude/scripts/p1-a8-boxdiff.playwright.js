@@ -5,9 +5,10 @@
 // The pages under test are whatever the server on 8123 serves (dist/, serve.mjs).
 // Usage: set MODE, then browser_run_code_unsafe { filename: "for-claude/scripts/p1-a8-boxdiff.playwright.js" }
 async (page) => {
-  const MODE = 'save';         // 'save' | 'diff'
+  const MODE = 'diff';        // 'save' | 'diff'
   const NAME = 'p1-a8-before-boxes';
-  const BASE = 'http://127.0.0.1:8123/';
+  // 'save' reads the build of commit 3ab7c0c (before this task), made in scratch/p1-a8-old/ with git archive + build.mjs --preview
+  const BASE = MODE === 'save' ? 'http://127.0.0.1:8123/for-claude/scratch/p1-a8-old/dist/' : 'http://127.0.0.1:8123/';
   const PAGES = ['index.html', 'services/index.html'];
   const WIDTHS = [[320, true], [360, true], [390, true], [768, false], [1024, false], [1100, false], [1250, false], [1440, false], [1920, false]];
   const browser = page.context().browser();
@@ -18,6 +19,9 @@ async (page) => {
       const p = await ctx.newPage(); await p.goto(BASE + url);
       data[`${url} ${w}${mobile ? 'm' : ''}`] = await p.evaluate(async () => {
         await document.fonts.ready;
+        // main.js redraws the First visit path (ResizeObserver) after the fonts change the text height: on a cold cache the
+        // first page was read before that redraw (path 338.5px instead of 310.5px on the same build), so let it settle.
+        await new Promise((r) => setTimeout(r, 300));
         const f = (v) => Math.round(v * 10) / 10;
         return [...document.body.querySelectorAll('*')].map((e) => {
           const q = e.getBoundingClientRect(), s = getComputedStyle(e);

@@ -3681,6 +3681,83 @@ async (page) => {
       await ctx.close();
       check(all.length === 11 && bad.length === 0, `${w}${mobile ? ' mobile' : ''} 9D sweep: ${all.length} service pages, overflow on: ${bad.join('; ') || 'none'}`);
     }
+    // P1-A8 (Task 3b): text-only 200 % on all 11 pages, now that each has its own copy (same limits as the 200 % row above)
+    for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+      const bad = [];
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage();
+      for (const h of all) { await p.goto(BASE + 'services/' + h); await p.addStyleTag({ content: 'html{font-size:200% !important}' }); await ready9d(p); const m = await m9d(p); if (m.over.length || m.sw[0] > m.sw[1] || m.outBox.length) bad.push(`${h.split('/')[0]} (${m.sw.join('/')}, ${m.over[0] || m.outBox[0] || ''})`); }
+      await ctx.close();
+      check(all.length === 11 && bad.length === 0, `${w}${mobile ? ' mobile' : ''} text 200% 9D sweep: ${all.length} service pages, overflow or text past its box on: ${bad.join('; ') || 'none'}`);
+    }
+  }
+
+  // ---------- Task 9E: full service pages (P1-A8, Phase 1 Task 3b; brief 2026-12-23) ----------
+  // braces, general-dentistry, flexible-dentures at 320 / 360 / 390 (mobile), 768 / 1024 / 1440 / 1920 (overflow, targets,
+  // headings, contrast, text 200 %, forced colours and print of these pages: 9D). Rows per page and width:
+  //   order: h2s in the brief's order, each section below the one before, the disclaimer under all of them;
+  //   header: badge once; subtitle under the h1 at the page's left edge, not beside the badge; the LINE button and phone
+  //     under it; the visual's place shown from 768 (right of the text, no overlap), hidden below;
+  //   h1-words: no h1 line starts or ends inside a word (checked: "ขูดหินปูน" stays on one line);
+  //   rows: from 1024 heading left and text right on one left edge (1px), heading and text on the same first line
+  //     (baseline ±2px); below 1024 the text under its heading;
+  //   steps: numbers 1…n, each on the first line of its text (centres ±2px), circles in one column, text clear of them;
+  //   type: text in main ≥ 15px, body text ≥ 17px, no text line over 68ch; no last line of one short word (< 3em) in "feel";
+  //   cost: the neutral line, no digit.
+  // First view (MASTER §1.2.5): at 360 × 640 mobile the h1, subtitle and the whole LINE button are above the action bar, on all 11 pages.
+  const H2_9E = ['เหมาะกับใคร', 'ขั้นตอน', 'รู้สึกอย่างไร', 'การดูแลหลังทำ', 'ค่าใช้จ่ายและเวลา'];
+  const ready9e = async (p) => { await p.evaluate(() => document.fonts.ready); await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
+  for (const id of ['braces', 'general-dentistry', 'flexible-dentures']) {
+    for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]]) {
+      const label = `${w}${mobile ? ' mobile' : ''} 9E ${id}`;
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(`${BASE}services/${id}/index.html`); await ready9e(p);
+      const m = await p.evaluate(() => {
+        const $ = (s) => document.querySelector(`main ${s}`), $$ = (s) => [...document.querySelectorAll(`main ${s}`)];
+        const R = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; };
+        const lineRects = (e) => { const rg = document.createRange(); rg.selectNodeContents(e); const out = []; for (const q of rg.getClientRects()) { if (!q.width) continue; const s = out.find((o) => Math.abs((o.t + o.b) / 2 - (q.top + q.bottom) / 2) < 6); if (s) { s.l = Math.min(s.l, q.left); s.r = Math.max(s.r, q.right); } else out.push({ l: q.left, r: q.right, t: q.top, b: q.bottom }); } return out; };
+        const baseline = (e) => { const s = document.createElement('span'); s.style.cssText = 'display:inline-block;width:0;height:0'; e.prepend(s); const y = s.getBoundingClientRect().bottom; s.remove(); return y; };
+        const wordLines = (e, word) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let t = w.nextNode(); t; t = w.nextNode()) { const i = t.data.indexOf(word); if (i < 0) continue; const rg = document.createRange(); rg.setStart(t, i); rg.setEnd(t, i + word.length); return new Set([...rg.getClientRects()].filter((q) => q.width).map((q) => Math.round(q.top))).size; } return 0; };
+        const rows = $$('.info-row').map((s) => { const h = s.querySelector('h2'), c = s.children[1], first = c.matches('p') ? c : c.querySelector('.care-steps__text') || c.querySelector('li, p');
+          return { h: h.textContent.trim(), s: R(s), hb: R(h), cb: R(c), dy: baseline(first) - baseline(h.querySelector('span') || h) }; });
+        const steps = $$('.care-steps > li').map((li) => { const n = li.querySelector('.step__num'), t = li.querySelector('.care-steps__text'), nb = R(n), l = lineRects(t)[0]; return { n: n.textContent.trim(), x: nb.l, dy: (l.t + l.b) / 2 - (nb.t + nb.b) / 2, gap: l.l - nb.r }; });
+        const vis = $('.service-head__visual'), vs = getComputedStyle(vis).display !== 'none';
+        const small = [], wide = [];
+        for (const e of $$('p, li, h1, h2, span')) {
+          if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+          const fs = parseFloat(getComputedStyle(e).fontSize), body = e.closest('.service-info, .page-header__sub, .service-disclaimer');
+          if (fs < 15 || (body && fs < 17)) small.push(`${e.textContent.trim().slice(0, 12)} ${fs}`);
+          const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;width:68ch'; e.append(probe); const max = probe.getBoundingClientRect().width; probe.remove();
+          if (body && lineRects(e).some((l) => l.r - l.l > max + 1)) wide.push(e.textContent.trim().slice(0, 12));
+        }
+        const feel = $('.info-row--feel p'), fl = lineRects(feel), last = fl[fl.length - 1];
+        return { rows, steps, small, wide, badges: $$('.sample-badge').length, badge: R($('.sample-badge')), h1: R($('h1')), h1Word: $('h1').textContent.includes('ขูดหินปูน') ? wordLines($('h1'), 'ขูดหินปูน') : 1, sub: { ...R($('.page-header__sub')), l: lineRects($('.page-header__sub'))[0].l }, cta: R($('.service-cta .btn')), call: R($('.service-cta__call')), text: R($('.service-head__text')), vis: vs ? R(vis) : null,
+          disc: R($('.service-disclaimer')), cost: $$('.info-row').at(-1).children[1].textContent.replace(/\s+/g, ' ').trim(), feelLines: fl.length, feelLast: (last.r - last.l) / parseFloat(getComputedStyle(feel).fontSize) };
+      });
+      const below = m.rows.every((r, i) => i === 0 || r.s.t >= m.rows[i - 1].s.b - 0.5) && m.disc.t >= m.rows.at(-1).s.b + 32 - 0.5;
+      check(JSON.stringify(m.rows.map((r) => r.h)) === JSON.stringify(H2_9E) && below, `${label} order: ${m.rows.map((r) => r.h).join(' > ')}; one under the other, disclaimer ≥ 32px under the last: ${below}`);
+      const headOk = m.badges === 1 && Math.abs(m.sub.l - m.h1.l) <= 1 && m.sub.t >= m.h1.b - 0.5 && (m.badge.b <= m.sub.t + 1) && m.cta.t >= m.sub.b && m.call.t >= m.cta.b;
+      const visOk = w < 768 ? m.vis === null : !!m.vis && m.vis.l >= m.text.r - 0.5 && m.vis.r <= w;
+      check(headOk && visOk, `${label} header: ${m.badges} badge; subtitle x ${m.sub.l.toFixed(1)} (h1 ${m.h1.l.toFixed(1)}), badge bottom ${m.badge.b.toFixed(1)} ≤ subtitle top ${m.sub.t.toFixed(1)}; LINE then phone under it; visual ${m.vis ? `${m.vis.l.toFixed(0)}–${m.vis.r.toFixed(0)}, text to ${m.text.r.toFixed(0)}` : 'hidden'}`);
+      check(m.h1Word === 1, `${label} h1-words: "ขูดหินปูน" on ${m.h1Word} line(s)`);
+      const x0 = m.rows[0].cb.l, rowOk = m.rows.every((r) => w >= 1024 ? r.cb.l >= r.hb.r && Math.abs(r.cb.l - x0) <= 1 && Math.abs(r.dy) <= 2 : r.cb.t >= r.hb.b - 0.5);
+      check(rowOk, `${label} rows: ${w >= 1024 ? 'text x / baseline offset' : 'text under heading'} ${m.rows.map((r) => w >= 1024 ? `${r.cb.l.toFixed(1)}/${r.dy.toFixed(1)}` : (r.cb.t - r.hb.b).toFixed(1)).join(', ')}`);
+      check(m.steps.length >= 3 && m.steps.every((s, i) => s.n === String(i + 1) && Math.abs(s.x - m.steps[0].x) <= 0.5 && Math.abs(s.dy) <= 2 && s.gap >= 8), `${label} steps: ${m.steps.map((s) => `${s.n} (dy ${s.dy.toFixed(1)}, gap ${s.gap.toFixed(0)})`).join(', ')}`);
+      check(m.small.length === 0 && m.wide.length === 0 && (m.feelLines === 1 || m.feelLast >= 3), `${label} type: too small ${m.small.join(', ') || 'none'}; over 68ch ${m.wide.join(', ') || 'none'}; "feel" ${m.feelLines} line(s), last ${m.feelLast.toFixed(1)}em`);
+      check(m.cost === 'สอบถามค่าใช้จ่ายและเวลาได้ทาง LINE หรือโทร' && !/[0-9๐-๙]/.test(m.cost), `${label} cost: "${m.cost}"`);
+      await ctx.close();
+    }
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); const p = await ctx.newPage();
+    await p.goto(`${BASE}services/index.html`);
+    const all = await p.evaluate(() => [...document.querySelectorAll('main .service-list-grid a')].map((a) => a.getAttribute('href')));
+    const bad = []; let low = 0;
+    for (const h of all) {
+      await p.goto(`${BASE}services/${h}`); await ready9e(p);
+      const f = await p.evaluate(() => { const b = (s) => document.querySelector(s).getBoundingClientRect(); return { h1: b('main h1').top, cta: b('main .service-cta .btn').bottom, bar: b('.action-bar').top }; });
+      low = Math.max(low, f.cta); if (!(f.h1 >= 0 && f.cta <= f.bar)) bad.push(`${h.split('/')[0]} (button to ${f.cta.toFixed(0)}, bar ${f.bar.toFixed(0)})`);
+    }
+    await ctx.close();
+    check(all.length === 11 && bad.length === 0, `360x640 mobile 9E first view: ${all.length} pages, lowest LINE button edge ${low.toFixed(0)}px; under the action bar on: ${bad.join('; ') || 'none'}`);
   }
 
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
