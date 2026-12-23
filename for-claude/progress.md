@@ -1502,3 +1502,20 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open questions: (1) a dentist must check every line of the drafted copy; (2) what ฟันยาง means; (3) missing facts per service: `missing_facts` in the copy file; (4) the shape of the price fields (decisions.md); (5) general-dentistry's subtitle repeats the words in its own h1; (6) confirmed-facts.md still names the licensee, a dentist, in a tracked file (there since P1, not added now): keep or remove? (7) English section labels are missing in en.json (7 warnings) until Task 9.
 - Decisions made: see decisions.md 2026-12-23 (P1-A8).
 - Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents.
+
+## Task P1-A9 — Phase 1 Task 4a: dentists page (2026-12-23)
+
+- Start: HEAD dda6051, level with origin; brief and .gitignore committed first (96d2da7). Plan: `plans/2026-12-23-phase1-task4a-dentists.md`.
+- RED (6e4578a): 19 failures, all for the missing features; two more page tests (phrase units, "+") were RED later, after looking at the screenshots.
+- Done: private data source, photo copy, validation, `build/privacy.mjs` + `scripts/check-private.mjs`, `/dentists/`, footer link, shared `partials/line-cta.html`, general-dentistry copy fix.
+- Fixed after the screenshots: a Thai word broken inside a qualification, a "+" alone on a line, one syllable alone on a last line.
+- Found by the layout check at text-only 200 %: h1 wider than a phone (size capped by its column, as the home h1); the new footer word wider than its column (menu becomes one column earlier). 100 % text unchanged.
+- Checks: tests **194/194**; check.mjs **6/6**; layout check, 20 groups one at a time: **2525 PASS / 0 FAIL / 20 INFO** (2459 + new block 9F 66). After the footer fix the groups 07 and 15–20 and the box diff were run again.
+- Changed check rows (exact lists, no limit changed): seed nav list, check-html footer count and page count, 7J footer-links, 8E-D footer list: each now also requires "ทันตแพทย์" as the last menu link.
+- Box diff old/new build (`p1-a9-boxdiff.playwright.js`): home and /services/ at 9 widths, 10 service pages at 360 and 1440: **0 differences** apart from the link.
+- Release build: exit 1 on the home placeholders, nothing written; dentists th 0 of 7, no page, no link.
+- Screenshots hold real people: only in `scratch/p1-a9-dentists-{360,768,1440}.png` (gitignored).
+- Next: Task 4b (About), not started.
+- Open questions: (1) portraits 4:5 or 3:4; (2) a label before the licence number; (3) each dentist's written consent and approval (`approved` in the private file); (4) confirmed-facts.md still says the names live in `for-claude/staff-photos/`, now also `content-private/`; (5) CLAUDE.md §3 does not list `content-private/` as an allowed top-level folder; (6) `content-private/` is in no backup made by git.
+- Decisions made: see decisions.md 2026-12-23 (P1-A9).
+- Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. Slip: the plan and the first test files were written through the shell, not the editor tool; the content was checked by the tests.

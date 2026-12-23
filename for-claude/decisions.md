@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-23 — P1-A9: Task 4a, dentists page
+- **Pao (brief), private data:** names, licence numbers and portraits live only in `content-private/` (gitignored). `check-private.mjs` (in `check.mjs`) fails when a tracked file holds one; it prints file and line only.
+- **Pao, 2026-12-23, exceptions:** the licensee's name was also in 5 more tracked files than the brief listed. They are allowed by exact path, for the licensee's own entry only: the name is already in pushed history.
+- **Claude (build), hermetic tests:** `build()` has no default private folder; only `build.mjs` and `check-html.mjs` pass it, so unit tests never read real people's data.
+- **Claude (build), no card without a name and a licence number** (MASTER §15.2.2). So without `content-private/` there is no page and no link. A dentist without a photo gets a drawn silhouette.
+- **Claude (design, for Pao's review):** portraits in the articles' polaroid frame, ±1°. Phones: one dentist per row, photo left; from 768px 4 + 3, last row centred. Licence number printed as in the data, no label.
+- **MASTER over the files, for Pao's review:** portraits show at 4:5 (MASTER §5.2.3); the files are 3:4, so a strip at the bottom is hidden and cuts the coat logo on some photos.
+- **Claude, footer:** the link is last in the menu, in the empty 8th cell, so nothing else moves. At large text the menu becomes one column earlier (10.25em, was 8em), because "ทันตแพทย์" cannot wrap.
+
 ## 2026-12-23 — P1-A8: Task 3b, full service pages
 - **Pao, 2026-12-23, order of work:** Tasks 3b, 4 and 5 are built now with drafted copy; the client is asked for the missing facts afterwards. Claude (tech lead) wrote the service copy; it stays `approved: false` until a dentist has checked every line.
 - **Pao, 2026-12-23, dentists' names** and licence numbers never go into a tracked file (confirmed-facts.md "Dentists").
