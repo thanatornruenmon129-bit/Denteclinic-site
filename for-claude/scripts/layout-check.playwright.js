@@ -1297,12 +1297,15 @@ async (page) => {
     const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.goto(BASE);
     const r = await p.evaluate(() => {
       const map = (sel) => [...document.querySelectorAll(sel)].map((a) => ({ t: a.textContent.trim(), h: a.getAttribute('href') }));
-      const head = map('.site-header nav a'), foot = map('.site-footer nav a');
+      const head = map('.site-header nav a'), allFoot = map('.site-footer nav a');
+      // Task 4a: "ทันตแพทย์" is the one footer-only link (last, to the dentists page); the other 7 mirror the header.
+      const dentists = allFoot.filter((f) => f.t === 'ทันตแพทย์' && f.h === 'dentists/index.html').length === 1 && allFoot.at(-1).t === 'ทันตแพทย์';
+      const foot = dentists ? allFoot.slice(0, -1) : allFoot;
       const bad = foot.filter((f) => { const hd = head.find((x) => x.t === f.t); return !hd || hd.h !== f.h || f.h === '#' || (f.h.startsWith('#') && !document.getElementById(f.h.slice(1))); }).map((f) => `${f.t} → ${f.h}`);
       const todo = [...document.querySelectorAll('.site-footer a[href="#"]')].filter((a) => a.getAttribute('data-ph') !== 'page-todo').map((a) => a.textContent.trim());
-      return { n: foot.length, bad, todo };
+      return { n: foot.length, dentists, bad, todo };
     });
-    check(r.n === 7 && r.bad.length === 0, `1440 7J footer-links: 7 footer menu links match the header menu targets (${r.bad.join(', ') || 'all match'})`);
+    check(r.n === 7 && r.dentists && r.bad.length === 0, `1440 7J footer-links: 7 footer menu links match the header menu targets, plus "ทันตแพทย์" last (${r.bad.join(', ') || 'all match'})`);
     check(r.todo.length === 0, `1440 7J footer-links: every remaining "#" link in the footer is marked data-ph="page-todo" (${r.todo.join(', ') || 'ok'})`);
     await ctx.close();
   }
@@ -2560,7 +2563,7 @@ async (page) => {
   // same texts, same order, each ≥ 44px tall. Forced colours and print: hidden.
   // P1-A5: + 'English', the Phase 1 language switcher in the footer bottom row (Pao 2026-12-14), checked like the rest
   // (order, ≥ 44px tall) now that the check runs on the built page.
-  const FOOTER_LINKS = ['091 824 2256', '@dente', 'Dente Clinic', 'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'รีวิวจากผู้ใช้บริการ', 'ติดต่อเรา', 'นโยบายความเป็นส่วนตัว', 'English'];
+  const FOOTER_LINKS = ['091 824 2256', '@dente', 'Dente Clinic', 'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'รีวิวจากผู้ใช้บริการ', 'ติดต่อเรา', 'ทันตแพทย์' /* Task 4a */, 'นโยบายความเป็นส่วนตัว', 'English'];
   const m8ed = (p, scrolled) => p.evaluate((scrolled) => {
     const f = document.querySelector('.site-footer');
     if (scrolled) { const n = f.querySelector('.site-footer__name'); window.scrollTo(0, n.getBoundingClientRect().top + scrollY - innerHeight / 2); }
@@ -3758,6 +3761,75 @@ async (page) => {
     }
     await ctx.close();
     check(all.length === 11 && bad.length === 0, `360x640 mobile 9E first view: ${all.length} pages, lowest LINE button edge ${low.toFixed(0)}px; under the action bar on: ${bad.join('; ') || 'none'}`);
+  }
+
+  // ---------- Task 9F: dentists page (P1-A9, Phase 1 Task 4a; brief 2026-12-23) ----------
+  // Needs a build with content-private/ (real data). PRIVACY: rows print counts and card numbers, never a text of the page.
+  // At 320 / 360 / 390 (mobile), 768 / 1024 / 1440 / 1920: no-overflow, targets, headings, contrast (the 9D measures), and
+  //   grid: 7 cards, one per row below 768, 4 + 3 from 768 with the last row centred; every portrait the same size, 4:5;
+  //   cards: photo loaded, alt = the visible name; name on ≤ 2 lines broken only at its space; licence on one line; text
+  //     beside the photo below 768, under it from 768; body text ≥ 17px; no text over the tilted frame;
+  //   page: one badge; only the h1 and the badge above the cards; LINE button (general prefill) and phone after them;
+  //   footer: "ทันตแพทย์" is the last footer link and current; the header has no dentists link.
+  // Text-only 200 % (320 / 360 / 390 / 768 / 1024 / 1440): no-overflow, every text inside its box, no word broken inside
+  //   a name. Forced colours and print (360, 1440): h1 and all portraits shown, no overflow, no tilt.
+  {
+    const f9 = async (w, mobile, prep) => {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage();
+      if (prep && prep.media) await p.emulateMedia(prep.media);
+      await p.goto(`${BASE}dentists/index.html`);
+      if (prep && prep.css) await p.addStyleTag({ content: prep.css });
+      await ready9d(p);
+      await p.evaluate(async () => { for (const i of document.querySelectorAll('main img')) { i.loading = 'eager'; await i.decode().catch(() => {}); } });
+      const base = await m9d(p);
+      const m = await p.evaluate(() => {
+        const R = (e) => e.getBoundingClientRect(), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        // the lines of an element: rects of its text nodes only (a range over elements also returns their boxes), 6px apart
+        const tops = (n) => { const out = [], tw = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); for (let t = tw.nextNode(); t; t = tw.nextNode()) { if (!t.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(t); for (const q of g.getClientRects()) if (q.width > 0 && !out.some((y) => Math.abs(y - q.top) < 6)) out.push(q.top); } return out; };
+        const ul = document.querySelector('main .dentist-list'), cards = $$('.dentist-card', ul), rows = [];
+        for (const c of cards) { const t = R(c).top, r = rows.find((x) => Math.abs(x.t - t) <= 2); if (r) r.n.push(c); else rows.push({ t, n: [c] }); }
+        const u = R(ul), last = rows[rows.length - 1].n, footer = $$('.site-footer__nav a');
+        return {
+          rows: rows.map((r) => r.n.length), centred: Math.abs((R(last[0]).left - u.left) - (u.right - R(last[last.length - 1]).right)) <= 1.5,
+          cards: cards.map((c) => { const i = c.querySelector('img'), h = c.querySelector('h2'), ph = c.querySelector('.dentist-card__photo'), tx = c.querySelector('.dentist-card__text'), lic = c.querySelector('.dentist-card__licence'), a = R(ph), b = R(tx);
+            return { loaded: !!i && i.complete && i.naturalWidth > 0, alt: !!i && i.alt !== '' && i.alt === h.textContent.trim(), w: i ? i.offsetWidth : 0, h: i ? i.offsetHeight : 0, fw: ph.offsetWidth, tilt: getComputedStyle(ph).transform,
+              nameLines: tops(h).length, unitLines: Math.max(...$$('.nowrap', h).map((n) => tops(n).length)), licLines: tops(lic).length, beside: b.left >= a.right - 0.5, under: b.top >= a.bottom - 0.5, minBody: Math.min(...$$('p', c).map((e) => parseFloat(getComputedStyle(e).fontSize))), qual: $$('p', c).length === 2 }; }),
+          badges: $$('main .sample-badge').length, header: document.querySelector('main .page-header').textContent.replace(/\s+/g, ' ').trim(),
+          cta: (() => { const l = document.querySelector('main .service-cta .btn-primary'), t = document.querySelector('main .service-cta__call'); return { after: R(l).top >= u.bottom && R(t).top >= R(l).bottom - 0.5, line: decodeURIComponent(l.getAttribute('href').split('?')[1] || ''), call: t.textContent.replace(/\s+/g, ' ').trim() }; })(),
+          foot: footer.length && footer[footer.length - 1].textContent.trim() === 'ทันตแพทย์' && footer[footer.length - 1].getAttribute('aria-current') === 'page', head: $$('.site-header a').filter((a) => /dentists/.test(a.getAttribute('href'))).length,
+        };
+      });
+      await ctx.close();
+      return { base, m };
+    };
+    const nums = (cards, bad) => cards.map((c, i) => (bad(c) ? i + 1 : 0)).filter(Boolean).join(', ') || 'none';
+    for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]]) {
+      const label = `${w}${mobile ? ' mobile' : ''} 9F dentists`, wide = w >= 768;
+      const { base, m } = await f9(w, mobile);
+      check(base.over.length === 0 && base.sw[0] <= base.sw[1], `${label} no-overflow: scroll ${base.sw.join('/')}, ${base.over.length} elements past the screen`);
+      check(base.targets.length === 0, `${label} targets: ${base.targets.length} links or buttons under 44 × 44`);
+      check(base.h1s === 1 && base.h1First && base.skips === 0, `${label} headings: ${base.h1s} h1, first in main ${base.h1First}, ${base.skips} level skips`);
+      check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, ${base.lowC.length} below the limit`);
+      const want = wide ? [4, 3] : [1, 1, 1, 1, 1, 1, 1], c0 = m.cards[0];
+      const same = m.cards.every((c) => c.w === c0.w && c.h === c0.h && c.fw === c0.fw) && Math.abs(c0.w / c0.h - 0.8) <= 0.01;
+      check(JSON.stringify(m.rows) === JSON.stringify(want) && m.centred && same, `${label} grid: rows ${m.rows.join('+')} (want ${want.join('+')}), last row centred ${m.centred}, portraits all ${c0.w}×${c0.h}: ${same}`);
+      const bad = (c) => !(c.loaded && c.alt && c.qual && c.nameLines <= 2 && c.unitLines === 1 && c.licLines === 1 && c.minBody >= 17 && (wide ? c.under : c.beside));
+      check(m.cards.length === 7 && !m.cards.some(bad), `${label} cards: photo, alt, name ≤ 2 lines, licence 1 line, text ${wide ? 'under' : 'beside'} the photo; wrong on card(s): ${nums(m.cards, bad)}`);
+      check(m.badges === 1 && m.header === 'ทันตแพทย์ของเรา ตัวอย่าง' && m.cta.after && m.cta.line === 'สวัสดีค่ะ/ครับ ต้องการนัดหมาย' && m.cta.call === 'หรือโทร 091 824 2256', `${label} page: ${m.badges} badge, no lead text ${m.header === 'ทันตแพทย์ของเรา ตัวอย่าง'}, LINE then phone after the cards ${m.cta.after}`);
+      check(m.foot && m.head === 0, `${label} footer: "ทันตแพทย์" last and current ${m.foot}; dentists links in the header: ${m.head}`);
+    }
+    for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false]]) {
+      const { base, m } = await f9(w, mobile, { css: 'html{font-size:200% !important}' });
+      const bad = (c) => c.unitLines !== 1 || c.licLines !== 1;
+      check(base.over.length === 0 && base.sw[0] <= base.sw[1] && base.outBox.length === 0 && !m.cards.some(bad), `${w}${mobile ? ' mobile' : ''} text 200% 9F dentists: scroll ${base.sw.join('/')}, ${base.over.length} past the screen, ${base.outBox.length} texts past their box, name part or licence broken on card(s): ${nums(m.cards, bad)}; rows ${m.rows.join('+')}`);
+    }
+    for (const [mode, media] of [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]]) {
+      for (const [w, mobile] of [[360, true], [1440, false]]) {
+        const { base, m } = await f9(w, mobile, { media });
+        const bad = (c) => !(c.loaded && c.w > 0 && c.tilt === 'none');
+        check(base.h1Shown && base.over.length === 0 && m.cards.length === 7 && !m.cards.some(bad) && (mode === 'print' || base.targets.length === 0), `${w}${mobile ? ' mobile' : ''} 9F dentists ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, portrait missing or tilted on card(s): ${nums(m.cards, bad)}`);
+      }
+    }
   }
 
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
