@@ -178,8 +178,10 @@ const SERVICES = /\s*(?:<!-- \[PH - confirm list\][^\n]*-->\s*)?<section id="ser
 const ABOUT_LINK = /\s*<a class="btn btn-pill-link" href="about\/index\.html">[^<]*<\/a>/;
 // Task 5 (P1-A11): the promotions section is built from promotions.json (its own tests: promotions.test.mjs), compared apart.
 const PROMOTIONS = /\s*<!-- (?:\[PH\] promotions:|Task 5: the active promotions)(?:(?!-->)[\s\S])*-->\s*<section id="promotions"[\s\S]*?<\/section>/;
-test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link, the promotions and the services section', () => {
-  const main = (html) => /<main id="main">[\s\S]*?<\/main>/.exec(html)[0].replace(SERVICES, '').replace(PROMOTIONS, '').replace(/\s+/g, ' ');
+// Task 6 (P1-A12): the reviews section is built from reviews.json (its own tests: reviews.test.mjs), compared apart.
+const REVIEWS = /\s*<!-- (?:\[PH\] reviews:|Task 6: the reviews)(?:(?!-->)[\s\S])*-->\s*<section id="reviews"[\s\S]*?<\/section>/;
+test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link, the promotions, the services and the reviews section', () => {
+  const main = (html) => /<main id="main">[\s\S]*?<\/main>/.exec(html)[0].replace(SERVICES, '').replace(PROMOTIONS, '').replace(REVIEWS, '').replace(/\s+/g, ' ');
   const built = /<main id="main">[\s\S]*?<\/main>/.exec(read(seedPreview().outDir, 'index.html'))[0];
   assert.match(built, HERO_CALL, 'the hero phone line is present');
   assert.match(built, ABOUT_LINK, 'the about link is present');

@@ -182,6 +182,18 @@ test('home, one: a single featured card and no carousel', () => {
   assert.doesNotMatch(html, /carousel/);
 });
 
+// Task 6 (Pao, 2026-12-23): a single promotion is not "the featured one" of anything.
+test('home, one: no "โปรเด่น", neither the ribbon nor the hidden label, and the card is named by its title', () => {
+  const html = section(seed());
+  assert.doesNotMatch(html, /โปรเด่น|promo-ribbon/);
+  assert.match(cards(html)[0], /^<article [^>]*aria-labelledby="whitening-newyear-2570-title">/);
+  assert.match(cards(section(four()))[0], /^<article [^>]*aria-labelledby="fx-implant-featured fx-implant-title">/);
+});
+
+test('home: the subtitle is "ดูเงื่อนไขก่อนนัดหมาย"', () => {
+  assert.equal(/<p class="section-head__sub">([^<]*)<\/p>/.exec(section(seed()))[1], 'ดูเงื่อนไขก่อนนัดหมาย');
+});
+
 test('home, four: the carousel, the featured promotion first and only one featured', () => {
   const list = [...FOUR.slice(1), FOUR[0]];
   const html = section(run(list));
@@ -199,11 +211,13 @@ test('home: the invented prices are gone; a missing price or date waits for the 
   assert.equal(html.split('รอข้อมูลจากคลินิก').length - 1, 2);
 });
 
-test('home: "ดูโปรโมชันทั้งหมด" opens the page, "ดูเงื่อนไข" opens the item on it, and every target exists', () => {
+// Task 6: one link per card, the button (before: a text link "ดูเงื่อนไข" and a button "ดูรายละเอียด" to the same place).
+test('home: "ดูโปรโมชันทั้งหมด" opens the page, the one link of a card opens the item on it, and every target exists', () => {
   const html = section(four());
   assert.match(html, /<a class="view-all view-all-pill" href="promotions\/index\.html">ดูโปรโมชันทั้งหมด/);
   for (const [i, card] of cards(html).entries()) {
-    assert.ok(card.includes(`<a class="promo-card__terms" href="promotions/index.html#${FOUR[i].id}" aria-label="ดูเงื่อนไข ${FOUR[i].title.th}">`), card);
+    assert.equal(card.split('<a ').length - 1, 1, card);
+    assert.ok(card.includes(`<a class="btn btn-secondary promo-card__cta" href="promotions/index.html#${FOUR[i].id}" aria-label="ดูเงื่อนไข ${FOUR[i].title.th}">ดูเงื่อนไข</a>`), card);
     assert.ok(page(four()).includes(`id="${FOUR[i].id}"`));
   }
   assert.doesNotMatch(html, /href="#"/);

@@ -230,10 +230,10 @@ test('seed: nav mirrors the Phase 0 header, home first, faq between reviews and 
   const nav = seed.content.nav;
   assert.deepEqual(nav.map((x) => x.key), ['home', 'promotions', 'about', 'services', 'reviews', 'faq', 'articles', 'contact', 'dentists']);
   // Task 3a (Pao): "services" targets the services page (no anchor); Task 4b: "about" its own page, with the home #why
-  // as the fallback while that page is not built; the others are home anchors.
-  assert.deepEqual(nav.map((x) => x.anchor), [null, null, null, null, 'reviews', 'faq', 'articles', 'contact', null]);   // Task 5: "promotions" its own page
-  assert.deepEqual(nav.map((x) => x.page), ['home', 'promotions', 'about', 'services', 'home', 'home', 'home', 'home', 'dentists']);
-  assert.deepEqual(nav.filter((x) => x.fallback).map((x) => [x.key, x.fallback]), [['about', { page: 'home', anchor: 'why' }]]);
+  // as the fallback while that page is not built; Task 6: "reviews" the same with #reviews; the others are home anchors.
+  assert.deepEqual(nav.map((x) => x.anchor), [null, null, null, null, null, 'faq', 'articles', 'contact', null]);   // Task 5: "promotions" its own page
+  assert.deepEqual(nav.map((x) => x.page), ['home', 'promotions', 'about', 'services', 'reviews', 'home', 'home', 'home', 'dentists']);
+  assert.deepEqual(nav.filter((x) => x.fallback).map((x) => [x.key, x.fallback]), [['about', { page: 'home', anchor: 'why' }], ['reviews', { page: 'home', anchor: 'reviews' }]]);
   assert.deepEqual(nav.map((x) => seed.content.th.nav[x.key]), [
     'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย', 'บทความ', 'ติดต่อเรา', 'ทันตแพทย์',
   ]);
@@ -364,8 +364,7 @@ test('seed: the braces promotion is kept as data and skipped as expired after 20
   assert.deepEqual(skipped, [{ id: 'braces-2569-11', reason: 'expired' }]);
 });
 
-test('seed: reviews, articles and faq are empty lists', () => {
-  assert.deepEqual(seed.content.reviews, []);
+test('seed: articles and faq are empty lists', () => {   // Task 6: reviews has 6 (reviews.test.mjs)
   assert.deepEqual(seed.content.articles, []);
   assert.deepEqual(seed.content.faq, []);
 });
