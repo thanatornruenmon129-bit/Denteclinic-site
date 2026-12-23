@@ -218,13 +218,15 @@ test('seed: no content file holds a dentist licence number', () => {
 
 test('seed: nav mirrors the Phase 0 header, home first, faq between reviews and articles', () => {
   const nav = seed.content.nav;
-  assert.deepEqual(nav.map((x) => x.key), ['home', 'promotions', 'about', 'services', 'reviews', 'faq', 'articles', 'contact']);
+  assert.deepEqual(nav.map((x) => x.key), ['home', 'promotions', 'about', 'services', 'reviews', 'faq', 'articles', 'contact', 'dentists']);
   // Task 3a (Pao): "services" targets the services page (no anchor); every other item is still a home anchor.
-  assert.deepEqual(nav.map((x) => x.anchor), [null, 'promotions', 'why', null, 'reviews', 'faq', 'articles', 'contact']);
-  assert.deepEqual(nav.map((x) => x.page), ['home', 'home', 'home', 'services', 'home', 'home', 'home', 'home']);
+  assert.deepEqual(nav.map((x) => x.anchor), [null, 'promotions', 'why', null, 'reviews', 'faq', 'articles', 'contact', null]);
+  assert.deepEqual(nav.map((x) => x.page), ['home', 'home', 'home', 'services', 'home', 'home', 'home', 'home', 'dentists']);
   assert.deepEqual(nav.map((x) => seed.content.th.nav[x.key]), [
-    'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย', 'บทความ', 'ติดต่อเรา',
+    'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย', 'บทความ', 'ติดต่อเรา', 'ทันตแพทย์',
   ]);
+  // Task 4a (Pao): the dentists page is in the footer menu only, never in the header.
+  assert.deepEqual(nav.filter((x) => x.footer_only).map((x) => x.key), ['dentists']);
 });
 
 test('seed: clinic facts from confirmed-facts.md and the amendments', () => {
