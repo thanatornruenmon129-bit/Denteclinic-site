@@ -465,6 +465,9 @@ for (const [i, card] of reviews.entries()) {
     if (stars.attrs.role !== 'img') r.fail('.stars needs role="img"');
     if (!/^คะแนน \d จาก 5$/.test(stars.attrs['aria-label'] ?? '')) r.fail(`.stars aria-label "${stars.attrs['aria-label']}" must match "คะแนน N จาก 5"`);
   }
+  // P1-A13 (Pao): every home card links to its review on /reviews/, named after its reviewer's initial
+  const more = byClass(card, 'review-card__more')[0];
+  if (!more || text(more).trim() !== 'ดูในหน้ารีวิว' || (d && (more.attrs.href !== `reviews/index.html#${d.id}` || more.attrs['aria-label'] !== `ดูในหน้ารีวิว รีวิวจาก คุณ ${d.initial}.`))) r.fail(`review ${d?.id ?? i + 1}: needs the link "ดูในหน้ารีวิว" to its review, with the initial in its name`);
   for (const cls of ['review-card__quote', 'review-card__avatar', 'review-card__name', 'review-card__meta']) {
     if (!byClass(card, cls).length) r.fail(`review card has no .${cls}`);
   }
@@ -534,8 +537,9 @@ else {
   }
   if (/\{[^}]*\}/.test(text(contact)) || (hero && /\{[^}]*\}/.test(text(hero)))) r.fail('a "{…}" placeholder is left in the hero or contact block (Task 8A-4)');
   const map = within(contact, (e) => e.tag === 'a' && text(e).includes('ดูเส้นทางใน Google Maps'))[0];
-  if (!map || !('data-ph' in map.attrs)) r.fail('.contact-block needs a "ดูเส้นทางใน Google Maps" link with data-ph');
-  // Task 8A-4: the real Maps link from the clinic's page, in a new tab (data-ph="map-link" stays: the pin is to confirm)
+  // P1-A13 (Pao opened the link 2026-12-22): a verified fact, so no data-ph any more (before: data-ph="map-link" required)
+  if (!map || 'data-ph' in map.attrs) r.fail('.contact-block needs a "ดูเส้นทางใน Google Maps" link without data-ph (maps_verified)');
+  // Task 8A-4: the real Maps link from the clinic's page, in a new tab
   else if (map.attrs.href !== 'https://maps.app.goo.gl/BXjr3trpoaer4Pxg9' || map.attrs.target !== '_blank' || !(map.attrs.rel || '').split(/\s+/).includes('noopener')) r.fail('Google Maps link must be https://maps.app.goo.gl/BXjr3trpoaer4Pxg9 with target="_blank" rel="noopener" (Task 8A-4)');
 }
 

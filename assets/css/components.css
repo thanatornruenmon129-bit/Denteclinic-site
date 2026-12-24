@@ -1597,18 +1597,20 @@
   -webkit-line-clamp: 3;                         /* ≤ 3 lines on the card; full text on /reviews/ */
   line-clamp: 3;
   overflow: hidden;
-  min-block-size: 3lh;                           /* equal card heights for short quotes */
+  min-block-size: 3lh;                           /* equal card heights for short quotes in the swipe row (< 1024) */
 }
-.review-card__more,
-.review-card__more-slot {
+@media (min-width: 1024px) {
+  .review-card__quote p { min-block-size: 0; }   /* Task 7 (Pao): the text sets the height; three reserved lines left cards 1 and 3 half empty */
+}
+.review-card__more {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
   min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);            /* MASTER §6.2 44×44 */
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
 }
-.review-card__more { min-inline-size: var(--target-min); }   /* "อ่านต่อ" was 43px wide (Task 7M; MASTER §6.2 44×44) */
 .review-card__quote p {
   white-space: pre-line;                         /* Task 6: the reviewer's own line breaks */
   overflow-wrap: anywhere;                       /* a word wider than the card (320px at 200 % text) breaks instead of leaving it */

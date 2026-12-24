@@ -10,7 +10,7 @@
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, cpSync, rmSync, renameSync } from 'node:fs';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContent, loadPrivateDentists, validateContent, SERVICE_TEXTS, SERVICE_LISTS, PROMO_TEXTS, PROMO_LISTS, visibleLength } from './content.mjs';
+import { loadContent, loadPrivateDentists, validateContent, SERVICE_TEXTS, SERVICE_LISTS, PROMO_TEXTS, PROMO_LISTS } from './content.mjs';
 import { pickLang, isBlank } from './lang.mjs';
 import { filterForMode } from './filter.mjs';
 import { todayBangkok, isPromoActive, formatDate, formatMonth } from './promos.mjs';
@@ -105,9 +105,6 @@ const PROMO_SIZES = {
   card: '(min-width: 1296px) 286px, (min-width: 1024px) calc(25vw - 38px), (min-width: 768px) calc(50vw - 44px), calc((100vw - 56px) / 1.15)',
 };
 
-// Task 6: a home review up to this many characters (Thai marks not counted) always fits its 3 lines, from 320px up, so it
-// needs no "อ่านต่อ" (layout check 9I: a text that is cut has the link).
-const REVIEW_FITS = 50;
 const REVIEW_SOURCE = { google: 'Google', facebook: 'Facebook' };
 
 // The items of a content list a page may show in this language: filtered for the mode and flattened to the
@@ -299,7 +296,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     date: r.date ? formatMonth(r.date, lang) : null,
     service: services.find((s) => s.id === r.service && builtPaths[lang].has(sitePath({ path: `${servicesPath}${s.id}/` }, lang))) ?? null,
     preview: r._preview === true,
-    more: visibleLength(r.text) > REVIEW_FITS || r.text.includes('\n') ? `${relUrl(here, reviewsPath, mode)}#${r.id}` : null,
+    href: `${relUrl(here, reviewsPath, mode)}#${r.id}`,   // Task 7 (Pao): "ดูในหน้ารีวิว" on every home card, cut or not
     large: list.length === 3 && i === 0,
     tape: list.length === 3 ? ['end', null, 'start'][i] : null,
   }));

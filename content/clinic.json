@@ -7,10 +7,10 @@
   "booking_order": ["phone", "line", "facebook"],
   "en_pages": ["home", "services", "contact"],
   "address": { "th": "175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช", "en": null },
-  "address_verified": false,
+  "address_verified": true,
   "landmark": null,
   "maps_url": "https://maps.app.goo.gl/BXjr3trpoaer4Pxg9",
-  "maps_verified": false,
+  "maps_verified": true,
   "hours": [
     {
       "days": { "th": "จันทร์–ศุกร์", "en": "Monday–Friday" },
