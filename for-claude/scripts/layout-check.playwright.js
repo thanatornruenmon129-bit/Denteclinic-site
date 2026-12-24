@@ -143,7 +143,8 @@ async (page) => {
     check(d.ctaOk, `${label}: decoration ≥ sub-copy distance from the CTA (sub-copy ${d.leadToCta}px; ${d.ctaDistances.join('; ')})`);
     // Task 7C (spec): below 768 the 2 hero hearts show (sparkles hidden); 7A hid every accent there.
     // Task 8H (MASTER v1.19): the phone hiding below the hero is lifted: 2 hero hearts + the 5 header stickers (hero sparkle still hidden)
-    if (d.vw < 768) check(d.accentsShown === 7 && d.accentsTotal === 8, `${label}: below 768px the 2 hero hearts + 5 header stickers show (8H; shown ${d.accentsShown}/${d.accentsTotal})`);
+    // P1-A14 (Task 7b): the star at #why is gone: 2 + 4 of 7
+    if (d.vw < 768) check(d.accentsShown === 6 && d.accentsTotal === 7, `${label}: below 768px the 2 hero hearts + 4 header stickers show (8H; shown ${d.accentsShown}/${d.accentsTotal})`);
     // Task 7F (MASTER v1.4): + accents below the hero; Task 8A-2 (MASTER v1.9 R1): 3 in the hero + at most 6 below, all shown from 768px
     else check(d.accentsShown === d.accentsTotal && d.heroAccents === 3 && d.accentsTotal - d.heroAccents <= 6, `${label}: all accents shown from 768px, 3 in the hero + ≤ 6 below (shown ${d.accentsShown}/${d.accentsTotal}, hero ${d.heroAccents})`);
   };
@@ -228,13 +229,14 @@ async (page) => {
     };
   });
   const assertImages = (m, label) => {
-    check(m.photos === 9, `${label}: 9 photos present (found ${m.photos})`);
+    // P1-A14: 10 = the 9 of Phase 0 + the kids corner photo
+    check(m.photos === 10, `${label}: 10 photos present (found ${m.photos})`);
     // Pao (Task 7B): total CLS must be 0.00 at 360 (phone) and 1440. Everywhere: no shift may come from an image.
     const detail = `first view ${m.clsFirstView}, after full scroll ${m.clsAfterScroll}${m.shifts.length ? '; ' + JSON.stringify(m.shifts) : ''}`;
     check(!m.clsError && m.imgShift === 0, `${label}: no layout shift caused by images (image CLS ${m.imgShift})`);
     if (label === '360 mobile' || label === '1440 desktop') check(!m.clsError && m.clsAfterScroll.toFixed(2) === '0.00', `${label}: total CLS 0.00 (${detail})`);
     else lines.push(`INFO  ${label}: total CLS ${m.clsAfterScroll.toFixed(4)} (${detail})`);
-    check(m.imgs.length === 9 && m.imgs.every((i) => i.loaded), `${label}: all 9 images loaded after scrolling`);
+    check(m.imgs.length === 10 && m.imgs.every((i) => i.loaded), `${label}: all 10 images loaded after scrolling`);
     check(m.imgs.every((i) => i.enough), `${label}: srcset choice ≥ rendered width × DPR (${m.imgs.map((i) => `${i.kind} ${i.rendered}px→${i.chosen}w`).join('; ')})`);
     check(m.badgeClearOfFace === true, `${label}: hero ตัวอย่าง badge clear of the face`);
     const y = m.why || {};
@@ -900,7 +902,7 @@ async (page) => {
       return {
         gaps,
         total: below.length, shown: vis.length, perSec, maxInWindow,
-        heads: { why: nextTo('why'), 'first-visit': nextTo('first-visit'), contact: nextTo('contact') },
+        heads: { 'first-visit'   /* P1-A14: no star at #why any more */: nextTo('first-visit'), contact: nextTo('contact') },
         hidden: below.filter((e) => e.getAttribute('aria-hidden') !== 'true').map((e) => e.getAttribute('class')),
         promo: vis.filter((e) => e.closest('.services .section-head')).length, reviews: vis.filter((e) => e.closest('.reviews .section-head')).length,
         // getAttribute('class'): Task 8A-2 stickers are <svg> (their className is not a string)
@@ -918,10 +920,10 @@ async (page) => {
     check(r.maxInWindow <= 3, `${label}: R1 ≤ 3 decorations in any viewport-height window, hero included (max ${r.maxInWindow})`);
     check(r.hidden.length === 0, `${label}: every decoration below the hero is aria-hidden (${r.hidden.join(', ') || 'all'})`);
     // Task 8H (MASTER v1.19): the phone-hiding rule (7F, kept in 8A-2) is lifted: every header sticker shows on phones too
-    if (mobile) check(r.total === 5 && r.shown === r.total && r.promo === 1 && r.reviews === 1 && Object.values(r.heads).every((n) => n === 1), `${label}: 8H header stickers shown on phones (${r.shown}/${r.total}; Services ${r.promo}, Reviews ${r.reviews}, next to the headings ${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
+    if (mobile) check(r.total === 4 && r.shown === r.total && r.promo === 1 && r.reviews === 1 && Object.values(r.heads).every((n) => n === 1), `${label}: 8H header stickers shown on phones (${r.shown}/${r.total}; Services ${r.promo}, Reviews ${r.reviews}, next to the headings ${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
     else {
       check(r.promo === 1 && r.reviews === 1, `${label}: one decoration in the Services header (Task 7H: moved from Promotions) and one in the Reviews header (${r.promo} / ${r.reviews}; ${r.shown} shown below the hero)`);
-      check(Object.values(r.heads).every((n) => n === 1), `${label}: R1 (8A-2) exactly one decoration next to the Why, First visit and Contact headings (${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
+      check(Object.values(r.heads).every((n) => n === 1), `${label}: R1 (8A-2) exactly one decoration next to the First visit and Contact headings (${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
       // Task 8A-3 (Pao 2026-11-30): header stickers/accents 32–36px tall from 768; the washi tape ≈ 2.5 × its height
       check(r.sizes.length > 0 && r.sizes.every((s) => s.h >= 32 && s.h <= 36), `${label}: 8A-3 sticker height 32–36px (${r.sizes.map((s) => `${s.k} ${s.w}×${s.h}`).join(', ')})`);
       // Task 8H (Pao 2026-12-01): the Contact tape sticker became a map pin (taller than wide); no tape sticker is left
@@ -1079,7 +1081,8 @@ async (page) => {
   // Pixel method: the Why section is shot with its text transparent, its band white, the photo box painted pure black
   // (img hidden; the mask still applies), the apricot back layer pure red and the droplets pure blue. Each pixel then says
   // exactly which shape paints there, masks included. Content boxes (text lines, tiles, quote, badge) come from the DOM.
-  const I_STYLE = '.why { background: #fff !important; } .why, .why * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .why svg, .why img.decor-accent, .why .photo img { visibility: hidden !important; } .why .feature-tile, .why .sample-badge, .why .btn { background: transparent !important; border-color: transparent !important; box-shadow: none !important; } .why .photo { background: #000 !important; } .why__edge-back { background: #f00 !important; } .why__drop { background: #00f !important; } .site-header, .action-bar { visibility: hidden !important; }';
+  // P1-A14 (Task 7b): the kids corner photo and the rules between the facts are content, not part of the edge: not painted.
+  const I_STYLE = '.why .fact { border-color: transparent !important; } .why .fact__photo, .why .fact__photo * { visibility: hidden !important; } .why { background: #fff !important; } .why, .why * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .why svg, .why img.decor-accent, .why .photo img { visibility: hidden !important; } .why .feature-tile, .why .sample-badge, .why .btn { background: transparent !important; border-color: transparent !important; box-shadow: none !important; } .why .photo { background: #000 !important; } .why__edge-back { background: #f00 !important; } .why__drop { background: #00f !important; } .site-header, .action-bar { visibility: hidden !important; }';
   const whyPaint = async (p) => {
     await p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; await document.fonts.ready; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
     const vp = p.viewportSize();
@@ -1091,7 +1094,7 @@ async (page) => {
       const sec = document.querySelector('.why'), photo = sec.querySelector('.photo'), img = photo.querySelector('img'), ps = getComputedStyle(photo);
       const runs = []; const wk = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) });
       for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (el.closest('.visually-hidden, [hidden]')) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) runs.push({ name: el.className.split(' ')[0] || el.tagName.toLowerCase(), left: q.left, top: q.top, right: q.right, bottom: q.bottom }); }
-      const boxes = [...sec.querySelectorAll('.feature-tile, .why__quote, .sample-badge, .section-head__title, .btn')].map((e) => ({ name: e.className.split(' ')[0], ...R(e) }));
+      const boxes = [...sec.querySelectorAll('.fact, .why__quote, .sample-badge, .section-head__title, .btn')].map((e) => ({ name: e.className.split(' ')[0], ...R(e) }));
       // counter box (image fractions x 0.34–0.89, y 0.51–0.94, as in the 7B check) through object-fit: cover + object-position
       const ir = R(img), s = Math.max(ir.w / img.naturalWidth, ir.h / img.naturalHeight), dw = img.naturalWidth * s, dh = img.naturalHeight * s;
       const [px, py] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
@@ -1323,16 +1326,17 @@ async (page) => {
     check(r.todo.length === 0, `1440 7J footer-links: every remaining "#" link in the footer is marked data-ph="page-todo" (${r.todo.join(', ') || 'ok'})`);
     await ctx.close();
   }
-  // tile-phrases: in the six Why tiles no line starts or ends inside a listed phrase (320/360/390/412, phones), the
-  // tile text is unchanged, no tile text is clipped, and tiles in one row keep one height
-  const PHRASES = ['ทุกเมื่อ', 'ทุกครั้ง', 'ก่อนเริ่มรักษา', 'ผู้ใหญ่', 'หรือโทร'];
-  const TILE_TEXT = ['อธิบายก่อนเริ่มรักษาทุกครั้ง', 'ยกมือขอพักได้ทุกเมื่อ', 'ฆ่าเชื้ออุปกรณ์ทุกครั้ง', 'แจ้งค่าใช้จ่ายก่อนเริ่มรักษา', 'ดูแลทั้งเด็กและผู้ใหญ่', 'นัดหมายผ่าน LINE หรือโทร'];
+  // tile-phrases: no line starts or ends inside a listed phrase (320/360/390/412, phones), the text is unchanged and
+  // not clipped
+  // P1-A14 (Task 7b, Pao 2026-12-24): the six tiles became three facts: same rows and widths, read on .fact
+  const PHRASES = ['จันทร์–ศุกร์', '17.00–20.00 น.', 'เสาร์–อาทิตย์', 'วันธรรมดา', 'วันหยุด', '09.00–17.00 น.', 'ทันตแพทย์', 'สไลเดอร์', 'พื้นที่', 'เล็กๆ', 'ที่นั่งรอ'];
+  const TILE_TEXT = ['เปิดช่วงเย็นวันธรรมดา จันทร์–ศุกร์ 17.00–20.00 น. เสาร์–อาทิตย์และวันหยุดเปิด 09.00–17.00 น.', 'ทันตแพทย์ 7 คน ดูรายชื่อทันตแพทย์', 'ตัวอย่าง มีมุมให้เด็กเล่น มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้างที่นั่งรอ'];
   for (const w of [320, 360, 390, 412, 1024, 1440]) {
     const mobile = w < 768, label = `${w}${mobile ? ' mobile' : ''} 7J tile-phrases`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
     const r = await p.evaluate(async (PHRASES) => {
       await document.fonts.ready;
-      return [...document.querySelectorAll('.feature-tile')].map((tile) => {
+      return [...document.querySelectorAll('.fact')].map((tile) => {
         // line index of every character of the tile text (text nodes in order, by the top of each character's box)
         const chars = []; const wk = document.createTreeWalker(tile, NodeFilter.SHOW_TEXT);
         for (let n = wk.nextNode(); n; n = wk.nextNode()) for (let i = 0; i < n.length; i++) { const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1); const q = rg.getClientRects()[0]; chars.push({ c: n.data[i], y: q ? q.top + q.height / 2 : null }); }
@@ -1345,17 +1349,15 @@ async (page) => {
         const cut = [];
         for (const ph of PHRASES) { const k = ph.replace(/\s/g, ''); let i = s.indexOf(k); while (i >= 0) { const ls = new Set(flat.slice(i, i + k.length).map((c) => c.l)); if (ls.size > 1) cut.push(ph); i = s.indexOf(k, i + 1); } }
         const span = tile.querySelector(':scope > span'); const tb = tile.getBoundingClientRect();
-        const clipped = [...tile.querySelectorAll('span')].some((e) => { const b = e.getBoundingClientRect(); return b.right > tb.right + 0.5 || b.left < tb.left - 0.5; });
+        const clipped = [...tile.querySelectorAll('span, h3, p, a')].some((e) => { const b = e.getBoundingClientRect(); return b.right > tb.right + 0.5 || b.left < tb.left - 0.5; });
         return { text, cut, lines: ys.length, clipped, top: Math.round(tb.top), h: +tb.height.toFixed(1) };
       });
     }, PHRASES);
     const cuts = r.flatMap((t, i) => t.cut.map((c) => `tile ${i + 1}: ${c}`));
     check(cuts.length === 0, `${label}: no line break inside ${PHRASES.join(' / ')} (${cuts.join(', ') || 'none'}; lines ${r.map((t) => t.lines).join(',')})`);
-    check(r.length === 6 && r.every((t, i) => t.text === TILE_TEXT[i]), `${label}: tile text unchanged (${r.filter((t, i) => t.text !== TILE_TEXT[i]).map((t) => t.text).join(' | ') || 'same'})`);
+    check(r.length === 3 && r.every((t, i) => t.text === TILE_TEXT[i]), `${label}: tile text unchanged (${r.filter((t, i) => t.text !== TILE_TEXT[i]).map((t) => t.text).join(' | ') || 'same'})`);
     check(r.every((t) => !t.clipped), `${label}: no tile text sticks out of its tile`);
-    const rows = {}; for (const t of r) (rows[t.top] = rows[t.top] || []).push(t.h);
-    const uneven = Object.values(rows).filter((hs) => Math.max(...hs) - Math.min(...hs) > 0.5);
-    check(uneven.length === 0, `${label}: tiles in one row keep one height (${Object.values(rows).map((hs) => hs.join('/')).join(' · ')})`);
+    check(new Set(r.map((t) => t.top)).size === 3, `${label}: one fact per row (tops ${r.map((t) => t.top).join(', ')}; heights ${r.map((t) => t.h).join('/')})`);
     await ctx.close();
   }
 
@@ -1551,35 +1553,32 @@ async (page) => {
     await ctx.close();
   }
 
-  // ---------- Task 8-0c: equal-height Why tile rows from 1024 (F6 option B, Pao 2026-11-29) ----------
-  // At 1024–1250 tile 1 wraps to 3 lines (accepted), so row 1 was ~104px and row 2 ~80px. From 1024 every tile in a row
-  // has the same height and row 1 = row 2 (±1px). Below 1024 each tile keeps its 8-0b height
-  // (for-claude/scratch/task8-0-baseline.json, ±1px), i.e. nothing changes there.
-  const tileRows = (p) => p.evaluate(() => {
-    const rows = [];
-    for (const t of document.querySelectorAll('.why .feature-tile')) {
-      const b = t.getBoundingClientRect(), h = +b.height.toFixed(1);
-      const row = rows.find((r) => Math.abs(r.top - b.top) <= 1);
-      if (row) row.h.push(h); else rows.push({ top: b.top, h: [h] });
-    }
-    return rows.sort((a, b) => a.top - b.top).map((r) => r.h);
-  });
-  for (const w of [1024, 1100, 1250, 1440, 1920]) {
-    const label = `${w} 8-0c why-rows-equal`;
-    const ctx = await hCtx(w, false); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
-    const rows = await tileRows(p);
-    const all = rows.flat(), spread = (a) => Math.max(...a) - Math.min(...a);
-    check(rows.length === 2 && rows.every((r) => r.length === 3 && spread(r) <= 1), `${label}: 6 tiles in 2 rows of 3, same height within each row (${rows.map((r) => r.join('/')).join(' | ')})`);
-    check(rows.length === 2 && all.length === 6 && spread(all) <= 1, `${label}: row 1 height = row 2 height ±1px (${rows.map((r) => Math.max(...r)).join(' vs ')})`);
-    await ctx.close();
-  }
-  const base80 = (await (await page.request.get(`${BASE}for-claude/scratch/task8-0-baseline.json?t=${Date.now()}`)).json()).data;
-  for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false]]) {
-    const label = `${w}${mobile ? ' mobile' : ''} 8-0c why-tiles-unchanged`;
+  // ---------- P1-A14 (Task 7b, Pao 2026-12-24): the facts section "ที่เดนเต้มีอะไรบ้าง" ----------
+  // Replaces the Task 8-0c rows (six tiles in two equal rows from 1024; tile heights below it): the tiles are gone.
+  // Three rows under each other with one thin rule between them, no box (no fill, side border, radius or shadow), no icon;
+  // the kids corner photo whole (3:4, no crop), smaller than the reception photo and beside its text at 100 % text size.
+  for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1100, false], [1250, false], [1440, false], [1920, false]]) {
+    const label = `${w}${mobile ? ' mobile' : ''} 7b facts`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
-    const now = (await tileRows(p)).flat();
-    const was = base80[`${w}${mobile ? 'm' : ''}`].filter((e) => e.k === 'li.feature-tile').map((e) => e.b[3]);
-    check(now.length === 6 && was.length === 6 && now.every((h, i) => Math.abs(h - was[i]) <= 1), `${label}: each tile height = 8-0b baseline ±1px (now ${now.join('/')}; baseline ${was.join('/')})`);
+    const m = await p.evaluate(() => {
+      const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e);
+      const f = [...document.querySelectorAll('.why .fact')], b = f.map(R), photo = document.querySelector('.fact__photo'), img = photo.querySelector('img');
+      const text = R(photo.closest('.fact').querySelector('p')), link = document.querySelector('.fact__link');
+      return {
+        n: f.length, stacked: b.every((x, i) => !i || Math.abs(x.top - b[i - 1].bottom) <= 0.5), left: new Set(b.map((x) => Math.round(x.left))).size,
+        rules: f.map((e) => parseFloat(cs(e).borderTopWidth)),
+        boxed: f.filter((e) => { const s = cs(e); return s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderLeftWidth) || parseFloat(s.borderRightWidth) || parseFloat(s.borderTopLeftRadius) || s.boxShadow !== 'none'; }).length,
+        icons: f.filter((e) => e.querySelector('svg')).length,
+        ratio: R(img).width / R(img).height, file: Number(img.getAttribute('width')) / Number(img.getAttribute('height')), w: R(photo).width, big: R(document.querySelector('.why__media .photo')).width,
+        beside: (() => { const rg = document.createRange(); rg.selectNodeContents(photo.closest('.fact').querySelector('p')); return Math.max(...[...rg.getClientRects()].map((q) => q.right)) <= R(photo).left && text.top < R(photo).bottom && text.bottom > R(photo).top; })(), inCol: R(photo).right <= b[2].right + 0.5, link: link ? R(link).height : null,
+      };
+    });
+    check(m.n === 3 && m.stacked && m.left === 1, `${label}: 3 facts under each other on one left edge (${m.n}, stacked ${m.stacked})`);
+    // a 1px border is drawn on whole device pixels, so at a fractional screen scale it measures a little less (0.79)
+    check(m.rules[0] === 0 && m.rules.slice(1).every((x) => x > 0 && x <= 1) && m.boxed === 0 && m.icons === 0, `${label}: one 1px rule between facts, no boxes, no icons (rules ${m.rules.join('/')}, boxed ${m.boxed}, icons ${m.icons})`);
+    check(Math.abs(m.ratio - m.file) <= 0.01, `${label}: kids photo not cropped (shown ${m.ratio.toFixed(3)}, file ${m.file.toFixed(3)})`);
+    check(m.w <= m.big / 2 && m.beside && m.inCol, `${label}: kids photo ${m.w.toFixed(0)}px, at most half the reception photo (${m.big.toFixed(0)}px), beside its text, inside the column`);
+    check(m.link === null || m.link >= 44 - 0.01 /* float rounding */, `${label}: the dentists link is ≥ 44px high (${m.link})`);
     await ctx.close();
   }
 

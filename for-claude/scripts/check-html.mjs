@@ -342,15 +342,19 @@ if (services && !within(services, (e) => e.tag === 'a' && text(e).includes('ด�
   r.fail('"ดูบริการทั้งหมด" must link to services/index.html (P1-A7)');
 }
 
-// Why Dente: 6 .feature-tile in a <ul>, none clickable, each ≤ 30 chars.
-const tiles = all((e) => hasClass(e, 'feature-tile'));
-if (tiles.length !== 6) r.fail(`expected 6 .feature-tile, found ${tiles.length}`);
-for (const t of tiles) {
-  if (t.tag === 'a' || t.tag === 'button' || within(t, (e) => e.tag === 'a' || e.tag === 'button').length) {
-    r.fail(`.feature-tile "${text(t).trim()}" is or contains a link/button`);
-  }
-  if (t.parent?.tag !== 'ul') r.fail('.feature-tile must be a direct child of a <ul>');
-  if (chars(text(t)) > 30) r.fail(`.feature-tile "${text(t).trim()}" is ${chars(text(t))} chars (max ~30)`);
+// #why (P1-A14, Task 7b, Pao 2026-12-24): 3 facts in a <ul>, each with an <h3>, no icons; the one link goes to the dentists page
+// and shows only while that page is built. (Before: 6 .feature-tile, none clickable, each ≤ 30 chars.)
+const facts = all((e) => hasClass(e, 'fact'));
+if (facts.length !== 3) r.fail(`expected 3 .fact, found ${facts.length}`);
+if (all((e) => hasClass(e, 'feature-tile')).length) r.fail('the icon tiles (.feature-tile) are gone since Task 7b');
+for (const [i, f] of facts.entries()) {
+  const name = text(f).trim().replace(/\s+/g, ' ');
+  if (f.tag !== 'li' || f.parent?.tag !== 'ul') r.fail(`.fact "${name}" must be an <li> of a <ul>`);
+  if (within(f, (e) => e.tag === 'h3').length !== 1) r.fail(`.fact "${name}" needs one <h3>`);
+  if (within(f, (e) => e.tag === 'svg').length) r.fail(`.fact "${name}" must not have an icon`);
+  const hrefs = within(f, (e) => e.tag === 'a' || e.tag === 'button').map((a) => a.attrs.href ?? a.tag);
+  const wantHrefs = i === 1 && HAS_DENTISTS ? 'dentists/index.html' : '';
+  if (hrefs.join() !== wantHrefs) r.fail(`.fact "${name}": links "${hrefs.join()}", want "${wantHrefs}"`);
 }
 
 // First visit: an <ol class="steps"> with 3 items.
@@ -496,6 +500,7 @@ for (const [id, label] of [['promotions', 'ดูโปรโมชันทั�
 
 // Section-title icons (Task 4 A2): every section H2 starts with one aria-hidden .section-icon.
 for (const h2 of all((e) => e.tag === 'h2')) {
+  if (h2.attrs.id === 'why-title') continue;   // P1-A14 (Task 7b): the facts heading is plain text
   const first = h2.children.find((k) => k.tag);
   if (!first || !hasClass(first, 'section-icon') || first.attrs['aria-hidden'] !== 'true') r.fail(`<h2> "${text(h2).trim()}" must start with an aria-hidden .section-icon`);
 }
@@ -687,8 +692,8 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   const isHero = (e) => e.tag === 'section' && hasClass(e, 'hero');
   const isWhy = (e) => e.tag === 'section' && hasClass(e, 'why');
   if (count(isHero, 'heart') !== 2 || count(isHero, 'sparkle') !== 1) r.fail(`hero needs exactly 2 hearts + 1 sparkle (found ${count(isHero, 'heart')} + ${count(isHero, 'sparkle')})`);
-  // Task 8A-2 (Pao 2026-11-30): the Why tagline sparkle is replaced by a star next to the Why heading
-  if (count(isWhy, 'star') !== 1 || count(isWhy, 'sparkle') + count(isWhy, 'heart') !== 0) r.fail(`Why section needs exactly 1 heading star and no sparkle/heart (found ${count(isWhy, 'star')} star, ${count(isWhy, 'sparkle')} sparkle, ${count(isWhy, 'heart')} heart)`);
+  // P1-A14 (Task 7b, Pao 2026-12-24): the facts section has no decoration (Task 8A-2 had a star next to its heading)
+  if (count(isWhy, 'star') + count(isWhy, 'sparkle') + count(isWhy, 'heart') !== 0) r.fail(`the facts section (#why) has no star, sparkle or heart (found ${count(isWhy, 'star')} star, ${count(isWhy, 'sparkle')} sparkle, ${count(isWhy, 'heart')} heart)`);
   // Task 8A-2: First visit = speech bubble; Task 8H (Pao 2026-12-01): Contact = a map pin (was washi tape; the map card has the tape)
   if (count((e) => e.tag === 'section' && e.attrs.id === 'first-visit', 'bubble') !== 1) r.fail('First visit needs exactly 1 speech-bubble sticker next to its heading');
   if (count((e) => e.tag === 'section' && e.attrs.id === 'contact', 'pin') !== 1 || count((e) => e.tag === 'section' && e.attrs.id === 'contact', 'tape') !== 0) r.fail('Contact needs exactly 1 map-pin sticker next to its heading and no tape sticker');
@@ -761,7 +766,11 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     if (hasClass(ph, 'ph-img')) r.fail(`${where} still carries the dashed .ph-img panel`);
     if (text(ph).includes('ภาพตัวอย่าง')) r.fail(`${where} still shows the "ภาพตัวอย่าง" label`);
     const img = within(ph, (e) => e.tag === 'img' && !('data-decor' in e.attrs))[0];
-    if (isReal) {
+    // P1-A14: the kids corner photo is real, but not signed off by the owner: badge and marker until about.json is approved
+    if (isReal && hasClass(ph, 'fact__photo')) {
+      const signed = JSON.parse(read(join(ROOT, 'content', 'about.json')) ?? '{}').approved?.th === true;
+      if (signed ? 'data-ph' in ph.attrs || byClass(ph, 'sample-badge').length : ph.attrs['data-ph'] !== 'photo-signoff' || !byClass(ph, 'sample-badge').length) r.fail(`the kids corner photo must carry data-ph="photo-signoff" and the ตัวอย่าง badge exactly while about.json is not approved (approved: ${signed})`);
+    } else if (isReal) {
       if ('data-ph' in ph.attrs) r.fail(`${where} is data-real="photo" and must not carry data-ph`);
       if (byClass(ph, 'sample-badge').length) r.fail(`${where} is a real photo: it must not carry a ตัวอย่าง badge`);
       const alt = (img?.attrs.alt ?? '').trim();
@@ -795,12 +804,12 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
       r.fail(`${where}: width/height ${img.attrs.width}×${img.attrs.height} ≠ largest file ${largest.w}×${largest.h}`);
     }
   }
-  for (const [k, n] of Object.entries({ hero: 1, why: 1, promo: wantPromoPhotos, article: wantArticles })) {
+  for (const [k, n] of Object.entries({ hero: 1, why: 2 /* P1-A14: + the kids corner (was 1) */, promo: wantPromoPhotos, article: wantArticles })) {
     if (counts[k] !== n) r.fail(`expected ${n} ${k} photo(s), found ${counts[k]}`);
   }
   // Task 7D: the Why slot holds the owner's real reception photo; the others (hero, 3 articles, the promotions) stay AI placeholders.
   const wantPh = 1 + wantArticles + wantPromoPhotos;                                 // P1-A11: was 8 (4 + the fixed 4 promotions)
-  if (counts.real !== 1 || counts.ph !== wantPh) r.fail(`expected 1 real photo + ${wantPh} AI placeholders, found ${counts.real} real + ${counts.ph} placeholder`);
+  if (counts.real !== 2 || counts.ph !== wantPh) r.fail(`expected 2 real photos (reception, kids corner) + ${wantPh} AI placeholders, found ${counts.real} real + ${counts.ph} placeholder`);
   const whyPhoto = photos.find((p) => kindOf(p) === 'why');
   if (whyPhoto && whyPhoto.attrs['data-real'] !== 'photo') r.fail('Why photo must be data-real="photo" (owner\'s reception photo, Task 7D)');
   if (!/<!--\s*\[REAL\][^>]*-->/.test(html)) r.fail('real photo needs a "<!-- [REAL] owner\'s phone photo; pending client sign-off ... -->" comment');

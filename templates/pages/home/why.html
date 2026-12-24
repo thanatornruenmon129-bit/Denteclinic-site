@@ -11,37 +11,31 @@
           <span class="why__drops" aria-hidden="true"><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span></span>
         </div>
         <div class="why__body">
-          <h2 id="why-title" class="section-head__title"><svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/></svg><span>ทำไมต้อง <span lang="en">Dente Clinic</span>?</span><svg class="decor-sticker decor-sticker--star" data-decor="star" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16.2 3.4l3.5 7.7 8.4 1.1-6.3 5.6 1.8 8.5-7.6-4.4-7.4 4.5 1.6-8.4-6.3-5.9 8.5-.9z"/></svg></h2>
-          <!-- [PH] each tile must describe a real, checkable practice (MASTER §4.4.4, §8.1) -->
-          <div class="why__tiles" data-ph="sample">
-            <span class="sample-badge">ตัวอย่าง</span>
-            <ul class="feature-list" role="list">
-              <li class="feature-tile">
-                <svg class="feature-tile__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>
-                <span>อธิบาย<span class="nowrap">ก่อนเริ่มรักษา</span><span class="nowrap">ทุกครั้ง</span></span>
-              </li>
-              <li class="feature-tile">
-                <svg class="feature-tile__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>
-                <span>ยกมือขอพักได้<span class="nowrap">ทุกเมื่อ</span></span>
-              </li>
-              <li class="feature-tile">
-                <svg class="feature-tile__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
-                <span>ฆ่าเชื้ออุปกรณ์<span class="nowrap">ทุกครั้ง</span></span>
-              </li>
-              <li class="feature-tile">
-                <svg class="feature-tile__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
-                <span>แจ้ง<span class="nobreak">ค่าใช้จ่าย</span><span class="nowrap">ก่อนเริ่มรักษา</span></span>
-              </li>
-              <li class="feature-tile">
-                <svg class="feature-tile__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5.5"/></svg>
-                <span>ดูแลทั้งเด็กและ<span class="nowrap">ผู้ใหญ่</span></span>
-              </li>
-              <li class="feature-tile">
-                <svg class="feature-tile__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-                <span>นัดหมายผ่าน <span lang="en">LINE</span> <span class="nowrap">หรือโทร</span></span>
-              </li>
-            </ul>
-          </div>
+          <h2 id="why-title" class="section-head__title">ที่เดนเต้มีอะไรบ้าง</h2>
+          <!-- Task 7b (Pao 2026-12-24): three checkable facts (confirmed-facts.md) instead of six icon tiles. Days and times come from
+               content/clinic.json. Social security is not repeated here: the hero says it. -->
+          <ul class="fact-list" role="list">
+            <li class="fact">
+              <h3>เปิดช่วงเย็น<span class="nobreak">วันธรรมดา</span></h3>
+              <p>{{{weekdays.days_html}}} {{{weekdays.time_html}}} <span class="nowrap">เสาร์–อาทิตย์</span><span class="nowrap">และวันหยุดเปิด</span> {{{weekend.time_html}}}</p>
+            </li>
+            <li class="fact">
+              <h3><span class="nobreak">ทันตแพทย์</span> 7 คน</h3>
+{{#if u.dentists}}              <a class="fact__link" href="{{u.dentists}}">ดูรายชื่อ<span class="nobreak">ทันตแพทย์</span></a>
+{{/if}}            </li>
+            <li class="fact fact--photo">
+              <!-- [REAL] owner's photo, not retouched, never cropped (the crowned tooth and the slide stay in view); owner's sign-off pending
+                   on the small framed photos and licence cards on the wall: the badge goes when content/about.json is approved -->
+              <div class="photo fact__photo" style="--ph-ratio: 3 / 4" data-real="photo"{{#if kids_photo.unsigned}} data-ph="photo-signoff"{{/if}}>
+                <img src="{{kids_photo.src}}" srcset="{{kids_photo.srcset}}" sizes="128px" width="669" height="892" alt="{{kids_photo.alt}}" loading="lazy" decoding="async">
+{{#if kids_photo.unsigned}}                <span class="sample-badge photo__badge">ตัวอย่าง</span>
+{{/if}}              </div>
+              <div class="fact__text">
+                <h3>มีมุมให้เด็กเล่น</h3>
+                <p>มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้าง<span class="nobreak">ที่นั่งรอ</span></p>
+              </div>
+            </li>
+          </ul>
           <p class="why__quote"><span class="nowrap">ไม่ต้องกล้า</span> <span class="nowrap">แค่มาก่อนก็พอ</span></p>
           <!-- [PH mascot asset] tooth + crown mascot goes here once supplied as SVG (MASTER §5.2.2); layout works without it -->
 {{#if u.about}}          <a class="btn btn-pill-link" href="{{u.about}}">{{about.home_link}}</a>

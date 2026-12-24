@@ -254,9 +254,17 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const dentistsUrl = pageUrl('/dentists/');
   const aboutText = published.about[0];
   const aboutHtml = (text) => keepTogether(text, aboutText.keep_together ?? []);
+  // Task 7b: the same photo stands on the home, also while the about page is not published; then it carries the badge, so a
+  // release stops on it until the owner has signed it off with the about page.
+  const kids_photo = {
+    src: asset('img/about-kids-480.webp'),
+    srcset: [480, 669].map((width) => `${asset(`img/about-kids-${width}.webp`)} ${width}w`).join(', '),
+    alt: content.about.kids_alt[lang],
+    unsigned: content.about.approved[lang] !== true,
+  };
   const about = aboutText ? {
     ...aboutText,
-    kids_photo: { src: asset('img/about-kids-480.webp'), srcset: [480, 669].map((width) => `${asset(`img/about-kids-${width}.webp`)} ${width}w`).join(', ') },
+    kids_photo,
     intro_html: aboutHtml(aboutText.intro),
     kids_text_html: aboutHtml(aboutText.kids_text),
     steps_note_html: aboutHtml(aboutText.steps_note),
@@ -367,6 +375,18 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     preview: q._preview === true,
   })) : [];
 
+  // Opening hours (home body, Task 2a): days_html for the contact table, short_html for the hero, both from the
+  // hand-written Thai units; time_html (no-break unit, hero) and time_text (plain, contact table) as in Phase 0.
+  // English has no units: its labels are plain escaped text, and a missing label stays null, so a template
+  // that uses it fails loudly instead of printing an empty cell.
+  const hours = clinic.hours.map((h) => ({
+    days: h.days,
+    days_html: lang === 'th' ? daysHtml(h.units_th.days) : h.days ? esc(h.days) : null,
+    short_html: lang === 'th' ? daysShortHtml(h.units_th.short) : h.short ? esc(h.short) : null,
+    time_html: timeRangeHtml(h.open, h.close, lang),
+    time_text: timeRangeText(h.open, h.close, lang),
+  }));
+
   return {
     lang,
     ui,
@@ -415,17 +435,10 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     unverified: { line: content.clinic.line_verified !== true, maps: content.clinic.maps_verified !== true },
     line_book_url: lineBookUrl(clinic, ui),
     phone_html: phoneHtml(clinic.phone),
-    // Opening hours (home body, Task 2a): days_html for the contact table, short_html for the hero, both from the
-    // hand-written Thai units; time_html (no-break unit, hero) and time_text (plain, contact table) as in Phase 0.
-    // English has no units: its labels are plain escaped text, and a missing label stays null, so a template
-    // that uses it fails loudly instead of printing an empty cell.
-    hours: clinic.hours.map((h) => ({
-      days: h.days,
-      days_html: lang === 'th' ? daysHtml(h.units_th.days) : h.days ? esc(h.days) : null,
-      short_html: lang === 'th' ? daysShortHtml(h.units_th.short) : h.short ? esc(h.short) : null,
-      time_html: timeRangeHtml(h.open, h.close, lang),
-      time_text: timeRangeText(h.open, h.close, lang),
-    })),
+    hours,
+    weekdays: hours[0],   // Task 7b: the home fact about the hours names two groups of days
+    weekend: hours[1],
+    kids_photo,
   };
 }
 

@@ -185,9 +185,11 @@ const REVIEWS = /\s*<!-- (?:\[PH\] reviews:|Task 6: the reviews)(?:(?!-->)[\s\S]
 // 2026-11-28): the marker on the link and the two notes "to confirm" are gone.
 const ARTICLES = /\s*<!-- (?:\[PH\] articles:|Task 7: the articles)(?:(?!-->)[\s\S])*-->\s*<section id="articles"[\s\S]*?<\/section>/;
 const FAQ = /\s*<!-- Task 7: the questions(?:(?!-->)[\s\S])*-->\s*<section id="faq"[\s\S]*?<\/section>/;
+// Task 7b (P1-A14): the section #why holds three facts instead of the six tiles (its own tests: home-facts.test.mjs), compared apart.
+const WHY = /\s*<section id="why"[\s\S]*?<\/section>/;
 const VERIFIED = [/ data-ph="map-link"/, /<!-- Address (?:(?!-->)[\s\S])*-->/, /<!-- Map link (?:(?!-->)[\s\S])*-->/];
-test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link, the verified map and address notes, and the promotions, services, reviews, FAQ and articles sections', () => {
-  const main = (html) => [SERVICES, PROMOTIONS, REVIEWS, FAQ, ARTICLES, ...VERIFIED].reduce((s, re) => s.replace(re, ''), /<main id="main">[\s\S]*?<\/main>/.exec(html)[0]).replace(/\s+/g, ' ');
+test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link, the verified map and address notes, and the promotions, why, services, reviews, FAQ and articles sections', () => {
+  const main = (html) => [SERVICES, PROMOTIONS, WHY, REVIEWS, FAQ, ARTICLES, ...VERIFIED].reduce((s, re) => s.replace(re, ''), /<main id="main">[\s\S]*?<\/main>/.exec(html)[0]).replace(/\s+/g, ' ');
   const built = /<main id="main">[\s\S]*?<\/main>/.exec(read(seedPreview().outDir, 'index.html'))[0];
   assert.match(built, HERO_CALL, 'the hero phone line is present');
   assert.match(built, ABOUT_LINK, 'the about link is present');

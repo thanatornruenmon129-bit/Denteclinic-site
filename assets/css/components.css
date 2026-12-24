@@ -1160,6 +1160,72 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Task 7b (MASTER v1.28 §6.2.5): the facts as open rows with a thin rule between them, no boxes, no icons. */
+.fact-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container: fact-list / inline-size;
+}
+.fact { padding-block: var(--space-4); }
+.fact:first-child { padding-block-start: 0; }
+.fact + .fact { border-block-start: 1px solid var(--color-decor-apricot); }
+.fact h3 + p { margin-block-start: var(--space-1); }
+.fact__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+}
+.fact--photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem;    /* 128px: smaller than the reception photo */
+  gap: var(--space-3) var(--space-5);
+  align-items: start;
+}
+.fact__photo {
+  grid-area: 1 / 2;                              /* right of the text; it comes first in the markup for the float below */
+  border-radius: var(--radius-md);
+}
+.fact__text { grid-area: 1 / 1; }
+.why .fact__photo .photo__badge { inset-block: auto var(--space-2); }   /* bottom corner, over the floor: the top one is beside the tooth's crown */
+/* From 768px the kids photo floats: the quote and the about link stand beside it, under the text of the third fact. */
+@media (min-width: 768px) {
+  .fact-list {
+    display: block;
+    container-type: normal;                      /* a size container would hold the float inside the list */
+  }
+  .fact--photo {
+    display: block;
+    padding-block-end: 0;
+  }
+  .fact__photo {
+    float: inline-end;
+    inline-size: 8rem;
+    margin-inline-start: var(--space-5);
+  }
+}
+/* From 1024px the reception photo is as tall as the section: keep the section low, or the crop loses the counter (check 7I). */
+@media (min-width: 1024px) {
+  .why__body > .fact-list { margin-block-start: var(--space-4); }
+  .fact { padding-block: var(--space-3); }
+  .fact--photo { padding-block-end: 0; }
+  .fact-list ~ * { margin-block-start: var(--space-3); }
+  .fact:has(> .fact__link) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-5);
+  }
+}
+@media (min-width: 1280px) {                      /* quote and link share a line here: there is room above them */
+  .fact-list ~ * { margin-block-start: var(--space-5); }
+}
+@container fact-list (width < 16em) {             /* large text on phones (17em at 320px and 100 %): photo under the text */
+  .fact--photo { grid-template-columns: minmax(0, 1fr); }
+  .fact__photo {
+    grid-area: 2 / 1;
+    max-inline-size: 8rem;
+  }
+}
 .why__quote {
   color: var(--color-text-accent);
   font-family: var(--font-accent);
