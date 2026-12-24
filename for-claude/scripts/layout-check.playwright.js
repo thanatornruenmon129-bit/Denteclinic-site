@@ -143,10 +143,10 @@ async (page) => {
     check(d.ctaOk, `${label}: decoration ≥ sub-copy distance from the CTA (sub-copy ${d.leadToCta}px; ${d.ctaDistances.join('; ')})`);
     // Task 7C (spec): below 768 the 2 hero hearts show (sparkles hidden); 7A hid every accent there.
     // Task 8H (MASTER v1.19): the phone hiding below the hero is lifted: 2 hero hearts + the 5 header stickers (hero sparkle still hidden)
-    // P1-A14 (Task 7b): the star at #why is gone: 2 + 4 of 7
-    if (d.vw < 768) check(d.accentsShown === 6 && d.accentsTotal === 7, `${label}: below 768px the 2 hero hearts + 4 header stickers show (8H; shown ${d.accentsShown}/${d.accentsTotal})`);
+    // P1-A14 (Task 7b, MASTER v1.28): one hero heart + 2 header stickers (First visit, Contact), at every width
+    if (d.vw < 768) check(d.accentsShown === 3 && d.accentsTotal === 3, `${label}: below 768px the hero heart + 2 header stickers show (8H; shown ${d.accentsShown}/${d.accentsTotal})`);
     // Task 7F (MASTER v1.4): + accents below the hero; Task 8A-2 (MASTER v1.9 R1): 3 in the hero + at most 6 below, all shown from 768px
-    else check(d.accentsShown === d.accentsTotal && d.heroAccents === 3 && d.accentsTotal - d.heroAccents <= 6, `${label}: all accents shown from 768px, 3 in the hero + ≤ 6 below (shown ${d.accentsShown}/${d.accentsTotal}, hero ${d.heroAccents})`);
+    else check(d.accentsShown === d.accentsTotal && d.heroAccents === 1 && d.accentsTotal - d.heroAccents === 2, `${label}: all accents shown from 768px, 1 in the hero + 2 below (shown ${d.accentsShown}/${d.accentsTotal}, hero ${d.heroAccents})`);
   };
 
   // ---------- Task 7B: placeholder photos (CLS, weight, srcset choice, badge vs face) ----------
@@ -367,9 +367,10 @@ async (page) => {
   }, zoom || null);
   const assertAccents = (m, label, wide) => {
     const hearts = m.acc.filter((a) => a.kind === 'heart'), sparkles = m.acc.filter((a) => a.kind === 'sparkle');
-    if (wide) check(hearts.length === 2 && sparkles.length === 1, `${label}: accent set ≥768 = 2 hearts + 1 sparkle (shown ${hearts.length} + ${sparkles.length})`);
+    // P1-A14 (Task 7b): one heart, no sparkle, at every width (was 2 hearts + 1 sparkle; phones 2 hearts)
+    if (wide) check(hearts.length === 1 && sparkles.length === 0, `${label}: accent set ≥768 = 1 heart (shown ${hearts.length} + ${sparkles.length})`);
     else {
-      check(hearts.length === 2 && sparkles.length === 0, `${label}: accent set <768 = 2 hearts, sparkle hidden (shown ${hearts.length} + ${sparkles.length})`);
+      check(hearts.length === 1 && sparkles.length === 0, `${label}: accent set <768 = 1 heart (shown ${hearts.length} + ${sparkles.length})`);
       check(hearts.every((a) => a.w >= 28 - 0.5 && a.w <= 36 + 0.5), `${label}: phone hearts 28–36px wide (${hearts.map((a) => a.w).join(', ')})`);
     }
     for (const a of m.acc) {
@@ -920,9 +921,10 @@ async (page) => {
     check(r.maxInWindow <= 3, `${label}: R1 ≤ 3 decorations in any viewport-height window, hero included (max ${r.maxInWindow})`);
     check(r.hidden.length === 0, `${label}: every decoration below the hero is aria-hidden (${r.hidden.join(', ') || 'all'})`);
     // Task 8H (MASTER v1.19): the phone-hiding rule (7F, kept in 8A-2) is lifted: every header sticker shows on phones too
-    if (mobile) check(r.total === 4 && r.shown === r.total && r.promo === 1 && r.reviews === 1 && Object.values(r.heads).every((n) => n === 1), `${label}: 8H header stickers shown on phones (${r.shown}/${r.total}; Services ${r.promo}, Reviews ${r.reviews}, next to the headings ${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
+    // P1-A14 (Task 7b): only the First visit and Contact stickers are left; Services and Reviews have their yellow marker
+    if (mobile) check(r.total === 2 && r.shown === r.total && r.promo === 0 && r.reviews === 0 && Object.values(r.heads).every((n) => n === 1), `${label}: 8H header stickers shown on phones (${r.shown}/${r.total}; Services ${r.promo}, Reviews ${r.reviews}, next to the headings ${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
     else {
-      check(r.promo === 1 && r.reviews === 1, `${label}: one decoration in the Services header (Task 7H: moved from Promotions) and one in the Reviews header (${r.promo} / ${r.reviews}; ${r.shown} shown below the hero)`);
+      check(r.promo === 0 && r.reviews === 0 && r.shown === 2, `${label}: no paper accent in the Services and Reviews headers (${r.promo} / ${r.reviews}; ${r.shown} shown below the hero)`);
       check(Object.values(r.heads).every((n) => n === 1), `${label}: R1 (8A-2) exactly one decoration next to the First visit and Contact headings (${Object.entries(r.heads).map(([k, n]) => `${k} ${n}`).join(', ')})`);
       // Task 8A-3 (Pao 2026-11-30): header stickers/accents 32–36px tall from 768; the washi tape ≈ 2.5 × its height
       check(r.sizes.length > 0 && r.sizes.every((s) => s.h >= 32 && s.h <= 36), `${label}: 8A-3 sticker height 32–36px (${r.sizes.map((s) => `${s.k} ${s.w}×${s.h}`).join(', ')})`);
@@ -1657,15 +1659,16 @@ async (page) => {
     check(pills.length === 2 && pills.every((v) => !v.bgClear && !v.border && v.radiusOk), `${label} view-all-pill: Type 1 has a fill, no border, pill radius (${pills.map((v) => `${v.sec} fill ${!v.bgClear} border ${v.border} round ${v.radiusOk}`).join('; ') || 'none'})`);
     check(pens.length === 2 && pens.every((v) => v.bgClear && !v.border && v.ul && v.ul.h >= 3 && v.ul.w >= 0.8 * v.w - 44 && v.ul.cr >= 3), `${label} view-all-pen: Type 2 is plain text with a drawn underline ≥ 3:1 (${pens.map((v) => `${v.sec} ${v.ul ? `${v.ul.w}×${v.ul.h} ${v.ul.cr}:1` : 'no underline'}`).join('; ') || 'none'})`);
     check(vas.length === 4 && vas.every((v) => !v.usesAction), `${label} view-all-not-cta: no link uses the main CTA colour (${vas.filter((v) => v.usesAction).map((v) => v.sec).join(', ') || 'none'})`);
-    check(heads.every((h) => h.n <= 1) && ['promotions', 'services', 'reviews', 'articles'].every((s) => (heads.find((h) => h.sec === s) || {}).n === 1), `${label} heading-mark-count: one highlight in each of the 4 view-all headings, ≤ 1 in every h2 (${heads.map((h) => `${h.sec} ${h.n}`).join(', ')})`);
+    // P1-A14 (Task 7b): the marker is on Promotions, Services and Reviews only (Articles had one too)
+    check(heads.map((h) => (h.n ? `${h.sec} ${h.n}` : '')).filter(Boolean).join() === 'promotions 1,services 1,reviews 1', `${label} heading-mark-count: one highlight in Promotions, Services and Reviews, none in any other h2 (${heads.map((h) => `${h.sec} ${h.n}`).join(', ')})`);
     const marked = heads.filter((h) => h.n === 1);
-    check(marked.length === 4 && marked.every((h) => h.hl && h.stack && parseInt(h.hl.z, 10) < 0 && h.hl.cr >= 4.5), `${label} heading-mark-contrast: drawn behind the text, heading text ≥ 4.5:1 on the highlight (${marked.map((h) => `${h.word} ${h.hl ? h.hl.cr : 'none'}`).join(', ') || 'none'})`);
+    check(marked.length === 3 && marked.every((h) => h.hl && h.stack && parseInt(h.hl.z, 10) < 0 && h.hl.cr >= 4.5), `${label} heading-mark-contrast: drawn behind the text, heading text ≥ 4.5:1 on the highlight (${marked.map((h) => `${h.word} ${h.hl ? h.hl.cr : 'none'}`).join(', ') || 'none'})`);
     // Task 8A-2 (Pao's 8A-1 review, MASTER v1.11): a marker, not an underline. The top edge is at or above 50 % of the h2
     // line box measured from its bottom (covers the lower half) and still below the top of the x-height (Thai upper vowels
     // and tone marks stay on the plain band); the bottom starts just below the baseline (≤ 0.45 × x-height under it).
-    check(marked.length === 4 && marked.every((h) => h.hl && (h.lineTop + h.lh - h.hl.top) / h.lh >= 0.5 && h.hl.top > h.base - h.xh && h.hl.bottom > h.base && h.hl.bottom <= h.base + 0.45 * h.xh && h.hl.cover >= 0.9),
+    check(marked.length === 3 && marked.every((h) => h.hl && (h.lineTop + h.lh - h.hl.top) / h.lh >= 0.5 && h.hl.top > h.base - h.xh && h.hl.bottom > h.base && h.hl.bottom <= h.base + 0.45 * h.xh && h.hl.cover >= 0.9),
       `${label} heading-mark-lower: swipe from just below the baseline up past the line-box middle, below the x-height top (${marked.map((h) => (h.hl ? `${h.word} top at ${(100 * (h.lineTop + h.lh - h.hl.top) / h.lh).toFixed(1)}% of the line box from the bottom, ${(h.base - h.hl.top).toFixed(1)}px above baseline (xh ${h.xh}), bottom ${(h.hl.bottom - h.base).toFixed(1)}px below baseline, cover ${h.hl.cover}` : `${h.word} none`)).join('; ') || 'none'})`);
-    check(marked.length === 4 && marked.every((h) => h.hl && h.hl.bg === markColour), `${label} heading-mark-colour: swipe is sun-400 (MASTER v1.14) (${marked.map((h) => `${h.word} ${h.hl ? h.hl.bg : 'none'}`).join(', ')}; want ${markColour})`);
+    check(marked.length === 3 && marked.every((h) => h.hl && h.hl.bg === markColour), `${label} heading-mark-colour: swipe is sun-400 (MASTER v1.14) (${marked.map((h) => `${h.word} ${h.hl ? h.hl.bg : 'none'}`).join(', ')}; want ${markColour})`);
     await ctx.close();
   }
   for (const [w, mobile] of [[390, true], [1440, false]]) {
@@ -2002,7 +2005,7 @@ async (page) => {
     const m = await m82(p, C82);
     const eq = (arr, v) => arr.length > 0 && arr.every((x) => x === v);
     check(eq(m.marks, C82.sun400), `${label} heading-mark-yellow: ${m.marks.length} markers, fills ${[...new Set(m.marks)].join(' | ')} (want ${C82.sun400})`);
-    check(m.stickers.length === 3 && m.stickers.every((s) => s.endsWith(C82.sun400)), `${label} sticker-yellow: ${m.stickers.join(', ')} (want 3 × ${C82.sun400})`);
+    check(m.stickers.length === 2 && m.stickers.every((s) => s.endsWith(C82.sun400)), `${label} sticker-yellow: ${m.stickers.join(', ')} (want 2 × ${C82.sun400})`);
     check(eq(m.pills, C82.sun400), `${label} view-all-pill-yellow: ${m.pills.length} pills, fills ${[...new Set(m.pills)].join(' | ')}`);
     check(eq(m.badges, C82.sun400), `${label} promo-badge-yellow: ${m.badges.length} badges, fills ${[...new Set(m.badges)].join(' | ')}`);
     check(m.ctas.header === C82.action && m.ctas.hero === C82.action && m.ctas.bar === C82.action, `${label} action-orange: header ${m.ctas.header}, hero ${m.ctas.hero}, action bar ${m.ctas.bar} (want all ${C82.action})`);
@@ -2944,8 +2947,10 @@ async (page) => {
       // rows (any split), so the darkest pixel must be darker than both the tint and the band and differ from each by ≥ 8
       // in some channel (no ring: the column goes band → tint with no such pixel)
       const t = rgb8f(c.tint), band = col[0];
-      const dark = col.reduce((a, b) => (lum8f(b) < lum8f(a) ? b : a));
-      const ok = lum8f(dark) < lum8f(t) && lum8f(dark) < lum8f(band) && !near8f(dark, t, 7) && !near8f(dark, band, 7) && near8f(col[col.length - 1], t, 3);
+      // P1-A14 (Task 7b): same limits, but one pixel row that meets them all is the proof, not only the darkest row: with the
+      // ring split over two rows, the darkest can be the one that is mostly tint (768, circle 5: 7 from the tint, the row above
+      // it 17). Without a ring no row can pass: a blend of band and tint is never darker than both.
+      const ok = col.some((px) => lum8f(px) < lum8f(t) && lum8f(px) < lum8f(band) && !near8f(px, t, 7) && !near8f(px, band, 7)) && near8f(col[col.length - 1], t, 3);
       if (!ok) vis.push(`${i + 1}: ${col.map((px) => px.join('.')).join(' ')}`);
     }
     check(vis.length === 0, `${label} circle-edge-rendered: ${vis.join(' | ') || 'edge pixel then tint on all 7'}`);
@@ -3048,8 +3053,9 @@ async (page) => {
     const ctx = await hCtx(w, true); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
     await p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
     const m = await m8hp(p);
-    check(m.kinds.join() === 'bubble,heart,pin,sparkle,star' && m.total === 5, `${label} stickers-shown: [${m.kinds.join(', ')}] of ${m.total} (want the 5 desktop header stickers: bubble, heart, pin, sparkle, star)`);
-    check(m.sizes.length === 5 && m.sizes.every((s) => s.h >= 24 && s.h <= 28), `${label} sticker-size-24-28: ${m.sizes.map((s) => `${s.k} ${s.w}×${s.h}`).join(', ') || 'none shown'}`);
+    // P1-A14 (Task 7b): 2 header stickers are left (were 5: + star, sparkle, heart)
+    check(m.kinds.join() === 'bubble,pin' && m.total === 2, `${label} stickers-shown: [${m.kinds.join(', ')}] of ${m.total} (want the 2 desktop header stickers: bubble, pin)`);
+    check(m.sizes.length === 2 && m.sizes.every((s) => s.h >= 24 && s.h <= 28), `${label} sticker-size-24-28: ${m.sizes.map((s) => `${s.k} ${s.w}×${s.h}`).join(', ') || 'none shown'}`);
     const sh = m.tapes.filter((t) => t.shown);
     check(m.tapes.length === 2 && sh.map((t) => t.card).join() === '1,3', `${label} tape-shown: ${m.tapes.length} tapes, shown on cards ${sh.map((t) => t.card).join(', ') || 'none'} (want 1, 3)`);
     check(sh.length === 2 && sh.every((t) => t.h >= 14 && t.h <= 18 && t.w / t.h >= 3.3 && t.w / t.h <= 3.9), `${label} tape-in-proportion: ${sh.map((t) => `${t.w}×${t.h}`).join(', ') || 'none'} (want 14–18px tall, 3.3–3.9 × as long)`);
@@ -3059,14 +3065,14 @@ async (page) => {
     check(m.outside.length === 0 && m.sw[0] <= m.sw[2] && m.sw[1] <= m.sw[2], `${label} no-clip-no-hscroll: ${m.outside.join(', ') || 'all inside'}; scrollWidth html ${m.sw[0]} / body ${m.sw[1]} ≤ clientWidth ${m.sw[2]}`);
     const bars = [];
     for (const id of m.secs) { const b = await bar8h(p, id); bars.push(`${id}: h2 at ${b.h2Top} (header ${b.hdr}), ${b.n} decor, ${b.hits.length ? `in the bottom 88px: ${b.hits.join(', ')}` : 'clear'}`); if (b.hits.length) bars.push('!'); }
-    check(m.secs.length >= 5 && !bars.includes('!'), `${label} bottom-bar-rule: ${bars.filter((x) => x !== '!').join(' | ') || 'no decorated section'}`);
+    check(['first-visit', 'reviews', 'contact'].every((s) => m.secs.includes(s)) && !bars.includes('!'), `${label} bottom-bar-rule: ${bars.filter((x) => x !== '!').join(' | ') || 'no decorated section'}`);
     await ctx.close();
   }
   for (const mode of ['forced', 'print']) {
     for (const w of [320, 390]) {
       const ctx = await hCtx(w, true); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE); await ready8f(p);
       const r = await p.evaluate((SEL) => { const hero = document.querySelector('.hero'); const a = [...document.querySelectorAll(SEL)].filter((e) => !hero.contains(e)); return { n: a.length, shown: a.filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getAttribute('data-decor') || [...e.classList].pop()) }; }, D8H);
-      check(r.n >= 8 && r.shown.length === 0, `${w} mobile 8H-Phone ${mode}: ${r.n} decorations below the hero, shown ${r.shown.join(', ') || 'none'} (want all hidden)`);
+      check(r.n >= 5 /* P1-A14: 2 stickers + 3 tapes; was 8 */ && r.shown.length === 0, `${w} mobile 8H-Phone ${mode}: ${r.n} decorations below the hero, shown ${r.shown.join(', ') || 'none'} (want all hidden)`);
       await ctx.close();
     }
   }
@@ -3081,7 +3087,8 @@ async (page) => {
   for (const [w, mobile] of [[320, true], [390, true], [1440, false]]) {
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia({ media: 'print' }); await p.goto(BASE); await ready8f(p);
     const r = await p.evaluate(() => { const a = [...document.querySelectorAll('.decor-accent')]; return { n: a.length, hero: a.filter((e) => e.closest('.hero')).length, shown: a.filter((e) => getComputedStyle(e).display !== 'none').map((e) => [...e.classList].pop()) }; });
-    check(r.n === 5 && r.hero === 3 && r.shown.length === 0, `${w}${mobile ? ' mobile' : ''} 8G print-accents: ${r.n} paper accents (${r.hero} in the hero), shown in print: ${r.shown.join(', ') || 'none'} (want all hidden)`);
+    // P1-A14 (Task 7b): one paper accent is left, the hero heart (were 5, 3 of them in the hero)
+    check(r.n === 1 && r.hero === 1 && r.shown.length === 0, `${w}${mobile ? ' mobile' : ''} 8G print-accents: ${r.n} paper accents (${r.hero} in the hero), shown in print: ${r.shown.join(', ') || 'none'} (want all hidden)`);
     await ctx.close();
   }
   for (const w of [320, 360, 390, 430]) {
@@ -3090,12 +3097,12 @@ async (page) => {
       // laid-out box before rotation: the rotated box keeps its centre, so centre ± half the CSS size (works for <img> and <svg>)
       const box = (e) => { const q = e.getBoundingClientRect(), s = getComputedStyle(e), w = parseFloat(s.width), h = parseFloat(s.height); const cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2; return { l: cx - w / 2, t: cy - h / 2 + scrollY, r: cx + w / 2 }; };
       const pair = (h2, d) => { const a = box(h2), b = box(d); return { gap: +(b.l - a.r).toFixed(1), top: +(b.t - a.t).toFixed(1) }; };
-      const heart = document.querySelector('.decor-accent--reviews');
-      const out = { heart: pair(document.getElementById('reviews-title'), heart), shown: getComputedStyle(heart).display !== 'none' };
-      for (const k of ['star', 'bubble', 'pin']) { const s = document.querySelector(`.decor-sticker--${k}`); out[k] = pair(s.closest('h2'), s); }
+      // P1-A14 (Task 7b): the Reviews heart is gone; the same limits now judge the two stickers that are left
+      const out = {};
+      for (const k of ['bubble', 'pin']) { const s = document.querySelector(`.decor-sticker--${k}`); out[k] = pair(s.closest('h2'), s); }
       return out;
     });
-    check(r.shown && r.heart.gap >= 6 && r.heart.gap <= 10 && r.heart.top >= 0 && r.heart.top <= 6, `${w} mobile 8G reviews-heart-beside-title: ${r.heart.gap}px past the h2 end, ${r.heart.top}px below its top (want 6–10 / 0–6; star ${r.star.gap}/${r.star.top}, bubble ${r.bubble.gap}/${r.bubble.top}, pin ${r.pin.gap}/${r.pin.top})`);
+    check(Object.values(r).every((x) => x.gap >= 6 && x.gap <= 10 && x.top >= 0 && x.top <= 6), `${w} mobile 8G sticker-beside-title: px past the h2 end / below its top (want 6–10 / 0–6): bubble ${r.bubble.gap}/${r.bubble.top}, pin ${r.pin.gap}/${r.pin.top}`);
     await ctx.close();
   }
 

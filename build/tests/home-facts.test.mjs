@@ -75,6 +75,26 @@ test('the reception photo, the quote and the about link stay', () => {
   assert.match(strip(why()), /ไม่ต้องกล้า แค่มาก่อนก็พอ รู้จักเดนเต้เพิ่ม$/);
 });
 
+// ---------- decoration: at most one per section heading ----------
+
+test('headings: no line icon; a marker on Promotions, Services, Reviews; a sticker on First visit and Contact; nothing else', () => {
+  const found = Object.fromEntries([...home().matchAll(/<h2 id="([a-z-]+)-title"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, h2]) => [id, [
+    ...(/section-icon/.test(h2) ? ['icon'] : []),
+    ...[...h2.matchAll(/class="heading-mark"/g)].map(() => 'marker'),
+    ...[...h2.matchAll(/data-decor="([a-z]+)"/g)].map((m) => m[1]),
+    ...((h2.match(/<svg/g) ?? []).length > (h2.match(/data-decor=/g) ?? []).length ? ['other svg'] : []),
+  ].join('+')]));
+  assert.deepEqual(found, {
+    promotions: 'marker', why: '', 'first-visit': 'bubble', services: 'marker', reviews: 'marker', faq: '', contact: 'pin', articles: '',
+  });
+});
+
+test('paper accents: one heart in the hero, none anywhere else', () => {
+  const accents = [...home().matchAll(/<img class="decor-accent ([a-z-]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(accents, ['decor-accent--heart-a']);
+  assert.match(/<section class="hero"[\s\S]*?<\/section>/.exec(home())[0], /decor-accent--heart-a/);
+});
+
 // ---------- the kids corner photo ----------
 
 test('kids photo: whole picture (3:4), alt from about.json, badge while the owner has not signed it off', () => {

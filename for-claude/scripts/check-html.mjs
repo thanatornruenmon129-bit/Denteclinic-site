@@ -498,11 +498,17 @@ for (const [id, label] of [['promotions', 'ดูโปรโมชันทั�
   else if (!within(sec, (e) => e.tag === 'a' && text(e).includes(label)).length) r.fail(`#${id} has no "${label}" link`);
 }
 
-// Section-title icons (Task 4 A2): every section H2 starts with one aria-hidden .section-icon.
-for (const h2 of all((e) => e.tag === 'h2')) {
-  if (h2.attrs.id === 'why-title') continue;   // P1-A14 (Task 7b): the facts heading is plain text
-  const first = h2.children.find((k) => k.tag);
-  if (!first || !hasClass(first, 'section-icon') || first.attrs['aria-hidden'] !== 'true') r.fail(`<h2> "${text(h2).trim()}" must start with an aria-hidden .section-icon`);
+// Section headings (P1-A14, Task 7b, Pao 2026-12-24, MASTER v1.28): at most one decoration each, no line icon. Before (Task 4 A2):
+// every section H2 started with an aria-hidden .section-icon.
+{
+  const want = { 'promotions-title': 'marker', 'services-title': 'marker', 'reviews-title': 'marker', 'first-visit-title': 'bubble', 'contact-title': 'pin' };
+  for (const h2 of all((e) => e.tag === 'h2')) {
+    const parts = [
+      ...within(h2, (e) => hasClass(e, 'heading-mark')).map(() => 'marker'),
+      ...within(h2, (e) => e.tag === 'svg' || e.tag === 'img').map((e) => e.attrs['data-decor'] ?? e.attrs.class ?? e.tag),
+    ].join('+');
+    if (parts !== (want[h2.attrs.id] ?? '')) r.fail(`<h2> "${text(h2).trim()}" has decoration "${parts}", want "${want[h2.attrs.id] ?? ''}"`);
+  }
 }
 
 // Zero motion in JS too: no smooth scrolling (MASTER §7.7 defers it to Phase 2).
@@ -691,20 +697,20 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   const count = (sel, kind) => { const s = all(sel)[0]; return s ? within(s, (e) => e.attrs['data-decor'] === kind).length : 0; };
   const isHero = (e) => e.tag === 'section' && hasClass(e, 'hero');
   const isWhy = (e) => e.tag === 'section' && hasClass(e, 'why');
-  if (count(isHero, 'heart') !== 2 || count(isHero, 'sparkle') !== 1) r.fail(`hero needs exactly 2 hearts + 1 sparkle (found ${count(isHero, 'heart')} + ${count(isHero, 'sparkle')})`);
+  // P1-A14 (Task 7b): one heart in the hero (was 2 hearts + 1 sparkle)
+  if (count(isHero, 'heart') !== 1 || count(isHero, 'sparkle') !== 0) r.fail(`hero needs exactly 1 heart and no sparkle (found ${count(isHero, 'heart')} + ${count(isHero, 'sparkle')})`);
   // P1-A14 (Task 7b, Pao 2026-12-24): the facts section has no decoration (Task 8A-2 had a star next to its heading)
   if (count(isWhy, 'star') + count(isWhy, 'sparkle') + count(isWhy, 'heart') !== 0) r.fail(`the facts section (#why) has no star, sparkle or heart (found ${count(isWhy, 'star')} star, ${count(isWhy, 'sparkle')} sparkle, ${count(isWhy, 'heart')} heart)`);
   // Task 8A-2: First visit = speech bubble; Task 8H (Pao 2026-12-01): Contact = a map pin (was washi tape; the map card has the tape)
   if (count((e) => e.tag === 'section' && e.attrs.id === 'first-visit', 'bubble') !== 1) r.fail('First visit needs exactly 1 speech-bubble sticker next to its heading');
   if (count((e) => e.tag === 'section' && e.attrs.id === 'contact', 'pin') !== 1 || count((e) => e.tag === 'section' && e.attrs.id === 'contact', 'tape') !== 0) r.fail('Contact needs exactly 1 map-pin sticker next to its heading and no tape sticker');
-  // Task 7F: one sparkle in the Services header (Task 7H, Pao 2026-11-29: moved from Promotions, which now sits under
-  // the hero's accents), one heart in the Reviews header; ≤ 3 below the hero in all
+  // P1-A14 (Task 7b): Services and Reviews keep their yellow marker only (Task 7F/7H had a sparkle and a heart in their headers)
   const isSec = (c) => (e) => e.tag === 'section' && hasClass(e, c);
-  if (count(isSec('services'), 'sparkle') !== 1 || count(isSec('services'), 'heart') !== 0) r.fail(`Services needs exactly 1 sparkle in its header (found ${count(isSec('services'), 'sparkle')} + ${count(isSec('services'), 'heart')} hearts)`);
+  if (count(isSec('services'), 'sparkle') + count(isSec('services'), 'heart') !== 0) r.fail(`Services has no paper accent (found ${count(isSec('services'), 'sparkle')} sparkles + ${count(isSec('services'), 'heart')} hearts)`);
   if (count(isSec('promotions'), 'sparkle') + count(isSec('promotions'), 'heart') !== 0) r.fail('Promotions has no decoration (Task 7H: it sits right under the hero accents)');
-  if (count(isSec('reviews'), 'heart') !== 1 || count(isSec('reviews'), 'sparkle') !== 0) r.fail(`Reviews needs exactly 1 heart in its header (found ${count(isSec('reviews'), 'heart')} + ${count(isSec('reviews'), 'sparkle')} sparkles)`);
+  if (count(isSec('reviews'), 'heart') + count(isSec('reviews'), 'sparkle') !== 0) r.fail(`Reviews has no paper accent (found ${count(isSec('reviews'), 'heart')} + ${count(isSec('reviews'), 'sparkle')} sparkles)`);
   const belowHero = decor.filter((d) => { const s = sectionOf(d); return !(s && hasClass(s, 'hero')); }).length;
-  if (belowHero > 6) r.fail(`${belowHero} decorations below the hero (max 6, MASTER §5.2.2 v1.9 R1)`);
+  if (belowHero > 2) r.fail(`${belowHero} decorations below the hero (max 2, MASTER §5.2.2 v1.28; was 6)`);
   // R1: max 1 spot per section below the hero
   for (const s of all((e) => e.tag === 'section' && !hasClass(e, 'hero'))) {
     const n = within(s, (e) => 'data-decor' in e.attrs).length;

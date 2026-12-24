@@ -2705,8 +2705,11 @@ main:has(> .info:last-child) ~ .site-footer::before { background-color: var(--co
 }
 
 /* ---------- Heading stickers (Task 8A-2, MASTER §5.2.2 v1.9 R1) ----------
-   One small doodle sticker right after the heading text in the 3 headings without a marker highlight, so headers
-   alternate "highlight" / "sticker" down the page: Why = star, First visit = speech bubble, Contact = map pin (Task 8H;
+   Task 7b (MASTER v1.28): the built home has at most one decoration per heading: a marker on Promotions, Services and
+   Reviews, a sticker on First visit and Contact. The line icons (.section-icon), the star, the Services sparkle, the
+   Reviews heart, the hero's second heart and sparkle, and the icon tiles (.feature-*) are off it; their rules stay only
+   because the frozen Phase 0 page (root index.html) uses the same stylesheets.
+   One small doodle sticker right after the heading text. In Phase 0: Why = star, First visit = speech bubble, Contact = map pin (Task 8H;
    was washi tape, which now lives only on the map card and the review cards).
    Inline <svg data-decor> inside the h2, taken out of flow: from 768 the h2 shrinks to its content (fit-content) and
    the sticker sits just past the h2's end box (outside it, so never on the heading), at any title length. No effect
