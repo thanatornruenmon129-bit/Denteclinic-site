@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-24 — P1-A13: Task 7, articles and FAQ, plus review fixes
+- **Pao (brief), reviews:** home cards as high as their text needs from 1024px; "ดูในหน้ารีวิว" on every home card; "คุณ R." and the subtitle stay. Map link and address are verified; LINE and licence are not.
+- **Pao (brief), articles:** `content/articles.json`, texts by the tech lead, word for word, all unapproved. The reviewer is a dentist id, never a name; approved needs a reviewer, a date and a source. LINE and phone at the end only.
+- **Pao (brief), FAQ:** `content/faq.json`, on the home between Reviews and Articles + Contact, native `<details>`, all closed at first.
+- **Claude (design, for Pao's review), band:** the questions stand on peach-50 (MASTER §3.2.5 v1.27), the only light band that differs from both neighbours without a new colour.
+- **Claude (measured), menu:** 8 links need 769px (7 need 644px) and fit only from about 1140px, so "คำถามที่พบบ่อย" is in the menu panel and the footer only (`menu_only` in `nav.json`), at every width, so that the menu is the same on every desktop.
+- **Claude (build), reviewer line:** it needs a reviewer, a date and a dentist who may be shown in that build. Otherwise "รอทันตแพทย์ตรวจทาน" with the badge, and a release stops there. The report names the dentist id only.
+- **Claude (build), home articles:** fewer than three = no section, in previews too, so a preview shows what a release does. Contact then takes the whole width.
+- **Claude (build), AI images:** listed in `build/build.mjs` (`AI_ARTICLE_IMAGES`), so they always carry the badge. A real picture needs a new name and three files (-320, -640, -960.webp, 4:3).
+- **Claude (design, for Pao's review), article page:** one centred 640px column (longest line 67 characters), title one step smaller than the other page titles, source links open in a new tab, the related service as an outline pill.
+
 ## 2026-12-23 — P1-A12: Task 6, reviews, plus promotion card fixes
 - **Pao (brief), promotion card:** "โปรเด่น" only with 2 or more promotions; subtitle "ดูเงื่อนไขก่อนนัดหมาย"; one link per card, the button "ดูเงื่อนไข"; a later start date appears after a rebuild on or after that day (no browser logic).
 - **Pao (brief), reviews:** `content/reviews.json`, word for word; only the initial, never a name; source required, date optional (MASTER v1.26); a Facebook recommendation has no score, so "แนะนำบน Facebook" and no stars; no average, count or star summary, no review structured data; all six unapproved.

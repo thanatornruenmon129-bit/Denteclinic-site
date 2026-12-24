@@ -1571,3 +1571,23 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open questions: (1) the clinic's agreement to the six reviews (`approved.th` in `content/reviews.json`) and advertising approval (MASTER §8.1); (2) name line "คุณ R.": keep it, or show the letter only?; (3) the home subtitle "ประสบการณ์จากผู้ที่เคยมาใช้บริการ" is still our own wording; (4) `maps_url` is not verified yet, so "ดูรีวิวบน Google" is a release blocker with the map link; (5) the English review is on a Thai page and /en/ has no reviews.
 - Decisions made: see decisions.md 2026-12-23 (P1-A12).
 - Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. Tracked files edited with the editor tool; `content/reviews.json` is a file copy, so that no text was retyped.
+
+## Task P1-A13 — Phase 1 Task 7: articles and FAQ, review fixes first (2026-12-24)
+
+- Start: HEAD 7fc0839; brief and data committed first (ce3663c). Plan: `plans/2026-12-24-phase1-task7-articles-faq.md`.
+- RED (5e8c699): 301 tests, 39 fail, all for the missing features.
+- Done, section A on its own (13fa734): review cards as high as their text from 1024px (at 1440: 687/336/336 → 596/275/305px), "ดูในหน้ารีวิว" on every home card, Maps link and address verified.
+- Done, articles and FAQ (648904e): data (byte copies) and validator, `/articles/`, three article pages, home articles from data, home questions, menu. One commit, not two: they share `build.mjs`, the tests and the CSS. MASTER v1.27.
+- Menu: 8 links do not fit on one line from 1024 to about 1140px (769px needed, 7 links 644px), so "คำถามที่พบบ่อย" is in the menu panel and the footer only.
+- Fixed after the checks and screenshots: reading column 592 → 640px; "ควรรู้" and "ประกันสังคม" split over two lines on phones; "ประกันสังคม" 7px too wide at 320px with 200 % text; the yellow heading mark taken off the FAQ heading (MASTER keeps it for the four "view all" headings).
+- Checks on the final code: tests **302/302**; check.mjs **6/6** (privacy check included); layout check, 24 groups: **3772 PASS / 0 FAIL / 20 INFO**, with the new block 9J (414). Groups 01–17 on the four-promotion site, 18–24 on `dist/`. In the last rerun group 04 overlapped with the next one for a short time; all others ran one at a time.
+- Changed check rows: menu targets (7H-2, 7M, 9A): "บทความ" → articles/index.html, #articles by URL with the same limits, #faq new, 7 landing targets (was 6), menu panel 8 links (was 7), one-line menu still 7; 7H-1: questions band added; footer links 8 plus "ทันตแพทย์" (was 7 plus); 8F-Articles: real links (was "#"); 9I: every home card has its link (was only on cut texts), plus a new row for heights by text; check-html: Maps link without `data-ph` (was with), articles, photos, menu and page count from the data (22 pages, was 18). 7A, 7F and 8H-Phone skip the invisible layout box of a closed answer. No limit was loosened.
+- New in 9J to know about: heading stickers are left out of its 200 % rows (they are clipped at the screen edge there, known since P1-A11).
+- Box diff old/new (`p1-a13-boxdiff.playwright.js`), 85 page views: **0 differences** outside the reviews, questions, articles and the two menus. The footer is 16–44px higher on every page, for the extra menu row.
+- Texts: both data files have the same SHA-256 as the source files; 61 texts found word for word in the built pages.
+- Release build: exit 1 on the home placeholders, nothing written; articles 0 of 3 and faq 0 of 7 approved, so no pages, sections or menu items.
+- Screenshots: `screenshots/p1-a13-{articles,article,home-reviews,home-faq,home-faq-open,home-articles-contact}-{360,1440}.png`, `p1-a13-header-1024.png`; fixtures only in `scratch/` (gitignored).
+- Next: Task 8, not started.
+- Open questions: (1) a dentist to review each article (`reviewer`, `reviewed`, `approved.th` in `content/articles.json`); (2) the clinic's approval of the seven answers (`approved.th` in `content/faq.json`); (3) real article pictures; (4) the look of the FAQ band and the article page; (5) the clinic's agreement to the six reviews (from P1-A12).
+- Decisions made: see decisions.md 2026-12-24 (P1-A13).
+- Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. Tracked files edited with the editor tool; the two data files are file copies.
