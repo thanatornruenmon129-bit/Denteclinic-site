@@ -404,9 +404,9 @@ async (page) => {
   // Pixel method: two screenshots of the hero with all hero text made transparent, blobs ON and blobs OFF.
   // Their difference is exactly where the blobs paint. Contrast is sampled on the blobs-ON shot under every
   // rendered text line (Range client rects), against each element's computed text colour.
-  const WAVE_BASE = {   // .hero::after computed style recorded before Task 7C-2 (the wave must not change)
-    360: 'content="" | position=absolute | left=0px | right=0px | bottom=0px | height=23.9955px | backgroundColor=rgb(252, 251, 246) | maskImage=url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1440 40\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z\' fill=\'black\'/%3E%3C/svg%3E") | maskSize=100% 100% | maskPosition=50% 100% | maskRepeat=no-repeat | zIndex=auto',
-    1440: 'content="" | position=absolute | left=0px | right=0px | bottom=0px | height=39.9926px | backgroundColor=rgb(252, 251, 246) | maskImage=url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1440 40\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z\' fill=\'black\'/%3E%3C/svg%3E") | maskSize=100% 100% | maskPosition=50% 100% | maskRepeat=no-repeat | zIndex=auto',
+  const WAVE_BASE = {   // .hero::after computed style recorded before Task 7C-2 (the wave must not change); P1-A14: bottom 0 → −2px (overlap)
+    360: 'content="" | position=absolute | left=0px | right=0px | bottom=-2px | height=23.9955px | backgroundColor=rgb(252, 251, 246) | maskImage=url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1440 40\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z\' fill=\'black\'/%3E%3C/svg%3E") | maskSize=100% 100% | maskPosition=50% 100% | maskRepeat=no-repeat | zIndex=auto',
+    1440: 'content="" | position=absolute | left=0px | right=0px | bottom=-2px | height=39.9926px | backgroundColor=rgb(252, 251, 246) | maskImage=url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 1440 40\' preserveAspectRatio=\'none\'%3E%3Cpath d=\'M0 40V22C180 6 360 0 540 8s360 26 540 24 270-12 360-20V40z\' fill=\'black\'/%3E%3C/svg%3E") | maskSize=100% 100% | maskPosition=50% 100% | maskRepeat=no-repeat | zIndex=auto',
   };
   const BLOBS_OFF = '.hero::before, .hero__inner::after, .hero__media::before, .hero__media .photo::before { display: none !important; }';
   const TEXT_OFF = '.hero, .hero * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .hero svg { visibility: hidden !important; } .site-header, .action-bar { visibility: hidden !important; }';   // fixed bars would be painted over the hero in a full-page shot
@@ -2487,7 +2487,7 @@ async (page) => {
       const b = pbox(host, ps);
       if (!b || b.mask === 'none' || b.w < cw * 0.95) continue;
       const hq = host.getBoundingClientRect(), ht = hq.top + scrollY, hb = hq.bottom + scrollY;
-      if (Math.abs(b.t - ht) < 1.01 || Math.abs(b.b - hb) < 1.01) shapes.push({ host: host.id || [...host.classList].pop(), ps, ...b });
+      if (Math.abs(b.t - ht) < 3.01 || Math.abs(b.b - hb) < 3.01) shapes.push(   /* P1-A14: 1.01 + the 2px overlap */{ host: host.id || [...host.classList].pop(), ps, ...b });
     }
     const texts = [...document.querySelectorAll('body *')].filter((e) => own(e) && shown(e) && !e.closest('.action-bar, .site-header')).map((e) => { const q = e.getBoundingClientRect(); return { n: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, l: q.left, r: q.right, t: q.top + scrollY, b: q.bottom + scrollY }; });
     const ctrls = [...document.querySelectorAll('main a, main button, main input, .site-footer a, .site-footer button')].filter(shown).map((e) => { const q = e.getBoundingClientRect(); return { n: `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`, l: q.left, r: q.right, t: q.top + scrollY, b: q.bottom + scrollY }; });
@@ -2557,7 +2557,8 @@ async (page) => {
     for (const e of m.edges) {
       const has = !!(e.box && e.box.mask !== 'none');
       const edgeY = has ? (e.anchor === 'top' ? e.box.t : e.box.b) : NaN;
-      check(has && Math.abs(edgeY - e.line) < 1.01, `${label} ${e.name} shape-present: ${has ? `${e.box.w.toFixed(0)}×${e.box.h.toFixed(1)}px, its ${e.anchor} at the line (${edgeY.toFixed(1)} vs ${e.line.toFixed(1)})` : 'no masked edge'}`);
+      // P1-A14: 2px past the line (was: at the line); the tolerance is unchanged
+      check(has && Math.abs((e.anchor === 'top' ? e.line - edgeY : edgeY - e.line) - 2) < 1.01, `${label} ${e.name} shape-present: ${has ? `${e.box.w.toFixed(0)}×${e.box.h.toFixed(1)}px, its ${e.anchor} 2px past the line (${edgeY.toFixed(1)} vs ${e.line.toFixed(1)})` : 'no masked edge'}`);
       if (!has) continue;
       if (e.name === 'info→footer') check(!!heroWave && e.box.mask === heroWave.mask && /scaleY\(-1\)|matrix\(1, 0, 0, -1/.test(e.box.tf), `${label} ${e.name} same-wave-as-hero: mask equal ${!!heroWave && e.box.mask === heroWave.mask}, mirrored ${e.box.tf}`);
       if (e.name === 'services→reviews') check(!!heroWave && e.box.mask !== heroWave.mask, `${label} ${e.name} scallop-not-wave: a second, different shape`);
@@ -2567,6 +2568,44 @@ async (page) => {
       const px = await strip8e(p, { ...e, aboveRgb: rgb8e(e.above), belowRgb: rgb8e(e.below), mobile }, m.cw);
       check(px.bad === 0, `${label} ${e.name} no-seam: ${px.bad} pixels outside the two band colours ${px.firstBad || ''}`);
       check(px.shareA > 0.15 && px.shareB > 0.15 && px.span >= 4, `${label} ${e.name} shape-visible: inside the box ${(px.shareA * 100).toFixed(0)} % shape colour (band ${e.paint}) / ${(px.shareB * 100).toFixed(0)} % the other band, edge varies ${px.span.toFixed(1)}px (≥ 4)`);
+    }
+    await ctx.close();
+  }
+  // P1-A14 (Task 7b): the three shapes run 2px past the section line. Ending exactly on it left the last pixel row of the
+  // section's own colour visible between two equal areas whenever the line fell on a fraction of a device pixel. Measured
+  // boxes, no sideways or bottom scroll, and the real pixels: no single device row (or two) of another colour between equal
+  // rows, over ≥ 20 % of the width, 8px above to 8px below the line. Home and one inner page; there the footer's wave must
+  // carry the page colour.
+  for (const [w, scale, url] of [[360, 1.5, ''], [390, 1.1, ''], [768, 1.25, ''], [1229, 1.25, ''], [1440, 1, ''], [1536, 1.25, ''], [1745, 1.1, ''], [390, 1.1, 'services/index.html'], [1536, 1.25, 'services/index.html']]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, deviceScaleFactor: scale }); const p = await ctx.newPage(); await p.goto(BASE + url);
+    await p.addStyleTag({ content: '.action-bar, .site-header { visibility: hidden !important; }' });
+    await p.evaluate(async () => { await document.fonts.ready; for (const i of document.images) { i.loading = 'eager'; await i.decode().catch(() => {}); } });
+    const joins = await p.evaluate(() => [['.hero', '::after', 'bottom'], ['.services', '::after', 'bottom'], ['.site-footer', '::before', 'top']].filter(([s]) => document.querySelector(s)).map(([s, ps, side]) => {
+      const host = document.querySelector(s), q = host.getBoundingClientRect(), st = getComputedStyle(host, ps);
+      const other = side === 'top' ? document.querySelector('main').lastElementChild : host.nextElementSibling;
+      const bg = (n) => { for (; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)') return c; } return ''; };
+      return { s: s + ps, past: -parseFloat(st[side]), line: (side === 'top' ? q.top : q.bottom) + scrollY, paint: st.backgroundColor, other: bg(other) };
+    }));
+    const scroll = await p.evaluate(() => { const e = document.documentElement, f = document.querySelector('.site-footer').getBoundingClientRect(); return { side: e.scrollWidth - e.clientWidth, under: e.scrollHeight - (f.bottom + scrollY) - parseFloat(getComputedStyle(document.body).paddingBottom) }; });
+    const label = `${w} ×${scale} 8E-C ${url || 'home'}`;
+    check(scroll.side <= 0 && scroll.under <= 1, `${label} overlap adds no scroll: sideways ${scroll.side}, under the footer ${scroll.under.toFixed(1)}px`);
+    for (const j of joins) {
+      const top = await p.evaluate((y) => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, y - 400); return y - scrollY; }, j.line);
+      const shot = (await p.screenshot({ clip: { x: 0, y: Math.floor(top) - 8, width: w, height: 17 } })).toString('base64');
+      const share = await p.evaluate(async (b64) => {
+        const im = new Image(); im.src = `data:image/png;base64,${b64}`; await im.decode();
+        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data, W = c.width;
+        const diff = (x, a, b) => Math.max(...[0, 1, 2].map((k) => Math.abs(d[(a * W + x) * 4 + k] - d[(b * W + x) * 4 + k])));
+        let best = 0;
+        for (const thick of [1, 2]) for (let y = 1; y + thick < c.height; y++) {
+          let n = 0;
+          for (let x = 0; x < W; x++) if (diff(x, y - 1, y + thick) <= 1 && diff(x, y - 1, y) >= 2 && diff(x, y + thick, y + thick - 1) >= 2) n++;
+          best = Math.max(best, n / W);
+        }
+        return best;
+      }, shot);
+      check(Math.abs(j.past - 2) < 0.01 && share < 0.2 && j.paint === j.other, `${label} ${j.s} overlap: ${j.past}px past the line (want 2), a thin line over ${(share * 100).toFixed(0)} % of the width (< 20), colour ${j.paint} = the other band ${j.other}`);
     }
     await ctx.close();
   }

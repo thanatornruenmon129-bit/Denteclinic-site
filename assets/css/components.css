@@ -2287,7 +2287,7 @@
   content: "";
   position: absolute;
   inset-inline: 0;
-  inset-block-end: 0;
+  inset-block-end: -2px;                         /* P1-A14: 2px past the line, see "Section edge shapes" */
   block-size: clamp(1.5rem, 3vw, 2.5rem);        /* 24–40px < the 48px bottom padding */
   background-color: var(--color-bg);             /* the Promotions background (Task 7H: Promotions follows the hero) */
   /* Task 8E: the same wave, now read from the generated section-edge-data.css (byte-identical data URI) */
@@ -2302,8 +2302,9 @@
    hero → Promotions             | .hero::after (bottom)     | --edge-wave                    | the band below, --color-bg (cream-50)
    Services → Reviews            | .services::after (bottom) | --edge-scallop, mirrored, 48 × 16px | the band below, --color-bg (cream-50)
    Articles + Contact → footer   | .site-footer::before (top)| --edge-wave, mirrored          | the band above, --color-surface-warm (cream-100)
-   Each paints one neighbour's colour into the other band's padding, starting at the section line, so the two colours
-   meet without a seam. Text stays ≥ 24px away (Services' bottom padding ≥ 60px, the footer's top padding 64px).
+   Each paints one neighbour's colour into the other band's padding and runs 2px past the section line, over the
+   neighbour of the same colour (P1-A14, MASTER v1.28): ending exactly on the line, it left the last pixel row of its own
+   band visible as a thin line wherever the line fell on a fraction of a device pixel (Windows 125 %, zoom 110 %). Text stays ≥ 24px away (Services' bottom padding ≥ 60px, the footer's top padding 64px).
    The scallop is a ::after of Services, not a ::before of Reviews: no ::before shape may sit on the 7E hosts (7E-fix
    guard against section blobs). Decorative only: pseudo-elements, no pointer events; hidden in forced colours and print
    (the bands then meet in a straight line). */
@@ -2318,7 +2319,7 @@
   transform: scaleY(-1);                         /* both are their shape upside down */
 }
 .services::after {
-  inset-block-end: 0;
+  inset-block-end: -2px;
   block-size: 1rem;                              /* 16px: one row of scallops, pointing up into Services */
   background-color: var(--color-bg);             /* the Reviews band (cream-50, the page background) */
   -webkit-mask: var(--edge-scallop) center top / 3rem 100% round no-repeat;
@@ -2328,12 +2329,13 @@
 .services:has(+ .info)::after { background-color: var(--color-surface-warm); }
 .services:has(+ .faq)::after { background-color: var(--color-surface-tint); }   /* Task 7: the questions follow directly */
 .site-footer::before {
-  inset-block-start: 0;
-  background-color: var(--color-surface-warm);   /* the Articles + Contact band */
+  inset-block-start: -2px;
+  background-color: var(--color-bg);             /* inner pages end on the page colour (P1-A14; was cream-100, a straight edge across the page) */
   block-size: clamp(1.5rem, 3vw, 2.25rem);       /* 24–36px (the hero's is 24–40px): text in the footer's 64px top padding stays ≥ 28px away */
   -webkit-mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
   mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
 }
+main:has(> .info:last-child) ~ .site-footer::before { background-color: var(--color-surface-warm); }   /* the home: the Articles + Contact band */
 @media (forced-colors: active), print {
   .services::after,
   .site-footer::before { display: none; }
