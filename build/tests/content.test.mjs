@@ -231,20 +231,22 @@ test('seed: nav mirrors the Phase 0 header, home first, faq between reviews and 
   assert.deepEqual(nav.map((x) => x.key), ['home', 'promotions', 'about', 'services', 'reviews', 'faq', 'articles', 'contact', 'dentists']);
   // Task 3a (Pao): "services" targets the services page (no anchor); Task 4b: "about" its own page, with the home #why
   // as the fallback while that page is not built; Task 6: "reviews" the same with #reviews; the others are home anchors.
-  assert.deepEqual(nav.map((x) => x.anchor), [null, null, null, null, null, 'faq', 'articles', 'contact', null]);   // Task 5: "promotions" its own page
-  assert.deepEqual(nav.map((x) => x.page), ['home', 'promotions', 'about', 'services', 'reviews', 'home', 'home', 'home', 'dentists']);
-  assert.deepEqual(nav.filter((x) => x.fallback).map((x) => [x.key, x.fallback]), [['about', { page: 'home', anchor: 'why' }], ['reviews', { page: 'home', anchor: 'reviews' }]]);
+  assert.deepEqual(nav.map((x) => x.anchor), [null, null, null, null, null, 'faq', null, 'contact', null]);   // Task 5: "promotions" its own page; Task 7: "articles" too
+  assert.deepEqual(nav.map((x) => x.page), ['home', 'promotions', 'about', 'services', 'reviews', 'home', 'articles', 'home', 'dentists']);
+  assert.deepEqual(nav.filter((x) => x.fallback).map((x) => [x.key, x.fallback]), [['about', { page: 'home', anchor: 'why' }], ['reviews', { page: 'home', anchor: 'reviews' }], ['articles', { page: 'home', anchor: 'articles' }]]);
   assert.deepEqual(nav.map((x) => seed.content.th.nav[x.key]), [
     'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย', 'บทความ', 'ติดต่อเรา', 'ทันตแพทย์',
   ]);
   // Task 4a (Pao): the dentists page is in the footer menu only, never in the header.
   assert.deepEqual(nav.filter((x) => x.footer_only).map((x) => x.key), ['dentists']);
+  // Task 7: eight items do not fit on the one-line header, so the FAQ is in the menu panel and the footer only.
+  assert.deepEqual(nav.filter((x) => x.menu_only).map((x) => x.key), ['faq']);
 });
 
 test('seed: clinic facts from confirmed-facts.md and the amendments', () => {
   const c = seed.content.clinic;
   assert.equal(c.maps_url, 'https://maps.app.goo.gl/BXjr3trpoaer4Pxg9');
-  assert.equal(c.maps_verified, false);
+  assert.equal(c.maps_verified, true);   // Pao opened it 2026-12-22 (Task 7)
   assert.equal(c.show_operator, false);
   assert.deepEqual(c.en_pages, ['home', 'services', 'contact']);
   assert.equal(c.address.th, '175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช');
@@ -283,7 +285,7 @@ test('seed: line_verified is false; the LINE profile URL is not stored (built fr
   const c = seed.content.clinic;
   assert.equal(c.line_id, '@dente');
   assert.equal(c.line_verified, false);
-  assert.equal(c.address_verified, false);
+  assert.equal(c.address_verified, true);   // the client gave it herself 2026-11-28 (Task 7)
   assert.equal('line_url' in c, false);
   assert.ok(has(seedCheck.warnings, 'clinic.line_id', 'not verified'), seedCheck.warnings.join('\n'));
 });
@@ -364,9 +366,10 @@ test('seed: the braces promotion is kept as data and skipped as expired after 20
   assert.deepEqual(skipped, [{ id: 'braces-2569-11', reason: 'expired' }]);
 });
 
-test('seed: articles and faq are empty lists', () => {   // Task 6: reviews has 6 (reviews.test.mjs)
-  assert.deepEqual(seed.content.articles, []);
-  assert.deepEqual(seed.content.faq, []);
+test('seed: no review, article or question is approved yet', () => {   // their texts: reviews, articles and faq.test.mjs
+  for (const [name, n] of [['reviews', 6], ['articles', 3], ['faq', 7]]) {
+    assert.deepEqual(seed.content[name].map((x) => x.approved), Array(n).fill({ th: false, en: false }), name);
+  }
 });
 
 // ---------- Task 3a (P1-A7): services data model (featured, short, icon) ----------

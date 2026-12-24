@@ -167,12 +167,15 @@ test('home: the invented samples are gone', () => {
   assert.doesNotMatch(section(seed()), /มาขูดหินปูนตามนัด|พาลูกมาตรวจฟันครั้งแรก|อธิบายขั้นตอนก่อนเริ่ม/);
 });
 
-test('home: "ดูรีวิวทั้งหมด" opens the page; "อ่านต่อ" on a long text opens that review, and the target exists', () => {
+// Task 7 (Pao): every home card has the link, also when its text is not cut; the reviewer's initial makes each name distinct.
+test('home: "ดูรีวิวทั้งหมด" opens the page; "ดูในหน้ารีวิว" on every card opens that review, and the target exists', () => {
   const html = section(six());
   assert.match(html, /<a class="view-all view-all-pill" href="reviews\/index\.html">ดูรีวิวทั้งหมด/);
-  const more = cards(html).map((c) => /<a class="review-card__more" href="([^"]*)" aria-label="อ่านต่อ รีวิวจาก คุณ .\.">อ่านต่อ<\/a>/.exec(c)?.[1] ?? null);
-  assert.deepEqual(more, ['reviews/index.html#fx-long', null, 'reviews/index.html#fx-medium']);
-  assert.ok(page(six()).includes('id="fx-long"') && page(six()).includes('id="fx-medium"'));
+  const more = cards(html).map((c) => /<a class="review-card__more" href="([^"]*)" aria-label="(ดูในหน้ารีวิว รีวิวจาก คุณ .\.)">ดูในหน้ารีวิว<\/a>/.exec(c)?.slice(1) ?? null);
+  assert.deepEqual(more, SIX.slice(0, 3).map((r) => [`reviews/index.html#${r.id}`, `ดูในหน้ารีวิว รีวิวจาก คุณ ${r.initial}.`]));
+  assert.equal(new Set(more.map((m) => m[1])).size, 3);
+  for (const r of SIX.slice(0, 3)) assert.ok(page(six()).includes(`id="${r.id}"`), r.id);
+  assert.doesNotMatch(html, /อ่านต่อ/);
   assert.doesNotMatch(html, /href="#"/);
 });
 

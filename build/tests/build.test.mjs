@@ -117,9 +117,14 @@ const navText = (html, re) => [...re.exec(html)[1].matchAll(/<a [^>]*>([^<]+)<\/
 const HEADER_NAV = /<nav id="site-nav"[^>]*>([\s\S]*?)<\/nav>/;
 const FOOTER_NAV = /<nav class="site-footer__nav"[^>]*>([\s\S]*?)<\/nav>/;
 
-// Task 2a, nav omission rule: no #faq section yet, so its menu item would be a dead link.
+// Task 2a, nav omission rule: without the #faq section its menu item would be a dead link. Task 7: the seed has the section
+// now, so the case without it is a content copy with no question.
 test('nav omission: an item whose anchor is not on the page is left out, with a warning naming key and anchor', () => {
-  const { outDir, result } = seedPreview();
+  const contentDir = tmp('nofaq');
+  cpSync(join(ROOT, 'content'), contentDir, { recursive: true });
+  writeFileSync(join(contentDir, 'faq.json'), '[]');
+  const outDir = join(tmp('nofaqout'), 'dist');
+  const result = build({ mode: 'preview', outDir, now: NOW, contentDir });
   const html = read(outDir, 'index.html');
   assert.deepEqual(navText(html, HEADER_NAV), [
     'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'บทความ', 'ติดต่อเรา',
@@ -132,13 +137,8 @@ test('nav omission: an item whose anchor is not on the page is left out, with a 
   assert.ok(!has(result.report, 'nav (th)', '"promotions"'), result.report.join('\n'));
 });
 
-test('nav omission: the item comes back once a section with that id exists (FAQ after reviews in the footer)', () => {
-  const tpl = tmp('faqtpl');
-  cpSync(TEMPLATES, tpl, { recursive: true });
-  const home = join(tpl, 'pages', 'home.html');
-  writeFileSync(home, `${readFileSync(home, 'utf8')}<section id="faq"></section>\n`);
-  const outDir = join(tmp('faq'), 'dist');
-  const r = build({ mode: 'preview', outDir, now: NOW, templatesDir: tpl });
+test('nav omission: the item is there once the section with that id exists (FAQ after reviews in the footer)', () => {
+  const { outDir, result: r } = seedPreview();
   assert.equal(r.exitCode, 0, r.report.join('\n'));
   const html = read(outDir, 'index.html');
   assert.deepEqual(navText(html, HEADER_NAV), [
@@ -180,8 +180,14 @@ const ABOUT_LINK = /\s*<a class="btn btn-pill-link" href="about\/index\.html">[^
 const PROMOTIONS = /\s*<!-- (?:\[PH\] promotions:|Task 5: the active promotions)(?:(?!-->)[\s\S])*-->\s*<section id="promotions"[\s\S]*?<\/section>/;
 // Task 6 (P1-A12): the reviews section is built from reviews.json (its own tests: reviews.test.mjs), compared apart.
 const REVIEWS = /\s*<!-- (?:\[PH\] reviews:|Task 6: the reviews)(?:(?!-->)[\s\S])*-->\s*<section id="reviews"[\s\S]*?<\/section>/;
-test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link, the promotions, the services and the reviews section', () => {
-  const main = (html) => /<main id="main">[\s\S]*?<\/main>/.exec(html)[0].replace(SERVICES, '').replace(PROMOTIONS, '').replace(REVIEWS, '').replace(/\s+/g, ' ');
+// Task 7 (P1-A13): the articles section is built from articles.json and the FAQ section is new (their own tests:
+// articles.test.mjs, faq.test.mjs), compared apart. The Maps link and the address are verified (Pao 2026-12-22, client
+// 2026-11-28): the marker on the link and the two notes "to confirm" are gone.
+const ARTICLES = /\s*<!-- (?:\[PH\] articles:|Task 7: the articles)(?:(?!-->)[\s\S])*-->\s*<section id="articles"[\s\S]*?<\/section>/;
+const FAQ = /\s*<!-- Task 7: the questions(?:(?!-->)[\s\S])*-->\s*<section id="faq"[\s\S]*?<\/section>/;
+const VERIFIED = [/ data-ph="map-link"/, /<!-- Address (?:(?!-->)[\s\S])*-->/, /<!-- Map link (?:(?!-->)[\s\S])*-->/];
+test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link, the verified map and address notes, and the promotions, services, reviews, FAQ and articles sections', () => {
+  const main = (html) => [SERVICES, PROMOTIONS, REVIEWS, FAQ, ARTICLES, ...VERIFIED].reduce((s, re) => s.replace(re, ''), /<main id="main">[\s\S]*?<\/main>/.exec(html)[0]).replace(/\s+/g, ' ');
   const built = /<main id="main">[\s\S]*?<\/main>/.exec(read(seedPreview().outDir, 'index.html'))[0];
   assert.match(built, HERO_CALL, 'the hero phone line is present');
   assert.match(built, ABOUT_LINK, 'the about link is present');
@@ -191,11 +197,12 @@ test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace coll
 
 // ---------- Task 2b (P1-A6): contact facts from data, flags drive the markers, phone beside LINE ----------
 
-// A copy of the seed content with clinic.json changed by `edit`.
+// A copy of the seed content with every verified flag false (Task 7: two are true in the seed), then changed by `edit`.
 function contentWith(edit) {
   const dir = tmp('content2b');
   cpSync(join(ROOT, 'content'), dir, { recursive: true });
   const clinic = JSON.parse(read(dir, 'clinic.json'));
+  Object.assign(clinic, { line_verified: false, maps_verified: false, address_verified: false });
   edit(clinic);
   writeFileSync(join(dir, 'clinic.json'), JSON.stringify(clinic, null, 2));
   return dir;
@@ -220,10 +227,11 @@ test('LINE id from data: a fixture id changes the hero button, the contact link 
   assert.equal(count(html, '%40dente'), 0, 'no hard-coded LINE URL left');
 });
 
-test('seed (all flags false): the LINE and Maps markers stay exactly as in Phase 0', () => {
-  const html = read(seedPreview().outDir, 'index.html');
+test('seed: the LINE markers stay as in Phase 0; the verified Maps link has none, on any page', () => {
+  const { outDir, result } = seedPreview();
+  const html = read(outDir, 'index.html');
   assert.equal(count(html, 'data-ph="line-id"'), 7);
-  assert.equal(count(html, 'data-ph="map-link"'), 1);
+  for (const p of result.written) assert.equal(count(read(outDir, p), 'data-ph="map-link"'), 0, p);
   assert.equal(count(html, 'https://line.me/R/ti/p/%40dente'), 3);
 });
 
