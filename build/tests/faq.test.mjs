@@ -48,6 +48,16 @@ test('seed: every question and answer reaches the home unchanged, all closed', (
   for (const d of list) assert.doesNotMatch(d, /^<details[^>]*\sopen/);
 });
 
+// Browsers split these over two lines on narrow phones (layout check 9A at 200 % text).
+test('unbreakable: "ประกันสังคม", the phone number, LINE id and times stay on one line; no yellow heading mark', () => {
+  const html = section(seed()), clinic = json('content/clinic.json');
+  for (const s of ['ประกันสังคม', clinic.phone.display, clinic.line_id, timeRangeText(clinic.hours[0].open, clinic.hours[0].close, 'th')]) {
+    assert.ok(html.includes(`<span class="nobreak">${s}</span>`), s);
+    assert.ok(!html.replaceAll(`<span class="nobreak">${s}</span>`, '').includes(s), `${s} also stands without its no-break span`);
+  }
+  assert.doesNotMatch(html, /heading-mark/);     // MASTER: only the four "view all" headings carry it
+});
+
 // The same facts live in clinic.json: a later change there must not leave the answers behind.
 test('facts: phone number, LINE id and opening times in the answers are those of clinic.json', () => {
   const clinic = json('content/clinic.json');

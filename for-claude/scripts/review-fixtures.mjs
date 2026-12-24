@@ -1,6 +1,6 @@
 // Task P1-A12: builds the fixture sites of the reviews checks into for-claude/scratch/reviews-<n>/ (gitignored):
 //   reviews-0 (none), reviews-1, reviews-2, reviews-6, reviews-fit / -fit2 (three / two home texts of exactly 50 characters,
-//   the longest the build shows without "อ่านต่อ").
+//   which are never cut; since P1-A13 every home card has "ดูในหน้ารีวิว").
 // The data is the invented test data of build/tests/review-fixtures.mjs, never site data. Everything else is the real content.
 // Layout check: block 9I reads them from /for-claude/scratch/ beside dist/.
 // Usage: node for-claude/scripts/review-fixtures.mjs

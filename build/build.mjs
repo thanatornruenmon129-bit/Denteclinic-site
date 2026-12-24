@@ -117,7 +117,8 @@ const ARTICLE_SIZES = {
   page: '(min-width: 704px) 640px, 92vw',
 };
 const HOME_ARTICLES = 3;                         // fewer published articles = no section on the home (MASTER §15.2.2)
-const ARTICLE_WORDS = ['ฟันน้ำนม'];              // Thai words that must not split over two lines
+const ARTICLE_WORDS = ['ฟันน้ำนม', 'ควรรู้'];    // Thai words that must not split over two lines
+const FAQ_WORDS = ['ประกันสังคม'];               // the same in the questions and answers
 // The reviewer to print: only a dentist the site may show in this mode, and only with a review date. Otherwise the page says
 // it waits for a dentist, with the badge, so a release stops on it.
 const reviewerOf = (article, dentists) => (article.reviewer && article.reviewed ? dentists.find((d) => d.id === article.reviewer) ?? null : null);
@@ -360,8 +361,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     return a ? { href: articleView(a, 'page').href, kind: ui.faq.article, name: a.title } : null;
   };
   const faq = page.id === 'home' ? (published.faq ?? []).map((q) => ({
-    question: q.question,
-    answer_html: keepTogether(q.answer, facts),
+    question_html: keepTogether(q.question, FAQ_WORDS),
+    answer_html: keepTogether(q.answer, [...facts, ...FAQ_WORDS]),
     link: lang === 'th' ? faqLink(q.link) : null,
     preview: q._preview === true,
   })) : [];

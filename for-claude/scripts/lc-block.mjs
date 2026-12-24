@@ -26,14 +26,14 @@ if (only && only.includes('..')) {   // 8A-1: one block range
   console.log(`lc-block ${only}: ${body.split('\n').length} lines of checks`);
   process.exit(0);
 }
-if (only && /^8[FH]-|^8[GZ]$|^9[ABCDEFGHI]$/.test(only)) {   // 9I (P1-A12): reviews   // 9H (P1-A11): promotions  // 9G (P1-A10): about page   // 9F (P1-A9): dentists page  // 9D (P1-A7): services list and service pages; 9E (P1-A8): full service pages  // Task 8F/8H/8G/8Z/9A/9B/9C: one self-contained block ('Task 8F-0', 'Task 8F-Articles', 'Task 8F-Contact', 'Task 8H-0', 'Task 8H-Phone', 'Task 8G', 'Task 8Z', 'Task 9A', 'Task 9B', 'Task 9C' (P1-A6)) up to the next block or the end
+if (only && /^8[FH]-|^8[GZ]$|^9[ABCDEFGHIJ]$/.test(only)) {   // 9J (P1-A13): articles and questions  // 9I (P1-A12): reviews  // 9H (P1-A11): promotions  // 9G (P1-A10): about page   // 9F (P1-A9): dentists page  // 9D (P1-A7): services list and service pages; 9E (P1-A8): full service pages  // Task 8F/8H/8G/8Z/9A/9B/9C: one self-contained block ('Task 8F-0', 'Task 8F-Articles', 'Task 8F-Contact', 'Task 8H-0', 'Task 8H-Phone', 'Task 8G', 'Task 8Z', 'Task 9A', 'Task 9B', 'Task 9C' (P1-A6)) up to the next block or the end
   const from = src.indexOf(`  // ---------- Task ${only}:`);
   if (from < 0 || end < 0) throw new Error('block markers not found');
   const next = src.indexOf('  // ---------- Task ', from + 10);
   const body = src.slice(from, next > from && next < end ? next : end);
   // the shared 8F helpers (lum8f … row8f) live at the top of the 8F-0 block
   const helpers = (only === '8F-0' ? '' : src.slice(src.indexOf('  const lum8f ='), src.indexOf('  const m8fs =')))
-    + (['9F', '9G', '9H', '9I'].includes(only) ? src.slice(src.indexOf('  const ready9d ='), src.indexOf('  const urls9d =')) : '');   // 9F and 9G measure with the 9D helpers
+    + (['9F', '9G', '9H', '9I', '9J'].includes(only) ? src.slice(src.indexOf('  const ready9d ='), src.indexOf('  const urls9d =')) : '');   // 9F and 9G measure with the 9D helpers
   writeFileSync(join(here, '..', 'scratch', 'lc-block.playwright.js'), `${head}  const browser = page.context().browser();\n${src.match(/^  const hCtx = .*$/m)[0]}\n${helpers}${body}${src.slice(end)}`);
   console.log(`lc-block ${only}: ${body.split('\n').length} lines of checks`);
   process.exit(0);
