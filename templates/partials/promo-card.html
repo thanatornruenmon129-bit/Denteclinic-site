@@ -7,11 +7,9 @@
                   <h3 id="{{this.id}}-title" class="promo-card__title">{{this.title}}</h3>
                   <div class="promo-card__price-block">
 {{#if this.price}}                    <p class="promo-card__price"><span>{{this.price}}</span>{{#if this.preview}} <span class="sample-badge">ตัวอย่าง</span>{{/if}}</p>
-{{else}}                    <p class="promo-waiting">{{ui.promotions.price}}: {{ui.promotions.waiting}} <span class="sample-badge">ตัวอย่าง</span></p>
-{{/if}}{{#if this.condition}}                    <p class="promo-card__condition">{{this.condition}}</p>
+{{else}}                    <p class="promo-card__price"><span>X,XXX บาท</span> <span class="sample-badge">ตัวอย่าง</span></p>
+{{/if}}{{#if this.until}}                    <p class="promo-card__validity">{{ui.promotions.until}} <span class="nowrap">{{this.until}}</span></p>
 {{/if}}                  </div>
-{{#if this.until}}                  <p class="promo-card__validity">{{ui.promotions.until}} <span class="nowrap">{{this.until}}</span></p>
-{{else}}                  <p class="promo-waiting">{{ui.promotions.dates}}: {{ui.promotions.waiting}} <span class="sample-badge">ตัวอย่าง</span></p>
-{{/if}}                  <a class="btn btn-secondary promo-card__cta" href="{{this.href}}" aria-label="ดูเงื่อนไข {{this.title}}">ดูเงื่อนไข</a>
+                  <a class="btn btn-secondary promo-card__cta" href="{{this.href}}" aria-label="ดูเงื่อนไข {{this.title}}">ดูเงื่อนไข</a>
                 </div>
               </article>

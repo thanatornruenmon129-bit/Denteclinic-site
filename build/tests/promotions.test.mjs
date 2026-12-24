@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
+import { releaseGate } from '../gate.mjs';
 import { loadContent, validateContent } from '../content.mjs';
 import { promo, FOUR, contentWithPromos } from './promo-fixtures.mjs';
 
@@ -46,7 +47,8 @@ test('seed: braces has ended, the new year whitening promotion is next, unapprov
   assert.deepEqual(list.map((p) => p.id), ['braces-2569-11', 'whitening-newyear-2570']);
   assert.equal(list[0].end, '2026-11-30');
   const { id, title, service, image, featured, approved, ...rest } = list[1];
-  assert.deepEqual([title.th, service, image, approved], ['ฟอกสีฟันรับปีใหม่', 'whitening', 'promo-whitening', { th: false, en: false }]);
+  assert.deepEqual([title.th, service, image, approved], ['ฟอกสีฟันรับปีใหม่', 'whitening', null, { th: false, en: false }]);
+  assert.ok(list.every((p) => p.image === null), 'Task 7b (Pao): no AI picture on a promotion');
   assert.deepEqual(Object.keys(rest).sort(), ['approval_ref', 'condition', 'end', 'excludes', 'includes', 'not_with', 'price', 'start', 'terms']);
   assert.ok(Object.values(rest).every((v) => v === null), JSON.stringify(rest));
 });
@@ -100,12 +102,13 @@ test('page: always built, title and h1; the expired braces promotion is on no pa
   assert.ok(!existsSync(join(site.outDir, 'en/promotions')));
 });
 
-test('page, seed: one block; the missing price and date wait for the clinic with a badge, other empty lines are left out', () => {
+test('page, seed: one block without a picture; the price placeholder and the missing date with a badge, other empty lines are left out', () => {
   const list = blocks(page(seed()));
   assert.equal(list.length, 1);
   assert.match(list[0], /id="whitening-newyear-2570"/);
+  assert.doesNotMatch(list[0], /<img|class="photo/);
   assert.deepEqual(rowsOf(list[0]), [
-    ['ราคา/ส่วนลด', 'รอข้อมูลจากคลินิก ตัวอย่าง'],
+    ['ราคา/ส่วนลด', 'X,XXX บาท ตัวอย่าง'],
     ['ระยะเวลา', 'รอข้อมูลจากคลินิก ตัวอย่าง'],
   ]);
 });
@@ -208,10 +211,29 @@ test('home, four: the carousel, the featured promotion first and only one featur
   assert.match(cards(html)[1], /โปรแกรมฟันเด็ก/);
 });
 
-test('home: the invented prices are gone; a missing price or date waits for the clinic', () => {
+// Task 7b (Pao, 2026-12-24): badge, title, price, button; an end date only when there is one.
+test('home, seed: badge, title, price placeholder with a badge and the button, nothing else', () => {
   const html = section(seed());
-  assert.doesNotMatch(html, /39,999|X,XXX|\{วันที่\}/);
-  assert.equal(html.split('รอข้อมูลจากคลินิก').length - 1, 2);
+  assert.equal(strip(cards(html)[0]), 'โปรโมชัน ฟอกสีฟันรับปีใหม่ X,XXX บาท ตัวอย่าง ดูเงื่อนไข');
+  assert.doesNotMatch(html, /<img|class="photo|รอข้อมูลจากคลินิก|39,999|\{วันที่\}/);
+});
+
+test('home, with data: the real price, then the end date as one line under it; no condition line', () => {
+  const list = cards(section(four()));
+  assert.equal(strip(list[0].replace(/<div class="photo[\s\S]*?<\/div>/, '').replace(/<span[^>]*class="(?:visually-hidden|promo-ribbon)"[\s\S]*?<\/span>/g, '')), 'โปรโมชัน รากฟันเทียม 1,234 บาท ตัวอย่าง ถึง 28 ธันวาคม 2642 ดูเงื่อนไข');
+  assert.doesNotMatch(section(four()), /เงื่อนไขทดสอบ/);
+});
+
+test('the price placeholder is in the templates only: not in content/, never beside an approved promotion, and it stops a release', () => {
+  for (const name of ['promotions', 'th', 'en']) assert.doesNotMatch(readFileSync(join(ROOT, `content/${name}.json`), 'utf8'), /X,XXX/, name);
+  const approved = run([promo({ ...COMPLETE, price: null })]);
+  for (const html of [section(approved), page(approved)]) {
+    assert.doesNotMatch(html, /X,XXX/);
+    assert.match(html, /สอบถามราคา/);
+  }
+  const { ok, problems } = releaseGate([{ path: 'x.html', html: '<p>\nX,XXX บาท</p>' }]);
+  assert.equal(ok, false);
+  assert.ok(has(problems, 'x.html', 'X,XXX', 'line 2'), problems.join('\n'));
 });
 
 // Task 6: one link per card, the button (before: a text link "ดูเงื่อนไข" and a button "ดูรายละเอียด" to the same place).

@@ -7,6 +7,7 @@ const MARKERS = [
   { name: 'sample-badge', re: /\bsample-badge\b/g },
   { name: '[PH', re: /\[PH/g },
   { name: '{{', re: /\{\{/g },
+  { name: 'X,XXX', re: /X,XXX/g },   // Task 7b: the price placeholder of the promotion templates
   // The "ตัวอย่าง" badge: an element whose whole text is the word (running text is fine).
   { name: 'ตัวอย่าง badge', re: />\s*ตัวอย่าง\s*</g },
 ];

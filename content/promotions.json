@@ -11,7 +11,7 @@
     "terms": null,
     "start": null,
     "end": "2026-11-30",
-    "image": "promo-braces",
+    "image": null,
     "featured": false,
     "approval_ref": null,
     "approved": { "th": false, "en": false }
@@ -28,7 +28,7 @@
     "terms": null,
     "start": null,
     "end": null,
-    "image": "promo-whitening",
+    "image": null,
     "featured": false,
     "approval_ref": null,
     "approved": { "th": false, "en": false }

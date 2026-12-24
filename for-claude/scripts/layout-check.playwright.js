@@ -4014,7 +4014,7 @@ async (page) => {
           home: !!hero,
           sec: sec && { carousel: !!$('[data-carousel]', sec), solo: !!$('.promo-solo', sec), arrows: $$('.carousel__controls button', sec).filter((b) => !b.hidden).length, contW: cont.width,
             over: $$('*', sec).filter((e) => !e.closest('.carousel__track, .visually-hidden') && R(e).width > 0 && (R(e).right > document.documentElement.clientWidth + 1 || R(e).left < -1)).map((e) => `${e.tagName} ${e.getAttribute('class')}`),
-            cards: $$('.promo-card', sec).map((c) => ({ title: $('.promo-card__title', c).textContent, featured: c.classList.contains('promo-card--featured'), ribbons: $$('.promo-ribbon', c).length, name: c.getAttribute('aria-labelledby').split(' ').map((id) => document.getElementById(id)?.textContent.trim() ?? `#${id} missing`).join(' '), links: $$('a', c).map((a) => a.textContent.trim()).join(), w: R(c).width, pic: pic($('.promo-card__img', c), $('.promo-card__body', c)),
+            cards: $$('.promo-card', sec).map((c) => ({ title: $('.promo-card__title', c).textContent, featured: c.classList.contains('promo-card--featured'), ribbons: $$('.promo-ribbon', c).length, name: c.getAttribute('aria-labelledby').split(' ').map((id) => document.getElementById(id)?.textContent.trim() ?? `#${id} missing`).join(' '), links: $$('a', c).map((a) => a.textContent.trim()).join(), w: R(c).width, h: R(c).height, text: $$('.promo-badge, .promo-card__title, .promo-card__price-block, a', c).map((e) => e.textContent.replace(/\s+/g, ' ').trim()).join(' '), band: R($('.promo-card__price-block', c)).left >= R($('.promo-card__title', c)).right && R($('a', c)).left >= R($('.promo-card__price-block', c)).right, pic: pic($('.promo-card__img', c), $('.promo-card__body', c)),
               cut: $$('p, h3, a', c).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').length, out: R($('.promo-card__body', c)).right > R(c).right + 0.5 })) },
           wave: hero && getComputedStyle(hero, '::after').backgroundColor, next: hero && getComputedStyle(hero.nextElementSibling).backgroundColor, body: getComputedStyle(document.body).backgroundColor,
         };
@@ -4031,7 +4031,9 @@ async (page) => {
         check(base.targets.length === 0, `${label} targets: under 44 × 44: ${base.targets.join(', ') || 'none'}`);
         check(base.h1s === 1 && base.h1First && base.skips === 0 && base.h1 === 'โปรโมชัน', `${label} headings: ${base.h1s} h1 "${base.h1}", first in main ${base.h1First}, ${base.skips} level skips`);
         check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, below the limit: ${base.lowC.join('; ') || 'none'}`);
-        check(m.blocks.length === n && m.empty === (n === 0) && m.blocks.every((b) => picOk(b.pic, w >= 1024) && Math.abs(b.pic.ratio - 16 / 9) < 0.02 && b.order && b.minFs >= 15), `${label} blocks: ${m.blocks.length} (want ${n}), empty state ${m.empty}, photo ${w >= 1024 ? 'beside' : 'above'} its text at 16:9, LINE after the terms, text ≥ 15px: ${m.blocks.every((b) => picOk(b.pic, w >= 1024) && b.order && b.minFs >= 15)}`);
+        // P1-A14 (Task 7b): the site data has no photo (the AI pictures are gone); the four fixtures keep theirs
+        if (name === 'site data') check(m.blocks.length === 1 && !m.empty && m.blocks[0].pic === null && m.blocks[0].order && m.blocks[0].minFs >= 15 && /X,XXX บาท ตัวอย่าง/.test(m.blocks[0].text), `${label} blocks: ${m.blocks.length} without a photo (${m.blocks[0].pic === null}), LINE after the terms, text ≥ 15px, "X,XXX บาท ตัวอย่าง" in "${m.blocks[0].text.slice(0, 60)}"`);
+        else check(m.blocks.length === n && m.empty === (n === 0) && m.blocks.every((b) => picOk(b.pic, w >= 1024) && Math.abs(b.pic.ratio - 16 / 9) < 0.02 && b.order && b.minFs >= 15), `${label} blocks: ${m.blocks.length} (want ${n}), empty state ${m.empty}, photo ${w >= 1024 ? 'beside' : 'above'} its text at 16:9, LINE after the terms, text ≥ 15px: ${m.blocks.every((b) => picOk(b.pic, w >= 1024) && b.order && b.minFs >= 15)}`);
       }
     }
     // the home section
@@ -4042,11 +4044,16 @@ async (page) => {
         const next = m.next === 'rgba(0, 0, 0, 0)' ? m.body : m.next;
         check(m.wave === next, `${label} hero wave: ${m.wave} = the next band ${next}`);
         if (n === 0) { check(!s, `${label}: no promotions section`); continue; }
-        check(!!s && s.cards.length === n && s.cards.filter((c) => c.featured).length === 1 && s.cards[0].featured && s.cards.every((c) => c.pic.loaded && c.cut === 0 && !c.out), `${label} cards: ${s?.cards.length} (want ${n}), first one featured, photos loaded, no text cut`);
+        check(!!s && s.cards.length === n && s.cards.filter((c) => c.featured).length === 1 && s.cards[0].featured && s.cards.every((c) => (name === 'site data' ? c.pic === null : c.pic.loaded) && c.cut === 0 && !c.out), `${label} cards: ${s?.cards.length} (want ${n}), first one featured, ${name === 'site data' ? 'no photo' : 'photos loaded'}, no text cut`);
         // P1-A12 (Task 6, Pao 2026-12-23): "โปรเด่น" only with 2 or more promotions; one link per card, the button "ดูเงื่อนไข"
         const c0 = s.cards[0], wantName = n > 1 ? `โปรเด่น ${c0.title}` : c0.title;
         check(c0.ribbons === (n > 1 ? 1 : 0) && c0.name === wantName && s.cards.every((c) => c.links === 'ดูเงื่อนไข'), `${label} ribbon and link: ${c0.ribbons} ribbon(s) on card 1 (want ${n > 1 ? 1 : 0}), its name "${c0.name}", links per card ${s.cards.map((c) => c.links).join(' / ')}`);
-        if (n === 1) {
+        // P1-A14 (Task 7b): without a photo the one card is a low band from 768px: title | price | button in one row, ≤ 160px;
+        // below that the parts stand under each other, ≤ 260px. (With a photo: as before, next branch.)
+        if (name === 'site data') {
+          const c = s.cards[0];
+          check(!s.carousel && s.solo && Math.abs(c.w - s.contW) <= 1 && c.h <= (w >= 768 ? 160 : 260) && c.band === (w >= 768) && c.text === 'โปรโมชัน ฟอกสีฟันรับปีใหม่ X,XXX บาท ตัวอย่าง ดูเงื่อนไข', `${label} band: card ${c.w.toFixed(0)} × ${c.h.toFixed(0)}px of ${s.contW.toFixed(0)}, one row ${c.band} (want ${w >= 768}), text "${c.text}"`);
+        } else if (n === 1) {
           const c = s.cards[0], share = c.pic.w / c.w;
           check(!s.carousel && s.solo && Math.abs(c.w - s.contW) <= 1 && picOk(c.pic, w >= 768) && (w < 768 || (share >= 0.5 && share <= 0.6)), `${label} solo: carousel ${s.carousel}, card ${c.w.toFixed(0)}px of ${s.contW.toFixed(0)}, photo ${(share * 100).toFixed(0)} % ${w >= 768 ? 'beside' : 'above'} the text`);
         } else check(s.carousel && !s.solo, `${label} carousel: ${s.carousel}`);
@@ -4064,7 +4071,7 @@ async (page) => {
       for (const [mode, media] of [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]]) {
         for (const [w, mobile] of [[360, true], [1440, false]]) {
           const { base, m } = await f9h(url, w, mobile, { media });
-          check(base.h1Shown && base.over.length === 0 && (m.home ? m.sec.cards.every((c) => c.pic.loaded && !c.cut) : m.blocks.every((b) => b.pic.loaded && b.pic.w > 0)), `${w}${mobile ? ' mobile' : ''} 9H ${name} ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, photos shown`);
+          check(base.h1Shown && base.over.length === 0 && (m.home ? m.sec.cards.every((c) => (url.startsWith(FX) ? c.pic.loaded : !c.pic) && !c.cut) : m.blocks.every((b) => (url.startsWith(FX) ? b.pic.loaded && b.pic.w > 0 : !b.pic))), `${w}${mobile ? ' mobile' : ''} 9H ${name} ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, photos shown`);
         }
       }
     }

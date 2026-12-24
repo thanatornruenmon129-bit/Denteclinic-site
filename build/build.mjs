@@ -266,7 +266,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   } : null;
   const ids = idsByPage[page.id];
   // Task 5: the active promotions: on the page in file order, on the home with the featured one first. A null price is
-  // "สอบถามราคา" once the promotion is approved; before that (preview) the price and the end date are waiting for the clinic.
+  // "สอบถามราคา" once the promotion is approved; before that (preview) the templates show "X,XXX บาท" with the badge.
   const promoView = (p) => {
     const preview = p._preview === true;
     const date = (iso) => `<span class="nowrap">${formatDate(iso, lang)}</span>`;

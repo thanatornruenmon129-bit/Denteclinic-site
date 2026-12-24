@@ -425,28 +425,24 @@ for (const card of [...promos, ...reviews]) {
 }
 
 // Promo card anatomy (MASTER §6.2.6, §14.3.2 B/C) — identical structure on every card.
-// P1-A11: a price or end date the data leaves empty shows a "รอข้อมูลจากคลินิก" line with its own badge in its place, and a
-// condition is required exactly when the data has one. A price or date in the data must be on the card.
+// P1-A14 (Task 7b, Pao): badge, title, price, end date (one line under the price, only when the data has one), button. No price
+// in the data = "X,XXX บาท" with a badge. No condition and no "รอข้อมูลจากคลินิก" line (P1-A11 had both).
 for (const [i, card] of promos.entries()) {
   const title = byClass(card, 'promo-card__title')[0];
   const t = title ? text(title).trim() : '(no title)';
   const d = promoData ? promoData[i] : { title: { th: t }, price: true, condition: true, end: true };
   if (d && t !== d.title.th) r.fail(`promo ${i + 1}: title "${t}" is not the data's "${d.title.th}"`);
-  const waits = byClass(card, 'promo-waiting');
-  for (const w of waits) if (!text(w).includes('รอข้อมูลจากคลินิก') || !byClass(w, 'sample-badge').length) r.fail(`promo "${t}": a waiting line needs "รอข้อมูลจากคลินิก" and a ตัวอย่าง badge`);
-  const wantWaits = (d?.price ? 0 : 1) + (d?.end ? 0 : 1);
-  if (waits.length !== wantWaits) r.fail(`promo "${t}": expected ${wantWaits} waiting line(s) (empty price / end date), found ${waits.length}`);
+  if (text(card).includes('รอข้อมูลจากคลินิก')) r.fail(`promo "${t}": no "รอข้อมูลจากคลินิก" line on a card (Task 7b)`);
   if (!title || title.tag !== 'h3') r.fail(`promo "${t}": title must be an <h3 class="promo-card__title">`);
   const block = byClass(card, 'promo-card__price-block')[0];
   const kids = block ? block.children.filter((k) => k.tag) : [];
   const pi = kids.findIndex((k) => hasClass(k, 'promo-card__price'));
-  const priceLine = pi === -1 ? kids.findIndex((k) => hasClass(k, 'promo-waiting')) : pi;
-  if (d?.price ? pi === -1 : pi !== -1) r.fail(`promo "${t}": .promo-card__price inside .promo-card__price-block must show exactly when the data has a price`);
-  if (priceLine === -1) r.fail(`promo "${t}": no price or waiting line inside .promo-card__price-block`);
-  else if (d?.condition && (!kids[priceLine + 1] || !hasClass(kids[priceLine + 1], 'promo-card__condition'))) r.fail(`promo "${t}": .promo-card__condition must directly follow the price`);
-  if (!d?.condition && byClass(card, 'promo-card__condition').length) r.fail(`promo "${t}": shows a condition the data does not have`);
+  if (pi !== 0) r.fail(`promo "${t}": .promo-card__price must come first inside .promo-card__price-block`);
+  else if (!d?.price && (!text(kids[0]).includes('X,XXX บาท') || !byClass(kids[0], 'sample-badge').length)) r.fail(`promo "${t}": without a price in the data the card shows "X,XXX บาท" with the ตัวอย่าง badge`);
+  else if (d?.price && text(kids[0]).includes('X,XXX')) r.fail(`promo "${t}": shows the placeholder although the data has a price`);
+  if (byClass(card, 'promo-card__condition').length) r.fail(`promo "${t}": the conditions belong on /promotions/, not on the card (Task 7b)`);
   const validity = byClass(card, 'promo-card__validity')[0];
-  if (d?.end ? !validity || !text(validity).includes('ถึง') : !!validity) r.fail(`promo "${t}": the validity line "ถึง …" must show exactly when the data has an end date`);
+  if (d?.end ? !validity || !text(validity).includes('ถึง') || kids.indexOf(validity) !== 1 : !!validity) r.fail(`promo "${t}": the validity line "ถึง …" must show exactly when the data has an end date`);
   // P1-A12 (Task 6): exactly one link, the button "ดูเงื่อนไข"; "โปรเด่น" on the first card only, and only with 2 or more
   const cardLinks = within(card, (e) => e.tag === 'a');
   if (cardLinks.length !== 1 || text(cardLinks[0]).trim() !== 'ดูเงื่อนไข') r.fail(`promo "${t}": wants one link "ดูเงื่อนไข", found ${cardLinks.map((a) => text(a).trim()).join(', ') || 'none'}`);
