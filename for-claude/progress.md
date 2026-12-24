@@ -1591,3 +1591,20 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open questions: (1) a dentist to review each article (`reviewer`, `reviewed`, `approved.th` in `content/articles.json`); (2) the clinic's approval of the seven answers (`approved.th` in `content/faq.json`); (3) real article pictures; (4) the look of the FAQ band and the article page; (5) the clinic's agreement to the six reviews (from P1-A12).
 - Decisions made: see decisions.md 2026-12-24 (P1-A13).
 - Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. Tracked files edited with the editor tool; the two data files are file copies.
+
+## Task P1-A14 — Phase 1 Task 7b: lines at joins, calmer home page (2026-12-24)
+
+- Start: brief committed first (d894c35). Plan: `plans/2026-12-24-phase1-task7b-deslop-seams.md`.
+- Done, A (0386939): thin lines at joins. Before, home at 52 sizes: hero → promotions 36, services → reviews 39, last section → footer 32, all other joins 0. Inner pages: no line, but the footer wave had the wrong cream on all 21. After, on the final build: 0 lines on the home at 52 sizes and on all 22 pages at 12 sizes.
+- Done, B (b79b9d9): promotion card, low band without a photo. C (cd31ab0): three facts with the kids corner photo. D (415f6bc): at most one decoration per heading, one hero heart. MASTER v1.28.
+- E: `icon-drafts/figma-export/` is empty, nothing to list.
+- Checks on the final code: tests **312/312**; check.mjs **6/6** (privacy check included); layout check, 24 groups one at a time: **3840 PASS / 0 FAIL / 20 INFO**. Groups 01–17 on the four-promotion site, 18–24 on `dist/`.
+- Changed check rows, for the new design: check-html: promotion card content; new release marker "X,XXX"; 6 tiles → 3 facts; icon before every heading → one listed decoration per heading; hero 2 hearts + 1 sparkle → 1 heart; decorations below the hero ≤ 6 → ≤ 2; Why photos 1 → 2. Layout: edge shapes end 2px past the line; 9H no photo, plus a band row; photos 9 → 10; tile rows → fact rows; sticker, marker and print counts lowered to what is left (5 → 2, 4 → 3, 5 → 1). build.test: the Why section and removed decoration are compared apart from Phase 0.
+- Check tool changed, limits unchanged: 8H-0 accepts any one pixel row of the circle's ring (one ring at 768 was split over two rows); without the ring all 7 circles still fail.
+- Box diff old/new (`p1-a14-boxdiff.playwright.js`): 0 differences outside the changed parts (8 home regions at 7 widths, 20 inner pages at 360 and 1440). At 390 the Services heading now fits on one line, listed in the script.
+- Release build: exit 1 on the placeholders, nothing written.
+- Screenshots: `screenshots/p1-a14-{home,promotions}-{360,1440,1536x1.25}.png`; lines: `p1-a14-join-{hero,services,footer,inner-footer}-{before,after}-*.png`.
+- Next: Task 8, not started.
+- Open questions: (1) the owner's agreement to the kids corner photo (`approved.th` in `content/about.json`); (2) the home card shows a price without its condition line, while MASTER §14.3 wants them together: fine for the real promotions?; (3) real price, period and terms of the promotion; (4) "ทันตแพทย์ 7 คน" in the facts, "7 ท่าน" in the hero: one word for both?; (5) the hero heart and the facts layout; (6) the marker on the service pages' "feel" row.
+- Decisions made: see decisions.md 2026-12-24 (P1-A14).
+- Skill conflicts: none. systematic-debugging, test-driven-development, verification-before-completion used; no taste-skill, hallmark or subagents. Rule slip: early in the session two new scripts (`p1-a14-join-shots`, `p1-a14-seams`) were changed from the shell instead of the editor tool; editor tool only after that.

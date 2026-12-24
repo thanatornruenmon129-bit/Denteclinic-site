@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-24 — P1-A14: Task 7b, lines at joins, calmer home page
+- **Pao (brief), promotion card:** badge, title, price, end date, button; no waiting line, no AI photo; "X,XXX บาท" is the only price placeholder. The terms are on /promotions/ (MASTER v1.28).
+- **Pao (brief), facts:** three facts instead of six icon tiles, heading "ที่เดนเต้มีอะไรบ้าง", with the kids corner photo.
+- **Pao (brief), decoration:** at most one per section heading, one heart in the hero, nothing new in place of what was removed.
+- **Claude (measured), lines:** an edge shape that stops exactly at the section line leaves a thin line when that line falls between two device pixels. Every shape now reaches 2px into the band whose colour it has.
+- **Claude (build), footer wave:** cream-50 on inner pages (it was cream-100 under a cream-50 page), cream-100 under Articles + Contact.
+- **Claude (design, for Pao's review), hero heart:** the upper left one stays.
+- **Claude (design, for Pao's review), facts layout:** the kids photo is 128px wide and uncropped; from 768px the quote and the about link stand beside it, from 1024px the dentist link stands on the line of its heading. A taller section cropped the reception counter below the 85 % limit.
+- **Claude (build), kids photo:** badge and release stop until `approved.th` in `content/about.json` is true.
+- **Claude (build), kept:** CSS and images of the removed parts, because the frozen Phase 0 page uses them; photo support in the promotion card, for real photos later; the marker on the service pages' "feel" row (the brief is about home headings).
+
 ## 2026-12-24 — P1-A13: Task 7, articles and FAQ, plus review fixes
 - **Pao (brief), reviews:** home cards as high as their text needs from 1024px; "ดูในหน้ารีวิว" on every home card; "คุณ R." and the subtitle stay. Map link and address are verified; LINE and licence are not.
 - **Pao (brief), articles:** `content/articles.json`, texts by the tech lead, word for word, all unapproved. The reviewer is a dentist id, never a name; approved needs a reviewer, a date and a source. LINE and phone at the end only.
