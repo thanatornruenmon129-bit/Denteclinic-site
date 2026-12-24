@@ -94,6 +94,9 @@ body {
   /* visual order follows the mockup (articles left); DOM order keeps contact first for mobile */
   .info__grid > .articles { grid-column: 1; grid-row: 1; }
   .info__grid > .contact-block { grid-column: 2; grid-row: 1; }
+  /* Task 7: no articles section (fewer than three published): Contact takes the whole width, details | map as below 1280 */
+  .info__grid--contact { grid-template-columns: minmax(0, 1fr); }
+  .info__grid--contact > .contact-block { grid-column: 1; }
 }
 
 /* ---------- Footer grid ---------- */

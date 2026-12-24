@@ -4,8 +4,8 @@
   { "key": "about", "page": "about", "anchor": null, "fallback": { "page": "home", "anchor": "why" }, "footer_order": 2 },
   { "key": "services", "page": "services", "anchor": null, "footer_order": 3 },
   { "key": "reviews", "page": "reviews", "anchor": null, "fallback": { "page": "home", "anchor": "reviews" }, "footer_order": 6 },
-  { "key": "faq", "page": "home", "anchor": "faq", "footer_order": 7 },
-  { "key": "articles", "page": "home", "anchor": "articles", "footer_order": 5 },
+  { "key": "faq", "page": "home", "anchor": "faq", "footer_order": 7, "menu_only": true },
+  { "key": "articles", "page": "articles", "anchor": null, "fallback": { "page": "home", "anchor": "articles" }, "footer_order": 5 },
   { "key": "contact", "page": "home", "anchor": "contact", "footer_order": 8 },
   { "key": "dentists", "page": "dentists", "anchor": null, "footer_order": 9, "footer_only": true }
 ]

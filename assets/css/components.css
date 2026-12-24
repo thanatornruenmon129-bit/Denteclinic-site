@@ -665,6 +665,7 @@
 /* ---------- Services (MASTER §6.2.4, §2.2.4; Pao: scroll list < 768) ---------- */
 /* Task 7H (Pao, 2026-11-29): bands alternate down the page. Hero peach-50 → promotions cream-50 → why apricot-100 →
    first visit cream-50 → services cream-100 → reviews cream-50 → info (articles + contact) cream-100 → footer peach-50.
+   Task 7 (P1-A13): the questions, peach-50, stand between reviews and info.
    Task 8F (Pao 2026-12-01, MASTER v1.18 §3.2.5): Services is peach-100, so the scallop into Reviews (cream-50) reads as
    a shape (1.15:1 instead of 1.03:1). Peach-100 never touches the apricot Why band (First visit, cream-50, sits between). */
 .services { background-color: var(--color-surface-soft); }
@@ -1904,6 +1905,184 @@
   .article-list > li:nth-child(n) .article-card__img { margin: 0; padding: 0; border: 0; box-shadow: none; transform: none; background: none; }
 }
 
+/* ---------- Articles list /articles/ (Task 7) ---------- */
+/* The home's card. On this page the row has the full width, so from 768px it is three across with the picture on top at
+   every width; at large text (container width in em) the compact row of the phones comes back. */
+@media (min-width: 1024px) {
+  .article-list--page { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  .article-list--page .article-card__link {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: var(--space-3);
+    padding-block-end: var(--space-5);
+  }
+  .article-list--page .article-card__img {
+    margin: var(--space-4) var(--space-4) 0;
+    padding: var(--space-2) var(--space-2) 1.25rem;
+  }
+}
+@media (min-width: 768px) {
+  @container articles (width < 36em) {           /* 39em at 768px and 100 % text */
+    .article-list--page { grid-template-columns: minmax(0, 1fr); }
+    .article-list--page .article-card__link {
+      grid-template-columns: 10rem minmax(0, 1fr);
+      align-items: center;
+      padding-block-end: 0;
+    }
+    .article-list--page .article-card__img { margin: var(--space-3); }
+  }
+}
+
+/* ---------- Article page /articles/<id>/ (Task 7, MASTER §14.1.2: the call to action at the end only) ---------- */
+/* One centred reading column of about 65 characters; the header stands on the same two edges. No sidebar. */
+.article-column {
+  inline-size: 100%;
+  max-inline-size: 40rem;                        /* 640px */
+  margin-inline: auto;
+}
+.article-head { container: page-head / inline-size; }
+.article-list-head .page-header__title { font-size: min(var(--text-display), 18.5cqi); }   /* as the other page titles, MASTER §4.2.5 */
+.article-list-head { container: page-head / inline-size; }
+.article-head .page-header__title {              /* a title is a sentence: one step under the page titles */
+  margin-block: var(--space-2);
+  font-size: min(var(--text-h2), 18.5cqi);
+  line-height: var(--leading-h2);
+}
+.breadcrumb > ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+.breadcrumb li {
+  display: flex;
+  align-items: center;
+  column-gap: var(--space-2);
+  min-inline-size: 0;
+}
+.breadcrumb li + li::before {                    /* drawn, so screen readers do not read it */
+  content: "";
+  flex: none;
+  inline-size: 0.4375rem;                        /* 7px chevron */
+  block-size: 0.4375rem;
+  border: solid var(--color-text-muted);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);
+}
+.breadcrumb [aria-current] { color: var(--color-text-muted); }
+.article-photo {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.article-lead {
+  margin-block-start: var(--space-6);
+  font-size: var(--text-body-lg);
+  font-weight: 500;
+  line-height: var(--leading-body-lg);
+}
+.article-section { margin-block-start: var(--space-6); }
+.article-section > h2 {
+  font-size: var(--text-h3);
+  line-height: var(--leading-h3);
+}
+.article-section > * + * { margin-block-start: var(--space-3); }
+.article-sources {
+  margin-block-start: var(--space-7);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+.article-sources a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+  overflow-wrap: anywhere;
+}
+.article-review {
+  margin-block-start: var(--space-5);
+  color: var(--color-text-muted);
+}
+.article-review > p + p { margin-block-start: var(--space-2); }
+.article-cta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-5);
+  margin-block-start: var(--space-6);
+}
+
+/* ---------- Questions on the home (Task 7) ---------- */
+/* Native <details>: a plus when closed, a minus when open, so the state never rests on colour. Hairlines, no cards. No motion. */
+.faq { background-color: var(--color-surface-tint); }
+.faq__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-7);
+  align-items: start;
+}
+.faq__head > .sample-badge { margin-block-start: var(--space-3); }
+.faq-list { border-block-start: 1px solid var(--color-border-subtle); }
+.faq-item { border-block-end: 1px solid var(--color-border-subtle); }
+.faq-item__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: 3.5rem;                        /* 56px */
+  padding-block: var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-body-lg);
+  font-weight: 500;
+  line-height: var(--leading-label);
+  list-style: none;
+  cursor: pointer;
+}
+.faq-item__question::-webkit-details-marker { display: none; }
+.faq-item__question > span { min-inline-size: 0; }
+@media (hover: hover) {
+  .faq-item__question:hover > span {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+}
+.faq-item__sign {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  fill: none;
+  stroke: var(--color-text-accent);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+.faq-item[open] .faq-item__plus { display: none; }
+.faq-item__body { padding-block-end: var(--space-5); }
+.faq-item__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+  margin-block-start: var(--space-1);
+}
+@media (min-width: 1024px) {
+  .faq__grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .faq-item__body { padding-inline-end: var(--space-8); }   /* the answer ends before the sign */
+}
+@media (forced-colors: active) {
+  .faq-item__sign { stroke: CanvasText; }
+}
+@media print {
+  .faq-item::details-content { content-visibility: visible; block-size: auto; }   /* paper cannot open an answer */
+}
+
 /* ---------- Contact block (MASTER §6.2.10) ---------- */
 .contact-block > .section-head__title { margin-block-end: var(--space-5); }
 .contact-block__body {
@@ -2147,6 +2326,7 @@
 }
 /* Task 6: no Reviews section (nothing published): the scallop takes the colour of the band that follows, Articles + Contact. */
 .services:has(+ .info)::after { background-color: var(--color-surface-warm); }
+.services:has(+ .faq)::after { background-color: var(--color-surface-tint); }   /* Task 7: the questions follow directly */
 .site-footer::before {
   inset-block-start: 0;
   background-color: var(--color-surface-warm);   /* the Articles + Contact band */
@@ -2817,6 +2997,13 @@
 @container site-header (width < 11rem) {
   .site-header__inner { column-gap: var(--space-2); }
   .js .menu-toggle { padding-inline: var(--space-1); }
+}
+/* Task 7: an eighth link ("คำถามที่พบบ่อย") needs about 71rem, so it did not fit from 1024 to 1139px: it shows in the menu
+   panel (and the footer), not in the one-line menu. */
+@media (min-width: 1024px) {
+  @container site-header (width >= 63.5rem) {
+    .site-nav__menu-only { display: none; }
+  }
 }
 @media (min-width: 1024px) {
   @container site-header (width < 63.5rem) {

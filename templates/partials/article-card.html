@@ -1,0 +1,6 @@
+                <article class="article-card">
+                  <a class="article-card__link" href="{{this.href}}">
+                    <div class="photo article-card__img" style="--ph-ratio: 4 / 3"{{#if this.image.sample}} data-ph="image"{{/if}}><img src="{{this.image.src}}" srcset="{{this.image.srcset}}" sizes="{{this.image.sizes}}" width="960" height="720" alt="" loading="lazy" decoding="async">{{#if this.image.sample}}<span class="sample-badge photo__badge" aria-hidden="true">ตัวอย่าง</span>{{/if}}</div>
+                    <h{{this.level}} class="article-card__title">{{{this.title_html}}}</h{{this.level}}>
+                  </a>
+                </article>

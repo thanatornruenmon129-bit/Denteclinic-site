@@ -1,1 +1,290 @@
-[]
+[
+  {
+    "id": "how-to-brush",
+    "image": "article-brushing",
+    "title": {
+      "th": "แปรงฟันอย่างไร ให้สะอาดทุกซี่",
+      "en": null
+    },
+    "lead": {
+      "th": "แปรงวันละ 2 ครั้ง ครั้งละประมาณ 2 นาที ด้วยยาสีฟันผสมฟลูออไรด์ จุดที่หลายคนพลาดคือรีบแปรง และบ้วนน้ำทันทีหลังแปรง",
+      "en": null
+    },
+    "sections": [
+      {
+        "heading": {
+          "th": "แปรงตอนไหน",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "ครั้งที่สำคัญคือก่อนนอน ส่วนอีกครั้งเลือกเวลาที่ทำได้ทุกวัน เช่น ตอนเช้า"
+          ],
+          "en": null
+        },
+        "list": null
+      },
+      {
+        "heading": {
+          "th": "แปรงให้ครบทุกด้าน",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "ไล่ทีละซี่ตามลำดับเดิมทุกครั้ง จะได้ไม่ลืมซี่ด้านใน"
+          ],
+          "en": null
+        },
+        "list": {
+          "th": [
+            "ด้านนอกที่ติดแก้มและริมฝีปาก",
+            "ด้านในที่ติดลิ้นและเพดาน",
+            "ด้านบดเคี้ยว",
+            "แนวที่ฟันกับเหงือกต่อกัน แปรงเบาๆ"
+          ],
+          "en": null
+        }
+      },
+      {
+        "heading": {
+          "th": "แปรงเสร็จ อย่าเพิ่งบ้วนน้ำ",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "บ้วนฟองยาสีฟันทิ้งก็พอ ถ้าบ้วนน้ำตามทันที ฟลูออไรด์ที่เคลือบฟันอยู่จะถูกล้างออกไป"
+          ],
+          "en": null
+        },
+        "list": null
+      },
+      {
+        "heading": {
+          "th": "ซอกฟันต้องใช้ตัวช่วย",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "ขนแปรงเข้าไม่ถึงซอกฟัน ใช้ไหมขัดฟันหรือแปรงซอกฟันเพิ่มทุกวัน ถ้าไม่แน่ใจว่าควรใช้แบบไหน ถามทันตแพทย์ตอนมาตรวจได้"
+          ],
+          "en": null
+        },
+        "list": null
+      },
+      {
+        "heading": {
+          "th": "เมื่อไรควรมาตรวจ",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "ถ้าเลือดออกตอนแปรงฟันบ่อยๆ เหงือกบวม หรือเสียวฟันไม่หาย ควรให้ทันตแพทย์ดู"
+          ],
+          "en": null
+        },
+        "list": null
+      }
+    ],
+    "service": "general-dentistry",
+    "sources": [
+      {
+        "name": "NHS: How to keep your teeth clean",
+        "url": "https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/"
+      }
+    ],
+    "reviewer": null,
+    "reviewed": null,
+    "approved": {
+      "th": false,
+      "en": false
+    }
+  },
+  {
+    "id": "before-whitening",
+    "image": "article-whitening",
+    "title": {
+      "th": "ฟอกสีฟัน ควรรู้อะไรก่อนทำ",
+      "en": null
+    },
+    "lead": {
+      "th": "การฟอกสีฟันทำให้ฟันธรรมชาติดูสว่างขึ้น แต่ไม่ได้เหมาะกับทุกคน และผลไม่ได้อยู่ถาวร",
+      "en": null
+    },
+    "sections": [
+      {
+        "heading": {
+          "th": "ตรวจฟันก่อนเสมอ",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "ฟันและเหงือกควรแข็งแรงก่อนเริ่ม ถ้ามีฟันผุหรือเหงือกอักเสบ ควรรักษาก่อน"
+          ],
+          "en": null
+        },
+        "list": null
+      },
+      {
+        "heading": {
+          "th": "ใครควรปรึกษาหรือเลื่อนออกไปก่อน",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "บอกทันตแพทย์ก่อนนัดหมายถ้าเข้าข้อใดข้อหนึ่ง"
+          ],
+          "en": null
+        },
+        "list": {
+          "th": [
+            "อายุต่ำกว่า 18 ปี",
+            "กำลังตั้งครรภ์หรือให้นมลูก",
+            "มีครอบฟัน ฟันปลอม หรือรากฟันเทียมในบริเวณที่เห็นตอนยิ้ม"
+          ],
+          "en": null
+        }
+      },
+      {
+        "heading": {
+          "th": "วัสดุในปากไม่เปลี่ยนสีตาม",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "น้ำยาฟอกมีผลกับฟันธรรมชาติเท่านั้น ครอบฟันและฟันปลอมจะยังเป็นสีเดิม สีจึงอาจไม่เท่ากัน"
+          ],
+          "en": null
+        },
+        "list": null
+      },
+      {
+        "heading": {
+          "th": "หลังทำอาจรู้สึกอย่างไร",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "อาจเสียวฟันเมื่อเจอของเย็นหรือของหวาน หรือระคายเหงือก มักเป็นช่วงสั้นๆ ถ้าเสียวมากหรือไม่ดีขึ้น ให้ติดต่อคลินิก"
+          ],
+          "en": null
+        },
+        "list": null
+      },
+      {
+        "heading": {
+          "th": "ผลอยู่ได้นานแค่ไหน",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "แต่ละคนไม่เท่ากัน ขึ้นอยู่กับสีฟันเดิม อาหาร เครื่องดื่ม และการดูแลหลังทำ"
+          ],
+          "en": null
+        },
+        "list": null
+      }
+    ],
+    "service": "whitening",
+    "sources": [
+      {
+        "name": "NHS: Teeth whitening",
+        "url": "https://www.nhs.uk/tests-and-treatments/teeth-whitening/"
+      }
+    ],
+    "reviewer": null,
+    "reviewed": null,
+    "approved": {
+      "th": false,
+      "en": false
+    }
+  },
+  {
+    "id": "baby-teeth-care",
+    "image": "article-kids",
+    "title": {
+      "th": "ดูแลฟันน้ำนมของลูกอย่างไร",
+      "en": null
+    },
+    "lead": {
+      "th": "เริ่มแปรงตั้งแต่ฟันซี่แรกขึ้น และพาลูกไปพบทันตแพทย์ครั้งแรกภายในอายุ 1 ขวบ",
+      "en": null
+    },
+    "sections": [
+      {
+        "heading": {
+          "th": "ใช้ยาสีฟันแค่ไหน",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "ใช้ยาสีฟันผสมฟลูออไรด์ โดยให้ผู้ใหญ่เป็นคนบีบ"
+          ],
+          "en": null
+        },
+        "list": {
+          "th": [
+            "อายุต่ำกว่า 3 ขวบ: แตะบางๆ ขนาดเท่าเมล็ดข้าวสาร",
+            "อายุ 3 ถึง 6 ขวบ: ไม่เกินขนาดเมล็ดถั่วลันเตา"
+          ],
+          "en": null
+        }
+      },
+      {
+        "heading": {
+          "th": "ใครเป็นคนแปรง",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "เด็กเล็กยังแปรงเองไม่สะอาด พ่อแม่ควรแปรงให้ก่อน แล้วดูอยู่ข้างๆ จนลูกแปรงเองได้ดี สอนให้บ้วนฟองทิ้ง ไม่กลืน"
+          ],
+          "en": null
+        },
+        "list": null
+      },
+      {
+        "heading": {
+          "th": "ทำไมต้องไปหาหมอฟันตั้งแต่เล็ก",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "ทันตแพทย์จะดูว่าฟันขึ้นตามวัยไหม มีจุดที่เริ่มผุหรือเปล่า และลูกจะได้คุ้นกับการตรวจฟันก่อนที่จะปวด"
+          ],
+          "en": null
+        },
+        "list": null
+      },
+      {
+        "heading": {
+          "th": "ก่อนพามาตรวจ",
+          "en": null
+        },
+        "paragraphs": {
+          "th": [
+            "เลือกเวลาที่ลูกไม่ง่วงและไม่หิว บอกลูกสั้นๆ ว่าหมอจะนับฟันให้ และเลี่ยงคำว่าเจ็บหรือเข็ม"
+          ],
+          "en": null
+        },
+        "list": null
+      }
+    ],
+    "service": "pediatric-dentistry",
+    "sources": [
+      {
+        "name": "American Academy of Pediatrics: Toothbrushing tips",
+        "url": "https://www.healthychildren.org/English/healthy-living/oral-health/Pages/Toothbrushing-Tips-for-Young-Children.aspx"
+      },
+      {
+        "name": "CDC: Use of toothpaste among children",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6400578"
+      }
+    ],
+    "reviewer": null,
+    "reviewed": null,
+    "approved": {
+      "th": false,
+      "en": false
+    }
+  }
+]

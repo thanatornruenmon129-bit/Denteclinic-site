@@ -7,7 +7,7 @@
 // title_key: the nav label used as the page title (th.json / en.json "nav").
 // Task 3a:
 // collection (optional): the page expands to one page per published item of that content list, at
-//   <path><item id>/, titled with the item's name; its instances are named "<id>:<item id>".
+//   <path><item id>/, titled with the item's name (an article: its title); its instances are named "<id>:<item id>".
 // needs (optional): the page is built only when that content list has at least one published item;
 //   needs_why (optional): the reason printed when it has none.
 // nav_parent (optional): the nav item of that page is aria-current on this page too.
@@ -28,6 +28,9 @@ export const pages = [
   { id: 'promotions', path: '/promotions/', template: 'promotions', title_key: 'promotions', langs: ['th'], later: 'Thai only' },
   // Task 6: built when at least one review is published.
   { id: 'reviews', path: '/reviews/', template: 'reviews', title_key: 'reviews', needs: 'reviews', langs: ['th'], later: 'Thai only' },
+  // Task 7: the list with at least one published article, and one page per article.
+  { id: 'articles', path: '/articles/', template: 'articles', title_key: 'articles', needs: 'articles', langs: ['th'], later: 'Thai only' },
+  { id: 'article', path: '/articles/', template: 'article', collection: 'articles', nav_parent: 'articles', langs: ['th'], later: 'Thai only' },
 ];
 
 export const templateFor = (page, lang) => page.template_by_lang?.[lang] ?? page.template;
@@ -51,7 +54,7 @@ export function pageInstances(pageList, lang, published) {
       continue;
     }
     for (const item of published[page.collection] ?? []) {
-      instances.push({ ...page, id: `${page.id}:${item.id}`, path: `${page.path}${item.id}/`, title: item.name, item });
+      instances.push({ ...page, id: `${page.id}:${item.id}`, path: `${page.path}${item.id}/`, title: item.name ?? item.title, item });
     }
   }
   return { instances, leftOut };

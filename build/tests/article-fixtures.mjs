@@ -1,6 +1,6 @@
 // TEST DATA ONLY (Task 7): invented articles, questions and reviewer for the tests and the fixture sites of the layout check.
 // Nobody wrote or reviewed these texts and no such dentist exists. Never copy any of this into content/.
-import { mkdtempSync, cpSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,12 +32,16 @@ export const question = (over = {}) => ({
   id: 'q1', question: t('คำถามทดสอบ'), answer: t('คำตอบทดสอบ <b>&'), link: null, approved: { th: false, en: false }, ...over,
 });
 
-// A copy of content/ with these lists (a list left out keeps the real one), and changes to clinic.json.
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+
+// A copy of content/ with these lists (a list left out keeps the real one), and changes to clinic.json. With test articles the
+// real questions lose their links to real articles, which are not there any more (an unknown id stops the build).
 export function contentWithArticles({ articles, faq, reviews, clinic }) {
   const dir = mkdtempSync(join(tmpdir(), 'dente-article-content-'));
   cpSync(join(ROOT, 'content'), dir, { recursive: true });
+  if (articles && !faq) faq = readJson(join(dir, 'faq.json')).map((q) => (q.link?.article ? { ...q, link: null } : q));
   for (const [name, list] of Object.entries({ articles, faq, reviews })) if (list) writeFileSync(join(dir, `${name}.json`), JSON.stringify(list));
-  if (clinic) writeFileSync(join(dir, 'clinic.json'), JSON.stringify({ ...loadJson(join(dir, 'clinic.json')), ...clinic }));
+  if (clinic) writeFileSync(join(dir, 'clinic.json'), JSON.stringify({ ...readJson(join(dir, 'clinic.json')), ...clinic }));
   return dir;
 }
 

@@ -1,0 +1,50 @@
+  <main id="main">
+    <!-- Task 7: one article (MASTER §14.3.2 D, §14.1.2). Texts, sources, reviewer and date come from content/articles.json only.
+         No reviewer yet = a waiting line with the badge. The LINE button stands at the end only. -->
+    <div class="page-header">
+      <div class="container">
+        <div class="article-column article-head">
+          <nav class="breadcrumb" aria-label="{{ui.articles.breadcrumb_label}}">
+            <ol role="list">
+              <li><a href="{{u.home}}">{{ui.nav.home}}</a></li>
+              <li><a href="{{u.articles}}">{{ui.nav.articles}}</a></li>
+              <li><span aria-current="page">{{article.title}}</span></li>
+            </ol>
+          </nav>
+          <h1 class="page-header__title">{{{article.title_html}}}</h1>
+{{#if article.preview}}          <span class="sample-badge">ตัวอย่าง</span>
+{{/if}}        </div>
+      </div>
+    </div>
+    <div class="section page-body">
+      <div class="container">
+        <article class="article-column article-body"{{#if article.preview}} data-ph="article-copy"{{/if}}>
+          <div class="photo article-photo" style="--ph-ratio: 4 / 3"{{#if article.image.sample}} data-ph="image"{{/if}}><img src="{{article.image.src}}" srcset="{{article.image.srcset}}" sizes="{{article.image.sizes}}" width="960" height="720" alt="" decoding="async">{{#if article.image.sample}}<span class="sample-badge photo__badge" aria-hidden="true">ตัวอย่าง</span>{{/if}}</div>
+          <p class="article-lead">{{article.lead}}</p>
+{{#each article.sections}}          <section class="article-section">
+            <h2>{{this.heading}}</h2>
+{{#each this.paragraphs}}            <p>{{this}}</p>
+{{/each}}{{#if this.list}}            <ul class="dot-list" role="list">
+{{#each this.list}}              <li>{{this}}</li>
+{{/each}}            </ul>
+{{/if}}          </section>
+{{/each}}{{#if article.sources}}          <section class="article-section article-sources" aria-labelledby="sources-title">
+            <h2 id="sources-title">{{ui.articles.sources}}</h2>
+            <ul role="list">
+{{#each article.sources}}              <li><a href="{{this.url}}" target="_blank" rel="noopener"{{#if this.latin}} lang="en"{{/if}}>{{this.name}}</a></li>
+{{/each}}            </ul>
+          </section>
+{{/if}}          <div class="article-review">
+            <p>{{ui.articles.disclaimer}}</p>
+{{#if article.reviewer}}            <p>{{ui.articles.reviewed_by}} {{{article.reviewer.name_html}}} <span class="nowrap">{{ui.dentists.licence_label}} {{article.reviewer.licence_no}}</span> <span class="nowrap">{{ui.articles.reviewed_on}} {{article.reviewer.date}}</span></p>
+{{else}}            <p data-ph="reviewer">{{ui.articles.waiting}} <span class="sample-badge">ตัวอย่าง</span></p>
+{{/if}}          </div>
+          <div class="article-cta">
+{{#if article.service}}            <a class="btn btn-pill-link" href="{{article.service.href}}">{{ui.articles.service}} {{article.service.name}}</a>
+{{/if}}            <div class="service-cta">
+{{> line-cta}}            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>

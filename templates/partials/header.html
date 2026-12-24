@@ -11,7 +11,7 @@
 
       <nav id="site-nav" class="site-nav" aria-label="{{ui.header.nav_label}}">
         <ul class="site-nav__list" role="list">
-{{#each nav}}          <li><a href="{{this.href}}"{{#if this.current}} aria-current="page"{{/if}}>{{this.label}}</a></li>
+{{#each nav}}          <li{{#if this.menu_only}} class="site-nav__menu-only"{{/if}}><a href="{{this.href}}"{{#if this.current}} aria-current="page"{{/if}}>{{this.label}}</a></li>
 {{/each}}        </ul>
       </nav>
 

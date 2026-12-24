@@ -62,6 +62,7 @@ test('seed: every text of every article reaches its page unchanged and in order'
 function errorsFor(...over) {
   const { content } = loadContent(join(ROOT, 'content'));
   content.articles = over.map(article);
+  content.faq = [];                              // the real questions link to a real article
   return validateContent(content).errors;
 }
 
@@ -127,7 +128,7 @@ test('page: breadcrumb home, list, this article', () => {
 
 test('page: h1, image, lead, sections, sources, disclaimer, reviewer, service, LINE, phone in this order; one LINE button', () => {
   const html = page(three(), 'fx-one');
-  const at = ['<nav class="breadcrumb"', '<h1', 'article-brushing-640.webp', 'ย่อหน้าเปิด', 'หัวข้อทดสอบหนึ่ง', 'ย่อหน้าทดสอบสอง', 'หัวข้อทดสอบสอง', 'ย่อหน้าทดสอบสาม', 'ข้อทดสอบสอง', '>ที่มา<', 'https://example.org/one',
+  const at = ['<nav class="breadcrumb"', '<h1', 'article-brushing-640.webp', 'ย่อหน้าเปิด', 'หัวข้อทดสอบหนึ่ง', 'ย่อหน้าทดสอบสอง', 'หัวข้อทดสอบสอง', 'ย่อหน้าทดสอบสาม', '<li>ข้อทดสอบสอง', '>ที่มา<', 'https://example.org/one',
     'ข้อมูลนี้เป็นความรู้ทั่วไป ไม่ใช่การวินิจฉัย ผลการรักษาขึ้นอยู่กับแต่ละบุคคล', 'ตรวจทานโดย', '../../services/whitening/index.html', 'class="btn btn-primary"', 'tel:+66918242256'].map((s) => { const i = html.indexOf(s); assert.ok(i >= 0, s); return i; });
   assert.deepEqual(at, [...at].sort((a, b) => a - b));
   assert.equal(html.split('btn-primary').length - 1, 1);

@@ -261,6 +261,8 @@ function checkNav(content, errors) {
     if (fb !== undefined && !(isPlainObject(fb) && [fb.page, fb.anchor].every((v) => typeof v === 'string' && v !== ''))) {
       errors.push(`nav[${i}] (key "${item.key}"): fallback must be {"page": "home", "anchor": "why"} or left out`);
     }
+    // Task 7: menu_only = in the menu panel and the footer, not in the one-line header menu.
+    if ('menu_only' in item && typeof item.menu_only !== 'boolean') errors.push(`nav[${i}] (key "${item.key}"): menu_only must be true or false`);
     const label = isPlainObject(content.th) && isPlainObject(content.th.nav) ? content.th.nav[item.key] : undefined;
     if (typeof label !== 'string' || label === '') errors.push(`nav: key "${item.key}" has no label in th.json (nav.${item.key})`);
   });
@@ -471,6 +473,68 @@ function checkReviews(list, services, errors) {
   }
 }
 
+// Task 7: articles and questions. th is required (the site's articles and FAQ are Thai), en may be null.
+const filledText = (v) => typeof v === 'string' && v.trim() !== '';
+const isThaiFirst = (v, sideOk) => isPlainObject(v) && Object.keys(v).every((k) => k === 'th' || k === 'en') && sideOk(v.th) && (v.en === null || v.en === undefined || sideOk(v.en));
+const isTexts = (v) => Array.isArray(v) && v.length > 0 && v.every(filledText);
+const WANT_TEXT = '{"th": "text", "en": "text" or null}';
+const WANT_TEXTS = '{"th": ["text", ...], "en": ["text", ...] or null}';
+const TITLE_LIMIT = 70;                          // MASTER §15.3: characters, Thai marks included
+const idSet = (list) => new Set(Array.isArray(list) ? list.map((x) => x?.id) : []);
+
+// reviewer is a dentist id, never a name: the build reads the name from the dentists list. An approved article needs its
+// reviewer, its review date and at least one source.
+function checkArticles(list, services, dentists, errors) {
+  if (!Array.isArray(list)) return;
+  const serviceIds = idSet(services);
+  const dentistIds = idSet(dentists);
+  list.forEach((item, i) => {
+    if (!isPlainObject(item)) return;
+    const where = typeof item.id === 'string' && item.id ? `articles[${i}] (id "${item.id}")` : `articles[${i}]`;
+    const fail = (what) => errors.push(`${where}: ${what}`);
+    const set = (f) => item[f] !== null && item[f] !== undefined;
+    if (typeof item.id === 'string' && !/^[\w-]*$/.test(item.id)) fail('id may hold only letters, digits, "-" and "_" (it is the address of the article)');
+    if (!(typeof item.image === 'string' && /^[\w-]+$/.test(item.image))) fail('image must be a base name in assets/img (no folder, no size, no .webp)');
+    for (const f of ['title', 'lead']) if (!isThaiFirst(item[f], filledText)) fail(`${f} must be ${WANT_TEXT}`);
+    for (const lang of ['th', 'en']) {
+      const n = typeof item.title?.[lang] === 'string' ? [...item.title[lang]].length : 0;
+      if (n > TITLE_LIMIT) fail(`title (${lang}) has ${n} characters, the most is ${TITLE_LIMIT}`);
+    }
+    if (!Array.isArray(item.sections) || item.sections.length === 0) fail('sections must be a list of {"heading": ..., "paragraphs": ..., "list": ...}');
+    else {
+      item.sections.forEach((s, n) => {
+        if (!isThaiFirst(s?.heading, filledText)) fail(`sections[${n}].heading must be ${WANT_TEXT}`);
+        if (!isThaiFirst(s?.paragraphs, isTexts)) fail(`sections[${n}].paragraphs must be ${WANT_TEXTS}`);
+        if (s?.list !== null && s?.list !== undefined && !isThaiFirst(s.list, isTexts)) fail(`sections[${n}].list must be null or ${WANT_TEXTS}`);
+      });
+    }
+    if (set('service') && !serviceIds.has(item.service)) fail(`service ${JSON.stringify(item.service)} is not an id in services.json (or null)`);
+    if (!Array.isArray(item.sources) || !item.sources.every((s) => filledText(s?.name) && /^https:\/\/\S+$/.test(s?.url ?? ''))) fail('sources must be a list of {"name": "text", "url": "https://..."}');
+    if (set('reviewer') && !dentistIds.has(item.reviewer)) fail('reviewer must be the id of a dentist, e.g. "dentist-3" (never a name), or null');
+    if (set('reviewed') && !isIsoDate(item.reviewed)) fail(`reviewed ${JSON.stringify(item.reviewed)} must be a date in YYYY-MM-DD form, or null`);
+    for (const lang of ['th', 'en']) {
+      if (item.approved?.[lang] !== true) continue;
+      for (const f of ['reviewer', 'reviewed']) if (!set(f)) fail(`approved (${lang}) but ${f} is missing`);
+      if (!item.sources?.length) fail(`approved (${lang}) but sources is empty: at least one is needed`);
+    }
+  });
+}
+
+// link: null, or the one page the answer leads to.
+function checkFaq(list, services, articles, errors) {
+  if (!Array.isArray(list)) return;
+  const targets = { service: idSet(services), article: idSet(articles) };
+  list.forEach((item, i) => {
+    if (!isPlainObject(item)) return;
+    const where = typeof item.id === 'string' && item.id ? `faq[${i}] (id "${item.id}")` : `faq[${i}]`;
+    for (const f of ['question', 'answer']) if (isPlainObject(item[f]) && !isThaiFirst(item[f], filledText)) errors.push(`${where}: ${f} must be ${WANT_TEXT}`);
+    if (item.link === null || item.link === undefined) return;
+    const [kind, ...more] = isPlainObject(item.link) ? Object.keys(item.link) : [];
+    if (!(kind in targets) || more.length) errors.push(`${where}: link must be null, {"service": "<id>"} or {"article": "<id>"}`);
+    else if (!targets[kind].has(item.link[kind])) errors.push(`${where}: link ${kind} ${JSON.stringify(item.link[kind])} is not an id in ${kind}s.json`);
+  });
+}
+
 // Task 4b: the about page is one object: all its texts and one approval for the whole page.
 const ABOUT_TEXTS = ['title', 'intro', 'kids_title', 'kids_alt', 'kids_text', 'steps_title', 'steps_note', 'dentists_title', 'dentists_link', 'place_title', 'home_link'];
 
@@ -513,6 +577,8 @@ export function validateContent(content, opts = {}) {
   checkDentists(content.dentists, errors);
   checkPromotions(content.promotions, content.services, errors, warnings);
   checkReviews(content.reviews, content.services, errors);
+  checkArticles(content.articles, content.services, content.dentists, errors);
+  checkFaq(content.faq, content.services, content.articles, errors);
   checkAbout(content.about, errors, warnings);
   return { errors, warnings };
 }

@@ -223,7 +223,8 @@ test('LINE id from data: a fixture id changes the hero button, the contact link 
   assert.ok(html.includes('<span>จองคิวผ่าน LINE <span class="nowrap">@testline</span></span>'), 'hero button text');
   assert.match(html, /<a class="nowrap" href="https:\/\/line\.me\/R\/ti\/p\/%40testline" data-ph="line-id">@testline<\/a>\s*<div class="contact-qr">/, 'contact link text + URL');
   assert.ok(html.includes('https://line.me/R/oaMessage/%40testline/?'), 'booking (oaMessage) URL');
-  assert.equal(count(html, '@dente'), 0, 'no hard-coded @dente left');
+  // Task 7: the answers of the FAQ are the client's texts, word for word; faq.test.mjs compares their facts with clinic.json.
+  assert.equal(count(html.replace(/<section id="faq"[\s\S]*?<\/section>/, ''), '@dente'), 0, 'no hard-coded @dente left');
   assert.equal(count(html, '%40dente'), 0, 'no hard-coded LINE URL left');
 });
 
@@ -436,7 +437,8 @@ for (const [name, re] of [
 ]) {
   test(`structure parity: ${name} matches the Phase 0 index.html`, () => {
     const ref = region(read(ROOT, 'index.html'), re);
-    const out = region(read(seedPreview().outDir, 'index.html'), re);
+    // Task 7: the menu item that only the menu panel shows carries a class
+    const out = region(read(seedPreview().outDir, 'index.html'), re).replace(' class="site-nav__menu-only"', '');
     assert.equal(shape(out), shape(ref));
   });
 }

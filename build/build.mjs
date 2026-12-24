@@ -107,6 +107,21 @@ const PROMO_SIZES = {
 
 const REVIEW_SOURCE = { google: 'Google', facebook: 'Facebook' };
 
+// Task 7: article images are assets/img/<image>-<width>.webp, 4:3. The three AI pictures of Phase 0 always carry the
+// ตัวอย่าง badge, so a release stops on them; a real picture gets a new name.
+const ARTICLE_WIDTHS = [320, 640, 960];
+const AI_ARTICLE_IMAGES = new Set(['article-brushing', 'article-whitening', 'article-kids']);
+const ARTICLE_SIZES = {
+  home: '(min-width: 1296px) 182px, (min-width: 1024px) calc((100vw - 208px) / 6), (min-width: 768px) calc((100vw - 96px) / 3), 120px',
+  list: '(min-width: 1296px) 330px, (min-width: 768px) calc((100vw - 200px) / 3), 120px',
+  page: '(min-width: 704px) 640px, 92vw',
+};
+const HOME_ARTICLES = 3;                         // fewer published articles = no section on the home (MASTER §15.2.2)
+const ARTICLE_WORDS = ['ฟันน้ำนม'];              // Thai words that must not split over two lines
+// The reviewer to print: only a dentist the site may show in this mode, and only with a review date. Otherwise the page says
+// it waits for a dentist, with the badge, so a release stops on it.
+const reviewerOf = (article, dentists) => (article.reviewer && article.reviewed ? dentists.find((d) => d.id === article.reviewer) ?? null : null);
+
 // The items of a content list a page may show in this language: filtered for the mode and flattened to the
 // language; in a release an item with missing text in this language is left out (as the report counts it).
 function publishList(list, mode, lang, today) {
@@ -163,7 +178,8 @@ function navFor(content, ui, page, lang, langPages, here, mode, idsByPage) {
       ? samePage ? `#${item.anchor}` : relUrl(here, `${sitePath(target, lang)}#${item.anchor}`, mode)
       : relUrl(here, sitePath(target, lang), mode);
     // Task 3a: a page with nav_parent (a service page) marks its parent's item (services) as current too.
-    return { label: ui.nav[item.key], href, current: (samePage || page.nav_parent === item.page) && !item.anchor };
+    // Task 7: menu_only = in the menu panel (and the footer), hidden in the one-line header menu, which has no room for it.
+    return { label: ui.nav[item.key], href, current: (samePage || page.nav_parent === item.page) && !item.anchor, menu_only: item.menu_only === true };
   };
   const footer = visible
     .filter((item) => typeof item.footer_order === 'number')
@@ -201,6 +217,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     icon_html: icons?.get(s.icon),
   });
   const services = published.services.map((s) => view(s));
+  // a service whose page is built in this language, else null (its link is left out)
+  const builtService = (id) => services.find((s) => s.id === id && builtPaths[lang].has(sitePath({ path: `${servicesPath}${s.id}/` }, lang))) ?? null;
   const featured = published.services
     .filter((s) => Number.isInteger(s.featured))
     .sort((a, b) => a.featured - b.featured)
@@ -216,7 +234,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     cost_lines: [s.price, ...(s.packages ?? []), s.duration, s.visits].filter((line) => !isBlank(line)),
     meaning_unverified: s.meaning_verified === false,
   });
-  const service = page.item ? servicePage(page.item) : null;
+  const service = page.item && page.collection === 'services' ? servicePage(page.item) : null;
   // Task 4a: the dentists page, in file order; the first row of portraits (4 from 768px) loads at once, the rest lazily.
   const dentists = published.dentists.map((d, i) => {
     const url = (width) => asset(`img/dentists/${photoFile(d.photo, width)}`);
@@ -294,12 +312,59 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     stars: r.rating === null ? null : [1, 2, 3, 4, 5].map((n) => ({ empty: n > r.rating })),
     source: REVIEW_SOURCE[r.source],
     date: r.date ? formatMonth(r.date, lang) : null,
-    service: services.find((s) => s.id === r.service && builtPaths[lang].has(sitePath({ path: `${servicesPath}${s.id}/` }, lang))) ?? null,
+    service: builtService(r.service),
     preview: r._preview === true,
     href: `${relUrl(here, reviewsPath, mode)}#${r.id}`,   // Task 7 (Pao): "ดูในหน้ารีวิว" on every home card, cut or not
     large: list.length === 3 && i === 0,
     tape: list.length === 3 ? ['end', null, 'start'][i] : null,
   }));
+
+  // Task 7: articles: all of them on the list in file order, the first three on the home, and the article of an article page.
+  const allArticles = published.articles ?? [];
+  const shortName = (id) => published.services.find((s) => s.id === id)?.short ?? services.find((s) => s.id === id)?.name;
+  const serviceLink = (id) => { const s = builtService(id); return s && { href: s.href, name: shortName(id) }; };
+  const articleView = (a, where) => {
+    const url = (width) => asset(`img/${a.image}-${width}.webp`);
+    return {
+      id: a.id,
+      title: a.title,
+      title_html: keepTogether(a.title, ARTICLE_WORDS),
+      href: relUrl(here, sitePath({ path: `/articles/${a.id}/` }, lang), mode),
+      level: where === 'list' ? 2 : 3,
+      image: { src: url(where === 'page' ? 640 : 320), srcset: ARTICLE_WIDTHS.map((width) => `${url(width)} ${width}w`).join(', '), sizes: ARTICLE_SIZES[where], sample: AI_ARTICLE_IMAGES.has(a.image) },
+      preview: a._preview === true,
+    };
+  };
+  const articlePage = (a) => {
+    const reviewer = reviewerOf(a, published.dentists);
+    return {
+      ...articleView(a, 'page'),
+      lead: a.lead,
+      sections: a.sections,
+      sources: a.sources.map((s) => ({ ...s, latin: !/[฀-๿]/.test(s.name) })),
+      reviewer: reviewer ? { name_html: phrasesHtml(reviewer.name), licence_no: reviewer.licence_no, date: formatDate(a.reviewed, lang) } : null,
+      service: a.service ? serviceLink(a.service) : null,
+    };
+  };
+  const listed = page.id !== 'home' ? allArticles : allArticles.length < HOME_ARTICLES ? [] : allArticles.slice(0, HOME_ARTICLES);
+  const articles = listed.map((a) => articleView(a, page.id === 'home' ? 'home' : 'list'));
+  const article = page.item && page.collection === 'articles' ? articlePage(page.item) : null;
+
+  // Task 7: the questions, answers word for word; the phone number, LINE id and times in them stay on one line. The link is
+  // left out while its page is not built.
+  const facts = [clinic.phone.display, clinic.line_id, ...clinic.hours.map((h) => timeRangeText(h.open, h.close, lang))];
+  const faqLink = (link) => {
+    if (!link) return null;
+    if (link.service) { const s = serviceLink(link.service); return s && { href: s.href, kind: ui.faq.service, name: s.name }; }
+    const a = allArticles.find((x) => x.id === link.article);
+    return a ? { href: articleView(a, 'page').href, kind: ui.faq.article, name: a.title } : null;
+  };
+  const faq = page.id === 'home' ? (published.faq ?? []).map((q) => ({
+    question: q.question,
+    answer_html: keepTogether(q.answer, facts),
+    link: lang === 'th' ? faqLink(q.link) : null,
+    preview: q._preview === true,
+  })) : [];
 
   return {
     lang,
@@ -319,6 +384,11 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     promotions_many: promotions.length > 1,
     reviews,
     reviews_many: reviews.length > 2,
+    articles,
+    articles_preview: articles.some((a) => a.preview),
+    article,
+    faq,
+    faq_preview: faq.some((q) => q.preview),
     // the LINE button of partials/line-cta.html: a service page prefills its service, other pages the general text.
     cta_line_url: service ? service.line_book_url : lineBookUrl(clinic, ui),
     // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
@@ -329,6 +399,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       services_page: pageUrl(servicesPath),   // null while the page is not built
       promotions: pageUrl('/promotions/'),
       reviews: pageUrl('/reviews/'),
+      articles: pageUrl('/articles/'),
       about: pageUrl('/about/'),
       dentists: dentistsUrl,
       css_main: asset('css/main.css'),
@@ -485,7 +556,11 @@ export function build(opts) {
   for (const lang of builtLangs) {
     const defs = lang === 'th' ? pageList : pageList.filter((p) => enPages.includes(p.id));
     const dentists = showableDentists(publishList(content.dentists, mode, lang, today));
-    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown, about: publishList([content.about], mode, lang, today), promotions: publishList(content.promotions, mode, lang, today), reviews: publishList(content.reviews, mode, lang, today) };
+    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown, about: publishList([content.about], mode, lang, today), promotions: publishList(content.promotions, mode, lang, today), reviews: publishList(content.reviews, mode, lang, today), articles: publishList(content.articles, mode, lang, today), faq: publishList(content.faq, mode, lang, today) };
+    for (const a of published.articles) {
+      if (lang === 'th' && a.reviewer && !reviewerOf(a, published.dentists)) navWarnings.push(`articles (${lang}): "${a.id}" waits for its reviewer: ${a.reviewer} ${a.reviewed ? 'is not on the site yet (no private data, or not approved)' : 'is set, but the review date is not'}`);
+    }
+    if (lang === 'th' && published.articles.length < HOME_ARTICLES) navWarnings.push(`home (${lang}): articles section left out: ${published.articles.length} of ${HOME_ARTICLES} published articles`);
     const { instances, leftOut } = pageInstances(defs, lang, published);
     if (dentists.leftOut && lang === 'th') navWarnings.push(`dentists (${lang}): ${dentists.leftOut} left out of the dentists page: no name or no licence number yet`);
     for (const l of leftOut) navWarnings.push(`${l.id} (${lang}): page not built: ${l.why}`);
@@ -506,6 +581,10 @@ export function build(opts) {
   const promoImages = new Set(builtLangs.flatMap((lang) => plans[lang].published.promotions.map((p) => p.image).filter(Boolean)));
   const missingImages = [...promoImages].flatMap((image) => PROMO_WIDTHS.map((width) => `${image}-${width}.webp`)).filter((file) => !existsSync(join(assetsDir, 'img', file)));
   if (missingImages.length) return fail('Promotion images are missing:', missingImages.map((file) => `assets/img/${file}: file not found`));
+  // Task 7: the images of the articles that are shown.
+  const articleImages = new Set(builtLangs.flatMap((lang) => plans[lang].published.articles.map((a) => a.image)));
+  const missingArticleImages = [...articleImages].flatMap((image) => ARTICLE_WIDTHS.map((width) => `${image}-${width}.webp`)).filter((file) => !existsSync(join(assetsDir, 'img', file)));
+  if (missingArticleImages.length) return fail('Article images are missing:', missingArticleImages.map((file) => `assets/img/${file}: file not found`));
 
   let templates;
   try {
@@ -562,7 +641,7 @@ export function build(opts) {
 
   const summary = contentSummary(content, mode, builtLangs, today);
   const listNote = mode === 'release' ? 'approved items only' : 'unapproved items count, shown with the ตัวอย่าง badge';
-  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, dentists on the dentists page, about is the text of the about page, promotions on the home and the promotions page, reviews on the home and the reviews page, the other lists on no page yet):`, ...summary.lines);
+  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, dentists on the dentists page, about is the text of the about page, promotions on the home and the promotions page, reviews on the home and the reviews page, articles on the home and the articles pages, faq on the home):`, ...summary.lines);
   warnings.push(...navWarnings);
   report.push(`Warnings (${warnings.length}):`, ...warnings.map((w) => `  - ${w}`));
 

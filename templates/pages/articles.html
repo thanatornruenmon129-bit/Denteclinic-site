@@ -1,0 +1,19 @@
+  <main id="main">
+    <!-- Task 7: /articles/ (MASTER §6.2.9): every published article of content/articles.json in file order, the home's card. -->
+    <div class="page-header"{{#if articles_preview}} data-ph="sample"{{/if}}>
+      <div class="container article-list-head">
+        <h1 class="page-header__title">{{page.title}}</h1>
+{{#if articles_preview}}        <span class="sample-badge">ตัวอย่าง</span>
+{{/if}}      </div>
+    </div>
+    <div class="section page-body">
+      <div class="container">
+        <div class="articles">
+          <ul class="article-list article-list--page" role="list">
+{{#each articles}}              <li>
+{{> article-card}}              </li>
+{{/each}}          </ul>
+        </div>
+      </div>
+    </div>
+  </main>

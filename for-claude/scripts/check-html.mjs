@@ -230,11 +230,24 @@ else {
   if (bar.tag !== 'nav' || !bar.attrs['aria-label']) r.fail('.action-bar should be a <nav> with aria-label');
 }
 
+// P1-A13 (Phase 1 Task 7): the articles and questions come from content/, read here without the build's own code. No start
+// or end date is used in them. A mutated copy without content/ (CHECK_ROOT) keeps three articles and no questions.
+const listData = (name) => { const src = read(join(ROOT, 'content', `${name}.json`)); return src === null ? null : JSON.parse(src); };
+const articleData = listData('articles');
+const faqData = listData('faq');
+const wantArticles = articleData === null ? 3 : articleData.length < 3 ? 0 : 3;   // fewer than three: no home section
+const wantFaq = faqData === null ? 0 : faqData.length;
+
 // Header details from plan Task 2 Step 2.
 if (header) {
   const nav = within(header, (e) => e.tag === 'nav')[0];
   const navLinks = nav ? within(nav, (e) => e.tag === 'a') : [];
-  if (navLinks.length !== 7) r.fail(`header nav should have 7 links, found ${navLinks.length}`);
+  // P1-A13 (Task 7): "คำถามที่พบบ่อย" is the eighth, marked .site-nav__menu-only (menu panel only: no room in the one-line
+  // menu), while the home has questions. (Before: always 7 links.)
+  const only = nav ? within(nav, (e) => hasClass(e, 'site-nav__menu-only')).map((e) => text(e).trim()) : [];
+  const wantNav = 7 + (wantFaq ? 1 : 0);
+  if (navLinks.length !== wantNav) r.fail(`header nav should have ${wantNav} links, found ${navLinks.length}`);
+  if (only.join('|') !== (wantFaq ? 'คำถามที่พบบ่อย' : '')) r.fail(`only "คำถามที่พบบ่อย" is .site-nav__menu-only, found "${only.join('|')}"`);
   const current = navLinks.filter((a) => a.attrs['aria-current'] === 'page');
   if (current.length !== 1) r.fail(`header nav should have exactly one aria-current="page", found ${current.length}`);
   const toggle = within(header, (e) => e.tag === 'button' && 'aria-expanded' in e.attrs)[0];
@@ -499,7 +512,35 @@ const DISCLAIMER_TH = 'ข้อมูลในเว็บไซต์นี้
 
 // Articles: 3 .article-card, each <article> with exactly ONE link wrapping image + H3 title.
 const articles = all((e) => hasClass(e, 'article-card'));
-if (articles.length !== 3) r.fail(`expected 3 .article-card, found ${articles.length}`);
+if (articles.length !== wantArticles) r.fail(`expected ${wantArticles} .article-card, found ${articles.length}`);
+// P1-A13: the cards are the first three of articles.json and lead to their own pages; "ดูบทความทั้งหมด" to the list
+if (articleData && wantArticles) {
+  articles.forEach((a, i) => {
+    const link = within(a, (e) => e.tag === 'a')[0], want = articleData[i];
+    if (link?.attrs.href !== `articles/${want.id}/index.html`) r.fail(`.article-card ${i + 1} must lead to articles/${want.id}/index.html, found ${link?.attrs.href}`);
+    if (text(within(a, (e) => e.tag === 'h3')[0] ?? a).trim() !== want.title.th) r.fail(`.article-card ${i + 1} must show the title of articles.json`);
+  });
+  const sec = all((e) => e.attrs.id === 'articles')[0];
+  if (!within(sec, (e) => e.tag === 'a' && hasClass(e, 'view-all') && e.attrs.href === 'articles/index.html').length) r.fail('"ดูบทความทั้งหมด" must lead to articles/index.html');
+}
+// P1-A13: the questions of faq.json, word for word, native <details> that start closed, right after the reviews
+{
+  const sec = all((e) => e.attrs.id === 'faq')[0];
+  if (!!sec !== wantFaq > 0) r.fail(`#faq must ${wantFaq ? 'exist' : 'be left out (no questions)'}`);
+  if (sec && faqData) {
+    const items = within(sec, (e) => e.tag === 'details');
+    if (items.length !== wantFaq) r.fail(`#faq needs ${wantFaq} <details>, found ${items.length}`);
+    items.forEach((d, i) => {
+      if ('open' in d.attrs) r.fail(`#faq question ${i + 1} must start closed`);
+      if (d.children.filter((c) => c.tag)[0]?.tag !== 'summary') r.fail(`#faq question ${i + 1}: <summary> must come first`);
+      const q = within(d, (e) => e.tag === 'summary')[0], a = byClass(d, 'faq-item__answer')[0];
+      if (!q || text(q).trim() !== faqData[i].question.th || !a || text(a).trim() !== faqData[i].answer.th) r.fail(`#faq question ${i + 1} differs from faq.json`);
+    });
+    const bands = all((e) => e.tag === 'main')[0].children.filter((c) => c.tag).map((c) => c.attrs.id ?? c.attrs.class);
+    const at = bands.indexOf('faq');
+    if (!/info/.test(bands[at + 1] ?? '') || (all((e) => e.attrs.id === 'reviews').length && bands[at - 1] !== 'reviews')) r.fail(`#faq must stand between the reviews and the articles + contact band (${bands.join(', ')})`);
+  }
+}
 for (const a of articles) {
   const links = within(a, (e) => e.tag === 'a');
   const title = within(a, (e) => e.tag === 'h3')[0];
@@ -546,7 +587,7 @@ else {
 // DOM order: contact before articles (MASTER §2.2.4 mobile order).
 {
   const order = all((e) => hasClass(e, 'contact-block') || e.attrs.id === 'articles').map((e) => (hasClass(e, 'contact-block') ? 'contact' : 'articles'));
-  if (order.indexOf('contact') === -1 || order.indexOf('articles') === -1 || order.indexOf('contact') > order.indexOf('articles')) r.fail('contact block must come before #articles in the DOM');
+  if (order.indexOf('contact') === -1 || (order.indexOf('articles') === -1) === (wantArticles > 0) || wantArticles > 0 && order.indexOf('contact') > order.indexOf('articles')) r.fail('contact block must come before #articles in the DOM');
 }
 
 // Footer: full §8.2 disclaimer (verbatim), privacy link, licence placeholder (operator line removed, 7K), nav repeat, contact.
@@ -559,9 +600,10 @@ else {
   if (!privacy || privacy.attrs['data-ph'] !== 'page-todo') r.fail('footer needs a "นโยบายความเป็นส่วนตัว" link with data-ph="page-todo"');
   const fnav = within(footer, (e) => e.tag === 'nav')[0];
   // Task 4a: plus "ทันตแพทย์" as the last one, exactly when the dentists page is built (never in the header).
-  const wantFoot = 7 + (HAS_DENTISTS ? 1 : 0);
+  // P1-A13: plus "คำถามที่พบบ่อย" while the home has questions.
+  const wantFoot = 7 + (wantFaq ? 1 : 0) + (HAS_DENTISTS ? 1 : 0);
   const footLinks = fnav ? within(fnav, (e) => e.tag === 'a') : [];
-  if (footLinks.length !== wantFoot) r.fail(`footer needs a <nav> repeating the 7 menu links${HAS_DENTISTS ? ' plus "ทันตแพทย์"' : ''}, found ${footLinks.length}`);
+  if (footLinks.length !== wantFoot) r.fail(`footer needs a <nav> repeating the ${7 + (wantFaq ? 1 : 0)} menu links${HAS_DENTISTS ? ' plus "ทันตแพทย์"' : ''}, found ${footLinks.length}`);
   if (HAS_DENTISTS && (text(footLinks.at(-1)).trim() !== 'ทันตแพทย์' || footLinks.at(-1).attrs.href !== 'dentists/index.html')) r.fail('the last footer menu link must be "ทันตแพทย์" → dentists/index.html');
   if (!within(footer, (e) => e.tag === 'a' && e.attrs.href === 'tel:+66918242256' && text(e).includes('091 824 2256')).length) r.fail('footer needs the visible tel link');
   if (!within(footer, (e) => e.tag === 'address').length) r.fail('footer needs an <address>');
@@ -757,11 +799,11 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
       r.fail(`${where}: width/height ${img.attrs.width}×${img.attrs.height} ≠ largest file ${largest.w}×${largest.h}`);
     }
   }
-  for (const [k, n] of Object.entries({ hero: 1, why: 1, promo: wantPromoPhotos, article: 3 })) {
+  for (const [k, n] of Object.entries({ hero: 1, why: 1, promo: wantPromoPhotos, article: wantArticles })) {
     if (counts[k] !== n) r.fail(`expected ${n} ${k} photo(s), found ${counts[k]}`);
   }
   // Task 7D: the Why slot holds the owner's real reception photo; the others (hero, 3 articles, the promotions) stay AI placeholders.
-  const wantPh = 4 + wantPromoPhotos;                                   // P1-A11: was 8 (4 + the fixed 4 promotions)
+  const wantPh = 1 + wantArticles + wantPromoPhotos;                                 // P1-A11: was 8 (4 + the fixed 4 promotions)
   if (counts.real !== 1 || counts.ph !== wantPh) r.fail(`expected 1 real photo + ${wantPh} AI placeholders, found ${counts.real} real + ${counts.ph} placeholder`);
   const whyPhoto = photos.find((p) => kindOf(p) === 'why');
   if (whyPhoto && whyPhoto.attrs['data-real'] !== 'photo') r.fail('Why photo must be data-real="photo" (owner\'s reception photo, Task 7D)');
@@ -814,8 +856,10 @@ if (!process.env.CHECK_ROOT) {
     else titles.set(tt, rel);
   }
   const hasReviews = !!reviewData?.length;                               // P1-A12: /reviews/ is built with at least one review
-  const wantPages = 16 + (hasReviews ? 1 : 0) + (HAS_DENTISTS ? 1 : 0);  // P1-A11: was 15 +, now with /promotions/
-  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about, promotions${hasReviews ? ', reviews' : ''}${HAS_DENTISTS ? ', dentists' : ''}), found ${pagesFound.length}`);
+  const nArt = articleData?.length ?? 0;                                 // P1-A13: the list and one page per article
+  const wantPages = 16 + (hasReviews ? 1 : 0) + (HAS_DENTISTS ? 1 : 0) + (nArt ? nArt + 1 : 0);  // P1-A11: was 15 +, now with /promotions/
+  for (const a of articleData ?? []) if (!pagesFound.includes(`articles/${a.id}/index.html`)) r.fail(`no page for the article ${a.id}`);
+  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about, promotions${hasReviews ? ', reviews' : ''}${HAS_DENTISTS ? ', dentists' : ''}${nArt ? `, articles and ${nArt} article pages` : ''}), found ${pagesFound.length}`);
   r.note(`${pagesFound.length} built pages checked (lang, skip link, one h1, heading order, landmarks, unique titles)`);
 }
 
