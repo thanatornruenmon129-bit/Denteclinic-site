@@ -20,14 +20,14 @@
               <p>{{{weekdays.days_html}}} {{{weekdays.time_html}}} <span class="nowrap">เสาร์–อาทิตย์</span><span class="nowrap">และวันหยุดเปิด</span> {{{weekend.time_html}}}</p>
             </li>
             <li class="fact">
-              <h3><span class="nobreak">ทันตแพทย์</span> 7 คน</h3>
+              <h3><span class="nobreak">ทันตแพทย์</span> 7 ท่าน</h3>
 {{#if u.dentists}}              <a class="fact__link" href="{{u.dentists}}">ดูรายชื่อ<span class="nobreak">ทันตแพทย์</span></a>
 {{/if}}            </li>
             <li class="fact fact--photo">
               <!-- [REAL] owner's photo, not retouched, never cropped (the crowned tooth and the slide stay in view); owner's sign-off pending
-                   on the small framed photos and licence cards on the wall: the badge goes when content/about.json is approved -->
+                   on the small framed photos and licence cards on the wall: the badge goes when content/about.json "kids_photo_approved" is true -->
               <div class="photo fact__photo" style="--ph-ratio: 3 / 4" data-real="photo"{{#if kids_photo.unsigned}} data-ph="photo-signoff"{{/if}}>
-                <img src="{{kids_photo.src}}" srcset="{{kids_photo.srcset}}" sizes="128px" width="669" height="892" alt="{{kids_photo.alt}}" loading="lazy" decoding="async">
+                <img src="{{kids_photo.src}}" srcset="{{kids_photo.srcset}}" sizes="(min-width: 1024px) 200px, 128px" width="669" height="892" alt="{{kids_photo.alt}}" loading="lazy" decoding="async">
 {{#if kids_photo.unsigned}}                <span class="sample-badge photo__badge">ตัวอย่าง</span>
 {{/if}}              </div>
               <div class="fact__text">

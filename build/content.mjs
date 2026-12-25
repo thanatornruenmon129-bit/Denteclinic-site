@@ -535,13 +535,15 @@ function checkFaq(list, services, articles, errors) {
   });
 }
 
-// Task 4b: the about page is one object: all its texts and one approval for the whole page.
+// Task 4b: the about page is one object: all its texts and one approval for them. Task 8: the kids corner photo (also on the
+// home) has its own approval, kids_photo_approved.
 const ABOUT_TEXTS = ['title', 'intro', 'kids_title', 'kids_alt', 'kids_text', 'steps_title', 'steps_note', 'dentists_title', 'dentists_link', 'place_title', 'home_link'];
 
 function checkAbout(about, errors, warnings) {
   if (about === undefined) return;               // reported as a missing file
   if (!isPlainObject(about)) return void errors.push('about.json must be an object ({ ... })');
   if (!isApproval(about.approved)) errors.push('about.json: approved must be {"th": true or false, "en": true or false}');
+  if (typeof about.kids_photo_approved !== 'boolean') errors.push('about.json: kids_photo_approved must be true or false (the owner has signed off the kids corner photo)');
   const isText = (v) => isPlainObject(v) && typeof v.th === 'string' && v.th.trim() !== '' && Object.entries(v).every(([k, side]) => k === 'th' || (k === 'en' && (side === null || typeof side === 'string')));
   const want = 'must be {"th": "text", "en": "text" or null}';
   for (const f of ABOUT_TEXTS) if (!isText(about[f])) errors.push(`about.json: ${f} ${want}`);

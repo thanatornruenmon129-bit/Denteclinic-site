@@ -1216,6 +1216,39 @@
     column-gap: var(--space-5);
   }
 }
+/* Task 8 (Pao): from 1024px the kids photo is 200px wide and stands beside all three facts, so the section hardly grows. The
+   empty ::before is as tall as the photo and spans the three rows: it shares missing height over them. With large text (list
+   under 24em) the photo keeps the small float above. */
+@media (min-width: 1024px) {
+  .fact-list {
+    --fact-photo: 12.5rem;                       /* 200px */
+    position: relative;
+    display: grid;
+    container-type: inline-size;
+  }
+  @container fact-list (width >= 24em) {
+    .fact-list > .fact {
+      grid-column: 1;
+      margin-inline-end: calc(var(--fact-photo) + var(--space-5));
+    }
+    .fact-list > .fact:nth-child(1) { grid-row: 1; }   /* explicit: auto-placement would put them under the ::before */
+    .fact-list > .fact:nth-child(2) { grid-row: 2; }
+    .fact-list > .fact:nth-child(3) { grid-row: 3; }
+    .fact-list::before {
+      content: "";
+      grid-area: 1 / 1 / span 3;
+      inline-size: 0;
+      block-size: calc(var(--fact-photo) * 4 / 3);
+    }
+    .fact-list .fact__photo {
+      float: none;
+      position: absolute;
+      inset: 0 0 auto auto;
+      inline-size: var(--fact-photo);
+      margin: 0;
+    }
+  }
+}
 @media (min-width: 1280px) {                      /* quote and link share a line here: there is room above them */
   .fact-list ~ * { margin-block-start: var(--space-5); }
 }
@@ -1420,8 +1453,8 @@
 }
 .promo-badge .icon { inline-size: 1.25rem; block-size: 1.25rem; }
 .promo-card__title { font-size: var(--text-h3); line-height: var(--leading-h3); }
-/* price + end date are one component: never separated by layout. The conditions are on /promotions/, where the card's one
-   link goes (Task 7b, MASTER v1.28 §6.2.6) */
+/* price + condition + end date are one component: never separated by layout. The condition is one line, when the promotion
+   has one (Task 8, MASTER v1.29 §6.2.6); the full terms are on /promotions/, where the card's one link goes */
 .promo-card__price-block { display: grid; gap: var(--space-1); }
 .promo-card__label,
 .promo-card__condition {

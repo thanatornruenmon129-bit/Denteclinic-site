@@ -430,7 +430,7 @@ for (const card of [...promos, ...reviews]) {
 
 // Promo card anatomy (MASTER §6.2.6, §14.3.2 B/C) — identical structure on every card.
 // P1-A14 (Task 7b, Pao): badge, title, price, end date (one line under the price, only when the data has one), button. No price
-// in the data = "X,XXX บาท" with a badge. No condition and no "รอข้อมูลจากคลินิก" line (P1-A11 had both).
+// in the data = "X,XXX บาท" with a badge. No "รอข้อมูลจากคลินิก" line (P1-A11 had one).
 for (const [i, card] of promos.entries()) {
   const title = byClass(card, 'promo-card__title')[0];
   const t = title ? text(title).trim() : '(no title)';
@@ -444,9 +444,12 @@ for (const [i, card] of promos.entries()) {
   if (pi !== 0) r.fail(`promo "${t}": .promo-card__price must come first inside .promo-card__price-block`);
   else if (!d?.price && (!text(kids[0]).includes('X,XXX บาท') || !byClass(kids[0], 'sample-badge').length)) r.fail(`promo "${t}": without a price in the data the card shows "X,XXX บาท" with the ตัวอย่าง badge`);
   else if (d?.price && text(kids[0]).includes('X,XXX')) r.fail(`promo "${t}": shows the placeholder although the data has a price`);
-  if (byClass(card, 'promo-card__condition').length) r.fail(`promo "${t}": the conditions belong on /promotions/, not on the card (Task 7b)`);
+  // P1-A15 (Task 8, Pao): the condition of the data in one line under the price, exactly when there is one (P1-A14: never on the card)
+  const conditions = byClass(card, 'promo-card__condition');
+  const wantCond = d?.condition ? 1 : 0;
+  if (conditions.length !== wantCond || (wantCond && (kids.indexOf(conditions[0]) !== 1 || (d.condition.th && text(conditions[0]).trim() !== d.condition.th)))) r.fail(`promo "${t}": the condition must stand under the price exactly when the data has one`);
   const validity = byClass(card, 'promo-card__validity')[0];
-  if (d?.end ? !validity || !text(validity).includes('ถึง') || kids.indexOf(validity) !== 1 : !!validity) r.fail(`promo "${t}": the validity line "ถึง …" must show exactly when the data has an end date`);
+  if (d?.end ? !validity || !text(validity).includes('ถึง') || kids.indexOf(validity) !== 1 + wantCond : !!validity) r.fail(`promo "${t}": the validity line "ถึง …" must show exactly when the data has an end date`);
   // P1-A12 (Task 6): exactly one link, the button "ดูเงื่อนไข"; "โปรเด่น" on the first card only, and only with 2 or more
   const cardLinks = within(card, (e) => e.tag === 'a');
   if (cardLinks.length !== 1 || text(cardLinks[0]).trim() !== 'ดูเงื่อนไข') r.fail(`promo "${t}": wants one link "ดูเงื่อนไข", found ${cardLinks.map((a) => text(a).trim()).join(', ') || 'none'}`);
@@ -772,10 +775,11 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     if (hasClass(ph, 'ph-img')) r.fail(`${where} still carries the dashed .ph-img panel`);
     if (text(ph).includes('ภาพตัวอย่าง')) r.fail(`${where} still shows the "ภาพตัวอย่าง" label`);
     const img = within(ph, (e) => e.tag === 'img' && !('data-decor' in e.attrs))[0];
-    // P1-A14: the kids corner photo is real, but not signed off by the owner: badge and marker until about.json is approved
+    // P1-A14: the kids corner photo is real, but not signed off by the owner: badge and marker until it is.
+    // P1-A15 (Task 8, Pao): its own flag kids_photo_approved (before: "approved" of the about text)
     if (isReal && hasClass(ph, 'fact__photo')) {
-      const signed = JSON.parse(read(join(ROOT, 'content', 'about.json')) ?? '{}').approved?.th === true;
-      if (signed ? 'data-ph' in ph.attrs || byClass(ph, 'sample-badge').length : ph.attrs['data-ph'] !== 'photo-signoff' || !byClass(ph, 'sample-badge').length) r.fail(`the kids corner photo must carry data-ph="photo-signoff" and the ตัวอย่าง badge exactly while about.json is not approved (approved: ${signed})`);
+      const signed = JSON.parse(read(join(ROOT, 'content', 'about.json')) ?? '{}').kids_photo_approved === true;
+      if (signed ? 'data-ph' in ph.attrs || byClass(ph, 'sample-badge').length : ph.attrs['data-ph'] !== 'photo-signoff' || !byClass(ph, 'sample-badge').length) r.fail(`the kids corner photo must carry data-ph="photo-signoff" and the ตัวอย่าง badge exactly while it is not signed off (kids_photo_approved: ${signed})`);
     } else if (isReal) {
       if ('data-ph' in ph.attrs) r.fail(`${where} is data-real="photo" and must not carry data-ph`);
       if (byClass(ph, 'sample-badge').length) r.fail(`${where} is a real photo: it must not carry a ตัวอย่าง badge`);

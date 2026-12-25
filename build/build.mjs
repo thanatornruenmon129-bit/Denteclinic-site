@@ -254,13 +254,13 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const dentistsUrl = pageUrl('/dentists/');
   const aboutText = published.about[0];
   const aboutHtml = (text) => keepTogether(text, aboutText.keep_together ?? []);
-  // Task 7b: the same photo stands on the home, also while the about page is not published; then it carries the badge, so a
-  // release stops on it until the owner has signed it off with the about page.
+  // Task 7b: the same photo stands on the home, also while the about page is not published; it carries the badge, so a
+  // release stops on it, until the owner has signed it off (Task 8: its own flag, apart from the about text).
   const kids_photo = {
     src: asset('img/about-kids-480.webp'),
     srcset: [480, 669].map((width) => `${asset(`img/about-kids-${width}.webp`)} ${width}w`).join(', '),
     alt: content.about.kids_alt[lang],
-    unsigned: content.about.approved[lang] !== true,
+    unsigned: content.about.kids_photo_approved !== true,
   };
   const about = aboutText ? {
     ...aboutText,
@@ -271,6 +271,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     steps: aboutText.steps.map((step, i) => ({ n: i + 1, title: step.title, text_html: aboutHtml(step.text) })),
     dentists_title: dentistsUrl ? aboutText.dentists_title.replace('{count}', dentists.length) : null,
     preview: aboutText._preview === true,
+    photo_badge: kids_photo.unsigned && aboutText._preview !== true,   // one badge on the page: the title's stands for both
   } : null;
   const ids = idsByPage[page.id];
   // Task 5: the active promotions: on the page in file order, on the home with the featured one first. A null price is

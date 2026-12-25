@@ -1,5 +1,6 @@
 {
   "approved": { "th": false, "en": false },
+  "kids_photo_approved": false,
   "keep_together": ["วันธรรมดา", "แพ้ยา", "ที่นั่งรอ"],
   "title": { "th": "เกี่ยวกับเดนเต้", "en": null },
   "intro": {

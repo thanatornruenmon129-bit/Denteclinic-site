@@ -1572,14 +1572,19 @@ async (page) => {
         boxed: f.filter((e) => { const s = cs(e); return s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderLeftWidth) || parseFloat(s.borderRightWidth) || parseFloat(s.borderTopLeftRadius) || s.boxShadow !== 'none'; }).length,
         icons: f.filter((e) => e.querySelector('svg')).length,
         ratio: R(img).width / R(img).height, file: Number(img.getAttribute('width')) / Number(img.getAttribute('height')), w: R(photo).width, big: R(document.querySelector('.why__media .photo')).width,
-        beside: (() => { const rg = document.createRange(); rg.selectNodeContents(photo.closest('.fact').querySelector('p')); return Math.max(...[...rg.getClientRects()].map((q) => q.right)) <= R(photo).left && text.top < R(photo).bottom && text.bottom > R(photo).top; })(), inCol: R(photo).right <= b[2].right + 0.5, link: link ? R(link).height : null,
+        beside: (() => { const rg = document.createRange(); rg.selectNodeContents(photo.closest('.fact').querySelector('p')); return Math.max(...[...rg.getClientRects()].map((q) => q.right)) <= R(photo).left && text.top < R(photo).bottom && text.bottom > R(photo).top; })(), inCol: R(photo).right <= R(document.querySelector('.fact-list')).right + 0.5,
+        // P1-A15: from 1024px beside the whole list: every text ends left of the photo, which starts with the first fact and ends inside the list
+        listBeside: f.every((e) => [...e.querySelectorAll('h3, p, a')].every((x) => { const rg = document.createRange(); rg.selectNodeContents(x); return [...rg.getClientRects()].every((q) => q.right <= R(photo).left); })) && Math.abs(R(photo).top - b[0].top) <= 1 && R(photo).bottom <= R(document.querySelector('.fact-list')).bottom + 0.5,
+        link: link ? R(link).height : null,
       };
     });
     check(m.n === 3 && m.stacked && m.left === 1, `${label}: 3 facts under each other on one left edge (${m.n}, stacked ${m.stacked})`);
     // a 1px border is drawn on whole device pixels, so at a fractional screen scale it measures a little less (0.79)
     check(m.rules[0] === 0 && m.rules.slice(1).every((x) => x > 0 && x <= 1) && m.boxed === 0 && m.icons === 0, `${label}: one 1px rule between facts, no boxes, no icons (rules ${m.rules.join('/')}, boxed ${m.boxed}, icons ${m.icons})`);
     check(Math.abs(m.ratio - m.file) <= 0.01, `${label}: kids photo not cropped (shown ${m.ratio.toFixed(3)}, file ${m.file.toFixed(3)})`);
-    check(m.w <= m.big / 2 && m.beside && m.inCol, `${label}: kids photo ${m.w.toFixed(0)}px, at most half the reception photo (${m.big.toFixed(0)}px), beside its text, inside the column`);
+    // P1-A15 (Task 8, Pao): about 200px wide from 1024px and beside all three facts (before: 128px beside the third at every width)
+    const wide = w >= 1024;
+    check(m.w <= m.big / 2 && (wide ? m.listBeside && Math.abs(m.w - 200) <= 10 : m.beside) && m.inCol, `${label}: kids photo ${m.w.toFixed(0)}px${wide ? ' (want about 200)' : ''}, at most half the reception photo (${m.big.toFixed(0)}px), beside ${wide ? 'the whole list' : 'its text'}, inside the column`);
     check(m.link === null || m.link >= 44 - 0.01 /* float rounding */, `${label}: the dentists link is ≥ 44px high (${m.link})`);
     await ctx.close();
   }

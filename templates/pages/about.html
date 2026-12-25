@@ -10,10 +10,12 @@
     </div>
     <section class="section" aria-labelledby="kids-title">
       <div class="container about-kids">
-        <!-- [REAL] owner's photo, not retouched; owner's sign-off pending on the small framed photos and licence cards on the wall -->
-        <div class="photo about-kids__photo" style="--ph-ratio: 3 / 4" data-real="photo">
+        <!-- [REAL] owner's photo, not retouched; owner's sign-off pending on the small framed photos and licence cards on the wall
+             ("kids_photo_approved"). While the text is not approved either, the badge at the title stands for both. -->
+        <div class="photo about-kids__photo" style="--ph-ratio: 3 / 4" data-real="photo"{{#if about.photo_badge}} data-ph="photo-signoff"{{/if}}>
           <img src="{{about.kids_photo.src}}" srcset="{{about.kids_photo.srcset}}" sizes="(min-width: 1200px) 440px, (min-width: 768px) 38vw, 92vw" width="669" height="892" alt="{{about.kids_alt}}" decoding="async">
-        </div>
+{{#if about.photo_badge}}          <span class="sample-badge photo__badge">ตัวอย่าง</span>
+{{/if}}        </div>
         <div class="about-kids__text">
           <h2 id="kids-title">{{about.kids_title}}</h2>
           <p class="info-row__lead">{{{about.kids_text_html}}}</p>
