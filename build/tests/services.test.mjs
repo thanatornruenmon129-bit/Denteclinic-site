@@ -77,7 +77,7 @@ test('preview: /services/ and one page per service at /services/<id>/ (all 11, E
     assert.ok(result.written.includes(`services/${id}/index.html`), id);
     assert.ok(existsSync(join(outDir, 'services', id, 'index.html')), id);
   }
-  assert.ok(has(result.report, 'Thai (th): 23 pages built', 'contact/index.html', 'privacy/index.html', '404.html','articles/index.html', 'articles/how-to-brush/index.html','about/index.html', 'promotions/index.html', 'reviews/index.html','services/index.html', 'services/braces/index.html'), result.report.join('\n'));
+  assert.ok(has(result.report, 'Thai (th): 24 pages built', 'faq/index.html', 'contact/index.html', 'privacy/index.html', '404.html','articles/index.html', 'articles/how-to-brush/index.html','about/index.html', 'promotions/index.html', 'reviews/index.html','services/index.html', 'services/braces/index.html'), result.report.join('\n'));
 });
 
 test('a service page: one h1 = the full Thai name inside its own page header wrapper; title "<name> | Dente Clinic นครศรีธรรมราช"', () => {

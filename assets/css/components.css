@@ -2147,7 +2147,7 @@
   margin-block-start: var(--space-6);
 }
 
-/* ---------- Questions on the home (Task 7) ---------- */
+/* ---------- Questions on the home (Task 7), on /faq/ and on the service pages (Task 8b) ---------- */
 /* Native <details>: a plus when closed, a minus when open, so the state never rests on colour. Hairlines, no cards. No motion. */
 .faq { background-color: var(--color-surface-tint); }
 .faq__grid {
@@ -2208,6 +2208,35 @@
 }
 @media print {
   .faq-item::details-content { content-visibility: visible; block-size: auto; }   /* paper cannot open an answer */
+}
+.faq__body > .faq-list + .btn { margin-block-start: var(--space-5); }
+
+/* The page /faq/: category links, then one group per category in the home's two columns; who reviewed it; the ways to ask. */
+.faq-head { container: page-head / inline-size; }
+.faq-head .page-header__title { font-size: min(var(--text-display), 18.5cqi); }   /* as the other page titles, MASTER §4.2.5 */
+.faq-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.faq-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  margin-block-start: var(--space-7);
+}
+.faq-group .faq-item { scroll-margin-block-start: var(--space-3); }   /* /faq/#<id>: a little air under the sticky header */
+.faq-group .faq__body > .btn { margin-block-end: var(--space-5); }    /* the phone above the emergency questions */
+.faq-review {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-7);
+  color: var(--color-text-muted);
+}
+.faq-more {
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--color-border-subtle);
 }
 
 /* ---------- Contact block (MASTER §6.2.10) ---------- */

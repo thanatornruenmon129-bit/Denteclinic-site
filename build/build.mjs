@@ -123,6 +123,13 @@ const FAQ_WORDS = ['ประกันสังคม'];               // the sa
 // it waits for a dentist, with the badge, so a release stops on it.
 const reviewerOf = (article, dentists) => (article.reviewer && article.reviewed ? dentists.find((d) => d.id === article.reviewer) ?? null : null);
 
+// Task 8b: the reviewer of the questions, by the same rule, but named also while the review date is not known yet (the page then
+// says it waits for the date).
+const faqReviewer = (faq, dentists) => {
+  const d = faq.reviewer ? dentists.find((x) => x.id === faq.reviewer) : null;
+  return d ? { name_html: phrasesHtml(d.name), licence_no: d.licence_no } : null;
+};
+
 // The items of one content file: a list, one object (about) or, in faq.json (Task 8b), its "questions".
 const itemsOf = (content, name) => (name === 'faq' ? content.faq.questions : [].concat(content[name]));
 
@@ -394,6 +401,18 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     preview: q._preview === true,
   });
   const faq = page.id === 'home' ? questions.filter((q) => Number.isInteger(q.home)).sort((a, b) => a.home - b.home).map(questionView) : [];
+  const faqPage = page.id === 'faq' ? {
+    // a category without a published question is left out, with its link
+    groups: pickLang(content.faq.categories, lang, () => {}).map((c) => ({
+      id: c.id,
+      title: c.title,
+      phone: c.id === 'emergency',               // the phone above its questions
+      questions: questions.filter((q) => q.category === c.id).map(questionView),
+    })).filter((c) => c.questions.length > 0),
+    preview: questions.some((q) => q._preview === true),
+    reviewer: faqReviewer(content.faq, published.dentists),
+    reviewed: content.faq.reviewed ? formatDate(content.faq.reviewed, lang) : null,
+  } : null;
 
   // Opening hours (home body, Task 2a): days_html for the contact table, short_html for the hero, both from the
   // hand-written Thai units; time_html (no-break unit, hero) and time_text (plain, contact table) as in Phase 0.
@@ -430,6 +449,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     article,
     faq,
     faq_preview: faq.some((q) => q.preview),
+    faq_page: faqPage,
     // the LINE button of partials/line-cta.html: a service page prefills its service, other pages the general text.
     cta_line_url: service ? service.line_book_url : lineBookUrl(clinic, ui),
     // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
@@ -609,6 +629,10 @@ export function build(opts) {
     for (const a of published.articles) {
       if (lang === 'th' && a.reviewer && !reviewerOf(a, published.dentists)) navWarnings.push(`articles (${lang}): "${a.id}" waits for its reviewer: ${a.reviewer} ${a.reviewed ? 'is not on the site yet (no private data, or not approved)' : 'is set, but the review date is not'}`);
     }
+    if (lang === 'th' && published.faq.length) {
+      if (!faqReviewer(content.faq, published.dentists)) navWarnings.push(`faq (${lang}): waits for its reviewer: ${content.faq.reviewer ? `${content.faq.reviewer} is not on the site yet (no private data, or not approved)` : 'none is set'}`);
+      if (!content.faq.reviewed) navWarnings.push(`faq (${lang}): waits for the review date (content/faq.json "reviewed")`);
+    }
     if (lang === 'th' && published.articles.length < HOME_ARTICLES) navWarnings.push(`home (${lang}): articles section left out: ${published.articles.length} of ${HOME_ARTICLES} published articles`);
     const { instances, leftOut } = pageInstances(defs, lang, published);
     if (dentists.leftOut && lang === 'th') navWarnings.push(`dentists (${lang}): ${dentists.leftOut} left out of the dentists page: no name or no licence number yet`);
@@ -690,7 +714,7 @@ export function build(opts) {
 
   const summary = contentSummary(content, mode, builtLangs, today);
   const listNote = mode === 'release' ? 'approved items only' : 'unapproved items count, shown with the ตัวอย่าง badge';
-  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, dentists on the dentists page, about is the text of the about page, promotions on the home and the promotions page, reviews on the home and the reviews page, articles on the home and the articles pages, faq on the home):`, ...summary.lines);
+  report.push(`Content items per language (${listNote}; services are shown on the home and the services pages, dentists on the dentists page, about is the text of the about page, promotions on the home and the promotions page, reviews on the home and the reviews page, articles on the home and the articles pages, faq on the home, the service pages and the faq page):`, ...summary.lines);
   warnings.push(...navWarnings);
   report.push(`Warnings (${warnings.length}):`, ...warnings.map((w) => `  - ${w}`));
 

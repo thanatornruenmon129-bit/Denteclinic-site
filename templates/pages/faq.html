@@ -1,0 +1,40 @@
+  <main id="main">
+    <!-- Task 8b: /faq/ (Thai only): every published question of content/faq.json by category, word for word, all closed at first.
+         Each question has its own address, /faq/#<id>: main.js opens it; without JS the browser goes to the closed question.
+         The reviewer is an id in the data; the name comes from content-private/ only. No search box (the client struck it out). -->
+    <div class="page-header">
+      <div class="container faq-head">
+        <h1 class="page-header__title">{{page.title}}</h1>
+{{#if faq_page.preview}}        <span class="sample-badge">ตัวอย่าง</span>
+{{/if}}      </div>
+    </div>
+    <div class="section page-body">
+      <div class="container">
+        <nav aria-label="{{ui.faq.topics_label}}">
+          <ul class="faq-topics" role="list">
+{{#each faq_page.groups}}            <li><a class="btn btn-pill-link" href="#{{this.id}}">{{this.title}}</a></li>
+{{/each}}          </ul>
+        </nav>
+        <div class="faq-groups"{{#if faq_page.preview}} data-ph="sample"{{/if}}>
+{{#each faq_page.groups}}          <section id="{{this.id}}" class="faq-group faq__grid" aria-labelledby="{{this.id}}-title">
+            <h2 id="{{this.id}}-title">{{this.title}}</h2>
+            <div class="faq__body">
+{{#if this.phone}}            {{> phone-button}}
+{{/if}}              <div class="faq-list">
+{{#each this.questions}}{{> faq-item}}{{/each}}              </div>
+            </div>
+          </section>
+{{/each}}        </div>
+        <div class="faq-review">
+{{#if faq_page.reviewer}}          <p>{{ui.faq.reviewed_by}} {{{faq_page.reviewer.name_html}}} <span class="nowrap">{{ui.dentists.licence_label}} {{faq_page.reviewer.licence_no}}</span></p>
+{{else}}          <p data-ph="reviewer">{{ui.faq.reviewed_by}} {{ui.articles.waiting}} <span class="sample-badge">ตัวอย่าง</span></p>
+{{/if}}{{#if faq_page.reviewed}}          <p>{{ui.faq.reviewed_on}} <span class="nowrap">{{faq_page.reviewed}}</span></p>
+{{else}}          <p data-ph="reviewed">{{ui.faq.reviewed_on}} {{ui.faq.waiting_date}} <span class="sample-badge">ตัวอย่าง</span></p>
+{{/if}}          <p>{{ui.articles.disclaimer}}</p>
+        </div>
+        <div class="faq-more faq__grid">
+          <h2>{{ui.faq.more}}</h2>
+{{> contact-channels}}        </div>
+      </div>
+    </div>
+  </main>
