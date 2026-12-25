@@ -11,7 +11,7 @@ import { loadContent, validateContent } from '../content.mjs';
 import { timeRangeText } from '../units.mjs';
 import { REVIEWER, contentWithArticles, privateWithReviewer } from './article-fixtures.mjs';
 import { CATEGORIES, NINE, faqFile, question } from './faq-fixtures.mjs';
-import { finishPrivacy } from './release-fixtures.mjs';
+import { editJson, finishPrivacy } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-25T05:00:00Z');
@@ -300,12 +300,23 @@ test('no question: no page, no sections, no links and no menu item', () => {
 
 test('badge: shown while a question is unapproved, gone when all are approved', () => {
   assert.match(homeFaq(seed()), /data-ph="sample"[\s\S]*<span class="sample-badge">ตัวอย่าง<\/span>/);
-  assert.match(serviceFaq(seed(), 'braces'), /data-ph="sample"[\s\S]*<span class="sample-badge">ตัวอย่าง<\/span>/);
   assert.match(mainOf(seed().read(PAGE)), /<h1[^>]*>[^<]*<\/h1>\s*<span class="sample-badge">ตัวอย่าง<\/span>/);
   const all = NINE.map((q) => ({ ...q, approved: OK }));
   const site = run(faqFile(all, { reviewed: '2026-12-20' }), { privateDir: privateWithReviewer({ approved: true }) });
   for (const html of [homeFaq(site), serviceFaq(site, 'braces')]) assert.doesNotMatch(html, /sample-badge|data-ph|\[PH/);
   assert.doesNotMatch(mainOf(site.read(PAGE)).replace(/ data-ph="line-id"/g, ''), /sample-badge|data-ph|\[PH/);   // LINE has its own flag
+});
+
+// Task 3b: one badge on a service page. The one at its title stands for the questions too, until the service is approved.
+test('badge on a service page: at the title while the service waits; at the questions when only they wait', () => {
+  const badges = (html) => html.split('<span class="sample-badge">').length - 1;
+  assert.equal(badges(mainOf(seed().read('services/braces/index.html'))), 1);
+  assert.equal(badges(serviceFaq(seed(), 'braces')), 0);
+  const contentDir = contentWithArticles({});
+  editJson(contentDir, 'services', (list) => list.map((s) => ({ ...s, approved: OK })));
+  const site = run(null, { contentDir });
+  assert.equal(badges(mainOf(site.read('services/braces/index.html'))), 1);
+  assert.match(serviceFaq(site, 'braces'), /data-ph="sample"[\s\S]*<\/h2>\s*<span class="sample-badge">ตัวอย่าง<\/span>/);
 });
 
 test('release: nothing approved = no page; only approved questions are published', () => {

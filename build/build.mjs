@@ -417,7 +417,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const aboutService = service ? questions.filter((q) => q.service === service.id).slice(0, SERVICE_QUESTIONS) : [];
   const serviceFaq = aboutService.length > 0 ? {
     questions: aboutService.map(questionView),
-    preview: aboutService.some((q) => q._preview === true),
+    badge: !service.preview && aboutService.some((q) => q._preview === true),   // one badge on the page (Task 3b)
     // the category of the first one: a service's questions may stand in two (general dentistry: also extraction)
     href: `${urlOn(here, sitePath({ path: '/faq/' }, lang), mode)}#${aboutService[0].category}`,
     category: content.faq.categories.find((c) => c.id === aboutService[0].category).title[lang],

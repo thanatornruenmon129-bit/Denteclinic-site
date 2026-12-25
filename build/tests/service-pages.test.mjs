@@ -19,8 +19,10 @@ const SEED = seed().services;
 const NEUTRAL = 'สอบถามค่าใช้จ่ายและเวลาได้ทาง LINE หรือโทร';
 const H = {
   suits: 'เหมาะกับใคร', steps: 'ขั้นตอน', feel: 'รู้สึกอย่างไร', hygiene: 'ความสะอาดและการฆ่าเชื้อ',
-  aftercare: 'การดูแลหลังทำ', cost: 'ค่าใช้จ่ายและเวลา',
+  aftercare: 'การดูแลหลังทำ', cost: 'ค่าใช้จ่ายและเวลา', faq: 'คำถามที่พบบ่อย',
 };
+// Task 8b: the last row of the page; it has its own approval and its own tests (faq.test.mjs).
+const withoutFaq = (html) => html.replace(/<section class="info-row info-row--faq"[\s\S]*?<\/section>/, '');
 
 // Builds with braces changed by `over` (and other services by `more`: id → fields); returns the result and a page reader.
 function buildWith(over = {}, { mode = 'preview', more = {}, clinic = {} } = {}) {
@@ -103,11 +105,11 @@ test('validator: meaning_verified must be true or false', () => {
 
 // ---------- the page ----------
 
-test('page order: h1, subtitle, LINE and phone, suits, steps, feel, aftercare, cost, disclaimer last', () => {
+test('page order: h1, subtitle, LINE and phone, suits, steps, feel, aftercare, cost, questions, disclaimer last', () => {
   const html = preview().page('braces');
   const s = SEED.find((x) => x.id === 'braces');
-  assert.deepEqual(headings(html), [H.suits, H.steps, H.feel, H.aftercare, H.cost]);
-  const marks = ['<h1', s.subtitle.th, 'class="btn btn-primary"', 'class="service-cta__call"', H.suits, H.steps, H.feel, s.feel.th, H.aftercare, H.cost, NEUTRAL, 'class="service-disclaimer"'];
+  assert.deepEqual(headings(html), [H.suits, H.steps, H.feel, H.aftercare, H.cost, H.faq]);
+  const marks = ['<h1', s.subtitle.th, 'class="btn btn-primary"', 'class="service-cta__call"', H.suits, H.steps, H.feel, s.feel.th, H.aftercare, H.cost, NEUTRAL, H.faq, 'class="service-disclaimer"'];
   const at = marks.map((m) => html.indexOf(m));
   assert.ok(at.every((v) => v >= 0), JSON.stringify(at));
   assert.deepEqual(at, [...at].sort((a, b) => a - b));
@@ -131,7 +133,7 @@ test('page copy: every service shows its own texts, whole and in order: lists fo
 test('each section is labelled by its own heading', () => {
   const html = preview().page('braces');
   const ids = [...html.matchAll(/<section [^>]*aria-labelledby="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(ids.length, 5);
+  assert.equal(ids.length, 6);
   for (const id of ids) assert.match(html, new RegExp(`<h2 id="${id}"`));
 });
 
@@ -140,7 +142,7 @@ test('a null or empty field leaves out its whole section, heading included', () 
   for (const [f, v] of Object.entries(blanks)) {
     const { result, page } = buildWith({ [f]: v });
     assert.equal(result.exitCode, 0, result.report.join('\n'));
-    assert.deepEqual(headings(page('braces')), ['suits', 'steps', 'feel', 'aftercare', 'cost'].filter((k) => k !== f).map((k) => H[k]), f);
+    assert.deepEqual(headings(page('braces')), ['suits', 'steps', 'feel', 'aftercare', 'cost', 'faq'].filter((k) => k !== f).map((k) => H[k]), f);
   }
 });
 
@@ -148,12 +150,12 @@ test('a null subtitle leaves out its element; with every text null the page stil
   const { result, page } = buildWith({ subtitle: null, suits: null, steps: null, feel: null, aftercare: null });
   assert.equal(result.exitCode, 0, result.report.join('\n'));
   assert.doesNotMatch(page('braces'), /page-header__sub/);
-  assert.deepEqual(headings(page('braces')), [H.cost]);
+  assert.deepEqual(headings(withoutFaq(page('braces'))), [H.cost]);
 });
 
 test('hygiene shows between "feel" and "aftercare" once it has a text', () => {
   const html = buildWith({ hygiene: { th: 'ข้อความทดสอบ', en: null } }).page('braces');
-  assert.deepEqual(headings(html), [H.suits, H.steps, H.feel, H.hygiene, H.aftercare, H.cost]);
+  assert.deepEqual(headings(html), [H.suits, H.steps, H.feel, H.hygiene, H.aftercare, H.cost, H.faq]);
   assert.ok(sectionOf(html, H.hygiene).includes('>ข้อความทดสอบ</p>'));
 });
 
@@ -200,7 +202,7 @@ test('release: an approved service page has no marker of its own even with blank
   assert.ok(has(result.report, 'services/braces/index.html'));
   // The shared header, footer and head still carry data-ph and [PH] markers, so those two are checked on <main> below.
   for (const marker of ['"sample-badge"', '"ตัวอย่าง badge"']) assert.ok(!has(result.report, 'services/braces/index.html: placeholder marker', marker), marker);
-  const main = buildWith(APPROVED, { clinic: { line_verified: true } }).page('braces');
+  const main = withoutFaq(buildWith(APPROVED, { clinic: { line_verified: true } }).page('braces'));   // in a preview the unapproved questions stay, marked
   assert.doesNotMatch(main, /data-ph|\[PH|sample-badge/);
   assert.deepEqual(headings(main), [H.suits, H.steps, H.feel, H.aftercare, H.cost]);
   for (const s of SEED) if (s.id !== 'braces') assert.ok(!has(result.report, `services/${s.id}/`), s.id);

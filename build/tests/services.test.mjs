@@ -104,7 +104,8 @@ test('preview: an approved service page has no sample badge; the others keep the
   const outDir = join(tmp('approved'), 'dist');
   const r = build({ mode: 'preview', outDir, now: NOW, contentDir: contentWith(approve(['braces'])) });
   assert.equal(r.exitCode, 0, r.report.join('\n'));
-  const braces = main(read(outDir, 'services/braces/index.html'));
+  // Task 8b: the questions row has its own approval and badge (faq.test.mjs), so the service's own copy is checked without it.
+  const braces = main(read(outDir, 'services/braces/index.html')).replace(/<section class="info-row info-row--faq"[\s\S]*?<\/section>/, '');
   assert.doesNotMatch(braces, /sample-badge|data-ph="service-copy"/);
   assert.match(main(read(outDir, 'services/whitening/index.html')), /sample-badge/);
 });
