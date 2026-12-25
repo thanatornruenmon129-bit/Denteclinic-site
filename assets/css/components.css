@@ -250,8 +250,8 @@
 }
 
 /* ---------- "View all" links (Task 8A-1, MASTER v1.10 §6.2.2, §4.4.2) ----------
-   Two types, alternating in page order: Type 1 soft pill (Promotions, Reviews), Type 2 pen link (Services, Articles).
-   Shared: "ดู…ทั้งหมด" label, the same doodle arrow (aria-hidden), ≥ 44px target, the base focus ring, never the CTA fill.
+   Two types, alternating in page order: Type 1 soft pill (Promotions, Reviews), Type 2 pen link (Services, Questions,
+   Articles). Shared: "ดู…ทั้งหมด" label, the same doodle arrow (aria-hidden), ≥ 44px target, the base focus ring, never the CTA fill.
    Hover changes colour only (no motion). Forced colours: both are a plain underlined link. */
 .view-all {
   position: relative;
@@ -2157,7 +2157,7 @@
   align-items: start;
 }
 .faq__head > .sample-badge { margin-block-start: var(--space-3); }
-.faq-list { border-block-start: 1px solid var(--color-border-subtle); }
+.faq-list { container: faq-list / inline-size; border-block-start: 1px solid var(--color-border-subtle); }
 .faq-item { border-block-end: 1px solid var(--color-border-subtle); }
 .faq-item__question {
   display: flex;
@@ -2165,7 +2165,7 @@
   justify-content: space-between;
   gap: var(--space-2);                           /* no more: "ประกันสังคม" must fit its line at 320px and 200 % text */
   min-block-size: 3.5rem;                        /* 56px */
-  padding-block: var(--space-3);
+  padding-block: min(var(--space-3), 4vw);       /* 12px; less at large text on a phone: a focused question fits between the header and the bar */
   font-family: var(--font-heading);
   font-size: var(--text-body-lg);
   font-weight: 500;
@@ -2184,12 +2184,17 @@
 }
 .faq-item__sign {
   flex: none;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
+  inline-size: min(1.5rem, 7.5vw);               /* 24px; at large text on a phone the words need the width more */
+  block-size: min(1.5rem, 7.5vw);
   fill: none;
   stroke: var(--color-text-accent);
   stroke-width: 2.25;
   stroke-linecap: round;
+}
+/* Large text on a phone (200 %; at 100 % the list is 18rem or wider): the words take the whole width, the sign follows them. */
+@container faq-list (max-width: 12rem) {
+  .faq-item__question { display: block; }
+  .faq-item__sign { display: inline-block; vertical-align: -0.2em; margin-inline-start: var(--space-1); }
 }
 .faq-item[open] .faq-item__plus { display: none; }
 .faq-item__body { padding-block-end: var(--space-5); }
@@ -2209,7 +2214,7 @@
 @media print {
   .faq-item::details-content { content-visibility: visible; block-size: auto; }   /* paper cannot open an answer */
 }
-.faq__body > .faq-list + .btn { margin-block-start: var(--space-5); }
+.faq__body > .faq-list + a { margin-block-start: var(--space-5); }
 
 /* The page /faq/: category links, then one group per category in the home's two columns; who reviewed it; the ways to ask. */
 .faq-head { container: page-head / inline-size; }

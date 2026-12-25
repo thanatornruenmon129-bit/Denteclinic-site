@@ -118,7 +118,7 @@ const ARTICLE_SIZES = {
 };
 const HOME_ARTICLES = 3;                         // fewer published articles = no section on the home (MASTER §15.2.2)
 const ARTICLE_WORDS = ['ฟันน้ำนม', 'ควรรู้'];    // Thai words that must not split over two lines
-const FAQ_WORDS = ['ประกันสังคม'];               // the same in the questions and answers
+const FAQ_WORDS = ['ประกันสังคม', 'เดนเต้', 'เตรียม'];   // the same in the questions and answers
 const SERVICE_QUESTIONS = 3;                     // the most on a service page
 // The reviewer to print: only a dentist the site may show in this mode, and only with a review date. Otherwise the page says
 // it waits for a dentist, with the badge, so a release stops on it.
@@ -205,6 +205,9 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const here = sitePath(page, lang);
   const ui = content[lang];
   const clinic = { ...pickLang(content.clinic, lang, () => {}), line_url: lineProfileUrl(content.clinic) };
+  // Task 8b: the Facebook link text. Too long for a phone at 200 % text, so it may break, only before "เดนเต้".
+  // One element around it: the links are inline-flex, where a break between loose pieces does nothing.
+  clinic.name_html = `<span>${keepTogether(clinic.name, ['เดนเต้']).replace('<span', '<wbr><span')}</span>`;
   const asset = (p) => urlOn(here, `/assets/${p}`, mode);
 
   // The switcher goes to this page in the other language when that page is built, else to the other home
@@ -413,6 +416,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     preview: questions.some((q) => q._preview === true),
     reviewer: faqReviewer(content.faq, published.dentists),
     reviewed: content.faq.reviewed ? formatDate(content.faq.reviewed, lang) : null,
+    more_html: keepTogether(ui.faq.more, ['เกี่ยวกับ']),
   } : null;
   const aboutService = service ? questions.filter((q) => q.service === service.id).slice(0, SERVICE_QUESTIONS) : [];
   const serviceFaq = aboutService.length > 0 ? {

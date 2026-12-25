@@ -447,7 +447,9 @@ for (const [name, re] of [
   test(`structure parity: ${name} matches the Phase 0 index.html`, () => {
     const ref = region(read(ROOT, 'index.html'), re);
     // Task 7: the menu item that only the menu panel shows carries a class
-    const out = region(read(seedPreview().outDir, 'index.html'), re).replace(' class="site-nav__menu-only"', '');
+    const out = region(read(seedPreview().outDir, 'index.html'), re).replace(' class="site-nav__menu-only"', '')
+      // Task 8b: the Facebook page's Thai name is longer than "Dente Clinic" and carries its one allowed line break
+      .replace('<span>คลินิกทันตกรรม<wbr><span class="nobreak">เดนเต้</span></span>', 'Dente Clinic');
     assert.equal(shape(out), shape(ref));
   });
 }

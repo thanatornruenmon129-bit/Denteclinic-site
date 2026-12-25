@@ -175,6 +175,7 @@ test('/faq/ end: reviewer, date, short disclaimer, then the closing question wit
   const at = ['ผู้ตรวจสอบเนื้อหา', 'ปรับปรุงเมื่อ', json('content/th.json').articles.disclaimer, 'ยังมีข้อสงสัยเกี่ยวกับสุขภาพฟัน?'].map((s) => txt.indexOf(s));
   assert.ok(at.every((i) => i >= 0), at.join());
   assert.deepEqual(at, [...at].sort((a, b) => a - b));
+  assert.match(end, /<h2>ยังมีข้อสงสัย<span class="nobreak">เกี่ยวกับ<\/span>สุขภาพฟัน\?<\/h2>/);   // never broken inside "เกี่ยวกับ"
   const contact = end.slice(end.indexOf('ยังมีข้อสงสัย'));
   for (const s of [`href="${clinic.phone.tel}"`, 'href="https://line.me/', `href="${clinic.facebook_url}"`]) assert.ok(contact.includes(s), s);
 });
@@ -204,7 +205,7 @@ test('home: the 8 home questions in their order, word for word, all closed, no a
   assert.deepEqual(items(html).map((d) => [asked(d), answered(d)]), want.map(texts));
   for (const d of items(html)) assert.doesNotMatch(d, /^<details[^>]*\s(open|id)/);
   const after = html.slice(html.lastIndexOf('</details>'));
-  assert.match(after, /<a class="btn btn-pill-link" href="faq\/index\.html">ดูคำถามทั้งหมด<\/a>/);
+  assert.match(after, /<a class="view-all view-all-pen" href="faq\/index\.html">ดูคำถามทั้งหมด <svg class="doodle-arrow"/);   // as every "ดู…ทั้งหมด" link (MASTER §6.2.2)
 });
 
 test('home: the order is the home number, not the file order; no home question = no section, but the page stays', () => {
@@ -217,8 +218,8 @@ test('home: the order is the home number, not the file order; no home question =
 // Browsers split these over two lines on narrow phones (layout check 9A at 200 % text).
 test('unbreakable: "ประกันสังคม", the phone number, LINE id and times stay on one line; no yellow heading mark', () => {
   const clinic = json('content/clinic.json');
-  const units = ['ประกันสังคม', clinic.phone.display, clinic.line_id, timeRangeText(clinic.hours[0].open, clinic.hours[0].close, 'th')];
-  for (const [name, html, list] of [['faq', items(seed().read(PAGE)).join(''), units], ['home', homeFaq(seed()), units.slice(0, 1)]]) {
+  const units = ['ประกันสังคม', 'เดนเต้', 'เตรียม', clinic.phone.display, clinic.line_id, timeRangeText(clinic.hours[0].open, clinic.hours[0].close, 'th')];
+  for (const [name, html, list] of [['faq', items(seed().read(PAGE)).join(''), units], ['home', homeFaq(seed()), units.slice(0, 3)]]) {
     for (const s of list) {
       assert.ok(html.includes(`<span class="nobreak">${s}</span>`), `${name}: ${s}`);
       assert.ok(!html.replaceAll(`<span class="nobreak">${s}</span>`, '').includes(s), `${name}: ${s} also stands without its no-break span`);
@@ -280,7 +281,10 @@ test('Facebook: the link text is the page name on Thai pages, the English name o
       n++;
       assert.ok(a.includes(`href="${facebook_url}"`), p);
       assert.equal(plain(a).replace(/^Facebook /, ''), p.startsWith('en/') ? name.en : name.th, p);
-      if (!p.startsWith('en/')) assert.doesNotMatch(a, /^<a [^>]*lang="en"/, `${p}: a Thai name is not marked as English`);
+      if (p.startsWith('en/')) continue;
+      assert.doesNotMatch(a, /^<a [^>]*lang="en"/, `${p}: a Thai name is not marked as English`);
+      // too long for a phone at 200 % text: it may break before "เดนเต้", never inside it
+      assert.ok(a.includes('<span>คลินิกทันตกรรม<wbr><span class="nobreak">เดนเต้</span></span>'), p);
     }
   }
   assert.ok(n > seed().result.written.length, 'every footer, and /contact/, /privacy/ and /faq/');
