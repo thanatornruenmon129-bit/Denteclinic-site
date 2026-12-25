@@ -1001,7 +1001,7 @@ async (page) => {
   // Tapping each link (phones: through the open mobile menu) lands with the section heading below the sticky header and
   // above the action bar, closes the mobile menu, and the next Tab goes into (or past) that section, never back up the page.
   // P1-A7 (Task 3a, Pao): "บริการของเรา" opens the services page (services/index.html), no longer #services.
-  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', 'promotions/index.html'], ['เกี่ยวกับเรา', 'about/index.html'], ['บริการของเรา', 'services/index.html'], ['รีวิวจากผู้ใช้บริการ', 'reviews/index.html'], ['คำถามที่พบบ่อย', '#faq'] /* P1-A13: in the menu panel only */, ['บทความ', 'articles/index.html'] /* P1-A13: was #articles */, ['ติดต่อเรา', 'contact/index.html'] /* P1-A15: was #contact */];
+  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', 'promotions/index.html'], ['เกี่ยวกับเรา', 'about/index.html'], ['บริการของเรา', 'services/index.html'], ['รีวิวจากผู้ใช้บริการ', 'reviews/index.html'], ['คำถามที่พบบ่อย', 'faq/index.html'] /* P1-A13: in the menu panel only; P1-A16: was #faq */, ['บทความ', 'articles/index.html'] /* P1-A13: was #articles */, ['ติดต่อเรา', 'contact/index.html'] /* P1-A15: was #contact */];
   {
     const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.goto(BASE);
     const r = await p.evaluate(() => ({
@@ -1034,10 +1034,13 @@ async (page) => {
       // #why is the link's target while that page is not built: here the URL jumps to #why directly.
       // P1-A11 (Task 5): "โปรโมชัน" opens the promotions page; the #promotions landing rows (same limits) stay, reached by URL.
       // P1-A12 (Task 6): "รีวิวจากผู้ใช้บริการ" opens the reviews page; the #reviews landing rows (same limits) stay, reached by URL.
-      const opensPage = !navHref.startsWith('#'), byUrl = { about: '#why', promotions: '#promotions', reviews: '#reviews', articles: '#articles' /* P1-A13, same limits */ }[navHref.split('/')[0]];
+      const opensPage = !navHref.startsWith('#'), byUrl = { about: '#why', promotions: '#promotions', reviews: '#reviews', articles: '#articles' /* P1-A13, same limits */, faq: '#faq' /* P1-A16, same limits */ }[navHref.split('/')[0]];
       const href = byUrl ?? (opensPage ? '#services' : navHref);
       if (opensPage) {
-        await Promise.all([p.waitForURL((u) => u.pathname.endsWith(`/${navHref}`)), link.click()]);
+        // P1-A13: the one-line menu does not show "คำถามที่พบบ่อย"; its footer link leads there (P1-A16: to the page)
+        const footOnly = !usesMenu && navHref === 'faq/index.html';
+        if (footOnly) check(!(await link.isVisible()), `${label} #faq: the link is not in the one-line menu`);
+        await Promise.all([p.waitForURL((u) => u.pathname.endsWith(`/${navHref}`)), (footOnly ? p.locator('.site-footer nav a[href="faq/index.html"]') : link).click()]);
         await ready();
         const m = await p.evaluate(() => {
           const h1 = document.querySelector('main h1').getBoundingClientRect(), head = document.querySelector('.site-header').getBoundingClientRect(), bar = document.querySelector('.action-bar');
@@ -1050,10 +1053,6 @@ async (page) => {
         await p.goto(BASE); await ready();
         if (byUrl) await p.evaluate((h) => { location.hash = h; }, byUrl);
         else await p.locator('.hero .btn-secondary[href="#services"]').click();
-      } else if (!usesMenu && navHref === '#faq') {
-        // P1-A13: the one-line menu does not show "คำถามที่พบบ่อย"; its footer link leads there (same landing limits)
-        check(!(await link.isVisible()), `${label} #faq: the link is not in the one-line menu`);
-        await p.locator('.site-footer nav a[href="#faq"]').click();
       } else {
         await link.click();
       }
@@ -1407,7 +1406,7 @@ async (page) => {
     const fb = r.fb;
     check(!!fb && fb.href === FB && r.fbCount === 1, `${label} footer-facebook: row right after the LINE row has the confirmed link, one Facebook link in the footer (${fb ? fb.href : 'no row/link after LINE'}; ${r.fbCount} found)`);
     if (!fb) { await ctx.close(); continue; }
-    check(fb.tag === 'P' && fb.label === 'Facebook' && fb.lang === 'en' && fb.text === 'Dente Clinic' && fb.links === 1 && fb.imgs === 0, `${label} footer-facebook: markup like LINE (<p>, label "${fb.label}" lang=${fb.lang}, text "${fb.text}", ${fb.links} link, ${fb.imgs} icon)`);
+    check(fb.tag === 'P' && fb.label === 'Facebook' && fb.lang === 'en' && fb.text === 'คลินิกทันตกรรมเดนเต้' /* P1-A16: the page's name; was "Dente Clinic" */ && fb.links === 1 && fb.imgs === 0, `${label} footer-facebook: markup like LINE (<p>, label "${fb.label}" lang=${fb.lang}, text "${fb.text}", ${fb.links} link, ${fb.imgs} icon)`);
     check(fb.rel === 'noopener' && !fb.ph && fb.cls === fb.lineCls, `${label} footer-facebook: rel="${fb.rel}", no data-ph (${!fb.ph}), class "${fb.cls}" = LINE "${fb.lineCls}"`);
     check(fb.same && fb.hFb === fb.hLine && (fb.gapPrev === null || Math.abs(fb.gapLine - fb.gapPrev) <= 0.5), `${label} footer-facebook: same type and spacing as the LINE row (styles ${fb.same}, height ${fb.hFb}/${fb.hLine}, gap ${fb.gapLine}/${fb.gapPrev})`);
     check(fb.visible && fb.oneLine && fb.inCol, `${label} footer-facebook: visible, link on one line, inside its column (visible ${fb.visible}, one line ${fb.oneLine}, in column ${fb.inCol})`);
@@ -1507,12 +1506,13 @@ async (page) => {
     if (!hrefs.includes('#reviews')) hrefs.push('#reviews');
     // P1-A13 (Task 7): "บทความ" opens the articles page, #articles by its URL; #faq is new, by its URL where the one-line
     // menu hides its link. 7 targets (before: 6), same limit.
+    if (!hrefs.includes('#faq')) hrefs.push('#faq');   // P1-A16 (Task 8b): the menu opens /faq/; same limit, by URL
     if (!hrefs.includes('#articles')) hrefs.push('#articles');
     if (!hrefs.includes('#contact')) hrefs.push('#contact');   // P1-A15 (Task 8): the menu opens the contact page; same limit, by URL
     const res = [];
     for (const href of hrefs) {
       await p.evaluate(() => window.scrollTo(0, 0));
-      if (href === '#services' && !(await p.$('#site-nav a[href="#services"]'))) { await p.click('.hero .btn-secondary[href="#services"]'); await p.waitForTimeout(80); } else if ((['#why', '#promotions', '#reviews', '#articles', '#contact'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) || (href === '#faq' && !(await p.isVisible('.menu-toggle')))) { await p.evaluate((h) => { location.hash = h; }, href); await p.waitForTimeout(80); } else {
+      if (href === '#services' && !(await p.$('#site-nav a[href="#services"]'))) { await p.click('.hero .btn-secondary[href="#services"]'); await p.waitForTimeout(80); } else if (['#why', '#promotions', '#reviews', '#faq', '#articles', '#contact'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) { await p.evaluate((h) => { location.hash = h; }, href); await p.waitForTimeout(80); } else {
       if (await p.isVisible('.menu-toggle')) await p.click('.menu-toggle');
       await p.click(`#site-nav a[href="${href}"]`); await p.waitForTimeout(80);
       }
@@ -1597,7 +1597,7 @@ async (page) => {
   // highlight (.heading-mark, a ::before swipe behind the lower half of the text). Links alternate in page order:
   // Type 1 soft pill (.view-all-pill: peach fill, no border) for Promotions + Reviews, Type 2 pen link (.view-all-pen:
   // text + hand-drawn wavy underline ::after) for Services + Articles; same doodle arrow svg (aria-hidden) in all 4.
-  const VA_TYPE = { promotions: 'pill', services: 'pen', reviews: 'pill', articles: 'pen' };
+  const VA_TYPE = { promotions: 'pill', services: 'pen', reviews: 'pill', faq: 'pen' /* P1-A16: the fifth link, below its list */, articles: 'pen' };
   const vaMeasure = (p) => p.evaluate(() => {
     const parse = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
     const lum = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
@@ -1654,19 +1654,19 @@ async (page) => {
     const label = `${w}${mobile ? ' mobile' : ''} 8A-1`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
     const { vas, heads, markColour } = await vaMeasure(p);
-    check(vas.length === 4 && vas.every((v) => v.type === VA_TYPE[v.sec]), `${label} view-all-types: 4 "ดู…ทั้งหมด" links, Promotions + Reviews Type 1 pill, Services + Articles Type 2 pen (${vas.map((v) => `${v.sec}=${v.type}`).join(', ')})`);
-    check(vas.length === 4 && vas.every((v) => v.w >= 44 && v.h >= 44), `${label} view-all-target: every link box ≥ 44×44 (${vas.map((v) => `${v.w}×${v.h}`).join(', ')})`);
-    check(vas.length === 4 && vas.every((v) => v.svg && v.svgHidden && v.svg === vas[0].svg), `${label} view-all-arrow: same doodle arrow svg in every link, aria-hidden, no "→" text (${vas.map((v) => (v.svg ? (v.svgHidden ? 'svg' : 'svg not hidden') : 'no svg')).join(', ')})`);
+    check(vas.length === 5 && vas.every((v) => v.type === VA_TYPE[v.sec]), `${label} view-all-types: 5 "ดู…ทั้งหมด" links, Promotions + Reviews Type 1 pill, Services + Questions + Articles Type 2 pen (${vas.map((v) => `${v.sec}=${v.type}`).join(', ')})`);
+    check(vas.length === 5 && vas.every((v) => v.w >= 44 && v.h >= 44), `${label} view-all-target: every link box ≥ 44×44 (${vas.map((v) => `${v.w}×${v.h}`).join(', ')})`);
+    check(vas.length === 5 && vas.every((v) => v.svg && v.svgHidden && v.svg === vas[0].svg), `${label} view-all-arrow: same doodle arrow svg in every link, aria-hidden, no "→" text (${vas.map((v) => (v.svg ? (v.svgHidden ? 'svg' : 'svg not hidden') : 'no svg')).join(', ')})`);
     // Task 8A-2 (Pao's 8A-1 review): hand-drawn arrow = a wavy shaft (first path, ≥ 2 curve segments) and an open head
     // (no closed path, no fill), round caps
     const arrowPaths = vas.length ? [...(vas[0].svg || '').matchAll(/ d="([^"]+)"/g)].map((x) => x[1]) : [];
     const shaftCurves = arrowPaths.length ? (arrowPaths[0].match(/[cCsSqQtT]/g) || []).length : 0;
     check(arrowPaths.length >= 2 && shaftCurves >= 2 && arrowPaths.every((d) => !/[zZ]/.test(d)), `${label} view-all-arrow-drawn: wavy shaft (${shaftCurves} curve segments, want ≥ 2) and an open head (${arrowPaths.length} paths, closed: ${arrowPaths.some((d) => /[zZ]/.test(d))})`);
-    check(vas.length === 4 && vas.every((v) => v.textCr >= 4.5), `${label} view-all-contrast: link text ≥ 4.5:1 on what is behind it (${vas.map((v) => v.textCr).join(', ')})`);
+    check(vas.length === 5 && vas.every((v) => v.textCr >= 4.5), `${label} view-all-contrast: link text ≥ 4.5:1 on what is behind it (${vas.map((v) => v.textCr).join(', ')})`);
     const pills = vas.filter((v) => v.type === 'pill'), pens = vas.filter((v) => v.type === 'pen');
     check(pills.length === 2 && pills.every((v) => !v.bgClear && !v.border && v.radiusOk), `${label} view-all-pill: Type 1 has a fill, no border, pill radius (${pills.map((v) => `${v.sec} fill ${!v.bgClear} border ${v.border} round ${v.radiusOk}`).join('; ') || 'none'})`);
-    check(pens.length === 2 && pens.every((v) => v.bgClear && !v.border && v.ul && v.ul.h >= 3 && v.ul.w >= 0.8 * v.w - 44 && v.ul.cr >= 3), `${label} view-all-pen: Type 2 is plain text with a drawn underline ≥ 3:1 (${pens.map((v) => `${v.sec} ${v.ul ? `${v.ul.w}×${v.ul.h} ${v.ul.cr}:1` : 'no underline'}`).join('; ') || 'none'})`);
-    check(vas.length === 4 && vas.every((v) => !v.usesAction), `${label} view-all-not-cta: no link uses the main CTA colour (${vas.filter((v) => v.usesAction).map((v) => v.sec).join(', ') || 'none'})`);
+    check(pens.length === 3 && pens.every((v) => v.bgClear && !v.border && v.ul && v.ul.h >= 3 && v.ul.w >= 0.8 * v.w - 44 && v.ul.cr >= 3), `${label} view-all-pen: Type 2 is plain text with a drawn underline ≥ 3:1 (${pens.map((v) => `${v.sec} ${v.ul ? `${v.ul.w}×${v.ul.h} ${v.ul.cr}:1` : 'no underline'}`).join('; ') || 'none'})`);
+    check(vas.length === 5 && vas.every((v) => !v.usesAction), `${label} view-all-not-cta: no link uses the main CTA colour (${vas.filter((v) => v.usesAction).map((v) => v.sec).join(', ') || 'none'})`);
     // P1-A14 (Task 7b): the marker is on Promotions, Services and Reviews only (Articles had one too)
     check(heads.map((h) => (h.n ? `${h.sec} ${h.n}` : '')).filter(Boolean).join() === 'promotions 1,services 1,reviews 1', `${label} heading-mark-count: one highlight in Promotions, Services and Reviews, none in any other h2 (${heads.map((h) => `${h.sec} ${h.n}`).join(', ')})`);
     const marked = heads.filter((h) => h.n === 1);
@@ -1684,7 +1684,7 @@ async (page) => {
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
     const { vas, heads } = await vaMeasure(p);
     check(heads.every((h) => h.n === 0 || !h.hl), `${label}: no highlight drawn (${heads.filter((h) => h.hl).map((h) => h.word).join(', ') || 'none'})`);
-    check(vas.length === 4 && vas.every((v) => (v.bgClear || v.bg === v.canvas) && !v.ul && /underline/.test(v.deco)), `${label}: pill fill and drawn underline gone, all 4 links plainly underlined (${vas.map((v) => `${v.sec} bg ${v.bgClear ? 'none' : v.bg === v.canvas ? 'Canvas' : v.bg} ul ${v.ul ? 'drawn' : 'none'} ${v.deco}`).join('; ')})`);
+    check(vas.length === 5 && vas.every((v) => (v.bgClear || v.bg === v.canvas) && !v.ul && /underline/.test(v.deco)), `${label}: pill fill and drawn underline gone, all 5 links plainly underlined (${vas.map((v) => `${v.sec} bg ${v.bgClear ? 'none' : v.bg === v.canvas ? 'Canvas' : v.bg} ul ${v.ul ? 'drawn' : 'none'} ${v.deco}`).join('; ')})`);
     await ctx.close();
   }
 
@@ -2637,7 +2637,7 @@ async (page) => {
   // same texts, same order, each ≥ 44px tall. Forced colours and print: hidden.
   // P1-A5: + 'English', the Phase 1 language switcher in the footer bottom row (Pao 2026-12-14), checked like the rest
   // (order, ≥ 44px tall) now that the check runs on the built page.
-  const FOOTER_LINKS = ['091 824 2256', '@dente', 'Dente Clinic', 'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย' /* P1-A13 */, 'ติดต่อเรา', 'ทันตแพทย์' /* Task 4a */, 'นโยบายความเป็นส่วนตัว', 'English'];
+  const FOOTER_LINKS = ['091 824 2256', '@dente', 'คลินิกทันตกรรมเดนเต้' /* P1-A16: was "Dente Clinic" */,'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย' /* P1-A13 */, 'ติดต่อเรา', 'ทันตแพทย์' /* Task 4a */, 'นโยบายความเป็นส่วนตัว', 'English'];
   const m8ed = (p, scrolled) => p.evaluate((scrolled) => {
     const f = document.querySelector('.site-footer');
     if (scrolled) { const n = f.querySelector('.site-footer__name'); window.scrollTo(0, n.getBoundingClientRect().top + scrollY - innerHeight / 2); }
@@ -3349,13 +3349,14 @@ async (page) => {
       // P1-A11 (Task 5): "โปรโมชัน" opens the promotions page; #promotions (same limits) is reached by its URL too.
       if (!hrefs.includes('#promotions')) hrefs.unshift('#promotions');
       if (!hrefs.includes('#reviews')) hrefs.push('#reviews');   // P1-A12 (Task 6): the menu opens the reviews page; same limits, by URL
+      if (!hrefs.includes('#faq')) hrefs.push('#faq');   // P1-A16 (Task 8b): the menu opens /faq/; same limits, by URL
       if (!hrefs.includes('#articles')) hrefs.push('#articles');   // P1-A13 (Task 7): the same; and #faq is new: 7 targets (before: 6)
       if (!hrefs.includes('#contact')) hrefs.push('#contact');   // P1-A15 (Task 8): the menu opens the contact page; same limits, by URL
       const res = [];
       for (const href of hrefs) {
         await p.evaluate(() => window.scrollTo(0, 0));
         const viaHero = href === '#services' && !(await p.$('#site-nav a[href="#services"]'));
-        if ((['#why', '#promotions', '#reviews', '#articles', '#contact'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) || (href === '#faq' && !(await p.isVisible('.menu-toggle')))) {
+        if (['#why', '#promotions', '#reviews', '#faq', '#articles', '#contact'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) {
           await p.evaluate((h) => { location.hash = h; }, href);
         } else if (viaHero) {
           try { await p.click('.hero .btn-secondary[href="#services"]'); } catch (e) { res.push({ href, gap: 'hero button not clickable', ok: false }); continue; }
@@ -3777,7 +3778,7 @@ async (page) => {
         const lineRects = (e) => { const rg = document.createRange(); rg.selectNodeContents(e); const out = []; for (const q of rg.getClientRects()) { if (!q.width) continue; const s = out.find((o) => Math.abs((o.t + o.b) / 2 - (q.top + q.bottom) / 2) < 6); if (s) { s.l = Math.min(s.l, q.left); s.r = Math.max(s.r, q.right); } else out.push({ l: q.left, r: q.right, t: q.top, b: q.bottom }); } return out; };
         const baseline = (e) => { const s = document.createElement('span'); s.style.cssText = 'display:inline-block;width:0;height:0'; e.prepend(s); const y = s.getBoundingClientRect().bottom; s.remove(); return y; };
         const wordLines = (e, word) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let t = w.nextNode(); t; t = w.nextNode()) { const i = t.data.indexOf(word); if (i < 0) continue; const rg = document.createRange(); rg.setStart(t, i); rg.setEnd(t, i + word.length); return new Set([...rg.getClientRects()].filter((q) => q.width).map((q) => Math.round(q.top))).size; } return 0; };
-        const rows = $$('.info-row').map((s) => { const h = s.querySelector('h2'), c = s.children[1], first = c.matches('p') ? c : c.querySelector('.care-steps__text') || c.querySelector('li, p');
+        const rows = $$('.info-row').map((s) => { const h = s.querySelector('h2'), c = s.children[1], first = c.matches('p') ? c : c.querySelector('summary > span') /* P1-A16: the questions row */ || c.querySelector('.care-steps__text') || c.querySelector('li, p');
           return { h: h.textContent.trim(), s: R(s), hb: R(h), cb: R(c), dy: baseline(first) - baseline(h.querySelector('span') || h) }; });
         const steps = $$('.care-steps > li').map((li) => { const n = li.querySelector('.step__num'), t = li.querySelector('.care-steps__text'), nb = R(n), l = lineRects(t)[0]; return { n: n.textContent.trim(), x: nb.l, dy: (l.t + l.b) / 2 - (nb.t + nb.b) / 2, gap: l.l - nb.r }; });
         const vis = $('.service-head__visual'), vs = getComputedStyle(vis).display !== 'none';
@@ -3791,10 +3792,12 @@ async (page) => {
         }
         const feel = $('.info-row--feel p'), fl = lineRects(feel), last = fl[fl.length - 1];
         return { rows, steps, small, wide, badges: $$('.sample-badge').length, badge: R($('.sample-badge')), h1: R($('h1')), h1Word: $('h1').textContent.includes('ขูดหินปูน') ? wordLines($('h1'), 'ขูดหินปูน') : 1, sub: { ...R($('.page-header__sub')), l: lineRects($('.page-header__sub'))[0].l }, cta: R($('.service-cta .btn')), call: R($('.service-cta__call')), text: R($('.service-head__text')), vis: vs ? R(vis) : null,
-          disc: R($('.service-disclaimer')), cost: $$('.info-row').at(-1).children[1].textContent.replace(/\s+/g, ' ').trim(), feelLines: fl.length, feelLast: (last.r - last.l) / parseFloat(getComputedStyle(feel).fontSize) };
+          disc: R($('.service-disclaimer')), cost: $$('.info-row:not(.info-row--faq)').at(-1).children[1].textContent.replace(/\s+/g, ' ').trim(), feelLines: fl.length, feelLast: (last.r - last.l) / parseFloat(getComputedStyle(feel).fontSize) };
       });
       const below = m.rows.every((r, i) => i === 0 || r.s.t >= m.rows[i - 1].s.b - 0.5) && m.disc.t >= m.rows.at(-1).s.b + 32 - 0.5;
-      check(JSON.stringify(m.rows.map((r) => r.h)) === JSON.stringify(H2_9E) && below, `${label} order: ${m.rows.map((r) => r.h).join(' > ')}; one under the other, disclaimer ≥ 32px under the last: ${below}`);
+      // P1-A16 (Task 8b): the questions row comes last on a page whose service has questions (flexible-dentures has none)
+      const want9e = id === 'flexible-dentures' ? H2_9E : [...H2_9E, 'คำถามที่พบบ่อย'];
+      check(JSON.stringify(m.rows.map((r) => r.h)) === JSON.stringify(want9e) && below, `${label} order: ${m.rows.map((r) => r.h).join(' > ')}; one under the other, disclaimer ≥ 32px under the last: ${below}`);
       const headOk = m.badges === 1 && Math.abs(m.sub.l - m.h1.l) <= 1 && m.sub.t >= m.h1.b - 0.5 && (m.badge.b <= m.sub.t + 1) && m.cta.t >= m.sub.b && m.call.t >= m.cta.b;
       const visOk = w < 768 ? m.vis === null : !!m.vis && m.vis.l >= m.text.r - 0.5 && m.vis.r <= w;
       check(headOk && visOk, `${label} header: ${m.badges} badge; subtitle x ${m.sub.l.toFixed(1)} (h1 ${m.h1.l.toFixed(1)}), badge bottom ${m.badge.b.toFixed(1)} ≤ subtitle top ${m.sub.t.toFixed(1)}; LINE then phone under it; visual ${m.vis ? `${m.vis.l.toFixed(0)}–${m.vis.r.toFixed(0)}, text to ${m.text.r.toFixed(0)}` : 'hidden'}`);
@@ -4262,7 +4265,7 @@ async (page) => {
       for (const [w, mobile] of ALL9J) {
         const label = `${w}${mobile ? ' mobile' : ''} 9J faq ${open ? 'open' : 'closed'}`, { base, m } = await f9j('index.html', w, mobile, { open }), q = m.items;
         check(m.over.length === 0 && base.sw[0] <= base.sw[1] && q.every((x) => x.side === 0 && !x.cut), `${label} no-overflow: scroll ${base.sw.join('/')}, past the screen: ${m.over.slice(0, 4).join('; ') || 'none'}`);
-        check(q.length === 7 && q.every((x) => x.open === open && x.answer === open && x.plus === !open && x.sign >= 23.5), `${label} state: ${q.length} questions, open ${q.filter((x) => x.open).length}, answers shown ${q.filter((x) => x.answer).length}, plus signs ${q.filter((x) => x.plus).length}`);
+        check(q.length === 8 /* P1-A16: was 7 */ && q.every((x) => x.open === open && x.answer === open && x.plus === !open && x.sign >= 23.5), `${label} state: ${q.length} questions, open ${q.filter((x) => x.open).length}, answers shown ${q.filter((x) => x.answer).length}, plus signs ${q.filter((x) => x.plus).length}`);
         check(q.every((x) => x.h >= 44) && base.targets.length === 0 && base.lowC.length === 0, `${label} rows ${Math.min(...q.map((x) => x.h)).toFixed(0)}px or more (≥ 44); links under 44 × 44: ${base.targets.join(', ') || 'none'}; contrast below the limit: ${base.lowC.join('; ') || 'none'}`);
       }
     }
@@ -4377,6 +4380,105 @@ async (page) => {
           check(base.h1Shown && base.mainShown && base.over.length === 0 && (mode === 'print' || base.targets.length === 0), `${w}${mobile ? ' mobile' : ''} 9K ${name} ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, targets under 44 × 44: ${base.targets.length}`);
         }
       }
+    }
+  }
+
+  // ---------- Task 9L: the questions page and the questions of the service pages (P1-A16, Phase 1 Task 8b; brief 2026-12-25) ----------
+  // On dist/ and the fixture sites faq-9, faq-dated, articles-q0 (article-fixtures.mjs). /faq/ closed, with one category open and
+  // with all open, at 320 / 360 / 390 (mobile), 768 / 1024 / 1440 / 1920: no-overflow, targets, headings, contrast (the 9D
+  // measures), and
+  //   topics: one link per category, all on the screen, no two over each other, one line of text each;
+  //   groups: heading above its questions, from 1024px beside them, every question list on one left edge and equally wide;
+  //   state: open exactly what was opened; rows ≥ 44px; a plus or a minus; the answer inside its box, ≥ 17px, ≤ 68ch;
+  //   emergency: the phone above its questions, there only; end: review lines, then the question with three ways to ask;
+  //   words: no name of a category or ".nobreak" unit split where it fits.
+  // Service pages: the row closed and open. Text-only 200 %, forced colours, print (all answers printed).
+  {
+    const FX = 'for-claude/scratch/', ALL9L = [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]];
+    const f9l = async (url, w, mobile, prep = {}) => {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage();
+      if (prep.media) await p.emulateMedia(prep.media);
+      await p.goto(`${BASE}${url}`);
+      if (prep.css) await p.addStyleTag({ content: prep.css });
+      if (prep.open) await p.evaluate((s) => document.querySelectorAll(`${s} details`).forEach((d) => { d.open = true; }), prep.open);
+      await ready9d(p);
+      const base = await m9d(p);
+      const m = await p.evaluate(() => {
+        const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+        const box = (e) => { if (!e) return null; const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top + scrollY, b: q.bottom + scrollY, w: q.width, h: q.height }; };
+        const textLines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].filter((q) => q.width).map((q) => Math.round(q.top / 6))).size; };
+        const items = $$('main details').map((d) => {
+          const a = $('.faq-item__answer', d), shown = a.checkVisibility({ contentVisibilityAuto: true }) && a.getBoundingClientRect().height > 0, D = d.getBoundingClientRect();
+          const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;width:68ch'; a.append(probe); const max = probe.getBoundingClientRect().width; probe.remove();
+          return { group: d.closest('section').id, open: d.open, shown, row: $('summary', d).getBoundingClientRect().height, plus: getComputedStyle($('.faq-item__plus', d)).display !== 'none', type: parseFloat(getComputedStyle(a).fontSize), wide: shown && a.getBoundingClientRect().width > max + 1,
+            out: $$('*', d).filter((e) => { const q = e.getBoundingClientRect(); return shown && q.width > 0 && (q.right > D.right + 1 || q.left < D.left - 1); }).length };
+        });
+        return {
+          items, topics: $$('.faq-topics a').map((a) => ({ ...box(a), to: a.getAttribute('href').slice(1), lines: textLines(a) })),
+          groups: $$('.faq-group').map((g) => ({ id: g.id, h: box($('h2', g)), list: box($('.faq-list', g)), tels: $$('a[href^="tel:"]', g).map(box) })),
+          review: box($('.faq-review')), more: box($('.faq-more h2')), ways: $$('.faq-more .btn').map(box), split: $$('main .nobreak').filter((e) => textLines(e) > 1).map((e) => e.textContent),
+          row: $$('.info-row--faq').length, all: box($('.info-row--faq .btn-pill-link')),
+        };
+      });
+      await ctx.close();
+      return { base, m };
+    };
+    const basics = (label, base) => {
+      check(base.over.length === 0 && base.sw[0] <= base.sw[1] && base.outBox.length === 0, `${label} no-overflow: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}; text past its box: ${base.outBox.slice(0, 3).join('; ') || 'none'}`);
+      check(base.targets.length === 0, `${label} targets: under 44 × 44: ${base.targets.join(', ') || 'none'}`);
+      check(base.h1s === 1 && base.h1First && base.skips === 0, `${label} headings: ${base.h1s} h1 "${base.h1}", first in main ${base.h1First}, ${base.skips} level skips`);
+      check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, below the limit: ${base.lowC.join('; ') || 'none'}`);
+    };
+    const state = (label, m, isOpen) => check(m.items.every((x) => x.open === isOpen(x) && x.shown === x.open && x.plus === !x.open && x.row >= 44 && x.out === 0 && x.type >= 17 && !x.wide),
+      `${label} state: ${m.items.length} questions, ${m.items.filter((x) => x.open).length} open, ${m.items.filter((x) => x.shown).length} answers shown, rows from ${Math.min(...m.items.map((x) => x.row)).toFixed(0)}px, answers past their box ${m.items.filter((x) => x.out || x.wide).length}, from ${Math.min(...m.items.map((x) => x.type))}px type`);
+    const page = (label, w, m, groups, questions) => {
+      const t = m.topics, apart = t.every((a, i) => t.every((b, j) => i >= j || a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5));
+      check(t.length === groups && t.map((x) => x.to).join() === m.groups.map((x) => x.id).join() && apart && t.every((x) => x.lines === 1 && x.l >= 0 && x.r <= w), `${label} topics: ${t.length} links (want ${groups}) in the order of the categories, apart ${apart}, over one line: ${t.filter((x) => x.lines > 1).map((x) => x.to).join() || 'none'}`);
+      const g = m.groups, edge = g.every((x) => Math.abs(x.list.l - g[0].list.l) <= 1 && Math.abs(x.list.w - g[0].list.w) <= 1);
+      check(m.items.length === questions && edge && g.every((x, i) => (w >= 1024 ? x.h.r <= x.list.l : x.h.b <= x.list.t) && (i === 0 || Math.min(x.h.t, x.list.t) >= g[i - 1].list.b + 32)), `${label} groups: ${m.items.length} questions (want ${questions}) in ${g.length}, heading ${w >= 1024 ? 'beside' : 'above'} its list, lists on one edge ${edge}, ≥ 32px between the groups`);
+      const e = g.find((x) => x.id === 'emergency');
+      check(g.every((x) => x.tels.length === (x === e ? 1 : 0)) && e.tels[0].b <= e.list.t, `${label} emergency: the phone above its questions, there only`);
+      check(m.review.t >= g.at(-1).list.b && m.more.t >= m.review.b && m.ways.length === 3 && m.ways.every((x) => x.h >= 56 - 0.02 && Math.abs(x.w - m.ways[0].w) <= 0.5) && m.split.length === 0, `${label} end: review, then the closing question with ${m.ways.length} ways (${m.ways.map((x) => `${x.w.toFixed(0)}×${x.h.toFixed(0)}`).join(', ')}); words split: ${m.split.join(', ') || 'none'}`);
+    };
+    for (const [name, open, isOpen] of [['closed', null, () => false], ['one category open', '#visit', (x) => x.group === 'visit'], ['all open', 'main', () => true]]) {
+      for (const [w, mobile] of ALL9L) {
+        const label = `${w}${mobile ? ' mobile' : ''} 9L faq ${name}`, { base, m } = await f9l('faq/index.html', w, mobile, { open });
+        basics(label, base); state(label, m, isOpen); page(label, w, m, 10, 52);
+      }
+    }
+    for (const fx of ['faq-9', 'faq-dated']) {
+      for (const [w, mobile] of ALL9L) { const label = `${w}${mobile ? ' mobile' : ''} 9L ${fx}`, { base, m } = await f9l(`${FX}${fx}/faq/index.html`, w, mobile); basics(label, base); page(label, w, m, 2, 9); }
+    }
+    // the service pages: the row closed and open; one question; none
+    for (const [url, name, n] of [['services/braces/index.html', 'braces', 3], ['services/general-dentistry/index.html', 'general-dentistry', 3], [`${FX}faq-9/services/whitening/index.html`, 'one question', 1], [`${FX}faq-9/services/crowns/index.html`, 'no question', 0]]) {
+      for (const open of n ? [false, true] : [false]) {
+        for (const [w, mobile] of ALL9L) {
+          const label = `${w}${mobile ? ' mobile' : ''} 9L service ${name} ${open ? 'open' : 'closed'}`, { base, m } = await f9l(url, w, mobile, { open: open && 'main' });
+          basics(label, base);
+          if (n) state(label, m, () => open);
+          check(m.items.length === n && m.row === (n ? 1 : 0) && (!n || m.all.h >= 44 - 0.02 /* min-height 44px; Chrome gives 43.998 with a 1.5px border, as in 9K */), `${label}: ${m.items.length} questions (want ${n}), ${m.row} row, link to the category ${n ? `${m.all.w.toFixed(0)}×${m.all.h.toFixed(0)}` : '-'}`);
+        }
+      }
+    }
+    for (const [url, name] of [['faq/index.html', 'faq'], [`${FX}faq-dated/faq/index.html`, 'faq-dated'], ['services/braces/index.html', 'service']]) {
+      for (const [w, mobile] of ALL9L) {
+        const { base, m } = await f9l(url, w, mobile, { css: 'html{font-size:200% !important}', open: 'main' });
+        check(base.over.length === 0 && base.sw[0] <= base.sw[1] && base.outBox.length === 0 && m.items.every((x) => x.out === 0), `${w}${mobile ? ' mobile' : ''} text 200% 9L ${name}, all open: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}; text past its box: ${base.outBox.slice(0, 4).join('; ') || 'none'}`);
+      }
+      for (const [mode, media] of [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]]) {
+        for (const [w, mobile] of [[360, true], [1440, false]]) {
+          const { base, m } = await f9l(url, w, mobile, { media });
+          check(base.h1Shown && base.mainShown && base.over.length === 0 && (mode === 'print' ? m.items.every((x) => x.shown) : base.targets.length === 0), `${w}${mobile ? ' mobile' : ''} 9L ${name} ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, answers shown ${m.items.filter((x) => x.shown).length}/${m.items.length}`);
+        }
+      }
+    }
+    // with no published question the page is not built and nothing leads to it
+    {
+      const ctx = await hCtx(1440, false); const p = await ctx.newPage();
+      const status = (await p.goto(`${BASE}${FX}articles-q0/faq/index.html`)).status(); await p.goto(`${BASE}${FX}articles-q0/index.html`);
+      const links = await p.evaluate(() => [...document.querySelectorAll('a')].filter((a) => a.href.includes('/faq/')).length);
+      check(status === 404 && links === 0, `9L no question: /faq/ answers ${status}, ${links} links to it on the home`);
+      await ctx.close();
     }
   }
 

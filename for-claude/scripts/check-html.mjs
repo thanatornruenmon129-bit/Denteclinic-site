@@ -234,7 +234,9 @@ else {
 // or end date is used in them. A mutated copy without content/ (CHECK_ROOT) keeps three articles and no questions.
 const listData = (name) => { const src = read(join(ROOT, 'content', `${name}.json`)); return src === null ? null : JSON.parse(src); };
 const articleData = listData('articles');
-const faqData = listData('faq');
+// P1-A16 (Task 8b): faq.json is an object; the home shows the questions with a "home" place, in that order (before: all of a list)
+const faqAll = listData('faq')?.questions ?? null;
+const faqData = faqAll && faqAll.filter((q) => q.home !== null).sort((a, b) => a.home - b.home);
 const wantArticles = articleData === null ? 3 : articleData.length < 3 ? 0 : 3;   // fewer than three: no home section
 const wantFaq = faqData === null ? 0 : faqData.length;
 
@@ -546,6 +548,7 @@ if (articleData && wantArticles) {
       const q = within(d, (e) => e.tag === 'summary')[0], a = byClass(d, 'faq-item__answer')[0];
       if (!q || text(q).trim() !== faqData[i].question.th || !a || text(a).trim() !== faqData[i].answer.th) r.fail(`#faq question ${i + 1} differs from faq.json`);
     });
+    if (!within(sec, (e) => e.tag === 'a' && e.attrs.href === 'faq/index.html' && text(e).trim() === 'ดูคำถามทั้งหมด').length) r.fail('#faq needs "ดูคำถามทั้งหมด" to faq/index.html');
     const bands = all((e) => e.tag === 'main')[0].children.filter((c) => c.tag).map((c) => c.attrs.id ?? c.attrs.class);
     const at = bands.indexOf('faq');
     if (!/info/.test(bands[at + 1] ?? '') || (all((e) => e.attrs.id === 'reviews').length && bands[at - 1] !== 'reviews')) r.fail(`#faq must stand between the reviews and the articles + contact band (${bands.join(', ')})`);
@@ -872,10 +875,11 @@ if (!process.env.CHECK_ROOT) {
   }
   const hasReviews = !!reviewData?.length;                               // P1-A12: /reviews/ is built with at least one review
   const nArt = articleData?.length ?? 0;                                 // P1-A13: the list and one page per article
-  const wantPages = 19 + (hasReviews ? 1 : 0) + (HAS_DENTISTS ? 1 : 0) + (nArt ? nArt + 1 : 0);  // P1-A15: was 16 +, now with /contact/, /privacy/ and 404.html
+  const wantPages = 19 + (hasReviews ? 1 : 0) + (HAS_DENTISTS ? 1 : 0) + (nArt ? nArt + 1 : 0) + (faqAll?.length ? 1 : 0);  // P1-A16: + /faq/  // P1-A15: was 16 +, now with /contact/, /privacy/ and 404.html
   for (const p of ['contact/index.html', 'privacy/index.html', '404.html']) if (!pagesFound.includes(p)) r.fail(`no ${p}`);
+  if (faqAll?.length && !pagesFound.includes('faq/index.html')) r.fail('no faq/index.html');
   for (const a of articleData ?? []) if (!pagesFound.includes(`articles/${a.id}/index.html`)) r.fail(`no page for the article ${a.id}`);
-  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about, promotions, contact, privacy, 404${hasReviews ? ', reviews' : ''}${HAS_DENTISTS ? ', dentists' : ''}${nArt ? `, articles and ${nArt} article pages` : ''}), found ${pagesFound.length}`);
+  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about, promotions, contact, privacy, 404${hasReviews ? ', reviews' : ''}${HAS_DENTISTS ? ', dentists' : ''}${nArt ? `, articles and ${nArt} article pages` : ''}${faqAll?.length ? ', faq' : ''}), found ${pagesFound.length}`);
   r.note(`${pagesFound.length} built pages checked (lang, skip link, one h1, heading order, landmarks, unique titles)`);
 }
 
