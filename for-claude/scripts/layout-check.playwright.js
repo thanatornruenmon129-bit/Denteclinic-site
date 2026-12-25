@@ -566,7 +566,7 @@ async (page) => {
   // 7E-fix (Pao, 2026-11-28, option C): the five 7E section blobs were removed; no-stray-blob keeps them out. Shapes
   // attached to content come back in Task 7F (MASTER §5.2.2 v1.3). The Why photo blob (7A) is checked in the 7A block.
   const E_SECTIONS = ['services', 'why', 'first-visit', 'promotions', 'reviews', 'info'];
-  const E_STRAY_HOSTS = ['.services', '.why', '.promotions', '.reviews', '.contact-map'];
+  const E_STRAY_HOSTS = ['.services', '.why', '.promotions', '.reviews', '.contact-rows'];   // P1-A15: .contact-map is gone
   const E_TEXT_OFF = 'main > .section:not(.hero) * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .site-header, .action-bar { visibility: hidden !important; }';
   const APRICOT_100 = 'rgb(255, 224, 191)', PEACH_100 = 'rgb(253, 231, 214)';
   const eGeometry = (p, hosts) => p.evaluate((hosts) => {
@@ -667,7 +667,7 @@ async (page) => {
     check(chroma(nums(g.whyBg)) <= chroma(nums(g.cta)), `${label}: Why band chroma ${chroma(nums(g.whyBg)).toFixed(1)} ≤ CTA ${chroma(nums(g.cta)).toFixed(1)}`);
     check(g.scrollOk, `${label}: no horizontal page scroll`);
     // Task 7E-fix: no free blob below the hero
-    check(g.stray.length === 0, `${label}: no-stray-blob, no decorative ::before shape on services, why, promotions, reviews, contact-map (${g.stray.join(', ') || 'none'})`);
+    check(g.stray.length === 0, `${label}: no-stray-blob, no decorative ::before shape on services, why, promotions, reviews, contact-rows (${g.stray.join(', ') || 'none'})`);
     const runs = await eTextRuns(p);
     await p.addStyleTag({ content: E_TEXT_OFF }); await p.waitForTimeout(50);
     const row = [];
@@ -1797,7 +1797,8 @@ async (page) => {
     const tf = m.tableFit;
     check(!!(tf && tf.right <= tf.cw && tf.wholeTh && tf.halves.length >= 3 && tf.halves.every((n) => n === 1) && tf.tds.every((n) => n === 1)), `${label} contact-hours-fit: table inside the screen (right ${tf ? `${tf.right} ≤ ${tf.cw}` : '-'}), day labels made of whole .nowrap phrases (${tf ? tf.wholeTh : '-'}), each phrase 1 line (${tf ? tf.halves.join(',') : '-'}), times 1 line (${tf ? tf.tds.join(',') : '-'})`);
     check(!!(tf && tf.stacked), `${label} contact-hours-stacked: each time under its day label (${tf ? tf.stacked : '-'})`);
-    check(!!(tf && tf.pillH !== null && tf.pillH <= 44.5), `${label} maps-pill-one-line: "ดูเส้นทางใน Google Maps" pill ${tf ? tf.pillH : '-'}px tall (one line = 44px)`);
+    // P1-A15 (Task 8): a full button in the map's place, 48px (before: a 44px pill under the map card)
+    check(!!(tf && tf.pillH !== null && tf.pillH >= 47.99 && tf.pillH <= 48.5), `${label} maps-button-one-line: "ดูเส้นทางใน Google Maps" button ${tf ? tf.pillH : '-'}px tall (one line = 48px)`);
     await ctx.close();
   }
   for (const [w, mobile] of [[390, true], [1440, false]]) {
@@ -2837,71 +2838,36 @@ async (page) => {
     }
   }
 
-  // ---------- Task 8F-Contact: paper map card with one tape strip (MASTER v1.18 §5.2.2 "Contact map card", §6.2.10) ----------
-  // The map placeholder (.ph-img "แผนที่ตัวอย่าง") sits inside .map-card: white paper (--color-surface), a > 0 border,
-  // --shadow-card, padding on every side. Exactly one tape (.map-card__tape) across the card's top edge: --color-decor-apricot,
-  // aria-hidden, no pointer events, not [data-decor]; it covers neither the "แผนที่ตัวอย่าง" text nor the map panel, and
-  // keeps ≥ 48px from the LINE link/button and any orange CTA (page coordinates, and on screen with the fixed action bar).
-  // The "ดูเส้นทางใน Google Maps" pill is outside the card, below it, unchanged (href, one line, 210px wide, ≥ 44px).
-  // The contact list column does not shrink (baseline widths measured before 8F). Forced colours: card border kept, tape
-  // hidden; print: no card shadow, tape hidden.
+  // ---------- Task 8F-Contact, rewritten by P1-A15 (Task 8, Pao 2026-12-25; MASTER v1.29 §6.2.10): no empty boxes ----------
+  // The map card with its tape and the QR panel are gone (before: exactly one .map-card with one tape around the placeholder,
+  // and a 210px pill under it). Contact holds no .ph-img, .map-card, .contact-map or .contact-qr. The Google Maps link is one
+  // full button in the map's place: below the rows, one line, ≥ 48px high, a visible border. The rows use the whole
+  // width of the block, and never less than the width measured before 8F. Forced colours: solid border; print: shown.
   const LIST_W_8F = { 320: 288.6, 390: 358.4, 768: 328.5, 1024: 432.7, 1440: 290.9 };
-  const m8fc = (p, scrolled) => p.evaluate((scrolled) => {
-    const map = document.querySelector('.contact-map');
-    const card = map.querySelector('.map-card');
-    const tapes = card ? [...card.querySelectorAll('.map-card__tape')] : [];
-    if (scrolled && tapes[0]) window.scrollTo(0, tapes[0].getBoundingClientRect().top + scrollY - innerHeight / 2);
-    const sy = scrolled ? 0 : scrollY;
-    const R = (q) => ({ l: q.left, r: q.right, t: q.top + sy, b: q.bottom + sy });
-    const shown = (e) => { const s = getComputedStyle(e); const q = e.getBoundingClientRect(); return s.display !== 'none' && s.visibility !== 'hidden' && q.width > 0 && q.height > 0; };
-    const inter = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
-    const gap = (a, b) => Math.hypot(Math.max(a.l - b.r, b.l - a.r, 0), Math.max(a.t - b.b, b.t - a.b, 0));
-    const probe = (prop, tok) => { const d = document.createElement('div'); d.style[prop] = `var(${tok})`; document.body.append(d); const c = getComputedStyle(d)[prop]; d.remove(); return c; };
-    const ph = map.querySelector('.ph-img');
-    const link = [...map.querySelectorAll('a')].find((a) => a.textContent.replace(/\s+/g, ' ').trim() === 'ดูเส้นทางใน Google Maps');
-    const out = { card: !!card, phInCard: !!(card && ph && card.contains(ph)), n: tapes.length, want: { white: probe('backgroundColor', '--color-surface'), shadow: probe('boxShadow', '--shadow-card'), tape: probe('backgroundColor', '--color-decor-apricot') } };
-    out.list = document.querySelector('.contact-list').getBoundingClientRect().width;
+  const m8fc = (p) => p.evaluate(() => {
+    const sec = document.querySelector('#contact'), list = sec.querySelector('.contact-list'), R = (e) => e.getBoundingClientRect();
+    const links = [...sec.querySelectorAll('a')].filter((a) => a.textContent.replace(/\s+/g, ' ').trim() === 'ดูเส้นทางใน Google Maps'), link = links[0];
+    const out = { boxes: [...sec.querySelectorAll('.ph-img, .map-card, .contact-map, .contact-qr')].map((e) => e.className), n: links.length, list: R(list).width, sec: R(sec).width };
     if (link) {
-      const rg = document.createRange(); rg.selectNodeContents(link); const rs = [...rg.getClientRects()];
-      out.link = { href: link.getAttribute('href'), w: link.getBoundingClientRect().width, h: link.offsetHeight, lines: rs.filter((x) => x.top >= rs[0].bottom - 4).length + 1, q: R(link.getBoundingClientRect()), inCard: !!(card && card.contains(link)) };
-    }
-    if (card) {
-      const s = getComputedStyle(card);
-      out.c = { bg: s.backgroundColor, bw: parseFloat(s.borderTopWidth), shadow: s.boxShadow, pad: [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(parseFloat), q: R(card.getBoundingClientRect()) };
-      out.linkBelow = out.link ? out.link.q.t >= out.c.q.b - 0.5 && !inter(out.link.q, out.c.q) : false;
-    }
-    const t = tapes.find(shown);
-    if (t) {
-      const s = getComputedStyle(t); const q = R(t.getBoundingClientRect());
-      const span = ph.querySelector('span'); const rg = document.createRange(); rg.selectNodeContents(span);
-      out.t = { aria: t.getAttribute('aria-hidden'), pe: s.pointerEvents, bg: s.backgroundColor, decor: t.hasAttribute('data-decor'), q, onText: [...rg.getClientRects()].some((x) => inter(q, R(x))), onMap: inter(q, R(ph.getBoundingClientRect())), acrossTop: q.t < out.c.q.t && q.b > out.c.q.t };
-      const orange = [...document.querySelectorAll('.btn-primary, a[href*="line.me"]')].filter(shown).map((e) => R(e.getBoundingClientRect()));
-      out.near = orange.map((o) => gap(q, o)).filter((g) => g < 48).map((g) => g.toFixed(1));
+      const rg = document.createRange(); rg.selectNodeContents(link.querySelector('span')); const rs = [...rg.getClientRects()], s = getComputedStyle(link);
+      out.link = { href: link.getAttribute('href'), h: R(link).height, w: R(link).width, lines: rs.filter((x) => x.top >= rs[0].bottom - 4).length + 1, below: R(link).top >= R(list).bottom - 0.5, bw: parseFloat(s.borderTopWidth), bs: s.borderTopStyle };
     }
     return out;
-  }, scrolled);
+  });
   for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 8F-Contact`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
-    const m = await m8fc(p, false);
-    check(m.card && m.phInCard && m.c.bg === m.want.white && m.c.bw > 0 && m.c.shadow === m.want.shadow && m.c.pad.every((x) => x >= 8), `${label} map-on-paper-card: card ${m.card}, map inside ${m.phInCard}${m.c ? `, bg ${m.c.bg === m.want.white ? 'white' : m.c.bg}, border ${m.c.bw}px, shadow ${m.c.shadow === m.want.shadow ? 'card' : 'other'}, pad ${m.c.pad.join('/')}` : ''}`);
-    check(m.n === 1 && !!m.t, `${label} one-tape: ${m.n} tape strips, shown ${!!m.t}`);
-    if (m.t) {
-      check(m.t.aria === 'true' && m.t.pe === 'none' && !m.t.decor && m.t.bg === m.want.tape && m.t.acrossTop, `${label} tape-style: aria-hidden ${m.t.aria}, pe ${m.t.pe}, not [data-decor] ${!m.t.decor}, bg ${m.t.bg} (want --color-decor-apricot ${m.want.tape}), across the card's top edge ${m.t.acrossTop}`);
-      check(!m.t.onText && !m.t.onMap, `${label} tape-off-map: on "แผนที่ตัวอย่าง" ${m.t.onText}, on the map panel ${m.t.onMap}`);
-      const ms = await m8fc(p, true);
-      check(m.near.length === 0 && ms.near.length === 0, `${label} tape-48px-from-LINE/CTA: page ${m.near.join(', ') || 'clear'}; on screen with the action bar ${ms.near.join(', ') || 'clear'}`);
-    }
-    check(!!m.link && m.link.href === 'https://maps.app.goo.gl/BXjr3trpoaer4Pxg9' && !m.link.inCard && m.linkBelow && m.link.lines === 1 && Math.abs(m.link.w - 210) <= 0.5 && m.link.h >= 44, `${label} maps-link-unchanged: ${m.link ? `outside the card ${!m.link.inCard}, below it ${m.linkBelow}, ${m.link.lines} line, ${m.link.w.toFixed(1)}px wide (210), ${m.link.h}px tall` : 'missing'}`);
-    check(m.list >= LIST_W_8F[w] - 0.1, `${label} contact-list-width: ${m.list.toFixed(1)}px (baseline ${LIST_W_8F[w]})`);
+    const m = await m8fc(p), k = m.link;
+    check(m.boxes.length === 0, `${label} no-empty-box: map, QR or placeholder panels: ${m.boxes.join(', ') || 'none'}`);
+    check(m.n === 1 && k.href === 'https://maps.app.goo.gl/BXjr3trpoaer4Pxg9' && k.below && k.lines === 1 && k.h >= 48 - 0.01 && k.bw >= 1 && k.bs === 'solid', `${label} maps-button: ${m.n} link(s)${k ? `, below the rows ${k.below}, ${k.lines} line, ${k.w.toFixed(1)} × ${k.h.toFixed(1)}px, border ${k.bw}px ${k.bs}` : ''}`);
+    check(m.list >= LIST_W_8F[w] - 0.1 && Math.abs(m.list - m.sec) <= 1, `${label} contact-list-width: ${m.list.toFixed(1)}px of ${m.sec.toFixed(1)}px (baseline ${LIST_W_8F[w]})`);
     await ctx.close();
   }
   for (const mode of ['forced', 'print']) {
     for (const [w, mobile] of [[390, true], [1440, false]]) {
       const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE); await ready8f(p);
-      const r = await p.evaluate(() => { const c = document.querySelector('.map-card'); if (!c) return null; const s = getComputedStyle(c); return { tapes: [...c.querySelectorAll('.map-card__tape')].map((t) => getComputedStyle(t).display), bw: parseFloat(s.borderTopWidth), bs: s.borderTopStyle, sh: s.boxShadow }; });
-      const ok = !!r && r.tapes.length === 1 && r.tapes[0] === 'none' && r.sh === 'none' && (mode === 'print' || (r.bw > 0 && r.bs === 'solid'));
-      check(ok, `${w}${mobile ? ' mobile' : ''} 8F-Contact ${mode}: ${r ? `tape ${r.tapes.join(',')}, border ${r.bw}px ${r.bs}, shadow ${r.sh.slice(0, 10)}` : 'no map card'} (want tape hidden, no shadow${mode === 'forced' ? ', a system border' : ''})`);
+      const k = (await m8fc(p)).link;
+      check(!!k && k.w > 0 && k.h > 0 && (mode === 'print' || (k.bw > 0 && k.bs === 'solid')), `${w}${mobile ? ' mobile' : ''} 8F-Contact ${mode}: maps button ${k ? `${k.w.toFixed(0)} × ${k.h.toFixed(0)}px, border ${k.bw}px ${k.bs}` : 'missing'}`);
       await ctx.close();
     }
   }
@@ -3558,22 +3524,24 @@ async (page) => {
     await ctx.close();
   }
   // info-layout (QA 8G F11, Pao 2026-12-14 option C): below 1280 the Articles + Contact band stays stacked (contact
-  //   first, both the full band width, contact details | map side by side from 768); from 1280 6/12 + 6/12, articles left.
+  //   first, both the full band width; P1-A15: the contact rows in two columns with the Maps button under them, before: details |
+  //   map side by side); from 1280 6/12 + 6/12, articles left.
   // footer-layout (QA 8G F12, Pao 2026-12-14 option B): at 768–1023 the clinic name + licence span the footer grid on
   //   row 1, contact and menu side by side on row 2; from 1024 three columns on one row (unchanged).
   for (const w of [768, 900, 1024, 1200, 1279, 1280, 1440]) {
     const ctx = await hCtx(w, false); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
     const r = await p.evaluate(() => {
       const R = (s) => document.querySelector(s).getBoundingClientRect(), near = (a, b) => Math.abs(a - b) <= 1;
-      const g = R('.info__grid'), a = R('.info__grid > .articles'), c = R('.info__grid > .contact-block'), d = R('.contact-block .contact-list'), m = R('.map-card');
-      const stacked = c.bottom <= a.top && near(a.width, g.width) && near(c.width, g.width), mapBeside = m.left >= d.right - 0.5 && m.top < d.bottom;
+      const g = R('.info__grid'), a = R('.info__grid > .articles'), c = R('.info__grid > .contact-block'), d = R('.contact-block .contact-list'), m = R('.contact-maps');
+      const rows = [...document.querySelectorAll('.contact-block .contact-row')].map((e) => e.getBoundingClientRect());
+      const stacked = c.bottom <= a.top && near(a.width, g.width) && near(c.width, g.width), twoCols = near(rows[0].top, rows[1].top) && rows[1].left >= rows[0].right && near(rows[2].top, rows[3].top) && m.top >= d.bottom - 0.5;
       const side = near(a.top, c.top) && a.right <= c.left && near(a.width, c.width);
       const fg = R('.site-footer__grid'), fb = R('.site-footer__brand'), fc = R('.site-footer__contact'), fn = R('.site-footer__nav');
       const brandRow = near(fb.width, fg.width) && fc.top >= fb.bottom && near(fc.top, fn.top) && fc.right <= fn.left;
       const three = near(fb.top, fc.top) && near(fc.top, fn.top) && fb.right <= fc.left && fc.right <= fn.left;
-      return { stacked, mapBeside, side, brandRow, three, s: `contact ${Math.round(c.width)}×${Math.round(c.height)} at y ${Math.round(c.top - g.top)}, articles ${Math.round(a.width)}×${Math.round(a.height)} at x ${Math.round(a.left - g.left)} y ${Math.round(a.top - g.top)}, map ${Math.round(m.width)}×${Math.round(m.height)}`, f: `brand ${Math.round(fb.width)} wide at y ${Math.round(fb.top - fg.top)}, contact x ${Math.round(fc.left - fg.left)} y ${Math.round(fc.top - fg.top)}, menu x ${Math.round(fn.left - fg.left)} y ${Math.round(fn.top - fg.top)}` };
+      return { stacked, twoCols, side, brandRow, three, s: `contact ${Math.round(c.width)}×${Math.round(c.height)} at y ${Math.round(c.top - g.top)}, articles ${Math.round(a.width)}×${Math.round(a.height)} at x ${Math.round(a.left - g.left)} y ${Math.round(a.top - g.top)}, rows in two columns ${twoCols}, maps button ${Math.round(m.width)}×${Math.round(m.height)}`, f: `brand ${Math.round(fb.width)} wide at y ${Math.round(fb.top - fg.top)}, contact x ${Math.round(fc.left - fg.left)} y ${Math.round(fc.top - fg.top)}, menu x ${Math.round(fn.left - fg.left)} y ${Math.round(fn.top - fg.top)}` };
     });
-    if (w >= 1024) check(w < 1280 ? r.stacked && r.mapBeside : r.side, `${w} 9B info-layout: want ${w < 1280 ? 'stacked, contact first, map beside the details' : 'side by side, articles left'}: ${r.s}`);
+    if (w >= 1024) check((w < 1280 ? r.stacked : r.side) && r.twoCols, `${w} 9B info-layout: want ${w < 1280 ? 'stacked, contact first' : 'side by side, articles left'}, contact rows in two columns, the Maps button under them: ${r.s}`);
     if (w <= 1024) check(w < 1024 ? r.brandRow : r.three, `${w} 9B footer-layout: want ${w < 1024 ? 'brand row on top, contact | menu below' : 'three columns on one row'}: ${r.f}`);
     await ctx.close();
   }
@@ -4253,7 +4221,7 @@ async (page) => {
           faq: !!faq, over: $$('#faq *, .info *').filter((e) => !e.closest('.decor-sticker') && R(e).width > 0 && (R(e).right > cw + 1 || R(e).left < -1)).map((e) => `${e.tagName} ${e.getAttribute('class')}`),
           items: $$('#faq details').map((d) => { const s = $('summary', d), a = $('.faq-item__answer', d), v = $('.faq-item__plus', d); return { open: d.open, h: R(s).height, sign: R($('.faq-item__sign', d)).width, plus: getComputedStyle(v).display !== 'none', side: $$('*', d).filter((e) => R(e).width > 0 /* not the hidden line of the plus */ && a.checkVisibility({ contentVisibilityAuto: true }) && (R(e).right > R(d).right + 1 || R(e).left < R(d).left - 1)).length, answer: a.checkVisibility() && R(a).height > 0, cut: a.scrollWidth - a.clientWidth > 1 }; }),
           nav: $$('.site-header nav a, .site-footer nav a').filter((a) => a.textContent.trim() === 'คำถามที่พบบ่อย').length,
-          articles: !!$('#articles'), contact: box($('.contact-block')), list: box($('.contact-block .contact-list')), map: box($('.map-card')), grid: box($('.info__grid')),
+          articles: !!$('#articles'), contact: box($('.contact-block')), list: box($('.contact-block .contact-list')), maps: box($('.contact-block .contact-maps')), rows: $$('.contact-block .contact-row').map(box), grid: box($('.info__grid')),
           bands: [...$$('main > *'), $('.site-footer')].map(bg), scallop: sv && getComputedStyle(sv, '::after').backgroundColor, next: sv && bg(sv.nextElementSibling),
         };
       });
@@ -4309,7 +4277,9 @@ async (page) => {
         const label = `${w}${mobile ? ' mobile' : ''} 9J home ${name}`, { base, m } = await f9j(url, w, mobile);
         check(m.over.length === 0 && base.sw[0] <= base.sw[1] && m.faq === faq && m.articles === articles && m.nav === (faq ? 2 : 0), `${label}: questions ${m.faq}, articles ${m.articles}, menu and footer links to the questions ${m.nav}, past the screen: ${m.over.slice(0, 3).join('; ') || 'none'}`);
         check(m.bands.every((b, i) => i === 0 || b !== m.bands[i - 1]) && m.scallop === m.next, `${label} bands: neighbours differ, scallop ${m.scallop} = next band ${m.next}`);
-        if (!articles) check(Math.abs(m.contact.w - m.grid.w) <= 1 && (w < 768 || (m.map.l >= m.list.r && m.map.r >= m.grid.r - 1)), `${label} contact alone: ${m.contact.w.toFixed(0)} of ${m.grid.w.toFixed(0)}px, details ${m.list.l.toFixed(0)}–${m.list.r.toFixed(0)}, map ${m.map.l.toFixed(0)}–${m.map.r.toFixed(0)}`);
+        // P1-A15 (Task 8): the rows take the whole width, 1 / 2 / 4 columns, the Maps button under them (before: details | map card)
+        const cols = new Set(m.rows.map((x) => Math.round(x.l))).size, wantCols = w < 768 ? 1 : w < 1440 ? 2 : 4;
+        if (!articles) check(Math.abs(m.contact.w - m.grid.w) <= 1 && Math.abs(m.list.w - m.grid.w) <= 1 && cols === wantCols && m.maps.t >= m.list.b - 0.5, `${label} contact alone: ${m.contact.w.toFixed(0)} of ${m.grid.w.toFixed(0)}px, rows in ${cols} column(s) (want ${wantCols}), Maps button under them ${m.maps.t >= m.list.b - 0.5}`);
       }
     }
     // text-only 200 %, forced colours, print (paper cannot open an answer: all are printed)

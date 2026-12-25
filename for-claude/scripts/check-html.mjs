@@ -826,10 +826,9 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   if ((visible.match(/\[PH alt\]/g) ?? []).length + (html.match(/<!--[^>]*\[PH alt\][^>]*-->/g) ?? []).length < 1) {
     r.fail('hero image needs an HTML comment "[PH alt] rewrite for the final photo"');
   }
-  // Remaining dashed placeholder panels: only the QR and map slots in the contact block.
+  // P1-A15 (Task 8, Pao): no dashed placeholder panel at all (before: the QR and map slots in the contact block were allowed).
   const panels = all((e) => hasClass(e, 'ph-img'));
-  const stray = panels.filter((p) => { let n = p; while (n && !hasClass(n, 'contact-block')) n = n.parent; return !n; });
-  if (stray.length) r.fail(`${stray.length} .ph-img panel(s) left outside the contact block (QR + map only)`);
+  if (panels.length) r.fail(`${panels.length} .ph-img panel(s) left; the page has no empty boxes`);
   // Weight budget on disk (largest widths): ≤ 120 KB, hero ≤ 150 KB.
   if (existsSync(IMG_DIR)) {
     for (const f of readdirSync(IMG_DIR).filter((x) => x.endsWith('.webp'))) {

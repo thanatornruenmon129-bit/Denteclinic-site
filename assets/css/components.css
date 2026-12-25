@@ -2315,6 +2315,29 @@
   .contact-block__body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }   /* P1-A1 (F10/N3): was bare 1.15fr 1fr */
 }
 
+/* Task 8 (Pao, MASTER v1.29 §6.2.10): no map box and no QR box: the rows spread over the width (address | hours, phone | LINE;
+   all four in one row when Contact stands alone on a wide screen) with the Google Maps button under them. The .contact-qr,
+   .contact-map and .map-card rules above stay for the frozen Phase 0 index.html only. */
+.contact-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  justify-items: start;
+}
+.contact-rows > .contact-list { inline-size: 100%; }
+@container contact-block (width >= 28em) {       /* 31em at 1280px */
+  .contact-rows > .contact-list {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+@container contact-block (width >= 60em) {
+  .contact-rows > .contact-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.contact-maps {                                  /* a full button in the map's place: 48px high, as the LINE button */
+  min-block-size: 3rem;
+}
+
 /* ---------- Footer (MASTER §1.2.2 row 8, §8.2) ---------- */
 .site-footer {
   padding-block: var(--space-8) var(--space-6);

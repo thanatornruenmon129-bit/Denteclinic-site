@@ -1,0 +1,13 @@
+              <!-- Opening hours from the clinic's Facebook page (confirmed-facts.md, 2026-11-30); confirm with the client before launch -->
+              <div class="contact-row">
+                <dt class="contact-row__label"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>เวลาเปิดทำการ</span></dt>
+                <dd class="contact-row__value">
+                  <table class="hours">
+                    <caption class="visually-hidden">เวลาเปิดทำการ</caption>
+                    <tbody>
+                      <!-- explicit roles: the cells are stacked (display: block, time under its day) and must stay table cells for screen readers -->
+{{#each hours}}                      <tr><th scope="row" role="rowheader">{{{this.days_html}}}</th><td role="cell">{{this.time_text}}</td></tr>
+{{/each}}                    </tbody>
+                  </table>
+                </dd>
+              </div>
