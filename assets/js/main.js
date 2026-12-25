@@ -195,11 +195,24 @@
     }
   }
 
+  /** /faq/#<id> opens its question (Task 8b). Without JS the browser still goes to the closed question. */
+  function initQuestionLink() {
+    function openFromAddress() {
+      var item = document.getElementById(window.location.hash.slice(1));   // the ids are plain letters, digits and "-"
+      if (!item || !item.classList.contains('faq-item')) return;
+      item.open = true;
+      item.scrollIntoView();                     // below the sticky header: scroll-padding (base.css)
+    }
+    window.addEventListener('hashchange', openFromAddress);
+    openFromAddress();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initCtaPreview();
     initPromoExpiry();                           // before the carousels: it may take one away
     initMenu();
     initCarousels();
     initStepsPath();
+    initQuestionLink();
   });
 })();
