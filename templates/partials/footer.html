@@ -22,7 +22,7 @@
       <!-- MASTER §8.2 disclaimer, verbatim. Final wording [TBD - owner/legal review]. -->
       <p class="site-footer__disclaimer">{{ui.disclaimer}}</p>
       <div class="site-footer__bottom">
-        <a href="#" data-ph="page-todo">{{ui.footer.privacy}}</a>
+        <a href="{{u.privacy}}"{{#if u.privacy_is_thai}} hreflang="th"{{/if}}>{{ui.footer.privacy}}</a>
 {{> lang-switch}}
         <p>© <span lang="en">{{brand}}</span></p>
       </div>

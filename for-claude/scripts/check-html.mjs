@@ -607,7 +607,8 @@ else {
   const ft = text(footer).replace(/\s+/g, ' ');
   if (!ft.includes(DISCLAIMER_TH)) r.fail('footer lacks the verbatim MASTER §8.2 Thai disclaimer');
   const privacy = within(footer, (e) => e.tag === 'a' && text(e).includes('นโยบายความเป็นส่วนตัว'))[0];
-  if (!privacy || privacy.attrs['data-ph'] !== 'page-todo') r.fail('footer needs a "นโยบายความเป็นส่วนตัว" link with data-ph="page-todo"');
+  // P1-A15 (Task 8): the page exists (before: href="#" with data-ph="page-todo")
+  if (!privacy || privacy.attrs.href !== 'privacy/index.html' || 'data-ph' in privacy.attrs) r.fail('footer needs a "นโยบายความเป็นส่วนตัว" link to privacy/index.html without data-ph');
   const fnav = within(footer, (e) => e.tag === 'nav')[0];
   // Task 4a: plus "ทันตแพทย์" as the last one, exactly when the dentists page is built (never in the header).
   // P1-A13: plus "คำถามที่พบบ่อย" while the home has questions.

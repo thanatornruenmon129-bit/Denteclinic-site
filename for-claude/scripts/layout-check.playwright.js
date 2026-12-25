@@ -1311,7 +1311,7 @@ async (page) => {
 
   // ---------- Task 7J-3: footer links + Thai tile phrases ----------
   // footer-links: every footer menu link goes where the header menu link with the same label goes; every "#id" exists;
-  // no bare "#"; links to pages that do not exist yet (only outside the menu) keep data-ph="page-todo".
+  // no bare "#" anywhere in the footer (P1-A15: the privacy page exists; before, its link was "#" with data-ph="page-todo").
   {
     const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.goto(BASE);
     const r = await p.evaluate(() => {
@@ -1321,11 +1321,11 @@ async (page) => {
       const dentists = allFoot.filter((f) => f.t === 'ทันตแพทย์' && f.h === 'dentists/index.html').length === 1 && allFoot.at(-1).t === 'ทันตแพทย์';
       const foot = dentists ? allFoot.slice(0, -1) : allFoot;
       const bad = foot.filter((f) => { const hd = head.find((x) => x.t === f.t); return !hd || hd.h !== f.h || f.h === '#' || (f.h.startsWith('#') && !document.getElementById(f.h.slice(1))); }).map((f) => `${f.t} → ${f.h}`);
-      const todo = [...document.querySelectorAll('.site-footer a[href="#"]')].filter((a) => a.getAttribute('data-ph') !== 'page-todo').map((a) => a.textContent.trim());
+      const todo = [...document.querySelectorAll('.site-footer a[href="#"], .site-footer a[data-ph="page-todo"]')].map((a) => a.textContent.trim());
       return { n: foot.length, dentists, bad, todo };
     });
     check(r.n === 8 && r.dentists && r.bad.length === 0, `1440 7J footer-links: 8 (P1-A13: with the questions; before 7) footer menu links match the header menu targets, plus "ทันตแพทย์" last (${r.bad.join(', ') || 'all match'})`);
-    check(r.todo.length === 0, `1440 7J footer-links: every remaining "#" link in the footer is marked data-ph="page-todo" (${r.todo.join(', ') || 'ok'})`);
+    check(r.todo.length === 0, `1440 7J footer-links: no "#" link and no page-todo left in the footer (${r.todo.join(', ') || 'ok'})`);
     await ctx.close();
   }
   // tile-phrases: no line starts or ends inside a listed phrase (320/360/390/412, phones), the text is unchanged and

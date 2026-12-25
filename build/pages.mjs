@@ -33,6 +33,8 @@ export const pages = [
   { id: 'article', path: '/articles/', template: 'article', collection: 'articles', nav_parent: 'articles', langs: ['th'], later: 'Thai only' },
   // Task 8: always built. Its title is th.json "contact.title".
   { id: 'contact', path: '/contact/', template: 'contact', title_key: 'contact', langs: ['th'], later: 'contact English page: Task 9' },
+  // Task 8: always built; a release also needs it approved and complete (build.mjs). Its title is in content/privacy.json.
+  { id: 'privacy', path: '/privacy/', template: 'privacy', title_key: 'privacy', langs: ['th'], later: 'Thai only' },
 ];
 
 export const templateFor = (page, lang) => page.template_by_lang?.[lang] ?? page.template;

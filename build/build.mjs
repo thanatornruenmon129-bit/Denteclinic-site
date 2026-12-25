@@ -10,7 +10,7 @@
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, cpSync, rmSync, renameSync } from 'node:fs';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContent, loadPrivateDentists, validateContent, SERVICE_TEXTS, SERVICE_LISTS, PROMO_TEXTS, PROMO_LISTS } from './content.mjs';
+import { loadContent, loadPrivateDentists, validateContent, SERVICE_TEXTS, SERVICE_LISTS, PROMO_TEXTS, PROMO_LISTS, PRIVACY_FIELDS } from './content.mjs';
 import { pickLang, isBlank } from './lang.mjs';
 import { filterForMode } from './filter.mjs';
 import { todayBangkok, isPromoActive, formatDate, formatMonth } from './promos.mjs';
@@ -262,6 +262,15 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     alt: content.about.kids_alt[lang],
     unsigned: content.about.kids_photo_approved !== true,
   };
+  // Task 8: the privacy page (Thai only): the stored text as it is; an open field stays null and the template shows it as waiting.
+  const privacyText = page.id === 'privacy' ? pickLang(content.privacy, lang, () => {}) : null;
+  const privacy = privacyText ? {
+    title: privacyText.title,
+    lead: privacyText.lead,
+    sections: privacyText.sections,
+    facts: PRIVACY_FIELDS.map((f) => ({ label: ui.privacy[f], text: f === 'effective' && privacyText[f] ? formatDate(privacyText[f], lang) : privacyText[f] })),
+    preview: content.privacy.approved[lang] !== true,
+  } : null;
   // Task 8: the reception photo of the home, once on the contact page; the ways to book, in the clinic's own order.
   const interior_photo = {
     src: asset('img/why-interior-768.webp'),
@@ -399,7 +408,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     ui,
     clinic,
     brand: content.clinic.name.en,
-    page: { id: page.id, title: page.title ?? (page.id === 'about' ? about.title : null) ?? ui[page.id]?.title ?? ui.nav[page.title_key] },
+    page: { id: page.id, title: page.title ?? privacy?.title ?? (page.id === 'about' ? about.title : null) ?? ui[page.id]?.title ?? ui.nav[page.title_key] },
     services,
     services_preview: services.some((s) => s.preview),
     featured_services: featured,
@@ -430,6 +439,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       articles: pageUrl('/articles/'),
       about: pageUrl('/about/'),
       dentists: dentistsUrl,
+      privacy: relUrl(here, '/privacy/', mode),   // Task 8: one page, in Thai, for every language
+      privacy_is_thai: lang !== 'th',
       css_main: asset('css/main.css'),
       css_motion: asset('css/motion.css'),
       js_main: asset('js/main.js'),
@@ -448,6 +459,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     kids_photo,
     interior_photo,
     channels,
+    privacy,
   };
 }
 
@@ -504,6 +516,15 @@ function unverifiedFacts(clinic, files) {
     const on = files.filter((f) => f.html.includes(esc(value))).map((f) => f.path);
     return `  - ${what} "${value}" is not verified yet (clinic.json ${flag} is not true; to verify: ${check}); ${on.length ? `shown on ${on.join(', ')}` : 'not shown on any page'}`;
   });
+}
+
+// Task 8: what still keeps the privacy page from being published: a site must have it, approved and with all its fields.
+function privacyProblems(privacy, files) {
+  const problems = [];
+  if (!files.some((f) => f.path === 'privacy/index.html')) problems.push('privacy/index.html: no such page; a site must have a privacy page');
+  if (privacy.approved.th !== true) problems.push('privacy page: the text is not approved (content/privacy.json "approved.th" is false)');
+  for (const f of PRIVACY_FIELDS) if (privacy[f] === null) problems.push(`content/privacy.json "${f}" is missing: the clinic must give it`);
+  return problems;
 }
 
 // Writes into a temp folder next to outDir, then swaps it in.
@@ -674,12 +695,18 @@ export function build(opts) {
     gateOk = gate.ok;
     if (gate.ok) report.push('Release gate: PASSED (no placeholder on any page to be published)');
     else report.push('Release gate: FAILED: these placeholders are still on pages to be published:', ...gate.problems.map((p) => `  - ${p}`));
+    const open = privacyProblems(content.privacy, files);
+    if (open.length) {
+      gateOk = false;
+      report.push('Privacy page: FAILED: a release needs it approved and complete:', ...open.map((p) => `  - ${p}`));
+    } else report.push('Privacy page: PASSED (approved and complete)');
   } else {
     report.push('Release gate: not run (a preview shows placeholders on purpose)');
   }
 
   report.push('To confirm before launch (informs only; does not fail the build):');
   const confirm = [...unverifiedFacts(content.clinic, files)];
+  if (mode === 'preview') confirm.push(...privacyProblems(content.privacy, files).map((p) => `  - ${p} (a release stops on it)`));
   // Task 5 (Pao): a promotion may go live without its advertising approval number, but it is named here every time.
   for (const p of content.promotions) {
     if (Object.values(p.approved).includes(true) && isPromoActive(p, today) && isBlank(p.approval_ref)) {

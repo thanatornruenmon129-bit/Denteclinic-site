@@ -1,0 +1,49 @@
+  <main id="main">
+    <!-- Task 8: /privacy/ (Thai only). The text comes word for word from content/privacy.json: drafted by the tech lead, not yet
+         reviewed by a lawyer or the clinic ("approved"). The four open fields show the waiting line until the clinic fills them;
+         a release stops while one is open. Contact rows from content/clinic.json. -->
+    <div class="page-header"{{#if privacy.preview}} data-ph="privacy-copy"{{/if}}>
+      <div class="container">
+        <div class="article-column privacy-head">
+          <h1 class="page-header__title">{{privacy.title}}</h1>
+{{#if privacy.preview}}          <span class="sample-badge">ตัวอย่าง</span>
+{{/if}}        </div>
+      </div>
+    </div>
+    <div class="section page-body">
+      <div class="container">
+        <div class="article-column privacy-body">
+          <p class="article-lead">{{privacy.lead}}</p>
+{{#each privacy.sections}}          <section class="article-section">
+            <h2>{{this.heading}}</h2>
+{{#each this.paragraphs}}            <p>{{this}}</p>
+{{/each}}{{#if this.list}}            <ul class="dot-list" role="list">
+{{#each this.list}}              <li>{{this}}</li>
+{{/each}}            </ul>
+{{/if}}          </section>
+{{/each}}          <dl class="privacy-facts">
+{{#each privacy.facts}}            <div class="privacy-facts__row">
+              <dt>{{this.label}}</dt>
+              <dd>{{#if this.text}}{{this.text}}{{else}}<span data-ph="privacy-field">{{ui.privacy.waiting}} <span class="sample-badge">ตัวอย่าง</span></span>{{/if}}</dd>
+            </div>
+{{/each}}{{#each channels}}{{#if this.phone}}            <div class="privacy-facts__row">
+              <dt>{{ui.privacy.phone}}</dt>
+              <dd>{{{phone_html}}}</dd>
+            </div>
+{{/if}}{{#if this.line}}            <div class="privacy-facts__row">
+              <dt lang="en">LINE</dt>
+              <dd><a class="nowrap" href="{{clinic.line_url}}"{{#if unverified.line}} data-ph="line-id"{{/if}}>{{clinic.line_id}}</a></dd>
+            </div>
+{{/if}}{{#if this.facebook}}            <div class="privacy-facts__row">
+              <dt lang="en">Facebook</dt>
+              <dd><a class="nowrap" href="{{clinic.facebook_url}}" rel="noopener" lang="en">{{brand}}</a></dd>
+            </div>
+{{/if}}{{/each}}            <div class="privacy-facts__row">
+              <dt>{{ui.privacy.address}}</dt>
+              <dd><address>{{clinic.address}}</address></dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </main>

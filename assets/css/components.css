@@ -2376,6 +2376,46 @@
   .contact-page__licence { grid-column: 1 / -1; }
 }
 
+/* ---------- Privacy page /privacy/ (Task 8) ---------- */
+/* The reading column of the articles; under the text the clinic's details as plain rows, label left of its text where there is room. */
+.privacy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  container: page-head / inline-size;
+}
+.privacy-head .page-header__title { font-size: min(var(--text-display), 18.5cqi); }   /* as the other page titles, MASTER §4.2.5 */
+.privacy-body { container: privacy / inline-size; }
+.privacy-body > .article-lead { margin-block-start: 0; }
+.privacy-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-block: var(--space-7) 0;
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--color-border-subtle);
+}
+.privacy-facts__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1) var(--space-5);
+}
+.privacy-facts dt { color: var(--color-text-muted); }
+.privacy-facts dd { margin: 0; }
+.privacy-facts a {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+}
+@container privacy (width >= 34em) {             /* 37em at 768px, never at large text */
+  .privacy-facts__row {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: baseline;
+  }
+}
+
 /* ---------- Footer (MASTER §1.2.2 row 8, §8.2) ---------- */
 .site-footer {
   padding-block: var(--space-8) var(--space-6);

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pickLang } from './lang.mjs';
 
-export const FILES = ['clinic', 'nav', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'about', 'th', 'en'];
+export const FILES = ['clinic', 'nav', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'about', 'privacy', 'th', 'en'];
 const LISTS = ['services', 'dentists', 'promotions', 'reviews', 'articles', 'faq'];
 const LANG_NAME = { th: 'Thai', en: 'English' };
 
@@ -563,6 +563,30 @@ function checkAbout(about, errors, warnings) {
   if (missing) warnings.push(`about: ${missing} texts have no English yet (the page is Thai only)`);
 }
 
+// Task 8: the privacy page. The four open fields are null until the clinic gives them; a release needs them all (build.mjs).
+export const PRIVACY_FIELDS = ['controller', 'retention', 'recipients', 'effective'];
+
+function checkPrivacy(privacy, errors) {
+  if (privacy === undefined) return;             // reported as a missing file
+  if (!isPlainObject(privacy)) return void errors.push('privacy.json must be an object ({ ... })');
+  const fail = (what) => errors.push(`privacy.json: ${what}`);
+  if (!isApproval(privacy.approved)) fail('approved must be {"th": true or false, "en": true or false}');
+  for (const f of ['title', 'lead']) if (!isThaiFirst(privacy[f], filledText)) fail(`${f} must be ${WANT_TEXT}`);
+  if (!Array.isArray(privacy.sections) || privacy.sections.length === 0) fail('sections must be a list of {"heading": ..., "paragraphs": ..., "list": ...}');
+  else {
+    privacy.sections.forEach((s, n) => {
+      if (!isThaiFirst(s?.heading, filledText)) fail(`sections[${n}].heading must be ${WANT_TEXT}`);
+      if (!isThaiFirst(s?.paragraphs, isTexts)) fail(`sections[${n}].paragraphs must be ${WANT_TEXTS}`);
+      if (s?.list !== null && s?.list !== undefined && !isThaiFirst(s.list, isTexts)) fail(`sections[${n}].list must be null or ${WANT_TEXTS}`);
+    });
+  }
+  for (const f of PRIVACY_FIELDS) {
+    if (privacy[f] === undefined) fail(`${f} is not in the file (write null while the clinic has not given it)`);
+    else if (privacy[f] === null) continue;
+    else if (f === 'effective' ? !isIsoDate(privacy[f]) : !isThaiFirst(privacy[f], filledText)) fail(`${f} must be ${f === 'effective' ? 'a date in YYYY-MM-DD form' : WANT_TEXT}, or null`);
+  }
+}
+
 export function validateContent(content, opts = {}) {
   const errors = [];
   const warnings = [];
@@ -582,5 +606,6 @@ export function validateContent(content, opts = {}) {
   checkArticles(content.articles, content.services, content.dentists, errors);
   checkFaq(content.faq, content.services, content.articles, errors);
   checkAbout(content.about, errors, warnings);
+  checkPrivacy(content.privacy, errors);
   return { errors, warnings };
 }
