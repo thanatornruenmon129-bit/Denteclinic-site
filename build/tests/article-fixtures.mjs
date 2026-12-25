@@ -28,18 +28,13 @@ export const THREE = [
   article({ id: 'fx-three', image: 'article-kids', title: t('บทความทดสอบที่สาม') }),
 ];
 
-export const question = (over = {}) => ({
-  id: 'q1', question: t('คำถามทดสอบ'), answer: t('คำตอบทดสอบ <b>&'), link: null, approved: { th: false, en: false }, ...over,
-});
-
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 
-// A copy of content/ with these lists (a list left out keeps the real one), and changes to clinic.json. With test articles the
-// real questions lose their links to real articles, which are not there any more (an unknown id stops the build).
+// A copy of content/ with these files (one left out keeps the real one; faq: a whole faq.json, see faq-fixtures.mjs), and changes
+// to clinic.json.
 export function contentWithArticles({ articles, faq, reviews, clinic }) {
   const dir = mkdtempSync(join(tmpdir(), 'dente-article-content-'));
   cpSync(join(ROOT, 'content'), dir, { recursive: true });
-  if (articles && !faq) faq = readJson(join(dir, 'faq.json')).map((q) => (q.link?.article ? { ...q, link: null } : q));
   for (const [name, list] of Object.entries({ articles, faq, reviews })) if (list) writeFileSync(join(dir, `${name}.json`), JSON.stringify(list));
   if (clinic) writeFileSync(join(dir, 'clinic.json'), JSON.stringify({ ...readJson(join(dir, 'clinic.json')), ...clinic }));
   return dir;

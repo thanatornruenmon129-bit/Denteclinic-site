@@ -35,7 +35,10 @@ function base() {
     promotions: [{ id: 'p1', title: { th: 'ก', en: 'A' }, start: '2026-11-01', end: '2026-11-30', approved: { th: false, en: false } }],
     reviews: [],
     articles: [],
-    faq: [{ id: 'q1', question: { th: 'ก', en: 'A' }, answer: { th: 'ข', en: 'B' }, approved: { th: false, en: false } }],
+    faq: {
+      categories: [{ id: 'c1', title: { th: 'ก', en: 'A' } }], reviewer: null, reviewed: null,
+      questions: [{ id: 'q1', category: 'c1', service: null, home: null, source: 'client', question: { th: 'ก', en: 'A' }, answer: { th: 'ข', en: 'B' }, approved: { th: false, en: false } }],
+    },
     about: aboutBase(),
     privacy: {
       approved: { th: false, en: false }, title: { th: 'ก', en: 'A' }, lead: { th: 'ก', en: 'A' },
@@ -152,7 +155,7 @@ test('validateContent: dentist licence_no must look like ท.12345, but null is 
 test('validateContent: faq item missing question, answer or approved is an error', () => {
   for (const field of ['question', 'answer', 'approved']) {
     const c = base();
-    delete c.faq[0][field];
+    delete c.faq.questions[0][field];
     const { errors } = validateContent(c);
     assert.ok(has(errors, 'faq[0]', field), `${field}: ${errors.join('\n')}`);
   }
@@ -160,7 +163,7 @@ test('validateContent: faq item missing question, answer or approved is an error
 
 test('validateContent: faq approved not {th,en} booleans is an error', () => {
   const c = base();
-  c.faq[0].approved = { th: 1, en: 0 };
+  c.faq.questions[0].approved = { th: 1, en: 0 };
   assert.ok(has(validateContent(c).errors, 'faq[0]', 'approved'));
 });
 
@@ -236,8 +239,8 @@ test('seed: nav mirrors the Phase 0 header, home first, faq between reviews and 
   assert.deepEqual(nav.map((x) => x.key), ['home', 'promotions', 'about', 'services', 'reviews', 'faq', 'articles', 'contact', 'dentists']);
   // Task 3a (Pao): "services" targets the services page (no anchor); Task 4b: "about" its own page, with the home #why
   // as the fallback while that page is not built; Task 6: "reviews" the same with #reviews; the others are home anchors.
-  assert.deepEqual(nav.map((x) => x.anchor), [null, null, null, null, null, 'faq', null, null, null]);   // Task 5: "promotions" its own page; Task 7: "articles" too; Task 8: "contact" too
-  assert.deepEqual(nav.map((x) => x.page), ['home', 'promotions', 'about', 'services', 'reviews', 'home', 'articles', 'contact', 'dentists']);
+  assert.deepEqual(nav.map((x) => x.anchor), Array(9).fill(null));   // Task 5: "promotions" its own page; Task 7: "articles" too; Task 8: "contact" too; Task 8b: "faq" too, so none is a home anchor
+  assert.deepEqual(nav.map((x) => x.page), ['home', 'promotions', 'about', 'services', 'reviews', 'faq', 'articles', 'contact', 'dentists']);
   assert.deepEqual(nav.filter((x) => x.fallback).map((x) => [x.key, x.fallback]), [['about', { page: 'home', anchor: 'why' }], ['reviews', { page: 'home', anchor: 'reviews' }], ['articles', { page: 'home', anchor: 'articles' }], ['contact', { page: 'home', anchor: 'contact' }]]);
   assert.deepEqual(nav.map((x) => seed.content.th.nav[x.key]), [
     'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย', 'บทความ', 'ติดต่อเรา', 'ทันตแพทย์',
@@ -372,8 +375,8 @@ test('seed: the braces promotion is kept as data and skipped as expired after 20
 });
 
 test('seed: no review, article or question is approved yet', () => {   // their texts: reviews, articles and faq.test.mjs
-  for (const [name, n] of [['reviews', 6], ['articles', 3], ['faq', 7]]) {
-    assert.deepEqual(seed.content[name].map((x) => x.approved), Array(n).fill({ th: false, en: false }), name);
+  for (const [name, list, n] of [['reviews', seed.content.reviews, 6], ['articles', seed.content.articles, 3], ['faq', seed.content.faq.questions, 52]]) {
+    assert.deepEqual(list.map((x) => x.approved), Array(n).fill({ th: false, en: false }), name);
   }
 });
 

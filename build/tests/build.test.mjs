@@ -118,12 +118,13 @@ const navText = (html, re) => [...re.exec(html)[1].matchAll(/<a [^>]*>([^<]+)<\/
 const HEADER_NAV = /<nav id="site-nav"[^>]*>([\s\S]*?)<\/nav>/;
 const FOOTER_NAV = /<nav class="site-footer__nav"[^>]*>([\s\S]*?)<\/nav>/;
 
-// Task 2a, nav omission rule: without the #faq section its menu item would be a dead link. Task 7: the seed has the section
-// now, so the case without it is a content copy with no question.
-test('nav omission: an item whose anchor is not on the page is left out, with a warning naming key and anchor', () => {
+// Task 2a, nav omission rule: without the questions their menu item would be a dead link. Task 7: the seed has questions, so the
+// case without is a content copy with none. Task 8b: the item goes to /faq/ (before: #faq on the home). An item left out for a
+// missing anchor is still seen on the English home, which has no #why.
+test('nav omission: an item whose page is not built, or whose anchor is not there, is left out, with a warning naming it', () => {
   const contentDir = tmp('nofaq');
   cpSync(join(ROOT, 'content'), contentDir, { recursive: true });
-  writeFileSync(join(contentDir, 'faq.json'), '[]');
+  writeFileSync(join(contentDir, 'faq.json'), JSON.stringify({ categories: [], reviewer: null, reviewed: null, questions: [] }));
   const outDir = join(tmp('nofaqout'), 'dist');
   const result = build({ mode: 'preview', outDir, now: NOW, contentDir });
   const html = read(outDir, 'index.html');
@@ -133,8 +134,9 @@ test('nav omission: an item whose anchor is not on the page is left out, with a 
   assert.deepEqual(navText(html, FOOTER_NAV), [
     'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'รีวิวจากผู้ใช้บริการ', 'ติดต่อเรา',
   ]);
-  assert.doesNotMatch(html, /href="#faq"/);
-  assert.ok(has(result.report, 'nav (th)', '"faq"', '#faq', 'left out'), result.report.join('\n'));
+  assert.doesNotMatch(html, /href="[^"]*faq[^"]*"/);
+  assert.ok(has(result.report, 'nav (th)', '"faq"', 'left out', 'no faq page'), result.report.join('\n'));
+  assert.ok(has(result.report, 'nav (en)', '"about"', '#why', 'left out'), result.report.join('\n'));
   assert.ok(!has(result.report, 'nav (th)', '"promotions"'), result.report.join('\n'));
 });
 

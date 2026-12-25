@@ -63,7 +63,6 @@ test('seed: every text of every article reaches its page unchanged and in order'
 function errorsFor(...over) {
   const { content } = loadContent(join(ROOT, 'content'));
   content.articles = over.map(article);
-  content.faq = [];                              // the real questions link to a real article
   return validateContent(content).errors;
 }
 
