@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
 import * as units from '../units.mjs';
+import { finishPrivacy, plainPages } from './release-fixtures.mjs';
 
 const keepTogether = (...args) => units.keepTogether(...args);
 
@@ -151,16 +152,15 @@ function cleanTemplates() {
   cpSync(join(ROOT, 'templates/partials'), join(dir, 'partials'), { recursive: true });
   for (const f of ['about', 'dentists']) cpSync(join(ROOT, `templates/pages/${f}.html`), join(dir, `pages/${f}.html`));
   writeFileSync(join(dir, 'layout.html'), '<title>{{page.title}}</title><nav id="site-nav">{{#each nav}}<a href="{{this.href}}">{{this.label}}</a>{{/each}}</nav>{{> body}}');
-  writeFileSync(join(dir, 'pages/promotions.html'), '<main id="main"><h1>{{page.title}}</h1></main>');   // Task 5: always built
+  plainPages(dir);
   writeFileSync(join(dir, 'pages/home.html'), '<main id="main"><h1>{{page.title}}</h1><section id="why">{{#if u.about}}<a href="{{u.about}}">{{about.home_link}}</a>{{/if}}</section></main>');
   return dir;
 }
-function release(aboutApproved, dentistsApproved = true) {
-  const contentDir = tmp('content');
-  cpSync(join(ROOT, 'content'), contentDir, { recursive: true });
+function release(aboutApproved, dentistsApproved = true, photoSigned = true) {
+  const contentDir = finishPrivacy();
   const edit = (name, over) => writeFileSync(join(contentDir, name), JSON.stringify({ ...readJson(join(contentDir, name)), ...over }));
   edit('clinic.json', { line_verified: true, maps_verified: true });
-  edit('about.json', { approved: { th: aboutApproved, en: false } });
+  edit('about.json', { approved: { th: aboutApproved, en: false }, kids_photo_approved: photoSigned });
   return run({ mode: 'release', contentDir, templatesDir: cleanTemplates(), privateDir: privateDir({ approved: dentistsApproved }) });
 }
 
@@ -169,6 +169,14 @@ test('release, approved: the page is built with no badge and no marker, and the 
   assert.equal(result.exitCode, 0, result.report.join('\n'));
   assert.doesNotMatch(read('about/index.html'), /sample-badge|data-ph|\[PH/);
   assert.equal(links(read('index.html'), HEADER).find((l) => l.text === 'เกี่ยวกับเรา').href, 'about/');
+});
+
+// Task 8 (Pao): the photo and the text are approved apart.
+test('release, text approved but the kids photo not signed off: stops on the photo of the about page', () => {
+  const { result, outDir } = release(true, true, false);
+  assert.equal(result.exitCode, 1);
+  assert.ok(!existsSync(outDir));
+  assert.ok(has(result.report, 'about/index.html: placeholder marker "data-ph" found once'), result.report.join('\n'));
 });
 
 test('release, not approved: no page, the menu falls back to the home #why, no home link, and the report says why', () => {
@@ -196,6 +204,7 @@ test('validator: about needs its approval flag, its texts and its steps; a nav f
   const errors = (edit) => { const c = loadContent(join(ROOT, 'content')).content; edit(c); return validateContent(c).errors; };
   assert.deepEqual(errors(() => {}), []);
   assert.ok(has(errors((c) => { delete c.about.approved; }), 'about.json', 'approved'));
+  for (const bad of [undefined, 'yes', { th: true }]) assert.ok(has(errors((c) => { c.about.kids_photo_approved = bad; }), 'about.json', 'kids_photo_approved'));
   assert.ok(has(errors((c) => { c.about.title.th = ''; }), 'about.json', 'title'));
   assert.ok(has(errors((c) => { c.about.steps = []; }), 'about.json', 'steps'));
   assert.ok(has(errors((c) => { c.about.steps[1].text = null; }), 'about.json', 'steps[1]'));

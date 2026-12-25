@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
+import { finishPrivacy, plainPages } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TEMPLATES = join(ROOT, 'templates');
@@ -61,7 +62,7 @@ function cleanTemplates() {
   writeFileSync(join(dir, 'pages', 'home.html'), '<main id="main"><h1>{{page.title}}</h1>{{#if featured_services}}<section id="services"></section>{{/if}}{{#if section_ids.services}}<a class="btn btn-secondary" href="#services">x</a>{{/if}}</main>\n');
   writeFileSync(join(dir, 'pages', 'services.html'), '<main id="main"><h1>{{page.title}}</h1><ul>{{#each services}}<li><a class="service-item" href="{{this.href}}"><span class="service-item__name">{{this.name}}</span>\n</a></li>{{/each}}</ul></main>\n');
   writeFileSync(join(dir, 'pages', 'service.html'), '<main id="main"><h1>{{service.name}}</h1></main>\n');
-  writeFileSync(join(dir, 'pages', 'promotions.html'), '<main id="main"><h1>{{page.title}}</h1></main>\n');   // Task 5: always built
+  plainPages(dir);
   return dir;
 }
 
@@ -76,7 +77,7 @@ test('preview: /services/ and one page per service at /services/<id>/ (all 11, E
     assert.ok(result.written.includes(`services/${id}/index.html`), id);
     assert.ok(existsSync(join(outDir, 'services', id, 'index.html')), id);
   }
-  assert.ok(has(result.report, 'Thai (th): 20 pages built', 'articles/index.html', 'articles/how-to-brush/index.html','about/index.html', 'promotions/index.html', 'reviews/index.html','services/index.html', 'services/braces/index.html'), result.report.join('\n'));
+  assert.ok(has(result.report, 'Thai (th): 23 pages built', 'contact/index.html', 'privacy/index.html', '404.html','articles/index.html', 'articles/how-to-brush/index.html','about/index.html', 'promotions/index.html', 'reviews/index.html','services/index.html', 'services/braces/index.html'), result.report.join('\n'));
 });
 
 test('a service page: one h1 = the full Thai name inside its own page header wrapper; title "<name> | Dente Clinic นครศรีธรรมราช"', () => {
@@ -155,7 +156,7 @@ test('preview: nested pages use relative URLs for assets, home, nav, skip link a
 
 test('release: nested pages link with "/"-ending relative URLs; only approved services get pages', () => {
   const outDir = join(tmp('relrel'), 'dist');
-  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates(), contentDir: contentWith(approve(['braces', 'whitening'])) });
+  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates(), contentDir: finishPrivacy(contentWith(approve(['braces', 'whitening']))) });
   assert.equal(r.exitCode, 0, r.report.join('\n'));
   assert.deepEqual(readdirSync(join(outDir, 'services')).sort(), ['braces', 'index.html', 'whitening']);
   const page = read(outDir, 'services/braces/index.html');
@@ -189,7 +190,7 @@ test('nav: aria-current="page" on the services item on /services/ and on every s
 
 test('release with zero approved services: no services pages, the services menu items and the hero button are left out, with warnings', () => {
   const outDir = join(tmp('zero'), 'dist');
-  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates() });
+  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates(), contentDir: finishPrivacy() });
   assert.equal(r.exitCode, 0, r.report.join('\n'));
   assert.ok(!existsSync(join(outDir, 'services')));
   const html = read(outDir, 'index.html');
@@ -291,7 +292,7 @@ test('release of the seed (nothing approved): still fails on the home markers, b
   const r = build({ mode: 'release', outDir, now: NOW });
   assert.equal(r.exitCode, 1);
   assert.ok(!existsSync(outDir));
-  assert.ok(has(r.report, 'Thai (th): 2 pages built: index.html, promotions/index.html'), r.report.join('\n'));
+  assert.ok(has(r.report, 'Thai (th): 5 pages built: index.html, promotions/index.html, contact/index.html, privacy/index.html, 404.html'), r.report.join('\n'));
   assert.ok(!has(r.report, 'services/index.html'), r.report.join('\n'));
   assert.ok(has(r.report, 'services: th 0 of 11', '11 not approved'), r.report.join('\n'));
   for (const marker of ['"sample-badge"', '"ตัวอย่าง badge"', '"[PH"', '"data-ph"']) {

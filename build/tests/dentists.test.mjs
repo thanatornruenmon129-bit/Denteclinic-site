@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
+import { finishPrivacy, plainPages } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-23T05:00:00Z');
@@ -179,12 +180,11 @@ function cleanTemplates() {
   cpSync(join(ROOT, 'templates/partials'), join(dir, 'partials'), { recursive: true });
   cpSync(join(ROOT, 'templates/pages/dentists.html'), join(dir, 'pages/dentists.html'));
   writeFileSync(join(dir, 'layout.html'), '<title>{{page.title}}</title>{{> body}}<nav class="site-footer__nav">{{#each footer_nav}}<a href="{{this.href}}">{{this.label}}</a>{{/each}}</nav>');
-  for (const f of ['home', 'promotions']) writeFileSync(join(dir, `pages/${f}.html`), '<main id="main"><h1>{{page.title}}</h1></main>');   // promotions: always built (Task 5)
+  plainPages(dir, ['home', 'promotions', 'contact', 'privacy', '404']);
   return dir;
 }
 function release(approvedIds) {
-  const contentDir = tmp('content');
-  cpSync(join(ROOT, 'content'), contentDir, { recursive: true });
+  const contentDir = finishPrivacy();
   writeFileSync(join(contentDir, 'clinic.json'), JSON.stringify({ ...readJson(join(contentDir, 'clinic.json')), line_verified: true }));
   const list = people().map((d) => (approvedIds.includes(d.id) ? { ...d, approved: { th: true, en: false } } : d));
   return run({ mode: 'release', contentDir, templatesDir: cleanTemplates(), privateDir: privateDir(list, { skip: ['p-7-320'] }) });

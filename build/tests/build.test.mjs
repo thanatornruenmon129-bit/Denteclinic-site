@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { pages as registeredPages } from '../pages.mjs';
 import { phoneHtml, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from '../units.mjs';
+import { finishPrivacy, plainPages } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TEMPLATES = join(ROOT, 'templates');
@@ -42,7 +43,7 @@ function cleanTemplates() {
   mkdirSync(join(dir, 'partials'));
   mkdirSync(join(dir, 'pages'));
   writeFileSync(join(dir, 'layout.html'), '<!doctype html>\n<html lang="{{lang}}">\n<head><title>{{page.title}}</title></head>\n<body>\n{{> body}}\n</body>\n</html>\n');
-  for (const f of ['home', 'promotions']) writeFileSync(join(dir, 'pages', `${f}.html`), '<main><h1>{{page.title}}</h1></main>\n');   // promotions: always built (Task 5)
+  plainPages(dir, ['home', 'promotions', 'contact', 'privacy', '404']);   // the pages that are always built
   return dir;
 }
 
@@ -190,8 +191,10 @@ const WHY = /\s*<section id="why"[\s\S]*?<\/section>/;
 const VERIFIED = [/ data-ph="map-link"/, /<!-- Address (?:(?!-->)[\s\S])*-->/, /<!-- Map link (?:(?!-->)[\s\S])*-->/];
 // Task 7b: the line icons before the headings and two of the three hero accents are gone (home-facts.test.mjs counts what is left).
 const DECORATION = [/<svg class="section-icon"[\s\S]*?<\/svg>/g, /\s*<img class="decor-accent decor-accent--(?:sparkle-a|heart-b)"[^>]*>/g];
-test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link, the verified map and address notes, the removed decoration, and the promotions, why, services, reviews, FAQ and articles sections', () => {
-  const main = (html) => [SERVICES, PROMOTIONS, WHY, REVIEWS, FAQ, ARTICLES, ...VERIFIED, ...DECORATION].reduce((s, re) => s.replace(re, ''), /<main id="main">[\s\S]*?<\/main>/.exec(html)[0]).replace(/\s+/g, ' ');
+// Task 8 (P1-A15): the contact block has no map box and no QR box any more (its own tests: contact.test.mjs), compared apart.
+const CONTACT = /\s*<section id="contact"[\s\S]*?<\/section>/;
+test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link, the verified map and address notes, the removed decoration, and the promotions, why, services, reviews, FAQ, articles and contact sections', () => {
+  const main = (html) => [SERVICES, PROMOTIONS, WHY, REVIEWS, FAQ, ARTICLES, CONTACT,...VERIFIED, ...DECORATION].reduce((s, re) => s.replace(re, ''), /<main id="main">[\s\S]*?<\/main>/.exec(html)[0]).replace(/\s+/g, ' ');
   const built = /<main id="main">[\s\S]*?<\/main>/.exec(read(seedPreview().outDir, 'index.html'))[0];
   assert.match(built, HERO_CALL, 'the hero phone line is present');
   assert.match(built, ABOUT_LINK, 'the about link is present');
@@ -225,7 +228,7 @@ test('LINE id from data: a fixture id changes the hero button, the contact link 
   assert.equal(r.exitCode, 0, r.report.join('\n'));
   const html = read(outDir, 'index.html');
   assert.ok(html.includes('<span>จองคิวผ่าน LINE <span class="nowrap">@testline</span></span>'), 'hero button text');
-  assert.match(html, /<a class="nowrap" href="https:\/\/line\.me\/R\/ti\/p\/%40testline" data-ph="line-id">@testline<\/a>\s*<div class="contact-qr">/, 'contact link text + URL');
+  assert.match(html, /<a class="nowrap" href="https:\/\/line\.me\/R\/ti\/p\/%40testline" data-ph="line-id">@testline<\/a>\s*<\/dd>/,'contact link text + URL');
   assert.ok(html.includes('https://line.me/R/oaMessage/%40testline/?'), 'booking (oaMessage) URL');
   // Task 7: the answers of the FAQ are the client's texts, word for word; faq.test.mjs compares their facts with clinic.json.
   assert.equal(count(html.replace(/<section id="faq"[\s\S]*?<\/section>/, ''), '@dente'), 0, 'no hard-coded @dente left');
@@ -332,13 +335,13 @@ test('release build of the seed: Thai built, English skipped as not approved, ex
   const r = build({ mode: 'release', outDir, now: NOW });
   const text = r.report.join('\n');
   assert.ok(has(r.report, 'English not approved'), text);
-  assert.ok(has(r.report, 'Thai (th): 2 pages built: index.html, promotions/index.html'), text);   // Task 5: the promotions page always exists
+  assert.ok(has(r.report, 'Thai (th): 5 pages built: index.html, promotions/index.html, contact/index.html, privacy/index.html, 404.html'), text);   // these always exist
   assert.ok(!has(r.report, 'en/index.html'), text);
   const gateFailed = has(r.report, 'Release gate: FAILED');
   assert.ok(gateFailed || has(r.report, 'Release gate: PASSED'), text);
   assert.equal(r.exitCode, gateFailed ? 1 : 0);
   // `written` lists files actually written: none when the gate fails.
-  assert.deepEqual(r.written, gateFailed ? [] : ['index.html', 'promotions/index.html']);
+  assert.deepEqual(r.written, gateFailed ? [] : ['index.html', 'promotions/index.html', 'contact/index.html', 'privacy/index.html', '404.html']);
   assert.equal(existsSync(outDir), !gateFailed);
   assert.ok(has(r.report, 'To confirm before launch'), text);
   assert.ok(has(r.report, '80103008462'), text);
@@ -346,7 +349,7 @@ test('release build of the seed: Thai built, English skipped as not approved, ex
 
 test('release with clean templates passes, has no switcher to an unbuilt English site, and lists unverified facts', () => {
   const outDir = join(tmp('clean'), 'dist');
-  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates() });
+  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates(), contentDir: finishPrivacy() });
   assert.equal(r.exitCode, 0, r.report.join('\n'));
   assert.ok(has(r.report, 'Release gate: PASSED'));
   assert.doesNotMatch(read(outDir, 'index.html'), /en\/index\.html/);
@@ -361,7 +364,7 @@ test('a failed release (data-ph in a template) exits 1 and leaves the old dist u
   writeFileSync(join(outDir, 'keep.txt'), 'old file');
   const tpl = cleanTemplates();
   writeFileSync(join(tpl, 'pages', 'home.html'), '<main><h1>{{page.title}}</h1><a href="#" data-ph="page-todo">x</a></main>\n');
-  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: tpl });
+  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: tpl, contentDir: finishPrivacy() });
   assert.equal(r.exitCode, 1);
   assert.ok(has(r.report, 'index.html', 'data-ph'), r.report.join('\n'));
   assert.deepEqual(readdirSync(outDir).sort(), ['index.html', 'keep.txt']);

@@ -20,7 +20,7 @@ function seedCopy() {
 function aboutBase() {
   const t = { th: 'ก', en: 'A' };
   return {
-    approved: { th: false, en: false }, title: t, intro: t, kids_title: t, kids_alt: t, kids_text: t, steps_title: t,
+    approved: { th: false, en: false }, kids_photo_approved: false, title: t, intro: t, kids_title: t, kids_alt: t, kids_text: t, steps_title: t,
     steps: [{ title: t, text: t }], steps_note: t, dentists_title: { th: '{count}', en: '{count}' }, dentists_link: t, place_title: t, home_link: t,
   };
 }
@@ -37,6 +37,11 @@ function base() {
     articles: [],
     faq: [{ id: 'q1', question: { th: 'ก', en: 'A' }, answer: { th: 'ข', en: 'B' }, approved: { th: false, en: false } }],
     about: aboutBase(),
+    privacy: {
+      approved: { th: false, en: false }, title: { th: 'ก', en: 'A' }, lead: { th: 'ก', en: 'A' },
+      sections: [{ heading: { th: 'ก', en: 'A' }, paragraphs: { th: ['ข'], en: ['B'] }, list: null }],
+      controller: null, retention: null, recipients: null, effective: null,
+    },
     th: { _approved: true, nav: { home: 'หน้าแรก' } },
     en: { _approved: false, nav: { home: 'Home' } },
   };
@@ -231,9 +236,9 @@ test('seed: nav mirrors the Phase 0 header, home first, faq between reviews and 
   assert.deepEqual(nav.map((x) => x.key), ['home', 'promotions', 'about', 'services', 'reviews', 'faq', 'articles', 'contact', 'dentists']);
   // Task 3a (Pao): "services" targets the services page (no anchor); Task 4b: "about" its own page, with the home #why
   // as the fallback while that page is not built; Task 6: "reviews" the same with #reviews; the others are home anchors.
-  assert.deepEqual(nav.map((x) => x.anchor), [null, null, null, null, null, 'faq', null, 'contact', null]);   // Task 5: "promotions" its own page; Task 7: "articles" too
-  assert.deepEqual(nav.map((x) => x.page), ['home', 'promotions', 'about', 'services', 'reviews', 'home', 'articles', 'home', 'dentists']);
-  assert.deepEqual(nav.filter((x) => x.fallback).map((x) => [x.key, x.fallback]), [['about', { page: 'home', anchor: 'why' }], ['reviews', { page: 'home', anchor: 'reviews' }], ['articles', { page: 'home', anchor: 'articles' }]]);
+  assert.deepEqual(nav.map((x) => x.anchor), [null, null, null, null, null, 'faq', null, null, null]);   // Task 5: "promotions" its own page; Task 7: "articles" too; Task 8: "contact" too
+  assert.deepEqual(nav.map((x) => x.page), ['home', 'promotions', 'about', 'services', 'reviews', 'home', 'articles', 'contact', 'dentists']);
+  assert.deepEqual(nav.filter((x) => x.fallback).map((x) => [x.key, x.fallback]), [['about', { page: 'home', anchor: 'why' }], ['reviews', { page: 'home', anchor: 'reviews' }], ['articles', { page: 'home', anchor: 'articles' }], ['contact', { page: 'home', anchor: 'contact' }]]);
   assert.deepEqual(nav.map((x) => seed.content.th.nav[x.key]), [
     'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'คำถามที่พบบ่อย', 'บทความ', 'ติดต่อเรา', 'ทันตแพทย์',
   ]);

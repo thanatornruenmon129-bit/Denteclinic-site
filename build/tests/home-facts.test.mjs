@@ -45,7 +45,7 @@ test('facts: heading and three facts word for word, no tiles, no icons', () => {
   assert.equal(strip(/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(why())[1]), 'ที่เดนเต้มีอะไรบ้าง');
   assert.deepEqual(facts().map(strip), [
     'เปิดช่วงเย็นวันธรรมดา จันทร์–ศุกร์ 17.00–20.00 น. เสาร์–อาทิตย์และวันหยุดเปิด 09.00–17.00 น.',
-    'ทันตแพทย์ 7 คน ดูรายชื่อทันตแพทย์',
+    'ทันตแพทย์ 7 ท่าน ดูรายชื่อทันตแพทย์',
     'ตัวอย่าง มีมุมให้เด็กเล่น มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้างที่นั่งรอ',
   ]);
   assert.equal(why().split('<h3').length - 1, 3);
@@ -66,7 +66,7 @@ test('facts: the hours come from clinic.json, and the words around them match it
 test('facts: the link to the dentists shows only while that page is built', () => {
   assert.match(facts()[1].replace(/<\/?span[^>]*>/g, ''), /<a [^>]*href="dentists\/index\.html"[^>]*>ดูรายชื่อทันตแพทย์<\/a>/);
   const without = facts(run({}, { privateDir: null }).html());
-  assert.equal(strip(without[1]), 'ทันตแพทย์ 7 คน');
+  assert.equal(strip(without[1]), 'ทันตแพทย์ 7 ท่าน');
   assert.doesNotMatch(without[1], /<a /);
 });
 
@@ -108,14 +108,18 @@ test('kids photo: whole picture (3:4), alt from about.json, badge while the owne
   assert.match(li, /sample-badge/);
 });
 
-test('kids photo: signed off (about.json approved) = no badge; not signed off = a release stops on it', () => {
-  const signed = run({ 'about.json': (a) => { a.approved.th = true; } }).html();
+// Task 8 (Pao): the photo has its own flag, kids_photo_approved; "approved" is for the text of the about page only.
+test('kids photo: signed off (kids_photo_approved) = no badge, whatever the about text; not signed off = a release stops on it', () => {
+  const signed = run({ 'about.json': (a) => { a.kids_photo_approved = true; } }).html();
   assert.doesNotMatch(facts(signed)[2], /data-ph|sample-badge/);
+  const textOnly = run({ 'about.json': (a) => { a.approved.th = true; } }).html();
+  assert.match(facts(textOnly)[2], /data-ph="photo-signoff"[\s\S]*sample-badge/);
+  assert.equal(readJson(join(ROOT, 'content/about.json')).kids_photo_approved, false, 'the owner has not signed it off');
   // a release of the real home fails on other placeholders too, so the count of the badge markers tells
   const count = (over) => {
     const { result } = run(over, { mode: 'release' });
     assert.equal(result.exitCode, 1);
     return Number(/index\.html: placeholder marker "data-ph" found (\d+) times/.exec(result.report.join('\n'))[1]);
   };
-  assert.equal(count({}) - count({ 'about.json': (a) => { a.approved.th = true; } }), 1);
+  assert.equal(count({}) - count({ 'about.json': (a) => { a.kids_photo_approved = true; } }), 1);
 });

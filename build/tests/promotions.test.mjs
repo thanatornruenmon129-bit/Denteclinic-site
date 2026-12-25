@@ -218,10 +218,17 @@ test('home, seed: badge, title, price placeholder with a badge and the button, n
   assert.doesNotMatch(html, /<img|class="photo|รอข้อมูลจากคลินิก|39,999|\{วันที่\}/);
 });
 
-test('home, with data: the real price, then the end date as one line under it; no condition line', () => {
+// Task 8 (Pao, 2026-12-25): the condition is back on the card, one line under the price (MASTER §14.3.2 C).
+test('home, with data: the real price, the condition under it, then the end date', () => {
   const list = cards(section(four()));
-  assert.equal(strip(list[0].replace(/<div class="photo[\s\S]*?<\/div>/, '').replace(/<span[^>]*class="(?:visually-hidden|promo-ribbon)"[\s\S]*?<\/span>/g, '')), 'โปรโมชัน รากฟันเทียม 1,234 บาท ตัวอย่าง ถึง 28 ธันวาคม 2642 ดูเงื่อนไข');
-  assert.doesNotMatch(section(four()), /เงื่อนไขทดสอบ/);
+  assert.equal(strip(list[0].replace(/<div class="photo[\s\S]*?<\/div>/, '').replace(/<span[^>]*class="(?:visually-hidden|promo-ribbon)"[\s\S]*?<\/span>/g, '')), 'โปรโมชัน รากฟันเทียม 1,234 บาท ตัวอย่าง เงื่อนไขทดสอบ หลังตรวจประเมิน ถึง 28 ธันวาคม 2642 ดูเงื่อนไข');
+  for (const card of list) assert.equal(card.split('class="promo-card__condition"').length - 1, 1);
+});
+
+test('home: a promotion without a condition has no condition line', () => {
+  const [card] = cards(section(run([promo({ price: t('1,000 บาท'), end: '2099-12-31' })])));
+  assert.doesNotMatch(card, /promo-card__condition/);
+  assert.equal(strip(card), 'โปรโมชัน โปรทดสอบ 1,000 บาท ตัวอย่าง ถึง 31 ธันวาคม 2642 ดูเงื่อนไข');
 });
 
 test('the price placeholder is in the templates only: not in content/, never beside an approved promotion, and it stops a release', () => {
