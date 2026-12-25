@@ -1608,3 +1608,22 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open questions: (1) the owner's agreement to the kids corner photo (`approved.th` in `content/about.json`); (2) the home card shows a price without its condition line, while MASTER §14.3 wants them together: fine for the real promotions?; (3) real price, period and terms of the promotion; (4) "ทันตแพทย์ 7 คน" in the facts, "7 ท่าน" in the hero: one word for both?; (5) the hero heart and the facts layout; (6) the marker on the service pages' "feel" row.
 - Decisions made: see decisions.md 2026-12-24 (P1-A14).
 - Skill conflicts: none. systematic-debugging, test-driven-development, verification-before-completion used; no taste-skill, hallmark or subagents. Rule slip: early in the session two new scripts (`p1-a14-join-shots`, `p1-a14-seams`) were changed from the shell instead of the editor tool; editor tool only after that.
+
+## Task P1-A15 — Phase 1 Task 8: contact, privacy, 404 (2026-12-25)
+
+- Start: the two brief files committed first. Plan in `plans/`. RED (3f87aa9): 348 tests, 52 fail, for the missing features.
+- Done: A small fixes (cf7d21b), B home contact block (8ef2efc), /contact/ (1ddbde8), /privacy/ (0b07cdc), 404.html (8ed31c2), then two layout fixes found by the checks. MASTER v1.29.
+- Fixed after the checks: at 1024px the taller facts cropped the reception counter to 81 % (limit 85 %), now 87 %; the Maps button split "เส้นทาง" at 200 % text on 320 and 360px, now the icon drops to its own row.
+- Checks on the final code: tests **355/355**; check.mjs **6/6** (privacy check included); layout check, 25 groups: **4001 PASS / 0 FAIL / 20 INFO**, with the new block 9K (180: the three pages at 7 widths). Groups 01–17 on the four-promotion site, 18–25 on `dist/`. In the last run group 24 overlapped with group 25; the others ran one at a time.
+- Known noise in group 01: two reruns had 2 fails each in the hero blob rows (once at 1440, once at 1920), two other runs of the group had 0. Cause: Chrome draws the dashed edge of the "ตัวอย่าง" badge slightly differently from one capture to the next (5 of 15 captures of an unchanged page differ, by 6 pixels, all on a badge edge). The check was not changed.
+- Join check: 0 lines on the home at 52 sizes and on all 25 pages at 12 sizes.
+- Box diff (`p1-a15-boxdiff.playwright.js`): 0 differences outside the changed parts (8 home regions at 7 widths, 21 inner pages at 360 and 1440).
+- 404 test (`p1-a15-404.playwright.js`): /services/x/y/, /a/b/c/d.html, /en/nothing/, /nothing at 360 and 1440: 8/8. `serve.mjs` now answers an unknown path with the site's 404.html, status 404.
+- Changed check rows, old → new. check-html: condition never on the card → exactly when the promotion has one; kids photo sign-off read from its own flag; `.ph-img` allowed in contact → nowhere; privacy link page-todo → real link; page count 16+ → 19+. Layout: 7b photo 128px beside the third fact → about 200px beside the whole list from 1024px, where text may also start under it; 7J "7 คน" → "7 ท่าน", footer without "#" links, and the photo's badge is held against the list from 1024px; 7H-2 contact → contact/index.html; 7M and 9A reach #contact by its URL (still 7 targets, same limits); 7E blob host and 8A-4, 8F-Contact, 9B, 9J: map card and pill → rows and one full Maps button; 8H-Phone decorations ≥ 5 → ≥ 4 (the map's tape is gone).
+- Privacy text: `content/privacy.json` is byte-identical to the source (SHA-256 5ab04741…).
+- Release build: exit 1, nothing written. It stops on the placeholders, on the unapproved privacy text and on controller, retention, recipients, effective.
+- Screenshots: `screenshots/p1-a15-{contact,privacy,404,home-facts,home-contact}-{360,1440}.png`.
+- Next: Task 9, not started.
+- Open questions: (1) the four privacy fields and the approval of the text (`content/privacy.json`); (2) which LINE account the client's QR opens; (3) the owner's agreement to the kids photo (`kids_photo_approved`); (4) real promotion data; (5) the row labels on /privacy/; (6) the site must sit at the root of its domain, or 404.html needs another base.
+- Decisions made: see decisions.md 2026-12-25 (P1-A15).
+- Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. Tracked files edited with the editor tool; `content/privacy.json` and the first version of the box diff script are file copies.

@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-25 — P1-A15: Task 8, contact, privacy, 404
+- **Pao (brief), promotion card:** a promotion's condition shows in one line under the price again; the placeholder card stays as it is (MASTER v1.29).
+- **Pao (brief), kids photo:** its own sign-off, still not given; about 200px wide from 1024px. "ทันตแพทย์ 7 ท่าน" in both places. The hero heart, the quote and the "feel" marker stay.
+- **Pao (brief), no empty boxes:** no map and no QR box on the home or on /contact/. The LINE QR from the client is not used until Pao confirms which account it opens. The Google Maps button takes the map's place.
+- **Pao (brief), /privacy/:** text of the tech lead, word for word, not reviewed by a lawyer or the clinic. A release stops until it is approved and controller, retention, recipients and effective date are given.
+- **Pao (brief), 404.html:** the only page with root-absolute URLs; `noindex`.
+- **Claude (build), kids photo flag:** `kids_photo_approved` in `content/about.json`. /about/ shows one badge while text and photo are both unapproved.
+- **Claude (measured), 1024px:** the larger photo made the section 604px high and cropped the reception counter to 81 % (limit 85 %). The third sentence now runs under the photo and the gaps are 8px: 563px high, 87 % visible (before the task: 562px, 87 %).
+- **Claude (build), 404 and the domain:** root-absolute URLs work only when the site is at the root of its domain, not in a subfolder.
+- **Claude (wording, for Pao's review):** the row labels on /privacy/ ("ผู้ควบคุมข้อมูลส่วนบุคคล", "ระยะเวลาเก็บข้อมูล", "ผู้ที่ได้รับข้อมูล", "วันที่มีผล").
+
 ## 2026-12-24 — P1-A14: Task 7b, lines at joins, calmer home page
 - **Pao (brief), promotion card:** badge, title, price, end date, button; no waiting line, no AI photo; "X,XXX บาท" is the only price placeholder. The terms are on /promotions/ (MASTER v1.28).
 - **Pao (brief), facts:** three facts instead of six icon tiles, heading "ที่เดนเต้มีอะไรบ้าง", with the kids corner photo.
