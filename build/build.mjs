@@ -119,6 +119,7 @@ const ARTICLE_SIZES = {
 const HOME_ARTICLES = 3;                         // fewer published articles = no section on the home (MASTER §15.2.2)
 const ARTICLE_WORDS = ['ฟันน้ำนม', 'ควรรู้'];    // Thai words that must not split over two lines
 const FAQ_WORDS = ['ประกันสังคม'];               // the same in the questions and answers
+const SERVICE_QUESTIONS = 3;                     // the most on a service page
 // The reviewer to print: only a dentist the site may show in this mode, and only with a review date. Otherwise the page says
 // it waits for a dentist, with the badge, so a release stops on it.
 const reviewerOf = (article, dentists) => (article.reviewer && article.reviewed ? dentists.find((d) => d.id === article.reviewer) ?? null : null);
@@ -413,6 +414,14 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     reviewer: faqReviewer(content.faq, published.dentists),
     reviewed: content.faq.reviewed ? formatDate(content.faq.reviewed, lang) : null,
   } : null;
+  const aboutService = service ? questions.filter((q) => q.service === service.id).slice(0, SERVICE_QUESTIONS) : [];
+  const serviceFaq = aboutService.length > 0 ? {
+    questions: aboutService.map(questionView),
+    preview: aboutService.some((q) => q._preview === true),
+    // the category of the first one: a service's questions may stand in two (general dentistry: also extraction)
+    href: `${urlOn(here, sitePath({ path: '/faq/' }, lang), mode)}#${aboutService[0].category}`,
+    category: content.faq.categories.find((c) => c.id === aboutService[0].category).title[lang],
+  } : null;
 
   // Opening hours (home body, Task 2a): days_html for the contact table, short_html for the hero, both from the
   // hand-written Thai units; time_html (no-break unit, hero) and time_text (plain, contact table) as in Phase 0.
@@ -450,6 +459,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     faq,
     faq_preview: faq.some((q) => q.preview),
     faq_page: faqPage,
+    service_faq: serviceFaq,
     // the LINE button of partials/line-cta.html: a service page prefills its service, other pages the general text.
     cta_line_url: service ? service.line_book_url : lineBookUrl(clinic, ui),
     // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
@@ -461,6 +471,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       promotions: pageUrl('/promotions/'),
       reviews: pageUrl('/reviews/'),
       articles: pageUrl('/articles/'),
+      faq: pageUrl('/faq/'),
       about: pageUrl('/about/'),
       dentists: dentistsUrl,
       contact: pageUrl('/contact/'),

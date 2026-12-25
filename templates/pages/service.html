@@ -53,7 +53,16 @@
 {{/each}}{{else}}              <p>{{ui.service.cost_ask}}</p>
 {{/if}}            </div>
           </section>
-        </div>
+{{#if service_faq}}          <!-- Task 8b: the first questions about this service in content/faq.json (at most 3), as on /faq/. -->
+          <section class="info-row info-row--faq" aria-labelledby="faq-title"{{#if service_faq.preview}} data-ph="sample"{{/if}}>
+            <h2 id="faq-title" class="info-row__title">{{ui.nav.faq}}{{#if service_faq.preview}} <span class="sample-badge">ตัวอย่าง</span>{{/if}}</h2>
+            <div class="faq__body">
+              <div class="faq-list">
+{{#each service_faq.questions}}{{> faq-item}}{{/each}}              </div>
+              <a class="btn btn-pill-link" href="{{service_faq.href}}">{{ui.faq.category}}{{service_faq.category}}</a>
+            </div>
+          </section>
+{{/if}}        </div>
         <!-- MASTER §8.2 disclaimer at the end of each service page (and in the footer). Final wording [TBD - owner/legal review]. -->
         <p class="service-disclaimer">{{ui.disclaimer}}</p>
       </div>
