@@ -2,6 +2,18 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-25 — P1-A16: Task 8b, the client's questions
+- **Pao (brief), data:** the client's 52 questions replace the seven of Task 7, word for word, all unapproved. The reviewer is a dentist id; the date is not known yet, so the page says it waits for it.
+- **Pao (brief), /faq/:** Thai only, no search box, category links as plain text pills, every question closed at first and with its own address, no FAQ structured data. Eight questions on the home, up to three on a service page.
+- **Pao (brief), menu:** header menu panel and footer open /faq/. Facebook link text on Thai pages: คลินิกทันตกรรมเดนเต้.
+- **Claude (build), ids:** questions and categories share one set of ids, because both are addresses on /faq/. The validator refuses an id used twice, and "main" and "site-nav".
+- **Claude (build), reviewer:** shown as soon as the dentist may be shown, also while the date is missing (on article pages both are needed). An approved question needs both, or the build stops.
+- **Claude (build), service pages:** one badge a page (Task 3b rule): the one at the title stands for the questions too. When only the questions are unapproved, they carry their own.
+- **Claude (build), category link:** a service page links to the category of its first question (general dentistry has questions in two).
+- **Claude (build), "ดูคำถามทั้งหมด" on the home:** the pen link with the drawn arrow, like every other "ดู…ทั้งหมด" link (MASTER §6.2.2). It stands between Reviews (pill) and Articles (pen), so two pen links follow each other.
+- **Claude (build), large text on phones:** the Facebook name may break only before "เดนเต้". In a question list 12rem wide or narrower (200 % text) the plus sign follows the words, so a focused question fits between the header and the bottom bar. Nothing changes at 100 % text.
+- **Claude (wording, for Pao's review):** "ดูคำถามหมวด<category>" on the service pages; "รอวันที่จากคลินิก" stands after "ปรับปรุงเมื่อ".
+
 ## 2026-12-25 — P1-A15: Task 8, contact, privacy, 404
 - **Pao (brief), promotion card:** a promotion's condition shows in one line under the price again; the placeholder card stays as it is (MASTER v1.29).
 - **Pao (brief), kids photo:** its own sign-off, still not given; about 200px wide from 1024px. "ทันตแพทย์ 7 ท่าน" in both places. The hero heart, the quote and the "feel" marker stay.

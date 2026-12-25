@@ -1627,3 +1627,21 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open questions: (1) the four privacy fields and the approval of the text (`content/privacy.json`); (2) which LINE account the client's QR opens; (3) the owner's agreement to the kids photo (`kids_photo_approved`); (4) real promotion data; (5) the row labels on /privacy/; (6) the site must sit at the root of its domain, or 404.html needs another base.
 - Decisions made: see decisions.md 2026-12-25 (P1-A15).
 - Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. Tracked files edited with the editor tool; `content/privacy.json` and the first version of the box diff script are file copies.
+
+## Task P1-A16 — Phase 1 Task 8b: FAQ page from the client's questions (2026-12-25)
+
+- Start: the two brief files committed first (9c6a6fa). Plan in `plans/`. RED tests: 8c7e864.
+- Done: data and validator, home shows eight (19650c1); /faq/ (1fd2a84); service pages and home link (1658a15); menus and Facebook name (e47e4d9); `/faq/#<id>` opens its question (a154aaa); large text on phones and the view-all style (8096c31). MASTER v1.30.
+- Checks on the final code: tests **374/374**; check.mjs **6/6** (privacy check included); layout check, 26 groups one at a time: **4623 PASS / 1 FAIL / 20 INFO**, with the new block 9L (622: /faq/ closed and with one category open, 7 widths and 200 % text). Groups 01–17 on the four-promotion site, 18–26 on `dist/`.
+- The one FAIL, open: group 01, 740×360 mobile, hero-cls 0.0132 (limit 0.00; 0.0085 in the first run). The build from before this task shifts by the same amount: 0.008–0.016 in 6 measurements each, old and new. The text moves when the web fonts arrive after the first paint. The limit was not changed.
+- Found by the checks and fixed: the Facebook name ran past the screen at 200 % text (/privacy/ at 320, footer at 320 and 1024) or broke inside "เดนเต้"; "เตรียม" and "เกี่ยวกับ" broke inside the word; at 320 and 200 % text a focused question was partly under the bottom bar; the home link did not follow the view-all style.
+- `/faq/#<id>` (`p1-a16-anchor.playwright.js`): 32/32 rows, 360 and 1440, with and without JavaScript: fresh open, from another page, all 52 on the page itself, category links, 8 service-page links, odd addresses.
+- Join check: 0 lines on the home at 52 sizes and on all 26 pages at 12 sizes. Box diff (`p1-a16-boxdiff.playwright.js`): 0 differences outside the changed parts (9 home parts at 7 widths, 23 inner pages at 360 and 1440).
+- Texts: `content/faq.json` is byte-identical to the source (SHA-256 21cfff07…); all 52 questions and answers found word for word in the built page.
+- Release build: exit 1, nothing written; faq 0 of 52 approved.
+- Changed check rows, old → new. check-html: seven home questions → those marked `home`, plus the link to /faq/; page count +1. Layout: menu item `#faq` → `faq/index.html`, with `#faq` reached by its URL (7H-2, 7M, 9A, same limits); footer Facebook text "Dente Clinic" → the Thai name (7K-1, 8E); 9J 7 → 8 questions; 9E: the questions row comes last on services that have questions; 8A-1 4 → 5 view-all links. Unit tests: 23 → 24 Thai pages; the approved service page is checked without its questions row; footer compared with Phase 0 apart from the Facebook name's line break.
+- Screenshots: `screenshots/p1-a16-{home-faq,service-braces}-{360,1440}.png`; /faq/ only in `scratch/` (it names the reviewer).
+- Next: Task 9, not started. Its two spec files are untracked and unopened.
+- Open questions: (1) approval of the 52 answers (`approved.th` in `content/faq.json`); (2) the date of the dentist's review (`reviewed`); (3) the wording "ดูคำถามหมวด…"; (4) the hero shift in group 01: fallback fonts with matching sizes would remove it, as decided on 2026-11-29 for later; (5) the earlier open items of P1-A15.
+- Decisions made: see decisions.md 2026-12-25 (P1-A16).
+- Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents. Rule slip: early in the session three new files (the plan, `build/tests/faq-fixtures.mjs`, `build/tests/faq.test.mjs`) were written from the shell instead of the editor tool; editor tool only after that. `content/faq.json` is a file copy.
