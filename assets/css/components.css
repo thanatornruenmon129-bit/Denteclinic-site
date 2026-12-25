@@ -1248,6 +1248,17 @@
       margin: 0;
     }
   }
+  /* 1024px (28em): the narrow facts are taller than the photo. The third one's sentence starts under the photo and takes the
+     whole width, one line less, or the taller section crops the reception counter (check 7I). The spacer keeps it under. */
+  @container fact-list (24em <= width < 30em) {
+    .fact-list > .fact:nth-child(3) { margin-inline-end: 0; }
+    .fact-list > .fact:not(:first-child) { padding-block-start: var(--space-2); }
+    .fact-list > .fact:not(:last-child) { padding-block-end: var(--space-2); }
+    .fact-list::before {
+      grid-row: 1 / span 2;
+      block-size: calc(var(--fact-photo) * 4 / 3 - 2.25rem);   /* less the padding and heading of the third fact */
+    }
+  }
 }
 @media (min-width: 1280px) {                      /* quote and link share a line here: there is room above them */
   .fact-list ~ * { margin-block-start: var(--space-5); }
@@ -2335,6 +2346,7 @@
   .contact-rows > .contact-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .contact-maps {                                  /* a full button in the map's place: 48px high, as the LINE button */
+  flex-wrap: wrap;                               /* large text on a phone: the icon on its own row, so "เส้นทาง" stays whole */
   min-block-size: 3rem;
 }
 

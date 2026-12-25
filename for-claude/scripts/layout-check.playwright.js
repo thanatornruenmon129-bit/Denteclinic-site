@@ -1332,7 +1332,7 @@ async (page) => {
   // not clipped
   // P1-A14 (Task 7b, Pao 2026-12-24): the six tiles became three facts: same rows and widths, read on .fact
   const PHRASES = ['จันทร์–ศุกร์', '17.00–20.00 น.', 'เสาร์–อาทิตย์', 'วันธรรมดา', 'วันหยุด', '09.00–17.00 น.', 'ทันตแพทย์', 'สไลเดอร์', 'พื้นที่', 'เล็กๆ', 'ที่นั่งรอ'];
-  const TILE_TEXT = ['เปิดช่วงเย็นวันธรรมดา จันทร์–ศุกร์ 17.00–20.00 น. เสาร์–อาทิตย์และวันหยุดเปิด 09.00–17.00 น.', 'ทันตแพทย์ 7 คน ดูรายชื่อทันตแพทย์', 'ตัวอย่าง มีมุมให้เด็กเล่น มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้างที่นั่งรอ'];
+  const TILE_TEXT = ['เปิดช่วงเย็นวันธรรมดา จันทร์–ศุกร์ 17.00–20.00 น. เสาร์–อาทิตย์และวันหยุดเปิด 09.00–17.00 น.', 'ทันตแพทย์ 7 ท่าน ดูรายชื่อทันตแพทย์' /* P1-A15: was 7 คน */, 'ตัวอย่าง มีมุมให้เด็กเล่น มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้างที่นั่งรอ'];
   for (const w of [320, 360, 390, 412, 1024, 1440]) {
     const mobile = w < 768, label = `${w}${mobile ? ' mobile' : ''} 7J tile-phrases`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
@@ -1351,7 +1351,9 @@ async (page) => {
         const cut = [];
         for (const ph of PHRASES) { const k = ph.replace(/\s/g, ''); let i = s.indexOf(k); while (i >= 0) { const ls = new Set(flat.slice(i, i + k.length).map((c) => c.l)); if (ls.size > 1) cut.push(ph); i = s.indexOf(k, i + 1); } }
         const span = tile.querySelector(':scope > span'); const tb = tile.getBoundingClientRect();
-        const clipped = [...tile.querySelectorAll('span, h3, p, a')].some((e) => { const b = e.getBoundingClientRect(); return b.right > tb.right + 0.5 || b.left < tb.left - 0.5; });
+        // P1-A15: from 1024px the kids photo with its badge stands beside all facts, so its badge is held against the list, not its own fact
+        const lb = tile.closest('.fact-list').getBoundingClientRect();
+        const clipped = [...tile.querySelectorAll('span, h3, p, a')].some((e) => { const b = e.getBoundingClientRect(), box = innerWidth >= 1024 && e.closest('.fact__photo') ? lb : tb; return b.right > box.right + 0.5 || b.left < box.left - 0.5; });
         return { text, cut, lines: ys.length, clipped, top: Math.round(tb.top), h: +tb.height.toFixed(1) };
       });
     }, PHRASES);
@@ -1506,10 +1508,11 @@ async (page) => {
     // P1-A13 (Task 7): "บทความ" opens the articles page, #articles by its URL; #faq is new, by its URL where the one-line
     // menu hides its link. 7 targets (before: 6), same limit.
     if (!hrefs.includes('#articles')) hrefs.push('#articles');
+    if (!hrefs.includes('#contact')) hrefs.push('#contact');   // P1-A15 (Task 8): the menu opens the contact page; same limit, by URL
     const res = [];
     for (const href of hrefs) {
       await p.evaluate(() => window.scrollTo(0, 0));
-      if (href === '#services' && !(await p.$('#site-nav a[href="#services"]'))) { await p.click('.hero .btn-secondary[href="#services"]'); await p.waitForTimeout(80); } else if ((['#why', '#promotions', '#reviews', '#articles'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) || (href === '#faq' && !(await p.isVisible('.menu-toggle')))) { await p.evaluate((h) => { location.hash = h; }, href); await p.waitForTimeout(80); } else {
+      if (href === '#services' && !(await p.$('#site-nav a[href="#services"]'))) { await p.click('.hero .btn-secondary[href="#services"]'); await p.waitForTimeout(80); } else if ((['#why', '#promotions', '#reviews', '#articles', '#contact'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) || (href === '#faq' && !(await p.isVisible('.menu-toggle')))) { await p.evaluate((h) => { location.hash = h; }, href); await p.waitForTimeout(80); } else {
       if (await p.isVisible('.menu-toggle')) await p.click('.menu-toggle');
       await p.click(`#site-nav a[href="${href}"]`); await p.waitForTimeout(80);
       }
@@ -1573,8 +1576,8 @@ async (page) => {
         icons: f.filter((e) => e.querySelector('svg')).length,
         ratio: R(img).width / R(img).height, file: Number(img.getAttribute('width')) / Number(img.getAttribute('height')), w: R(photo).width, big: R(document.querySelector('.why__media .photo')).width,
         beside: (() => { const rg = document.createRange(); rg.selectNodeContents(photo.closest('.fact').querySelector('p')); return Math.max(...[...rg.getClientRects()].map((q) => q.right)) <= R(photo).left && text.top < R(photo).bottom && text.bottom > R(photo).top; })(), inCol: R(photo).right <= R(document.querySelector('.fact-list')).right + 0.5,
-        // P1-A15: from 1024px beside the whole list: every text ends left of the photo, which starts with the first fact and ends inside the list
-        listBeside: f.every((e) => [...e.querySelectorAll('h3, p, a')].every((x) => { const rg = document.createRange(); rg.selectNodeContents(x); return [...rg.getClientRects()].every((q) => q.right <= R(photo).left); })) && Math.abs(R(photo).top - b[0].top) <= 1 && R(photo).bottom <= R(document.querySelector('.fact-list')).bottom + 0.5,
+        // P1-A15: from 1024px beside the whole list: every text line ends left of the photo or starts under it; the photo starts with the first fact and ends inside the list
+        listBeside: f.every((e) => [...e.querySelectorAll('h3, p, a')].every((x) => { const rg = document.createRange(); rg.selectNodeContents(x); return [...rg.getClientRects()].every((q) => q.right <= R(photo).left || q.top >= R(photo).bottom); })) && Math.abs(R(photo).top - b[0].top) <= 1 && R(photo).bottom <= R(document.querySelector('.fact-list')).bottom + 0.5,
         link: link ? R(link).height : null,
       };
     });
@@ -2838,7 +2841,7 @@ async (page) => {
     }
   }
 
-  // ---------- Task 8F-Contact, rewritten by P1-A15 (Task 8, Pao 2026-12-25; MASTER v1.29 §6.2.10): no empty boxes ----------
+  // ---------- Task 8F-Contact: no empty boxes (rewritten by P1-A15, Task 8, Pao 2026-12-25; MASTER v1.29 §6.2.10) ----------
   // The map card with its tape and the QR panel are gone (before: exactly one .map-card with one tape around the placeholder,
   // and a 210px pill under it). Contact holds no .ph-img, .map-card, .contact-map or .contact-qr. The Google Maps link is one
   // full button in the map's place: below the rows, one line, ≥ 48px high, a visible border. The rows use the whole
@@ -3043,7 +3046,7 @@ async (page) => {
     for (const w of [320, 390]) {
       const ctx = await hCtx(w, true); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE); await ready8f(p);
       const r = await p.evaluate((SEL) => { const hero = document.querySelector('.hero'); const a = [...document.querySelectorAll(SEL)].filter((e) => !hero.contains(e)); return { n: a.length, shown: a.filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getAttribute('data-decor') || [...e.classList].pop()) }; }, D8H);
-      check(r.n >= 5 /* P1-A14: 2 stickers + 3 tapes; was 8 */ && r.shown.length === 0, `${w} mobile 8H-Phone ${mode}: ${r.n} decorations below the hero, shown ${r.shown.join(', ') || 'none'} (want all hidden)`);
+      check(r.n >= 4 /* P1-A15: 2 stickers + 2 review tapes, the map card's tape went with the map; was 5 */ && r.shown.length === 0, `${w} mobile 8H-Phone ${mode}: ${r.n} decorations below the hero, shown ${r.shown.join(', ') || 'none'} (want all hidden)`);
       await ctx.close();
     }
   }
@@ -3347,11 +3350,12 @@ async (page) => {
       if (!hrefs.includes('#promotions')) hrefs.unshift('#promotions');
       if (!hrefs.includes('#reviews')) hrefs.push('#reviews');   // P1-A12 (Task 6): the menu opens the reviews page; same limits, by URL
       if (!hrefs.includes('#articles')) hrefs.push('#articles');   // P1-A13 (Task 7): the same; and #faq is new: 7 targets (before: 6)
+      if (!hrefs.includes('#contact')) hrefs.push('#contact');   // P1-A15 (Task 8): the menu opens the contact page; same limits, by URL
       const res = [];
       for (const href of hrefs) {
         await p.evaluate(() => window.scrollTo(0, 0));
         const viaHero = href === '#services' && !(await p.$('#site-nav a[href="#services"]'));
-        if ((['#why', '#promotions', '#reviews', '#articles'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) || (href === '#faq' && !(await p.isVisible('.menu-toggle')))) {
+        if ((['#why', '#promotions', '#reviews', '#articles', '#contact'].includes(href) && !(await p.$(`#site-nav a[href="${href}"]`))) || (href === '#faq' && !(await p.isVisible('.menu-toggle')))) {
           await p.evaluate((h) => { location.hash = h; }, href);
         } else if (viaHero) {
           try { await p.click('.hero .btn-secondary[href="#services"]'); } catch (e) { res.push({ href, gap: 'hero button not clickable', ok: false }); continue; }
@@ -4293,6 +4297,84 @@ async (page) => {
         for (const [w, mobile] of [[360, true], [1440, false]]) {
           const { base, m } = await f9j(url, w, mobile, { media });
           check(base.h1Shown && (home ? m.over : base.over).length === 0 && (mode === 'forced' || m.items.every((x) => x.answer)), `${w}${mobile ? ' mobile' : ''} 9J ${name} ${mode}: h1 shown ${base.h1Shown}, ${(home ? m.over : base.over).length} past the screen, answers shown ${m.items.filter((x) => x.answer).length}/${m.items.length}`);
+        }
+      }
+    }
+  }
+
+  // ---------- Task 9K: contact, privacy, 404 (P1-A15, Phase 1 Task 8; brief 2026-12-25) ----------
+  // On dist/. 404.html is opened at a deep unknown path (serve.mjs answers it with status 404).
+  // At 320 / 360 / 390 (mobile), 768 / 1024 / 1440 / 1920: no-overflow, targets, headings, contrast (the 9D measures), and
+  //   contact: hours, phone, LINE, Facebook, the queue line, address, Maps, licence from top to bottom on phones; from 1024px
+  //     two columns that start level; the ways to book ≥ 56px high and equally wide, one orange button; the photo whole;
+  //   privacy: one centred reading column (≤ 640px, ≤ 70 characters a line); every row's label beside or above its text;
+  //   404: the h1 with its line, three links, LINE and phone in the first screen; styled (band colour, logo).
+  // Text-only 200 %, forced colours, print.
+  {
+    const ALL9K = [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]];
+    const PAGES_9K = [['contact/index.html', 'contact', 'ติดต่อและเส้นทาง'], ['privacy/index.html', 'privacy', 'นโยบายความเป็นส่วนตัว'], ['services/x/y/', '404', 'ไม่พบหน้านี้']];
+    const f9k = async (url, w, mobile, prep = {}) => {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage();
+      if (prep.media) await p.emulateMedia(prep.media);
+      const status = (await p.goto(`${BASE}${url}`)).status();
+      if (prep.css) await p.addStyleTag({ content: prep.css });
+      await p.evaluate(async () => { for (const i of document.querySelectorAll('main img')) await i.decode().catch(() => {}); });
+      await ready9d(p);
+      const base = await m9d(p);
+      base.outBox = base.outBox.filter((t) => !t.startsWith('caption.visually-hidden'));   // as in 9G: a 1px box on purpose, never seen
+      const m = await p.evaluate(() => {
+        const $ = (s) => document.querySelector(`main ${s}`), $$ = (s) => [...document.querySelectorAll(`main ${s}`)];
+        const box = (e) => { if (!e) return null; const q = e.getBoundingClientRect(); return { l: q.left, r: q.right, t: q.top + scrollY, b: q.bottom + scrollY, w: q.width, h: q.height }; };
+        // characters a line: base characters only, line by line, as in 9J (Thai marks above and below take no width)
+        const perLine = $$('.privacy-body p, .privacy-body li').flatMap((e) => {
+          const t = e.firstChild, g = document.createRange(), out = []; let n = 0, y = null;
+          for (let i = 0; i < t.length; i++) { g.setStart(t, i); g.setEnd(t, i + 1); const q = g.getClientRects()[0]; if (!q || !q.width) continue; if (y !== null && q.top - y > 12) { out.push(n); n = 0; y = q.top; } if (y === null) y = q.top; if (!/[ัิ-ฺ็-๎]/.test(t.data[i])) n++; }
+          return [...out, n];
+        });
+        const img = $('.contact-page__photo img');
+        return {
+          parts: ['.hours', '.contact-channels', '.contact-note', 'address', '.contact-maps', '.contact-page__photo', '.contact-page__licence'].map((s) => box($(s))),
+          ways: $$('.contact-channels .btn').map((e) => ({ ...box(e), cls: e.className })), orange: $$('.btn-primary').length, reach: box($('.contact-page__reach')), place: box($('.contact-page__place')),
+          img: img && { loaded: img.naturalWidth > 0, shown: img.getBoundingClientRect().width / img.getBoundingClientRect().height, file: img.naturalWidth / img.naturalHeight },
+          col: box($('.privacy-body')), head: box($('.privacy-head')), perLine,
+          rows: $$('.privacy-facts__row').map((e) => { const a = box(e.children[0]), b = box(e.children[1]); return a.b <= b.t + 1 || a.r <= b.l; }), waiting: $$('.privacy-facts [data-ph="privacy-field"] .sample-badge').length,
+          links: $$('.not-found__links a').map(box), last: box($('.service-cta__call')), band: getComputedStyle($('.page-header')).backgroundColor, logo: document.querySelector('.site-logo img').naturalWidth, bar: box(document.querySelector('.action-bar')), vh: innerHeight,
+        };
+      });
+      await ctx.close();
+      return { base, m, status };
+    };
+    for (const [url, name, h1] of PAGES_9K) {
+      for (const [w, mobile] of ALL9K) {
+        const label = `${w}${mobile ? ' mobile' : ''} 9K ${name}`, { base, m, status } = await f9k(url, w, mobile);
+        check(base.over.length === 0 && base.sw[0] <= base.sw[1] && base.outBox.length === 0, `${label} no-overflow: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}; text past its box: ${base.outBox.slice(0, 3).join('; ') || 'none'}`);
+        check(base.targets.length === 0, `${label} targets: under 44 × 44: ${base.targets.join(', ') || 'none'}`);
+        check(base.h1s === 1 && base.h1First && base.skips === 0 && base.h1 === h1, `${label} headings: ${base.h1s} h1 "${base.h1}", first in main ${base.h1First}, ${base.skips} level skips`);
+        check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, below the limit: ${base.lowC.join('; ') || 'none'}`);
+        check(status === (name === '404' ? 404 : 200) && m.band !== 'rgba(0, 0, 0, 0)' && m.logo > 0, `${label} styled: status ${status}, header band ${m.band}, logo ${m.logo}px`);
+        if (name === 'contact') {
+          const down = m.parts.every((x, i) => x && (i === 0 || x.t >= m.parts[i - 1].b - 0.5));
+          check(w < 1024 ? down : Math.abs(m.reach.t - m.place.t) <= 1 && m.reach.r <= m.place.l && m.parts[6].t >= Math.max(m.reach.b, m.place.b), `${label} order: ${w < 1024 ? `hours, ways to book, line, address, Maps, photo, licence under each other ${down}` : `two columns, level at the top, licence under both`}`);
+          check(m.ways.length === 3 && m.ways.every((x) => x.h >= 56 - 0.02 /* a border on whole device pixels: 55.99 */ && Math.abs(x.w - m.ways[0].w) <= 0.5) && m.orange === 1, `${label} ways to book: ${m.ways.map((x) => `${x.w.toFixed(0)}×${x.h.toFixed(0)}`).join(', ')} (≥ 56px high, equally wide), ${m.orange} orange button`);
+          check(m.img.loaded && Math.abs(m.img.shown - m.img.file) <= 0.01, `${label} photo not cropped (shown ${m.img.shown.toFixed(3)}, file ${m.img.file.toFixed(3)})`);
+        }
+        if (name === 'privacy') {
+          check(m.col.w <= 640.5 && Math.max(...m.perLine) <= 70 && Math.abs(m.col.l - m.head.l) <= 1 && Math.abs((m.col.l + m.col.r) / 2 - base.sw[1] / 2) <= 1, `${label} reading-width: column ${m.col.w.toFixed(0)}px, centred, longest line ${Math.max(...m.perLine)} characters (≤ 70)`);
+          check(m.rows.length === 8 && m.rows.every(Boolean) && m.waiting === 4, `${label} rows: ${m.rows.length} (4 open fields + phone, LINE, Facebook, address), label beside or above its text ${m.rows.every(Boolean)}, ${m.waiting} waiting with the badge`);
+        }
+        if (name === '404') {
+          const fold = m.bar && m.bar.h > 0 ? m.bar.t : m.vh;
+          check(m.links.length === 3 && m.orange === 1 && m.last.b <= fold, `${label} first screen: ${m.links.length} links, ${m.orange} LINE button, the phone line ends at ${m.last.b.toFixed(0)} of ${fold.toFixed(0)}px`);
+        }
+      }
+      for (const [w, mobile] of ALL9K) {
+        const { base } = await f9k(url, w, mobile, { css: 'html{font-size:200% !important}' });
+        check(base.over.length === 0 && base.sw[0] <= base.sw[1] && base.outBox.length === 0, `${w}${mobile ? ' mobile' : ''} text 200% 9K ${name}: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}; text past its box: ${base.outBox.slice(0, 4).join('; ') || 'none'}`);
+      }
+      for (const [mode, media] of [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]]) {
+        for (const [w, mobile] of [[360, true], [1440, false]]) {
+          const { base } = await f9k(url, w, mobile, { media });
+          check(base.h1Shown && base.mainShown && base.over.length === 0 && (mode === 'print' || base.targets.length === 0), `${w}${mobile ? ' mobile' : ''} 9K ${name} ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, targets under 44 × 44: ${base.targets.length}`);
         }
       }
     }
