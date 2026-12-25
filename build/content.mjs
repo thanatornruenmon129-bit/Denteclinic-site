@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { pickLang } from './lang.mjs';
 
 export const FILES = ['clinic', 'nav', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'about', 'privacy', 'th', 'en'];
-const LISTS = ['services', 'dentists', 'promotions', 'reviews', 'articles', 'faq'];
+const LISTS = ['services', 'dentists', 'promotions', 'reviews', 'articles'];   // the questions of faq.json: checkFaq
 const LANG_NAME = { th: 'Thai', en: 'English' };
 
 // ---------- loading ----------
@@ -520,19 +520,56 @@ function checkArticles(list, services, dentists, errors) {
   });
 }
 
-// link: null, or the one page the answer leads to.
-function checkFaq(list, services, articles, errors) {
-  if (!Array.isArray(list)) return;
-  const targets = { service: idSet(services), article: idSet(articles) };
-  list.forEach((item, i) => {
+// Task 8b: faq.json is one object: the categories, who reviewed the answers and when, and the questions. The ids of questions
+// and categories are addresses on one page (/faq/#<id>), so they share one set, without the ids the page layout uses.
+const HOME_QUESTIONS = 8;
+const LAYOUT_IDS = ['main', 'site-nav'];
+
+function checkFaq(faq, services, dentists, errors, warnings) {
+  if (faq === undefined) return;                 // reported as a missing file
+  if (!isPlainObject(faq)) return void errors.push('faq.json must be an object with "categories", "reviewer", "reviewed" and "questions"');
+  const fail = (what) => errors.push(`faq.json: ${what}`);
+  const isAddress = (id) => typeof id === 'string' && /^[\w-]+$/.test(id) && !LAYOUT_IDS.includes(id);
+  const wantId = `id must be letters, digits, "-" and "_" (it is an address on /faq/) and not ${LAYOUT_IDS.map((id) => `"${id}"`).join(' or ')}`;
+
+  const categoryIds = new Set();
+  if (!Array.isArray(faq.categories)) fail('categories must be a list of {"id": ..., "title": ...}');
+  else {
+    faq.categories.forEach((c, i) => {
+      if (!isAddress(c?.id)) fail(`categories[${i}]: ${wantId}`);
+      else if (categoryIds.has(c.id)) fail(`categories[${i}]: duplicate id "${c.id}"`);
+      else categoryIds.add(c.id);
+      if (!isThaiFirst(c?.title, filledText)) fail(`categories[${i}].title must be ${WANT_TEXT}`);
+    });
+  }
+  const set = (f) => faq[f] !== null && faq[f] !== undefined;
+  if (set('reviewer') && !idSet(dentists).has(faq.reviewer)) fail('reviewer must be the id of a dentist, e.g. "dentist-3" (never a name), or null');
+  if (set('reviewed') && !isIsoDate(faq.reviewed)) fail(`reviewed ${JSON.stringify(faq.reviewed)} must be a date in YYYY-MM-DD form, or null`);
+
+  checkList('faq', faq.questions, errors, warnings);
+  if (!Array.isArray(faq.questions)) return;
+  const serviceIds = idSet(services);
+  const bySlot = new Map();
+  faq.questions.forEach((item, i) => {
     if (!isPlainObject(item)) return;
-    const where = typeof item.id === 'string' && item.id ? `faq[${i}] (id "${item.id}")` : `faq[${i}]`;
-    for (const f of ['question', 'answer']) if (isPlainObject(item[f]) && !isThaiFirst(item[f], filledText)) errors.push(`${where}: ${f} must be ${WANT_TEXT}`);
-    if (item.link === null || item.link === undefined) return;
-    const [kind, ...more] = isPlainObject(item.link) ? Object.keys(item.link) : [];
-    if (!(kind in targets) || more.length) errors.push(`${where}: link must be null, {"service": "<id>"} or {"article": "<id>"}`);
-    else if (!targets[kind].has(item.link[kind])) errors.push(`${where}: link ${kind} ${JSON.stringify(item.link[kind])} is not an id in ${kind}s.json`);
+    const hasId = typeof item.id === 'string' && item.id !== '';
+    const failItem = (what) => errors.push(`${hasId ? `faq[${i}] (id "${item.id}")` : `faq[${i}]`}: ${what}`);
+    if (hasId && !isAddress(item.id)) failItem(wantId);
+    if (categoryIds.has(item.id)) failItem('a category has the same id');
+    for (const f of ['question', 'answer']) if (isPlainObject(item[f]) && !isThaiFirst(item[f], filledText)) failItem(`${f} must be ${WANT_TEXT}`);
+    if (!categoryIds.has(item.category)) failItem(`category ${JSON.stringify(item.category)} is not an id in "categories"`);
+    if (item.service !== null && item.service !== undefined && !serviceIds.has(item.service)) failItem(`service ${JSON.stringify(item.service)} is not an id in services.json (or null)`);
+    if (item.home !== null && item.home !== undefined) {
+      if (!Number.isInteger(item.home) || item.home < 1 || item.home > HOME_QUESTIONS) failItem(`home ${JSON.stringify(item.home)} must be a whole number from 1 to ${HOME_QUESTIONS} (its place on the home page), or null`);
+      else (bySlot.get(item.home) ?? bySlot.set(item.home, []).get(item.home)).push(item.id);
+    }
+    for (const lang of ['th', 'en']) {
+      if (item.approved?.[lang] === true) for (const f of ['reviewer', 'reviewed']) if (!set(f)) failItem(`approved (${lang}) but "${f}" of faq.json is missing`);
+    }
   });
+  for (const [slot, ids] of bySlot) {
+    if (ids.length > 1) errors.push(`faq: home ${slot} is used by ${ids.map((id) => `"${id}"`).join(' and ')}; each place may be used once`);
+  }
 }
 
 // Task 4b: the about page is one object: all its texts and one approval for them. Task 8: the kids corner photo (also on the
@@ -604,7 +641,7 @@ export function validateContent(content, opts = {}) {
   checkPromotions(content.promotions, content.services, errors, warnings);
   checkReviews(content.reviews, content.services, errors);
   checkArticles(content.articles, content.services, content.dentists, errors);
-  checkFaq(content.faq, content.services, content.articles, errors);
+  checkFaq(content.faq, content.services, content.dentists, errors, warnings);
   checkAbout(content.about, errors, warnings);
   checkPrivacy(content.privacy, errors);
   return { errors, warnings };

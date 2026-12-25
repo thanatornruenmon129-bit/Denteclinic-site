@@ -1,19 +1,14 @@
-    <!-- Task 7: the questions of content/faq.json, all closed at first. Native <details>, so it works without JS; no opening
-         motion (MASTER §7.7: data-state is the Phase 2 hook). A link shows only while its page is built. -->
+    <!-- Task 7: the questions of content/faq.json with a "home" place, all closed at first. Native <details>, so it works without
+         JS; no opening motion (MASTER §7.7: data-state is the Phase 2 hook). A link shows only while its page is built. -->
     <section id="faq" class="section faq" aria-labelledby="faq-title"{{#if faq_preview}} data-ph="sample"{{/if}}>
       <div class="container faq__grid">
         <div class="faq__head">
           <h2 id="faq-title" class="section-head__title"><span>คำถามที่พบบ่อย</span></h2>
 {{#if faq_preview}}          <span class="sample-badge">ตัวอย่าง</span>
 {{/if}}        </div>
-        <div class="faq-list">
-{{#each faq}}          <details class="faq-item">
-            <summary class="faq-item__question"><span>{{{this.question_html}}}</span><svg class="faq-item__sign" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path class="faq-item__plus" d="M12 5v14"/></svg></summary>
-            <div class="faq-item__body">
-              <p class="faq-item__answer">{{{this.answer_html}}}</p>
-{{#if this.link}}              <a class="faq-item__link" href="{{this.link.href}}">{{this.link.kind}} {{this.link.name}}</a>
-{{/if}}            </div>
-          </details>
-{{/each}}        </div>
+        <div class="faq__body">
+          <div class="faq-list">
+{{#each faq}}{{> faq-item}}{{/each}}          </div>
+        </div>
       </div>
     </section>

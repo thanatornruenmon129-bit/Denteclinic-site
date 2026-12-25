@@ -1,0 +1,7 @@
+          <details{{#if this.anchor}} id="{{this.anchor}}"{{/if}} class="faq-item">
+            <summary class="faq-item__question"><span>{{{this.question_html}}}</span><svg class="faq-item__sign" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path class="faq-item__plus" d="M12 5v14"/></svg></summary>
+            <div class="faq-item__body">
+              <p class="faq-item__answer">{{{this.answer_html}}}</p>
+{{#if this.service}}              <a class="faq-item__link" href="{{this.service.href}}">{{ui.faq.service}} {{this.service.name}}</a>
+{{/if}}            </div>
+          </details>

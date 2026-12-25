@@ -1,118 +1,1066 @@
-[
-  {
-    "id": "booking",
-    "question": {
-      "th": "จองคิวอย่างไร",
-      "en": null
+{
+  "categories": [
+    {
+      "id": "visit",
+      "title": {
+        "th": "การเข้ารับบริการ",
+        "en": null
+      }
     },
-    "answer": {
-      "th": "โทร 091 824 2256 หรือทัก LINE @dente และ Facebook Dente Clinic บอกวันที่สะดวกกับบริการที่สนใจ แล้วรอคลินิกยืนยันคิว",
-      "en": null
+    {
+      "id": "general",
+      "title": {
+        "th": "ทันตกรรมทั่วไปและการป้องกัน",
+        "en": null
+      }
     },
-    "link": null,
-    "approved": {
-      "th": false,
-      "en": false
+    {
+      "id": "kids",
+      "title": {
+        "th": "ทันตกรรมสำหรับเด็ก",
+        "en": null
+      }
+    },
+    {
+      "id": "braces",
+      "title": {
+        "th": "ทันตกรรมจัดฟัน",
+        "en": null
+      }
+    },
+    {
+      "id": "extraction",
+      "title": {
+        "th": "ถอนฟันและผ่าฟันคุด",
+        "en": null
+      }
+    },
+    {
+      "id": "root-canal",
+      "title": {
+        "th": "การรักษารากฟัน",
+        "en": null
+      }
+    },
+    {
+      "id": "crowns-dentures",
+      "title": {
+        "th": "ครอบฟันและฟันปลอม",
+        "en": null
+      }
+    },
+    {
+      "id": "implants",
+      "title": {
+        "th": "รากฟันเทียม",
+        "en": null
+      }
+    },
+    {
+      "id": "cosmetic",
+      "title": {
+        "th": "ทันตกรรมเพื่อความสวยงาม",
+        "en": null
+      }
+    },
+    {
+      "id": "emergency",
+      "title": {
+        "th": "อาการฉุกเฉินทางทันตกรรม",
+        "en": null
+      }
     }
-  },
-  {
-    "id": "hours",
-    "question": {
-      "th": "คลินิกเปิดวันไหนบ้าง",
-      "en": null
+  ],
+  "reviewer": "dentist-1",
+  "reviewed": null,
+  "questions": [
+    {
+      "id": "first-visit",
+      "category": "visit",
+      "service": null,
+      "home": 1,
+      "source": "client",
+      "question": {
+        "th": "มาทำฟันที่เดนเต้ครั้งแรก ต้องเตรียมตัวอย่างไรบ้าง?",
+        "en": "What should I prepare for my first visit?"
+      },
+      "answer": {
+        "th": "สำหรับผู้เข้ารับบริการครั้งแรก กรุณาเตรียมบัตรประชาชน ข้อมูลโรคประจำตัว ประวัติการแพ้ยา และรายการยาที่ใช้อยู่ หากมีประวัติการรักษาทางทันตกรรมหรือภาพเอกซเรย์เดิม สามารถนำมาประกอบการตรวจได้ เพื่อให้ทันตแพทย์วางแผนการรักษาได้อย่างเหมาะสมและปลอดภัยสำหรับคุณ",
+        "en": "Please bring your ID card and details of any medical conditions, drug allergies and medicines you take. If you have past dental records or X-rays, you can bring them too. They help the dentist plan suitable and safe treatment for you."
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
     },
-    "answer": {
-      "th": "จันทร์ถึงศุกร์ 17.00–20.00 น. เสาร์ อาทิตย์ และวันหยุดนักขัตฤกษ์ 09.00–17.00 น.",
-      "en": null
+    {
+      "id": "appointment",
+      "category": "visit",
+      "service": null,
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ต้องนัดหมายล่วงหน้าก่อนเข้ารับบริการหรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "แนะนำให้นัดหมายล่วงหน้า เพื่อความสะดวก ลดระยะเวลารอคอย และสามารถจัดสรรเวลาให้เหมาะสมกับการรักษาของแต่ละท่าน (สำหรับผู้ที่ต้องการเข้ารับบริการโดยไม่ได้นัดหมาย สามารถสอบถามเจ้าหน้าที่ก่อนเข้ามาที่คลินิกได้ค่ะ)",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
     },
-    "link": null,
-    "approved": {
-      "th": false,
-      "en": false
+    {
+      "id": "booking",
+      "category": "visit",
+      "service": null,
+      "home": null,
+      "source": "tech-lead",
+      "question": {
+        "th": "จองคิวอย่างไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "โทร 091 824 2256 หรือทัก LINE @dente และ Facebook คลินิกทันตกรรมเดนเต้ บอกวันที่สะดวกกับบริการที่สนใจ แล้วรอคลินิกยืนยันคิว",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "hours",
+      "category": "visit",
+      "service": null,
+      "home": null,
+      "source": "tech-lead",
+      "question": {
+        "th": "คลินิกเปิดวันไหนบ้าง?",
+        "en": null
+      },
+      "answer": {
+        "th": "จันทร์ถึงศุกร์ 17.00–20.00 น. เสาร์ อาทิตย์ และวันหยุดนักขัตฤกษ์ 09.00–17.00 น.",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "choose-dentist",
+      "category": "visit",
+      "service": null,
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "สามารถเลือกทันตแพทย์ผู้ให้การรักษาได้หรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "สามารถแจ้งความประสงค์เลือกทันตแพทย์ที่ต้องการเข้ารับการรักษาได้ โดยเจ้าหน้าที่จะช่วยประสานวันและเวลานัดหมายตามตารางออกตรวจของทันตแพทย์ เพื่อความสะดวกและความต่อเนื่องในการดูแลสุขภาพช่องปากของคุณ",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "social-security",
+      "category": "visit",
+      "service": null,
+      "home": 2,
+      "source": "client",
+      "question": {
+        "th": "ทำฟันที่เดนเต้สามารถใช้สิทธิประกันสังคมได้หรือไม่?",
+        "en": "Can I use Thai social security at Dente?"
+      },
+      "answer": {
+        "th": "ผู้ประกันตนสามารถสอบถามการใช้สิทธิทันตกรรมประกันสังคมกับทางคลินิกได้ โดยประเภทการรักษา วงเงิน และเงื่อนไขการใช้สิทธิเป็นไปตามหลักเกณฑ์ของสำนักงานประกันสังคม กรุณาเตรียมบัตรประชาชนและติดต่อเจ้าหน้าที่เพื่อตรวจสอบสิทธิก่อนเข้ารับบริการ",
+        "en": "Insured persons can ask the clinic about using their dental benefits. The Social Security Office sets which treatments are covered, the limits and the conditions. Please have your ID card ready and contact our staff to check your benefits before your visit."
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "dental-fear",
+      "category": "visit",
+      "service": null,
+      "home": 4,
+      "source": "client",
+      "question": {
+        "th": "กลัวการทำฟันมาก ไม่ได้หาหมอฟันมาหลายปี สามารถเข้ารับบริการได้หรือไม่?",
+        "en": "I am very scared of dental treatment and have not seen a dentist for years. Can I still come?"
+      },
+      "answer": {
+        "th": "ไม่ต้องกังวลนะคะ คุณสามารถแจ้งความกังวลหรือประสบการณ์ที่ผ่านมาให้ทันตแพทย์ทราบได้ตั้งแต่ก่อนเริ่มรักษา เราให้ความสำคัญกับการรับฟัง อธิบายขั้นตอน และวางแผนการรักษาให้เหมาะสมกับความพร้อมของแต่ละบุคคล เพื่อให้การทำฟันเป็นประสบการณ์ที่สบายใจมากขึ้น",
+        "en": "Please do not worry. You can tell the dentist about your concerns or past experiences before treatment starts. We listen, explain each step and plan treatment around what you are ready for, so that your visit feels more comfortable."
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "price",
+      "category": "visit",
+      "service": null,
+      "home": 3,
+      "source": "tech-lead",
+      "question": {
+        "th": "ค่ารักษาเท่าไร?",
+        "en": "How much does treatment cost?"
+      },
+      "answer": {
+        "th": "ขึ้นอยู่กับผลตรวจและวิธีรักษา ทักมาถามราคาเบื้องต้นได้ ส่วนราคาจริงทันตแพทย์จะบอกหลังตรวจ ก่อนเริ่มรักษา",
+        "en": "It depends on the check-up and the treatment. Message us for an estimate. The dentist will tell you the actual price after the check-up, before treatment starts."
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "instalments",
+      "category": "visit",
+      "service": null,
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "สามารถแบ่งชำระค่ารักษาทางทันตกรรมได้หรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "สำหรับการรักษาที่มีหลายขั้นตอนหรือมีค่าใช้จ่ายค่อนข้างสูง สามารถสอบถามรายละเอียดเกี่ยวกับรูปแบบการชำระเงินกับเจ้าหน้าที่ได้ โดยเงื่อนไขขึ้นอยู่กับประเภทการรักษาและแผนการรักษาของแต่ละบุคคล",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "checkup-frequency",
+      "category": "general",
+      "service": "general-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ควรตรวจสุขภาพฟันบ่อยแค่ไหน?",
+        "en": null
+      },
+      "answer": {
+        "th": "โดยทั่วไปอาจนัดตรวจทุก 6 เดือน แต่ความถี่ที่เหมาะสมขึ้นอยู่กับความเสี่ยงต่อฟันผุ โรคเหงือก และสุขภาพช่องปากของแต่ละบุคคล ผู้ที่มีความเสี่ยงสูงอาจจำเป็นต้องตรวจถี่ขึ้น",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "scaling-thin-teeth",
+      "category": "general",
+      "service": "general-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ขูดหินปูนทำให้ฟันบางหรือฟันโยกจริงหรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "การขูดหินปูนอย่างถูกวิธีไม่ได้ทำให้ฟันบางหรือทำให้ฟันที่มีสุขภาพดีโยก หากพบฟันโยกหลังขูดหินปูน อาจมีการสูญเสียกระดูกรองรับฟันจากโรคปริทันต์อยู่เดิม",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "scaling-sensitivity",
+      "category": "general",
+      "service": "general-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ทำไมขูดหินปูนแล้วรู้สึกเสียวฟัน?",
+        "en": null
+      },
+      "answer": {
+        "th": "เมื่อกำจัดหินปูนที่ปกคลุมผิวรากฟันออก อาจทำให้เกิดอาการเสียวฟันชั่วคราว โดยเฉพาะผู้ที่มีเหงือกร่น หากอาการไม่ดีขึ้นควรกลับมาพบทันตแพทย์",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "decay-no-pain",
+      "category": "general",
+      "service": "general-dentistry",
+      "home": 6,
+      "source": "client",
+      "question": {
+        "th": "ฟันผุแต่ไม่ปวด จำเป็นต้องอุดฟันหรือไม่?",
+        "en": "My tooth is decayed but does not hurt. Do I need a filling?"
+      },
+      "answer": {
+        "th": "ฟันผุระยะแรกที่ยังไม่เป็นรูอาจควบคุมได้ด้วยการดูแลและฟลูออไรด์ แต่หากเกิดเป็นรูผุแล้วมักต้องบูรณะฟัน การไม่มีอาการปวดไม่ได้หมายความว่าฟันยังแข็งแรง",
+        "en": "Early decay that has not formed a cavity may be controlled with good care and fluoride. Once there is a cavity, the tooth usually needs to be restored. Having no pain does not mean the tooth is healthy."
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "brush-still-decay",
+      "category": "general",
+      "service": "general-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ทำไมแปรงฟันทุกวันแต่ยังฟันผุ?",
+        "en": null
+      },
+      "answer": {
+        "th": "ฟันผุสัมพันธ์กับหลายปัจจัย เช่น ความถี่ในการรับประทานน้ำตาล ประสิทธิภาพการแปรงฟัน การได้รับฟลูออไรด์ น้ำลาย และการทำความสะอาดซอกฟัน",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "why-xray",
+      "category": "general",
+      "service": "general-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ทำไมต้องเอกซเรย์ฟัน ทั้งที่มองเห็นฟันได้อยู่แล้ว?",
+        "en": null
+      },
+      "answer": {
+        "th": "ภาพเอกซเรย์ช่วยตรวจหาความผิดปกติที่มองไม่เห็นด้วยตาเปล่า เช่น ฟันผุระหว่างซี่ฟัน รอยโรครอบปลายรากฟัน และฟันคุด โดยทันตแพทย์จะพิจารณาถ่ายภาพตามความจำเป็น",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "bleeding-gums",
+      "category": "general",
+      "service": "general-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "เลือดออกขณะแปรงฟันเป็นเรื่องปกติหรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "เลือดออกตามไรฟันอาจเป็นสัญญาณของเหงือกอักเสบ ไม่ควรหยุดแปรงฟัน แต่ควรทำความสะอาดอย่างนุ่มนวลและพบทันตแพทย์หากมีอาการต่อเนื่อง",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "child-first",
+      "category": "kids",
+      "service": "pediatric-dentistry",
+      "home": 5,
+      "source": "client",
+      "question": {
+        "th": "ควรพาลูกไปหาหมอฟันครั้งแรกเมื่ออายุเท่าไหร่?",
+        "en": "At what age should my child first see a dentist?"
+      },
+      "answer": {
+        "th": "เมื่อฟันน้ำนมซี่แรกขึ้น หรือไม่เกินอายุ 1 ขวบ เพื่อประเมินความเสี่ยงฟันผุและรับคำแนะนำในการดูแลฟันตามช่วงวัย",
+        "en": "When the first baby tooth appears, or by the age of 1, to assess the risk of decay and get advice on caring for teeth at each age."
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "baby-tooth-decay",
+      "category": "kids",
+      "service": "pediatric-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ฟันน้ำนมผุ จำเป็นต้องรักษาหรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "จำเป็นต้องได้รับการประเมิน เพราะฟันน้ำนมมีบทบาทในการบดเคี้ยว การออกเสียง และรักษาพื้นที่สำหรับฟันแท้ หากปล่อยให้ผุลุกลามอาจเกิดอาการปวดและติดเชื้อได้ อีกทั้งการสูญเสียฟันก่อนกำหนดอาจทำให้ฟันแท้ซ้อนเก หรืออาจขึ้นไม่ได้",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "child-fluoride-toothpaste",
+      "category": "kids",
+      "service": "pediatric-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "เด็กเริ่มใช้ยาสีฟันผสมฟลูออไรด์ได้เมื่อไหร่?",
+        "en": null
+      },
+      "answer": {
+        "th": "เริ่มได้ตั้งแต่ฟันซี่แรกขึ้น โดยเด็กอายุต่ำกว่า 3 ปีใช้ปริมาณเท่าเมล็ดข้าวสาร และเด็กอายุ 3–6 ปีใช้ปริมาณเท่าเมล็ดถั่วลันเตา ผู้ปกครองควรช่วยแปรงฟันและควบคุมปริมาณยาสีฟัน",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "stop-bottle",
+      "category": "kids",
+      "service": "pediatric-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ลูกควรเลิกขวดนมเมื่ออายุเท่าไหร่?",
+        "en": null
+      },
+      "answer": {
+        "th": "ควรเลิกขวดนมเมื่ออายุ 1 ขวบ หรืออย่างช้าไม่เกิน 1 ขวบครึ่ง โดยควรเริ่มฝึกดื่มจากแก้วตั้งแต่อายุประมาณ 6 เดือน และค่อยๆ เปลี่ยนจากขวดนมเป็นแก้ว หลีกเลี่ยงการหลับคาขวดนมเพื่อลดความเสี่ยงฟันผุ",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "child-refuses-brushing",
+      "category": "kids",
+      "service": "pediatric-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ลูกไม่ยอมแปรงฟัน ควรทำอย่างไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "สร้างกิจวัตรที่สม่ำเสมอ ให้เด็กมีส่วนร่วมเลือกแปรงสีฟัน ใช้คำชมเชย และให้ผู้ปกครองช่วยแปรงจนสะอาด หลีกเลี่ยงการข่มขู่ด้วยการไปหาหมอฟัน โดยผู้ปกครองควรแปรงซ้ำให้เด็กจนอายุ 7–8 ขวบ",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "fluoride-varnish",
+      "category": "kids",
+      "service": "pediatric-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "เคลือบฟลูออไรด์ช่วยป้องกันฟันผุอย่างไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "ฟลูออไรด์ช่วยเพิ่มความทนทานของผิวฟันต่อกรดและส่งเสริมการคืนแร่ธาตุ ความถี่ในการเคลือบฟลูออไรด์ควรพิจารณาตามความเสี่ยงฟันผุของเด็กแต่ละคน",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "sealant",
+      "category": "kids",
+      "service": "pediatric-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "เคลือบหลุมร่องฟันคืออะไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "เป็นการใช้วัสดุปิดบริเวณหลุมและร่องบนผิวบดเคี้ยวของฟัน เพื่อช่วยลดการสะสมของเศษอาหารและแบคทีเรีย เหมาะกับฟันที่มีหลุมร่องลึกหรือมีความเสี่ยงฟันผุ",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "baby-tooth-crown",
+      "category": "kids",
+      "service": "pediatric-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ทำไมฟันน้ำนมบางซี่ต้องครอบฟันแทนการอุด?",
+        "en": null
+      },
+      "answer": {
+        "th": "เมื่อฟันสูญเสียเนื้อฟันมาก ผุหลายด้าน หรือผ่านการรักษาเนื้อเยื่อในโพรงประสาทฟัน หากอุดฟันไปวัสดุอาจหลุด หรือฟันแตกได้ ขณะที่ครอบฟันช่วยเพิ่มความแข็งแรง คงฟันไว้ใช้งานได้เหมาะสมกว่า",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "child-fear",
+      "category": "kids",
+      "service": "pediatric-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ลูกกลัวหมอฟันมาก สามารถพามารักษาได้หรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "สามารถพามาประเมินได้ ทันตแพทย์จะเลือกวิธีสร้างความคุ้นเคยและปรับพฤติกรรมให้เหมาะสมกับวัย ความร่วมมือ และความจำเป็นในการรักษาของเด็ก",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "braces-age",
+      "category": "braces",
+      "service": "braces",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ควรเริ่มตรวจประเมินการจัดฟันเมื่ออายุเท่าไหร่?",
+        "en": null
+      },
+      "answer": {
+        "th": "แนะนำให้เด็กได้รับการประเมินการสบฟันและการเจริญเติบโตของขากรรไกรครั้งแรกประมาณอายุ 7 ปี แต่ไม่ได้หมายความว่าเด็กทุกคนต้องเริ่มจัดฟันในวัยนี้",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "braces-adult",
+      "category": "braces",
+      "service": "braces",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ผู้ใหญ่ยังจัดฟันได้หรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "สามารถจัดฟันได้หากสุขภาพฟัน เหงือก และกระดูกรองรับฟันเหมาะสม อายุไม่ใช่ข้อจำกัดเพียงอย่างเดียว",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "braces-self-ligating",
+      "category": "braces",
+      "service": "braces",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "จัดฟันแบบโลหะกับ Self-ligating ต่างกันอย่างไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "แตกต่างกันที่กลไกการยึดลวดจัดฟัน แบบทั่วไปมักใช้ยางรัดลวด ส่วน Self-ligating ใช้กลไกเปิดปิดในแบร็กเก็ต ทั้งสองระบบสามารถให้ผลการรักษาที่ดีได้เมื่อเลือกใช้อย่างเหมาะสม",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "braces-clear",
+      "category": "braces",
+      "service": "braces",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "จัดฟันแบบใสกับแบบติดเครื่องมือ แบบไหนดีกว่า?",
+        "en": null
+      },
+      "answer": {
+        "th": "ขึ้นอยู่กับลักษณะความผิดปกติของฟัน ความร่วมมือของผู้ป่วย และแผนการรักษา การจัดฟันแบบใสต้องอาศัยวินัยในการใส่เครื่องมือตามเวลาที่กำหนด",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "braces-extraction",
+      "category": "braces",
+      "service": "braces",
+      "home": 7,
+      "source": "client",
+      "question": {
+        "th": "จัดฟันจำเป็นต้องถอนฟันทุกคนหรือไม่?",
+        "en": "Does everyone need teeth removed for braces?"
+      },
+      "answer": {
+        "th": "ไม่จำเป็น ทันตแพทย์จะพิจารณาจากพื้นที่ในขากรรไกร ความซ้อนเกของฟัน ลักษณะใบหน้า และการสบฟัน",
+        "en": "No. The dentist considers the space in your jaw, how crowded your teeth are, your facial features and your bite."
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "braces-duration",
+      "category": "braces",
+      "service": "braces",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "จัดฟันใช้เวลานานเท่าไหร่?",
+        "en": null
+      },
+      "answer": {
+        "th": "โดยทั่วไปอาจใช้เวลาประมาณ 1 ปีครึ่ง ถึง 3 ปี ขึ้นอยู่กับความซับซ้อนของปัญหา การตอบสนองต่อการรักษา และความร่วมมือในการมาตามนัด",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "retainer-for-life",
+      "category": "braces",
+      "service": "braces",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "จัดฟันเสร็จแล้วต้องใส่รีเทนเนอร์ตลอดชีวิตหรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "ฟันสามารถเคลื่อนตำแหน่งได้ตลอดชีวิต จึงควรใส่รีเทนเนอร์ระยะยาวตามคำแนะนำของทันตแพทย์ เพื่อรักษาตำแหน่งฟันหลังจัดฟัน",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "wisdom-no-pain",
+      "category": "extraction",
+      "service": "general-dentistry",
+      "home": 8,
+      "source": "client",
+      "question": {
+        "th": "ฟันคุดไม่ปวด จำเป็นต้องผ่าหรือไม่?",
+        "en": "My impacted wisdom tooth does not hurt. Does it need to be removed?"
+      },
+      "answer": {
+        "th": "ไม่จำเป็นต้องผ่าทุกซี่ ควรประเมินตำแหน่งฟันคุดจากการตรวจและภาพเอกซเรย์ รวมถึงความเสี่ยงต่อฟันข้างเคียง หากไม่มีพยาธิสภาพอาจติดตามอาการเป็นระยะได้",
+        "en": "Not every one needs surgery. Its position should be assessed with an examination and X-rays, along with the risk to nearby teeth. If there is no sign of disease, it may be monitored over time."
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "extraction-vs-surgery",
+      "category": "extraction",
+      "service": "general-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ถอนฟันกับผ่าฟันคุดต่างกันอย่างไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "การถอนฟันทั่วไปมักทำในฟันที่สามารถเข้าถึงได้ ส่วนการผ่าฟันคุดอาจต้องเปิดเหงือก กรอกระดูก หรือแบ่งฟันออกเป็นส่วนๆ ตามตำแหน่งของฟัน",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "wisdom-pain",
+      "category": "extraction",
+      "service": "general-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ผ่าฟันคุดเจ็บไหม?",
+        "en": null
+      },
+      "answer": {
+        "th": "ระหว่างรักษาจะใช้ยาชาเฉพาะที่ ผู้ป่วยอาจรู้สึกถึงแรงกดหรือแรงดัน หลังยาชาหมดฤทธิ์อาจมีอาการปวดและบวม ซึ่งสามารถดูแลตามคำแนะนำของทันตแพทย์",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "after-extraction",
+      "category": "extraction",
+      "service": "general-dentistry",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "หลังถอนฟันหรือผ่าฟันคุดควรดูแลตัวเองอย่างไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "กัดผ้าก๊อซตามคำแนะนำ หลีกเลี่ยงการบ้วนปากแรงๆ การใช้หลอดดูด และการสูบบุหรี่ในช่วงแรก รับประทานอาหารอ่อนและปฏิบัติตามคำแนะนำหลังรักษา",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "root-canal-when",
+      "category": "root-canal",
+      "service": "root-canal",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "เมื่อไหร่ที่ต้องรักษารากฟัน?",
+        "en": null
+      },
+      "answer": {
+        "th": "เมื่อเนื้อเยื่อในโพรงประสาทฟันเกิดการอักเสบชนิดที่ไม่สามารถฟื้นกลับได้ หรือเกิดการติดเชื้อและเนื้อตาย ซึ่งอาจเกิดจากฟันผุลึก ฟันแตก หรืออุบัติเหตุ",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "root-canal-or-extraction",
+      "category": "root-canal",
+      "service": "root-canal",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "รักษารากฟันกับถอนฟัน แบบไหนดีกว่า?",
+        "en": null
+      },
+      "answer": {
+        "th": "หากฟันยังสามารถบูรณะและมีพยากรณ์โรคที่เหมาะสม การรักษารากฟันเป็นทางเลือกเพื่อเก็บฟันธรรมชาติไว้ แต่บางกรณีที่ฟันเสียหายมากอาจจำเป็นต้องถอน",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "root-canal-pain",
+      "category": "root-canal",
+      "service": "root-canal",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "รักษารากฟันเจ็บไหม?",
+        "en": null
+      },
+      "answer": {
+        "th": "ทันตแพทย์จะใช้ยาชาเพื่อควบคุมความเจ็บปวด หลังรักษาอาจรู้สึกระบมหรือเจ็บขณะกัดได้ชั่วคราว",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "root-canal-crown",
+      "category": "root-canal",
+      "service": "root-canal",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "รักษารากฟันแล้วต้องครอบฟันทุกซี่หรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "ไม่จำเป็นทุกซี่ ขึ้นอยู่กับปริมาณเนื้อฟันที่เหลือ ตำแหน่งฟัน แรงบดเคี้ยว และความเสี่ยงต่อการแตกหัก",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "broken-tooth",
+      "category": "crowns-dentures",
+      "service": "crowns",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ฟันแตก ฟันบิ่น สามารถซ่อมได้หรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "สามารถรักษาได้หลายวิธี เช่น การอุดฟันด้วยวัสดุสีเหมือนฟัน การยึดชิ้นฟันเดิม หรือการครอบฟัน ขึ้นอยู่กับขนาดและความลึกของรอยแตก",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "filling-vs-crown",
+      "category": "crowns-dentures",
+      "service": "crowns",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "อุดฟันกับครอบฟันต่างกันอย่างไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "การอุดฟันเป็นการซ่อมแซมเฉพาะส่วนที่สูญเสียไป ส่วนการครอบฟันเป็นการบูรณะคลุมตัวฟันเพื่อช่วยฟื้นฟูรูปร่างและความแข็งแรง",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "no-denture",
+      "category": "crowns-dentures",
+      "service": "dentures",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ถอนฟันไปแล้ว ไม่ใส่ฟันปลอมได้หรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "ขึ้นอยู่กับตำแหน่งฟันที่สูญเสียและการสบฟัน การปล่อยช่องว่างไว้อาจส่งผลต่อการบดเคี้ยว ฟันข้างเคียงเคลื่อน หรือฟันคู่สบยื่นยาวในบางราย",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "implant-what",
+      "category": "implants",
+      "service": "dental-implants",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "รากฟันเทียมคืออะไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "เป็นวัสดุที่ฝังลงในกระดูกขากรรไกรเพื่อทำหน้าที่รองรับครอบฟัน สะพานฟัน หรือฟันปลอมทดแทนฟันธรรมชาติที่สูญเสียไป",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "implant-vs-bridge",
+      "category": "implants",
+      "service": "dental-implants",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "รากฟันเทียมกับสะพานฟันต่างกันอย่างไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "รากฟันเทียมอาศัยการรองรับจากกระดูกขากรรไกร ส่วนสะพานฟันแบบทั่วไปอาศัยฟันข้างเคียงเป็นหลักยึด ทั้งสองวิธีมีข้อดีและข้อจำกัดต่างกัน",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "implant-elderly",
+      "category": "implants",
+      "service": "dental-implants",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ผู้สูงอายุสามารถทำรากฟันเทียมได้หรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "สามารถทำได้หากสุขภาพร่างกายและช่องปากเหมาะสม โดยต้องประเมินปริมาณกระดูก โรคประจำตัว ยาที่ใช้ และความสามารถในการดูแลความสะอาด",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "whitening-thin-teeth",
+      "category": "cosmetic",
+      "service": "whitening",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ฟอกสีฟันทำให้ฟันบางหรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "การฟอกสีฟันด้วยผลิตภัณฑ์ที่เหมาะสมและใช้อย่างถูกวิธีไม่ได้มีวัตถุประสงค์เพื่อกรอเนื้อฟันออก แต่อาจเกิดอาการเสียวฟันหรือระคายเคืองเหงือกชั่วคราวได้",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "whitening-everyone",
+      "category": "cosmetic",
+      "service": "whitening",
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ฟันเหลืองทุกคนสามารถฟอกสีฟันได้หรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "ควรตรวจหาสาเหตุของสีฟันก่อน เพราะสีฟันที่เปลี่ยนจากวัสดุอุดฟัน ครอบฟัน หรือความผิดปกติภายในฟัน อาจไม่ตอบสนองต่อการฟอกสีฟันตามปกติ",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "veneer-vs-crown",
+      "category": "cosmetic",
+      "service": null,
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "วีเนียร์กับครอบฟันต่างกันอย่างไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "วีเนียร์เป็นวัสดุบูรณะที่เน้นปิดผิวด้านหน้าของฟัน ส่วนครอบฟันคลุมตัวฟันโดยรอบ การเลือกวิธีรักษาขึ้นอยู่กับเนื้อฟันที่เหลือและวัตถุประสงค์ในการรักษา",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "painkiller",
+      "category": "emergency",
+      "service": null,
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ปวดฟันแล้วกินยาแก้ปวดจนหาย ยังต้องหาหมอฟันหรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "ควรพบทันตแพทย์ เพราะยาแก้ปวดช่วยบรรเทาอาการแต่ไม่ได้กำจัดสาเหตุของโรค อาการปวดที่หายไปอาจไม่ได้หมายความว่าการติดเชื้อหายแล้ว",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "swollen-face",
+      "category": "emergency",
+      "service": null,
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ปวดฟันร่วมกับหน้าบวม อันตรายหรือไม่?",
+        "en": null
+      },
+      "answer": {
+        "th": "อาจเป็นสัญญาณของการติดเชื้อที่กำลังลุกลาม ควรได้รับการตรวจโดยเร็ว หากมีไข้ร่วมกับบวมมาก อ้าปากลำบาก กลืนลำบาก หรือหายใจลำบาก ควรไปโรงพยาบาลทันที",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
+    },
+    {
+      "id": "knocked-out-tooth",
+      "category": "emergency",
+      "service": null,
+      "home": null,
+      "source": "client",
+      "question": {
+        "th": "ฟันแท้หลุดจากอุบัติเหตุ ควรทำอย่างไร?",
+        "en": null
+      },
+      "answer": {
+        "th": "จับเฉพาะตัวฟัน ไม่สัมผัสรากฟัน หากสามารถใส่กลับตำแหน่งเดิมได้อย่างปลอดภัยให้ทำทันที หากทำไม่ได้ให้แช่ในนมและรีบพบทันตแพทย์โดยเร็วที่สุด ไม่ควรใส่ฟันน้ำนมที่หลุดกลับเข้าไป",
+        "en": null
+      },
+      "approved": {
+        "th": false,
+        "en": false
+      }
     }
-  },
-  {
-    "id": "social-security",
-    "question": {
-      "th": "ใช้สิทธิประกันสังคมได้ไหม",
-      "en": null
-    },
-    "answer": {
-      "th": "ใช้ได้กับขูดหินปูน อุดฟัน ถอนฟัน ผ่าฟันคุด และฟันปลอม โดยไม่ต้องสำรองจ่าย นำบัตรประชาชนมาด้วย วงเงินเป็นไปตามที่สำนักงานประกันสังคมกำหนด ส่วนที่เกินสิทธิ ถามคลินิกก่อนเริ่มรักษาได้",
-      "en": null
-    },
-    "link": null,
-    "approved": {
-      "th": false,
-      "en": false
-    }
-  },
-  {
-    "id": "first-visit",
-    "question": {
-      "th": "มาครั้งแรกต้องเตรียมอะไร",
-      "en": null
-    },
-    "answer": {
-      "th": "นำบัตรประชาชนมาด้วย และแจ้งโรคประจำตัว ยาที่กินอยู่ และประวัติแพ้ยา ถ้าตั้งครรภ์ให้บอกก่อนเริ่มตรวจ",
-      "en": null
-    },
-    "link": null,
-    "approved": {
-      "th": false,
-      "en": false
-    }
-  },
-  {
-    "id": "price",
-    "question": {
-      "th": "ค่ารักษาเท่าไร",
-      "en": null
-    },
-    "answer": {
-      "th": "ขึ้นอยู่กับผลตรวจและวิธีรักษา ทักมาถามราคาเบื้องต้นได้ ส่วนราคาจริงทันตแพทย์จะบอกหลังตรวจ ก่อนเริ่มรักษา",
-      "en": null
-    },
-    "link": null,
-    "approved": {
-      "th": false,
-      "en": false
-    }
-  },
-  {
-    "id": "checkup",
-    "question": {
-      "th": "ควรตรวจฟันบ่อยแค่ไหน",
-      "en": null
-    },
-    "answer": {
-      "th": "แต่ละคนไม่เท่ากัน ขึ้นอยู่กับสุขภาพฟันและเหงือก หลังตรวจ ทันตแพทย์จะบอกว่าควรกลับมาเมื่อไร",
-      "en": null
-    },
-    "link": {
-      "service": "general-dentistry"
-    },
-    "approved": {
-      "th": false,
-      "en": false
-    }
-  },
-  {
-    "id": "child-first",
-    "question": {
-      "th": "พาลูกมาหาหมอฟันครั้งแรกเมื่อไร",
-      "en": null
-    },
-    "answer": {
-      "th": "ตั้งแต่ฟันซี่แรกขึ้น และไม่ควรเกินอายุ 1 ขวบ",
-      "en": null
-    },
-    "link": {
-      "article": "baby-teeth-care"
-    },
-    "approved": {
-      "th": false,
-      "en": false
-    }
-  }
-]
+  ]
+}

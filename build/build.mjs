@@ -123,6 +123,9 @@ const FAQ_WORDS = ['ประกันสังคม'];               // the sa
 // it waits for a dentist, with the badge, so a release stops on it.
 const reviewerOf = (article, dentists) => (article.reviewer && article.reviewed ? dentists.find((d) => d.id === article.reviewer) ?? null : null);
 
+// The items of one content file: a list, one object (about) or, in faq.json (Task 8b), its "questions".
+const itemsOf = (content, name) => (name === 'faq' ? content.faq.questions : [].concat(content[name]));
+
 // The items of a content list a page may show in this language: filtered for the mode and flattened to the
 // language; in a release an item with missing text in this language is left out (as the report counts it).
 function publishList(list, mode, lang, today) {
@@ -379,19 +382,18 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
 
   // Task 7: the questions, answers word for word; the phone number, LINE id and times in them stay on one line. The link is
   // left out while its page is not built.
+  // Task 8b: Thai pages only until Task 9. The home shows the questions with a "home" place, in that order; /faq/ all of them by
+  // category, each with its own address; a service page the first three about it.
   const facts = [clinic.phone.display, clinic.line_id, ...clinic.hours.map((h) => timeRangeText(h.open, h.close, lang))];
-  const faqLink = (link) => {
-    if (!link) return null;
-    if (link.service) { const s = serviceLink(link.service); return s && { href: s.href, kind: ui.faq.service, name: s.name }; }
-    const a = allArticles.find((x) => x.id === link.article);
-    return a ? { href: articleView(a, 'page').href, kind: ui.faq.article, name: a.title } : null;
-  };
-  const faq = page.id === 'home' ? (published.faq ?? []).map((q) => ({
+  const questions = lang === 'th' ? published.faq ?? [] : [];
+  const questionView = (q) => ({
+    anchor: page.id === 'faq' ? q.id : null,
     question_html: keepTogether(q.question, FAQ_WORDS),
     answer_html: keepTogether(q.answer, [...facts, ...FAQ_WORDS]),
-    link: lang === 'th' ? faqLink(q.link) : null,
+    service: q.service && q.service !== service?.id ? serviceLink(q.service) : null,
     preview: q._preview === true,
-  })) : [];
+  });
+  const faq = page.id === 'home' ? questions.filter((q) => Number.isInteger(q.home)).sort((a, b) => a.home - b.home).map(questionView) : [];
 
   // Opening hours (home body, Task 2a): days_html for the contact table, short_html for the hero, both from the
   // hand-written Thai units; time_html (no-break unit, hero) and time_text (plain, contact table) as in Phase 0.
@@ -472,7 +474,7 @@ function contentSummary(content, mode, langs, today) {
   const skippedByLang = {};
   for (const name of LISTS) {
     const parts = [];
-    const items = [].concat(content[name]);
+    const items = itemsOf(content, name);
     for (const lang of langs) {
       const { published, skipped } = filterForMode(items, { mode, lang, today });
       const reasons = skipped.map((s) => s.reason);
@@ -603,7 +605,7 @@ export function build(opts) {
   for (const lang of builtLangs) {
     const defs = lang === 'th' ? pageList : pageList.filter((p) => enPages.includes(p.id));
     const dentists = showableDentists(publishList(content.dentists, mode, lang, today));
-    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown, about: publishList([content.about], mode, lang, today), promotions: publishList(content.promotions, mode, lang, today), reviews: publishList(content.reviews, mode, lang, today), articles: publishList(content.articles, mode, lang, today), faq: publishList(content.faq, mode, lang, today) };
+    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown, about: publishList([content.about], mode, lang, today), promotions: publishList(content.promotions, mode, lang, today), reviews: publishList(content.reviews, mode, lang, today), articles: publishList(content.articles, mode, lang, today), faq: publishList(itemsOf(content, 'faq'), mode, lang, today) };
     for (const a of published.articles) {
       if (lang === 'th' && a.reviewer && !reviewerOf(a, published.dentists)) navWarnings.push(`articles (${lang}): "${a.id}" waits for its reviewer: ${a.reviewer} ${a.reviewed ? 'is not on the site yet (no private data, or not approved)' : 'is set, but the review date is not'}`);
     }
