@@ -1001,7 +1001,7 @@ async (page) => {
   // Tapping each link (phones: through the open mobile menu) lands with the section heading below the sticky header and
   // above the action bar, closes the mobile menu, and the next Tab goes into (or past) that section, never back up the page.
   // P1-A7 (Task 3a, Pao): "บริการของเรา" opens the services page (services/index.html), no longer #services.
-  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', 'promotions/index.html'], ['เกี่ยวกับเรา', 'about/index.html'], ['บริการของเรา', 'services/index.html'], ['รีวิวจากผู้ใช้บริการ', 'reviews/index.html'], ['คำถามที่พบบ่อย', '#faq'] /* P1-A13: in the menu panel only */, ['บทความ', 'articles/index.html'] /* P1-A13: was #articles */, ['ติดต่อเรา', '#contact']];
+  const H_NAV = [['หน้าแรก', 'index.html'], ['โปรโมชัน', 'promotions/index.html'], ['เกี่ยวกับเรา', 'about/index.html'], ['บริการของเรา', 'services/index.html'], ['รีวิวจากผู้ใช้บริการ', 'reviews/index.html'], ['คำถามที่พบบ่อย', '#faq'] /* P1-A13: in the menu panel only */, ['บทความ', 'articles/index.html'] /* P1-A13: was #articles */, ['ติดต่อเรา', 'contact/index.html'] /* P1-A15: was #contact */];
   {
     const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.goto(BASE);
     const r = await p.evaluate(() => ({

@@ -2338,6 +2338,44 @@
   min-block-size: 3rem;
 }
 
+/* ---------- Contact page /contact/ (Task 8) ---------- */
+/* Phones: one column in the order of booking. From 1024px: hours and the ways to book | address, Google Maps and the reception. */
+.contact-head { container: page-head / inline-size; }
+.contact-head .page-header__title { font-size: min(var(--text-display), 18.5cqi); }   /* as the other page titles, MASTER §4.2.5 */
+.contact-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+}
+.contact-page__reach,
+.contact-page__place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-5);
+}
+.contact-page .contact-list,
+.contact-channels { inline-size: 100%; }
+.contact-channels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  max-inline-size: 26rem;                        /* 416px */
+}
+.contact-channels .btn {                         /* large tap targets: 56px high, as wide as the column */
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+}
+.contact-note { font-weight: 500; }
+.contact-landmark { padding-inline-start: calc(1.5rem + var(--space-2)); }   /* under the address text */
+.contact-page__photo { inline-size: 100%; }
+.contact-page__licence { color: var(--color-text-muted); }
+@media (min-width: 1024px) {
+  .contact-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .contact-page__licence { grid-column: 1 / -1; }
+}
+
 /* ---------- Footer (MASTER §1.2.2 row 8, §8.2) ---------- */
 .site-footer {
   padding-block: var(--space-8) var(--space-6);

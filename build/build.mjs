@@ -262,6 +262,12 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     alt: content.about.kids_alt[lang],
     unsigned: content.about.kids_photo_approved !== true,
   };
+  // Task 8: the reception photo of the home, once on the contact page; the ways to book, in the clinic's own order.
+  const interior_photo = {
+    src: asset('img/why-interior-768.webp'),
+    srcset: [480, 768, 1024].map((width) => `${asset(`img/why-interior-${width}.webp`)} ${width}w`).join(', '),
+  };
+  const channels = clinic.booking_order.map((way) => ({ phone: way === 'phone', line: way === 'line', facebook: way === 'facebook' }));
   const about = aboutText ? {
     ...aboutText,
     kids_photo,
@@ -440,6 +446,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     weekdays: hours[0],   // Task 7b: the home fact about the hours names two groups of days
     weekend: hours[1],
     kids_photo,
+    interior_photo,
+    channels,
   };
 }
 

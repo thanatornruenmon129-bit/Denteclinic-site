@@ -31,6 +31,8 @@ export const pages = [
   // Task 7: the list with at least one published article, and one page per article.
   { id: 'articles', path: '/articles/', template: 'articles', title_key: 'articles', needs: 'articles', langs: ['th'], later: 'Thai only' },
   { id: 'article', path: '/articles/', template: 'article', collection: 'articles', nav_parent: 'articles', langs: ['th'], later: 'Thai only' },
+  // Task 8: always built. Its title is th.json "contact.title".
+  { id: 'contact', path: '/contact/', template: 'contact', title_key: 'contact', langs: ['th'], later: 'contact English page: Task 9' },
 ];
 
 export const templateFor = (page, lang) => page.template_by_lang?.[lang] ?? page.template;
