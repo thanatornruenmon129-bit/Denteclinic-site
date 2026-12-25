@@ -14,6 +14,7 @@
 // langs (optional): the languages the page is built in (default: all); later: why the other languages wait.
 // Section partials of a page live in templates/pages/<template>/ and are included as {{> <template>/<name>}}.
 
+export const NOT_FOUND_PATH = '/404.html';
 const SERVICES_LATER = 'services English pages: Task 9';
 
 export const pages = [
@@ -35,6 +36,9 @@ export const pages = [
   { id: 'contact', path: '/contact/', template: 'contact', title_key: 'contact', langs: ['th'], later: 'contact English page: Task 9' },
   // Task 8: always built; a release also needs it approved and complete (build.mjs). Its title is in content/privacy.json.
   { id: 'privacy', path: '/privacy/', template: 'privacy', title_key: 'privacy', langs: ['th'], later: 'Thai only' },
+  // Task 8: the host's error page, a file at the top of the output. The only page with root-absolute URLs and noindex.
+  // Its title is th.json "not_found.title".
+  { id: 'not_found', path: NOT_FOUND_PATH, template: '404', title_key: 'not_found', langs: ['th'], later: 'Thai only' },
 ];
 
 export const templateFor = (page, lang) => page.template_by_lang?.[lang] ?? page.template;

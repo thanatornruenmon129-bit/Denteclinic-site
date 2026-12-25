@@ -14,11 +14,11 @@ import { loadContent, loadPrivateDentists, validateContent, SERVICE_TEXTS, SERVI
 import { pickLang, isBlank } from './lang.mjs';
 import { filterForMode } from './filter.mjs';
 import { todayBangkok, isPromoActive, formatDate, formatMonth } from './promos.mjs';
-import { relUrl } from './urls.mjs';
+import { relUrl, rootUrl } from './urls.mjs';
 import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
 import { phoneHtml, phrasesHtml, keepTogether, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
-import { pages as registeredPages, templateFor, pageInstances } from './pages.mjs';
+import { pages as registeredPages, templateFor, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['th', 'en'];
@@ -149,8 +149,10 @@ const idsIn = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) =>
 
 // Site path of a page in a language: Thai at the root, English under /en/.
 const sitePath = (page, lang) => (lang === 'th' ? page.path : `/en${page.path}`);
-// File written for a site path: "/" → index.html, "/en/about/" → en/about/index.html.
-const fileFor = (path) => `${path.slice(1)}index.html`;
+// File written for a site path: "/" → index.html, "/en/about/" → en/about/index.html, "/404.html" → 404.html.
+const fileFor = (path) => (path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1));
+// URL of a site path on the page `here`: relative, except on 404.html, which a host serves at any path (Task 8).
+const urlOn = (here, to, mode) => (here === NOT_FOUND_PATH ? rootUrl(to, mode) : relUrl(here, to, mode));
 
 // LINE URLs from the one stored fact, clinic.line_id (Task 2b): the profile / add-friend link and the booking link
 // with the prefilled text (oaMessage; falls back to the profile link when a language has no prefill).
@@ -176,8 +178,8 @@ function navFor(content, ui, page, lang, langPages, here, mode, idsByPage) {
     const target = langPages.find((p) => p.id === item.page);
     const samePage = target.id === page.id;
     const href = item.anchor
-      ? samePage ? `#${item.anchor}` : relUrl(here, `${sitePath(target, lang)}#${item.anchor}`, mode)
-      : relUrl(here, sitePath(target, lang), mode);
+      ? samePage ? `#${item.anchor}` : urlOn(here, `${sitePath(target, lang)}#${item.anchor}`, mode)
+      : urlOn(here, sitePath(target, lang), mode);
     // Task 3a: a page with nav_parent (a service page) marks its parent's item (services) as current too.
     // Task 7: menu_only = in the menu panel (and the footer), hidden in the one-line header menu, which has no room for it.
     return { label: ui.nav[item.key], href, current: (samePage || page.nav_parent === item.page) && !item.anchor, menu_only: item.menu_only === true };
@@ -192,7 +194,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const here = sitePath(page, lang);
   const ui = content[lang];
   const clinic = { ...pickLang(content.clinic, lang, () => {}), line_url: lineProfileUrl(content.clinic) };
-  const asset = (p) => relUrl(here, `/assets/${p}`, mode);
+  const asset = (p) => urlOn(here, `/assets/${p}`, mode);
 
   // The switcher goes to this page in the other language when that page is built, else to the other home
   // (Task 3a: the Thai services pages have no English twin until Task 9).
@@ -201,7 +203,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   if (builtLangs.includes(other)) {
     const twin = sitePath(page, other);
     const target = builtPaths[other].has(twin) ? twin : sitePath({ path: '/' }, other);
-    lang_switch = { href: relUrl(here, target, mode), lang: other, label: ui.lang_switch[other] };
+    lang_switch = { href: urlOn(here, target, mode), lang: other, label: ui.lang_switch[other] };
   }
 
   // Task 3a: services from services.json (published for this mode and language, in file order). label = the short
@@ -214,7 +216,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     label: short ? s.short ?? s.name : s.name,
     summary: s.summary ?? null,
     preview: s._preview === true,
-    href: relUrl(here, sitePath({ path: `${servicesPath}${s.id}/` }, lang), mode),
+    href: urlOn(here, sitePath({ path: `${servicesPath}${s.id}/` }, lang), mode),
     icon_html: icons?.get(s.icon),
   });
   const services = published.services.map((s) => view(s));
@@ -250,7 +252,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     };
   });
   // Task 4b: links to other pages of this language; null while the page is not built.
-  const pageUrl = (path) => (builtPaths[lang].has(sitePath({ path }, lang)) ? relUrl(here, sitePath({ path }, lang), mode) : null);
+  const pageUrl = (path) => (builtPaths[lang].has(sitePath({ path }, lang)) ? urlOn(here, sitePath({ path }, lang), mode) : null);
   const dentistsUrl = pageUrl('/dentists/');
   const aboutText = published.about[0];
   const aboutHtml = (text) => keepTogether(text, aboutText.keep_together ?? []);
@@ -309,7 +311,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       terms: p.terms ?? null,
       approval_ref: p.approval_ref ?? null,
       image: p.image ? { src: url(640), srcset: PROMO_WIDTHS.map((width) => `${url(width)} ${width}w`).join(', '), sample: AI_PROMO_IMAGES.has(p.image) } : null,
-      href: `${relUrl(here, sitePath({ path: '/promotions/' }, lang), mode)}#${p.id}`,
+      href: `${urlOn(here, sitePath({ path: '/promotions/' }, lang), mode)}#${p.id}`,
       line_url: lineBookUrl(clinic, { line_prefill: text.line_prefill_prefix ? `${text.line_prefill_prefix}${p.title}` : null }),
     };
   };
@@ -339,7 +341,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     date: r.date ? formatMonth(r.date, lang) : null,
     service: builtService(r.service),
     preview: r._preview === true,
-    href: `${relUrl(here, reviewsPath, mode)}#${r.id}`,   // Task 7 (Pao): "ดูในหน้ารีวิว" on every home card, cut or not
+    href: `${urlOn(here, reviewsPath, mode)}#${r.id}`,   // Task 7 (Pao): "ดูในหน้ารีวิว" on every home card, cut or not
     large: list.length === 3 && i === 0,
     tape: list.length === 3 ? ['end', null, 'start'][i] : null,
   }));
@@ -354,7 +356,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       id: a.id,
       title: a.title,
       title_html: keepTogether(a.title, ARTICLE_WORDS),
-      href: relUrl(here, sitePath({ path: `/articles/${a.id}/` }, lang), mode),
+      href: urlOn(here, sitePath({ path: `/articles/${a.id}/` }, lang), mode),
       level: where === 'list' ? 2 : 3,
       image: { src: url(where === 'page' ? 640 : 320), srcset: ARTICLE_WIDTHS.map((width) => `${url(width)} ${width}w`).join(', '), sizes: ARTICLE_SIZES[where], sample: AI_ARTICLE_IMAGES.has(a.image) },
       preview: a._preview === true,
@@ -408,7 +410,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     ui,
     clinic,
     brand: content.clinic.name.en,
-    page: { id: page.id, title: page.title ?? privacy?.title ?? (page.id === 'about' ? about.title : null) ?? ui[page.id]?.title ?? ui.nav[page.title_key] },
+    page: { id: page.id, noindex: here === NOT_FOUND_PATH, title: page.title ?? privacy?.title ?? (page.id === 'about' ? about.title : null) ?? ui[page.id]?.title ?? ui.nav[page.title_key] },
     services,
     services_preview: services.some((s) => s.preview),
     featured_services: featured,
@@ -431,15 +433,16 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
     section_ids: { services: ids ? ids.has('services') : true },
     u: {
-      home: relUrl(here, sitePath({ path: '/' }, lang), mode),
-      services: relUrl(here, sitePath({ path: servicesPath }, lang), mode),
+      home: urlOn(here, sitePath({ path: '/' }, lang), mode),
+      services: urlOn(here, sitePath({ path: servicesPath }, lang), mode),
       services_page: pageUrl(servicesPath),   // null while the page is not built
       promotions: pageUrl('/promotions/'),
       reviews: pageUrl('/reviews/'),
       articles: pageUrl('/articles/'),
       about: pageUrl('/about/'),
       dentists: dentistsUrl,
-      privacy: relUrl(here, '/privacy/', mode),   // Task 8: one page, in Thai, for every language
+      contact: pageUrl('/contact/'),
+      privacy: urlOn(here, '/privacy/', mode),   // Task 8: one page, in Thai, for every language
       privacy_is_thai: lang !== 'th',
       css_main: asset('css/main.css'),
       css_motion: asset('css/motion.css'),

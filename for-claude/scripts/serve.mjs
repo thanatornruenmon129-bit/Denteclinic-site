@@ -29,6 +29,9 @@ createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(body);
   } catch {
+    // P1-A15 (Task 8): as a host does: the site's own 404.html, at any unknown path of the site, with status 404
+    const page = req.url.startsWith('/for-claude/') ? null : await readFile(join(site, '404.html')).catch(() => null);
+    if (page) { res.writeHead(404, { 'content-type': TYPES['.html'], 'cache-control': 'no-store' }); return void res.end(page); }
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     res.end('not found');
   }

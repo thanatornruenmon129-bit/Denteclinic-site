@@ -2,7 +2,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- [PH] title area/neighbourhood (ย่าน) [TBD]; MASTER §7.2 -->
   <title>{{page.title}} | {{ui.meta.site_title}}</title>
-  {{#if ui.meta.description}}<!-- [PH] meta description wording to confirm -->
+{{#if page.noindex}}  <meta name="robots" content="noindex">
+{{/if}}  {{#if ui.meta.description}}<!-- [PH] meta description wording to confirm -->
   <meta name="description" content="{{ui.meta.description}} {{clinic.phone.display}}">{{/if}}
   <!-- [PH] <link rel="canonical" href="https://{domain [TBD]}/"> — added once the domain is confirmed -->
 

@@ -846,7 +846,7 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
 // heading levels never skip, one <header>, <main id="main">, <footer>, a non-empty <title> unique across the build.
 if (!process.env.CHECK_ROOT) {
   const pagesFound = [];
-  const scan = (dir, rel) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) { if (f !== 'assets') scan(p, `${rel}${f}/`); } else if (f === 'index.html') pagesFound.push(`${rel}index.html`); } };
+  const scan = (dir, rel) => { for (const f of readdirSync(dir)) { const p = join(dir, f); if (statSync(p).isDirectory()) { if (f !== 'assets') scan(p, `${rel}${f}/`); } else if (f === '404.html') pagesFound.push(`${rel}404.html`); /* P1-A15 */ else if (f === 'index.html') pagesFound.push(`${rel}index.html`); } };
   scan(SITE, '');
   const titles = new Map();
   for (const rel of pagesFound) {
@@ -872,9 +872,10 @@ if (!process.env.CHECK_ROOT) {
   }
   const hasReviews = !!reviewData?.length;                               // P1-A12: /reviews/ is built with at least one review
   const nArt = articleData?.length ?? 0;                                 // P1-A13: the list and one page per article
-  const wantPages = 16 + (hasReviews ? 1 : 0) + (HAS_DENTISTS ? 1 : 0) + (nArt ? nArt + 1 : 0);  // P1-A11: was 15 +, now with /promotions/
+  const wantPages = 19 + (hasReviews ? 1 : 0) + (HAS_DENTISTS ? 1 : 0) + (nArt ? nArt + 1 : 0);  // P1-A15: was 16 +, now with /contact/, /privacy/ and 404.html
+  for (const p of ['contact/index.html', 'privacy/index.html', '404.html']) if (!pagesFound.includes(p)) r.fail(`no ${p}`);
   for (const a of articleData ?? []) if (!pagesFound.includes(`articles/${a.id}/index.html`)) r.fail(`no page for the article ${a.id}`);
-  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about, promotions${hasReviews ? ', reviews' : ''}${HAS_DENTISTS ? ', dentists' : ''}${nArt ? `, articles and ${nArt} article pages` : ''}), found ${pagesFound.length}`);
+  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about, promotions, contact, privacy, 404${hasReviews ? ', reviews' : ''}${HAS_DENTISTS ? ', dentists' : ''}${nArt ? `, articles and ${nArt} article pages` : ''}), found ${pagesFound.length}`);
   r.note(`${pagesFound.length} built pages checked (lang, skip link, one h1, heading order, landmarks, unique titles)`);
 }
 

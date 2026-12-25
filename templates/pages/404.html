@@ -1,0 +1,21 @@
+  <main id="main">
+    <!-- Task 8: 404.html (brief 2026-12-25). A host serves this file at any path, so all its URLs start with "/" (build/urls.mjs
+         rootUrl); opened from disk (file://) it is therefore unstyled. noindex: partials/head.html. -->
+    <div class="page-header">
+      <div class="container not-found-head">
+        <h1 class="page-header__title">{{page.title}}</h1>
+        <p class="page-header__sub">{{ui.not_found.line}}</p>
+      </div>
+    </div>
+    <div class="section page-body">
+      <div class="container not-found">
+        <ul class="not-found__links" role="list">
+          <li><a class="btn btn-secondary" href="{{u.home}}">{{ui.nav.home}}</a></li>
+{{#if u.services_page}}          <li><a class="btn btn-secondary" href="{{u.services_page}}">{{ui.nav.services}}</a></li>
+{{/if}}{{#if u.contact}}          <li><a class="btn btn-secondary" href="{{u.contact}}">{{ui.nav.contact}}</a></li>
+{{/if}}        </ul>
+        <div class="service-cta">
+{{> line-cta}}        </div>
+      </div>
+    </div>
+  </main>

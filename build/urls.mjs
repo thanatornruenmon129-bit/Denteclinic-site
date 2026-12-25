@@ -6,9 +6,17 @@
 
 const MODES = new Set(['preview', 'release']);
 
-function check(path, label) {
+// Root-absolute URL of a site path ("/services/", "/assets/css/main.css"), for 404.html only (Task 8): a host serves that file
+// at any path, where a relative URL would break. Same ending rule as relUrl. The site must sit at the root of its domain.
+export function rootUrl(toPath, mode) {
+  check(toPath, 'toPath', 'rootUrl');
+  if (!MODES.has(mode)) throw new Error(`rootUrl: unknown mode: ${mode}`);
+  return mode === 'preview' ? toPath.replace(/\/(?=#|$)/, '/index.html') : toPath;
+}
+
+function check(path, label, by = 'relUrl') {
   if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//')) {
-    throw new Error(`relUrl: ${label} must be a site path starting with "/": ${path}`);
+    throw new Error(`${by}: ${label} must be a site path starting with "/": ${path}`);
   }
 }
 

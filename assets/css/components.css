@@ -2416,6 +2416,21 @@
   }
 }
 
+/* ---------- 404.html (Task 8) ---------- */
+.not-found-head { container: page-head / inline-size; }
+.not-found-head .page-header__title { font-size: min(var(--text-display), 18.5cqi); }   /* as the other page titles, MASTER §4.2.5 */
+.not-found {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-6);
+}
+.not-found__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 /* ---------- Footer (MASTER §1.2.2 row 8, §8.2) ---------- */
 .site-footer {
   padding-block: var(--space-8) var(--space-6);
