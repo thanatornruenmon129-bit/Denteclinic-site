@@ -21,7 +21,7 @@ import { phoneHtml, phrasesHtml, keepTogether, timeRangeHtml, timeRangeText, day
 import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
 import { bundleCss, minifyJs } from './bundle.mjs';
 import { sitemapXml, robotsTxt, dentistData, breadcrumbData, faqData, jsonLdHtml } from './search.mjs';
-import { AI_HERO_IMAGES, heroPhotoReady, leftOut } from './open-items.mjs';
+import { AI_ARTICLE_IMAGES, AI_HERO_IMAGES, AI_PROMO_IMAGES, heroPhotoReady, leftOut, statusReport } from './open-items.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['th', 'en'];
@@ -105,7 +105,6 @@ function blankTextsToNull(item, fields) {
 // Task 5: promotion images are assets/img/<image>-<width>.webp, 16:9. The four AI pictures of Phase 0 always carry the
 // ตัวอย่าง badge, so a release stops on them; a real picture gets a new name.
 const PROMO_WIDTHS = [320, 640, 960];
-const AI_PROMO_IMAGES = new Set(['promo-braces', 'promo-implant', 'promo-kids', 'promo-whitening']);
 const PROMO_SIZES = {
   page: '(min-width: 1200px) 480px, (min-width: 1024px) 40vw, 92vw',
   solo: '(min-width: 1248px) 660px, (min-width: 768px) 52vw, 92vw',
@@ -121,7 +120,6 @@ const REVIEW_SOURCE = { google: 'Google', facebook: 'Facebook' };
 // Task 7: article images are assets/img/<image>-<width>.webp, 4:3. The three AI pictures of Phase 0 always carry the
 // ตัวอย่าง badge, so a release stops on them; a real picture gets a new name.
 const ARTICLE_WIDTHS = [320, 640, 960];
-const AI_ARTICLE_IMAGES = new Set(['article-brushing', 'article-whitening', 'article-kids']);
 const ARTICLE_SIZES = {
   home: '(min-width: 1296px) 182px, (min-width: 1024px) calc((100vw - 208px) / 6), (min-width: 768px) calc((100vw - 96px) / 3), 120px',
   list: '(min-width: 1296px) 330px, (min-width: 768px) calc((100vw - 200px) / 3), 120px',
@@ -713,6 +711,28 @@ function writeOutput(outDir, files, assetsDir, photos, onlyUsed) {
   }
 }
 
+// The data of the site, with the real dentists where there are any, checked → { content, warnings } or { failed: [title, lines] }.
+function readContent(contentDir, privateDir, icons) {
+  const { content, errors: unreadable } = loadContent(contentDir);
+  if (unreadable.length) return { failed: ['Content files could not be read:', unreadable] };
+  const realDentists = loadPrivateDentists(privateDir);
+  if (realDentists.error) return { failed: ['The private dentists file could not be read:', [realDentists.error]] };
+  if (realDentists.value !== undefined) content.dentists = realDentists.value;
+  const { errors, warnings } = validateContent(content, { icons: icons ? new Set(icons.keys()) : undefined });
+  if (errors.length) return { failed: [`Content errors (${errors.length}), fix these first:`, errors] };
+  content.services = content.services.map((s) => blankTextsToNull(s, [...SERVICE_TEXTS, ...SERVICE_LISTS]));
+  content.promotions = content.promotions.map((p) => blankTextsToNull(p, [...PROMO_TEXTS, ...PROMO_LISTS]));
+  if (realDentists.value === undefined) warnings.push('content-private/dentists.json not found: the empty skeleton entries of content/dentists.json are used');
+  return { content, warnings };
+}
+
+// Task 11: node build.mjs --status: what is still open, in Thai (open-items.mjs). Reads the data only and builds nothing.
+export function status({ contentDir = join(ROOT, 'content'), privateDir = null, now = new Date() } = {}) {
+  const { content, failed } = readContent(contentDir, privateDir, readIcons(join(ROOT, 'templates')));
+  if (failed) return { exitCode: 1, report: [failed[0], ...failed[1].map((l) => `  - ${l}`)] };
+  return { exitCode: 0, report: statusReport(content, todayBangkok(now)) };
+}
+
 export function build(opts) {
   const mode = opts.mode;
   if (mode !== 'preview' && mode !== 'release') throw new Error(`build: mode must be "preview" or "release", not ${mode}`);
@@ -732,18 +752,9 @@ export function build(opts) {
     return { exitCode: 1, report, written: [] };
   };
 
-  const loaded = loadContent(contentDir);
-  if (loaded.errors.length) return fail('Content files could not be read:', loaded.errors);
-  const content = loaded.content;
-  const realDentists = loadPrivateDentists(privateDir);
-  if (realDentists.error) return fail('The private dentists file could not be read:', [realDentists.error]);
-  if (realDentists.value !== undefined) content.dentists = realDentists.value;
   const icons = readIcons(templatesDir);
-  const { errors, warnings } = validateContent(content, { icons: icons ? new Set(icons.keys()) : undefined });
-  if (errors.length) return fail(`Content errors (${errors.length}), fix these first:`, errors);
-  content.services = content.services.map((s) => blankTextsToNull(s, [...SERVICE_TEXTS, ...SERVICE_LISTS]));
-  content.promotions = content.promotions.map((p) => blankTextsToNull(p, [...PROMO_TEXTS, ...PROMO_LISTS]));
-  if (realDentists.value === undefined) warnings.push('content-private/dentists.json not found: the empty skeleton entries of content/dentists.json are used');
+  const { content, warnings, failed } = readContent(contentDir, privateDir, icons);
+  if (failed) return fail(...failed);
 
   // Languages and pages.
   const enPages = content.clinic.en_pages;
