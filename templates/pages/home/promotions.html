@@ -5,19 +5,19 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 id="promotions-title" class="section-head__title"><span><span class="heading-mark">โปรโมชัน</span>พิเศษ</span></h2>
-            <p class="section-head__sub">ดูเงื่อนไขก่อน<span class="nowrap">นัดหมาย</span></p><!-- wording: Pao 2026-12-23 -->
+            <h2 id="promotions-title" class="section-head__title"><span>{{{ui.home.promotions.title_html}}}</span></h2>
+            <p class="section-head__sub">{{{ui.home.promotions.subtitle_html}}}</p><!-- wording: Pao 2026-12-23 -->
           </div>
-          <a class="view-all view-all-pill" href="{{u.promotions}}">ดูโปรโมชันทั้งหมด <svg class="doodle-arrow" viewBox="0 0 28 16" aria-hidden="true" focusable="false"><path d="M2.4 9.9c2.6-1.7 4.9.8 7.6-.5s4.7-1.6 7.4-.6s3.9.4 6.1-.5"/><path d="M18.2 4.2c1.9 1.2 3.7 2.6 5.5 4.2-2.1 1.2-3.7 2.9-5 4.7"/></svg></a>
+          <a class="view-all view-all-pill" href="{{u.promotions}}">{{ui.home.promotions.view_all}} <svg class="doodle-arrow" viewBox="0 0 28 16" aria-hidden="true" focusable="false"><path d="M2.4 9.9c2.6-1.7 4.9.8 7.6-.5s4.7-1.6 7.4-.6s3.9.4 6.1-.5"/><path d="M18.2 4.2c1.9 1.2 3.7 2.6 5.5 4.2-2.1 1.2-3.7 2.9-5 4.7"/></svg></a>
         </div>
-{{#if promotions_many}}        <div class="carousel carousel--promos" data-carousel role="region" aria-roledescription="carousel" aria-label="โปรโมชัน">
+{{#if promotions_many}}        <div class="carousel carousel--promos" data-carousel role="region" aria-roledescription="carousel" aria-label="{{ui.home.promotions.label}}">
           <ul class="carousel__track" role="list">
 {{#each promotions}}            <li data-promo{{#if this.end}} data-promo-end="{{this.end}}"{{/if}}>
 {{> promo-card}}            </li>
 {{/each}}          </ul>
           <div class="carousel__controls">
-            <button class="btn-icon carousel__prev" type="button" aria-label="เลื่อนไปก่อนหน้า" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
-            <button class="btn-icon carousel__next" type="button" aria-label="เลื่อนไปถัดไป" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button class="btn-icon carousel__prev" type="button" aria-label="{{ui.home.previous}}" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="btn-icon carousel__next" type="button" aria-label="{{ui.home.next}}" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
         </div>
 {{else}}{{#each promotions}}        <div class="promo-solo" data-promo{{#if this.end}} data-promo-end="{{this.end}}"{{/if}}>

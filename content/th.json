@@ -17,6 +17,69 @@
   "hero": {
     "call_or": "หรือโทร"
   },
+  "home": {
+    "hero": {
+      "eyebrow_html": "คลินิก<span class=\"nobreak\">ทันตกรรม</span><span class=\"nobreak\">เดนเต้</span>",
+      "title_line_1": "ทำฟันกับเดนเต้",
+      "title_line_2_html": "ใช้<span class=\"nobreak\">ประกันสังคม</span>ได้",
+      "sso_title": "ประกันสังคม",
+      "sso_text": "ไม่ต้องสำรองจ่าย",
+      "lead": "ขูดหินปูน อุดฟัน ถอนฟัน ผ่าฟันคุด ฟันปลอม ใช้\u2060สิทธิ\u2060ได้ แค่พกบัตรประชาชนมาด้วยนะคะ",
+      "book": "จองคิวผ่าน LINE",
+      "note": "แอดมินตอบกลับในเวลาทำการ",
+      "services_button": "ดูบริการของเรา",
+      "chip_licence_html": "<span class=\"nobreak\">ใบอนุญาต</span><span class=\"nobreak\">สถานพยาบาล</span>",
+      "chip_dentists": "ทันตแพทย์ 7 ท่าน",
+      "chip_sterilise": "ฆ่าเชื้ออุปกรณ์",
+      "photo_alt": "เด็กผู้หญิงยิ้มกว้าง เท้าคางด้วยสองมือ"
+    },
+    "promotions": {
+      "title_html": "<span class=\"heading-mark\">โปรโมชัน</span>พิเศษ",
+      "subtitle_html": "ดูเงื่อนไขก่อน<span class=\"nowrap\">นัดหมาย</span>",
+      "view_all": "ดูโปรโมชันทั้งหมด",
+      "label": "โปรโมชัน"
+    },
+    "facts": {
+      "title": "ที่เดนเต้มีอะไรบ้าง",
+      "evening_title_html": "เปิดช่วงเย็น<span class=\"nobreak\">วันธรรมดา</span>",
+      "weekend_label_html": "<span class=\"nowrap\">เสาร์–อาทิตย์</span><span class=\"nowrap\">และวันหยุดเปิด</span>",
+      "dentists_title_html": "<span class=\"nobreak\">ทันตแพทย์</span> 7 ท่าน",
+      "dentists_link_html": "ดูรายชื่อ<span class=\"nobreak\">ทันตแพทย์</span>",
+      "kids_title": "มีมุมให้เด็กเล่น",
+      "kids_text_html": "มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้าง<span class=\"nobreak\">ที่นั่งรอ</span>",
+      "quote_html": "<span class=\"nowrap\">ไม่ต้องกล้า</span> <span class=\"nowrap\">แค่มาก่อนก็พอ</span>"
+    },
+    "first_visit": {
+      "title": "มาครั้งแรก ทำอะไรบ้าง",
+      "subtitle": "เล่าให้ลูกฟังก่อนมาได้เลย ว่าวันนั้นจะเจออะไรบ้าง",
+      "steps": [
+        {
+          "title_html": "นัดหมาย",
+          "text_html": "เลือกวันและเวลาที่สะดวก ผ่าน <span lang=\"en\">LINE</span> หรือโทรหาคลินิก"
+        },
+        {
+          "title_html": "ตรวจและอธิบายแผน",
+          "text_html": "ทันตแพทย์ตรวจช่องปาก แล้วอธิบายทางเลือกการรักษาให้เข้าใจก่อน"
+        },
+        {
+          "title_html": "แจ้ง<span class=\"nobreak\">ค่าใช้จ่าย</span>ก่อนเริ่ม",
+          "text_html": "แจ้ง<span class=\"nobreak\">ค่าใช้จ่าย</span>โดยประมาณก่อนเริ่มรักษาทุกครั้ง"
+        }
+      ]
+    },
+    "services_title_html": "<span class=\"heading-mark\">บริการ<span class=\"nobreak\">ทันตกรรม</span>ของเรา</span>",
+    "reviews_title_html": "<span class=\"heading-mark\">รีวิว</span>จากผู้ใช้บริการ",
+    "reviews_subtitle": "ประสบการณ์จากผู้ที่เคยมาใช้บริการ",
+    "reviews_view_all": "ดูรีวิวทั้งหมด",
+    "reviews_label": "รีวิว",
+    "faq_title": "คำถามที่พบบ่อย",
+    "articles_title": "บทความน่ารู้",
+    "articles_subtitle": "เรื่องฟันที่พ่อแม่ถามบ่อย อ่านจบในไม่กี่นาที",
+    "articles_view_all": "ดูบทความทั้งหมด",
+    "contact_title": "ติดต่อเดนเต้",
+    "previous": "เลื่อนไปก่อนหน้า",
+    "next": "เลื่อนไปถัดไป"
+  },
   "services": {
     "view_all": "ดูบริการทั้งหมด"
   },
@@ -51,7 +114,11 @@
   "reviews": {
     "note": "รีวิวเป็นประสบการณ์เฉพาะบุคคล",
     "recommends": "แนะนำบน Facebook",
-    "more": "ดูในหน้ารีวิว"
+    "more": "ดูในหน้ารีวิว",
+    "by": "รีวิวจาก คุณ {initial}.",
+    "name": "คุณ {initial}.",
+    "rating_label": "คะแนน {rating} จาก 5",
+    "rating_text": "{rating} จาก 5"
   },
   "articles": {
     "title": "บทความน่ารู้",
@@ -76,7 +143,11 @@
   "contact": {
     "title": "ติดต่อและเส้นทาง",
     "note": "บอกวันที่สะดวกและบริการที่สนใจ แล้วรอคลินิกยืนยันคิว",
-    "photo_alt": "เคาน์เตอร์ต้อนรับ พื้นที่นั่งรอ และต้นไม้ประดับสีชมพูของคลินิก"
+    "photo_alt": "เคาน์เตอร์ต้อนรับ พื้นที่นั่งรอ และต้นไม้ประดับสีชมพูของคลินิก",
+    "address": "ที่อยู่คลินิก",
+    "hours": "เวลาเปิดทำการ",
+    "phone": "โทรศัพท์",
+    "maps_html": "ดูเส้นทางใน <span lang=\"en\">Google Maps</span>"
   },
   "privacy": {
     "waiting": "รอข้อมูลจากคลินิก",

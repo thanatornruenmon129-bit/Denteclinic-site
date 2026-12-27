@@ -344,12 +344,17 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const reviewsPath = sitePath({ path: '/reviews/' }, lang);
   const allReviews = published.reviews ?? [];
   const onHome = allReviews.filter((r) => Number.isInteger(r.home)).sort((a, b) => a.home - b.home);
+  // Task 9: the words around the initial and the score come from th.json / en.json ("reviews").
+  const reviewWords = (key, r) => ui.reviews?.[key]?.replace('{initial}', r.initial).replace('{rating}', r.rating) ?? null;
   const reviews = (page.id === 'home' ? onHome : allReviews).map((r, i, list) => ({
     id: r.id,
     text: r.text,
     text_lang: r.lang === lang ? null : r.lang,
     initial: r.initial,
-    rating: r.rating,
+    by: reviewWords('by', r),
+    name: reviewWords('name', r),
+    rating_label: reviewWords('rating_label', r),
+    rating_text: reviewWords('rating_text', r),
     stars: r.rating === null ? null : [1, 2, 3, 4, 5].map((n) => ({ empty: n > r.rating })),
     source: REVIEW_SOURCE[r.source],
     date: r.date ? formatMonth(r.date, lang) : null,
@@ -457,6 +462,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     promotions_many: promotions.length > 1,
     reviews,
     reviews_many: reviews.length > 2,
+    first_visit_steps: ui.home?.first_visit.steps.map((step, i) => ({ n: i + 1, ...step })) ?? [],
     articles,
     articles_preview: articles.some((a) => a.preview),
     article,

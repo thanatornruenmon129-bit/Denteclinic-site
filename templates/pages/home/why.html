@@ -6,22 +6,22 @@
           <span class="why__edge-back" aria-hidden="true"></span>
           <!-- [REAL] owner's phone photo; pending client sign-off on visible third-party brand displays (Colgate, Oral-B), CCTV cameras and a person-shaped standee in the window -->
           <div class="photo" style="--ph-ratio: 4 / 3" data-real="photo">
-            <img src="assets/img/why-interior-768.webp" srcset="assets/img/why-interior-480.webp 480w, assets/img/why-interior-768.webp 768w, assets/img/why-interior-1024.webp 1024w" sizes="(min-width: 1024px) 50vw, 100vw" width="1024" height="768" alt="เคาน์เตอร์ต้อนรับ พื้นที่นั่งรอ และต้นไม้ประดับสีชมพูของคลินิก" loading="lazy" decoding="async">
+            <img src="assets/img/why-interior-768.webp" srcset="assets/img/why-interior-480.webp 480w, assets/img/why-interior-768.webp 768w, assets/img/why-interior-1024.webp 1024w" sizes="(min-width: 1024px) 50vw, 100vw" width="1024" height="768" alt="{{ui.contact.photo_alt}}" loading="lazy" decoding="async">
           </div>
           <span class="why__drops" aria-hidden="true"><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span></span>
         </div>
         <div class="why__body">
-          <h2 id="why-title" class="section-head__title">ที่เดนเต้มีอะไรบ้าง</h2>
+          <h2 id="why-title" class="section-head__title">{{ui.home.facts.title}}</h2>
           <!-- Task 7b (Pao 2026-12-24): three checkable facts (confirmed-facts.md) instead of six icon tiles. Days and times come from
                content/clinic.json. Social security is not repeated here: the hero says it. -->
           <ul class="fact-list" role="list">
             <li class="fact">
-              <h3>เปิดช่วงเย็น<span class="nobreak">วันธรรมดา</span></h3>
-              <p>{{{weekdays.days_html}}} {{{weekdays.time_html}}} <span class="nowrap">เสาร์–อาทิตย์</span><span class="nowrap">และวันหยุดเปิด</span> {{{weekend.time_html}}}</p>
+              <h3>{{{ui.home.facts.evening_title_html}}}</h3>
+              <p>{{{weekdays.days_html}}} {{{weekdays.time_html}}} {{{ui.home.facts.weekend_label_html}}} {{{weekend.time_html}}}</p>
             </li>
             <li class="fact">
-              <h3><span class="nobreak">ทันตแพทย์</span> 7 ท่าน</h3>
-{{#if u.dentists}}              <a class="fact__link" href="{{u.dentists}}">ดูรายชื่อ<span class="nobreak">ทันตแพทย์</span></a>
+              <h3>{{{ui.home.facts.dentists_title_html}}}</h3>
+{{#if u.dentists}}              <a class="fact__link" href="{{u.dentists}}">{{{ui.home.facts.dentists_link_html}}}</a>
 {{/if}}            </li>
             <li class="fact fact--photo">
               <!-- [REAL] owner's photo, not retouched, never cropped (the crowned tooth and the slide stay in view); owner's sign-off pending
@@ -31,12 +31,12 @@
 {{#if kids_photo.unsigned}}                <span class="sample-badge photo__badge">ตัวอย่าง</span>
 {{/if}}              </div>
               <div class="fact__text">
-                <h3>มีมุมให้เด็กเล่น</h3>
-                <p>มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้าง<span class="nobreak">ที่นั่งรอ</span></p>
+                <h3>{{ui.home.facts.kids_title}}</h3>
+                <p>{{{ui.home.facts.kids_text_html}}}</p>
               </div>
             </li>
           </ul>
-          <p class="why__quote"><span class="nowrap">ไม่ต้องกล้า</span> <span class="nowrap">แค่มาก่อนก็พอ</span></p>
+          <p class="why__quote">{{{ui.home.facts.quote_html}}}</p>
           <!-- [PH mascot asset] tooth + crown mascot goes here once supplied as SVG (MASTER §5.2.2); layout works without it -->
 {{#if u.about}}          <a class="btn btn-pill-link" href="{{u.about}}">{{about.home_link}}</a>
 {{/if}}        </div>
