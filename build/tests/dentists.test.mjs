@@ -159,12 +159,13 @@ test('page: a dentist without a name or licence number gets no card, with a warn
   assert.ok(has(result.report, 'dentists (th)', '2 left out', 'licence number'), result.report.join('\n'));
 });
 
-test('footer: the last menu link is "ทันตแพทย์" on every Thai page; the header and English pages have none', () => {
+// Task 9: the footer of an English page has the link too, marked as a Thai page (before: no link there).
+test('footer: the last menu link is "ทันตแพทย์" on every Thai page, "Dentists (Thai)" on English ones; the header has none', () => {
   const { result, read } = preview();
   for (const p of result.written) {
     const foot = navOf(read(p), FOOTER);
-    if (p.startsWith('en/')) assert.ok(!foot.some((l) => /dentists/.test(l.attrs)), p);
-    else assert.equal(foot.at(-1).text, 'ทันตแพทย์', p);
+    assert.equal(foot.at(-1).text, p.startsWith('en/') ? 'Dentists (Thai)' : 'ทันตแพทย์', p);
+    assert.equal(/hreflang="th"/.test(foot.at(-1).attrs), p.startsWith('en/'), p);
     assert.ok(!navOf(read(p), HEADER).some((l) => /dentists/.test(l.attrs)), p);
   }
   assert.match(navOf(read('index.html'), FOOTER).at(-1).attrs, /href="dentists\/index\.html"/);

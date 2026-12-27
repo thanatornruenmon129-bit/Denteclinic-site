@@ -139,14 +139,15 @@ test('preview: nested pages use relative URLs for assets, home, nav, skip link a
   const { outDir } = seedPreview();
   const list = read(outDir, 'services/index.html');
   const page = read(outDir, 'services/braces/index.html');
-  for (const [html, up] of [[list, '../'], [page, '../../']]) {
+  // Task 9: the switcher goes to the English twin (before: to the English home)
+  for (const [html, up, twin] of [[list, '../', 'en/services/index.html'], [page, '../../', 'en/services/braces/index.html']]) {
     assert.doesNotMatch(html, /(?:href|src|srcset)="\//);
     assert.ok(html.includes(`href="${up}assets/css/main.css"`));
     assert.ok(html.includes(`src="${up}assets/js/main.js"`));
     assert.ok(html.includes(`<img src="${up}assets/img/dente-logo-120.png"`));
     assert.ok(html.includes(`class="site-logo" href="${up}index.html"`));
     assert.ok(html.includes('<a class="skip-link" href="#main">'));
-    assert.match(html, new RegExp(`class="lang-switch"[\\s\\S]*?href="${up.replace(/\./g, '\\.')}en/index\\.html"`));
+    assert.match(html, new RegExp(`class="lang-switch"[\\s\\S]*?href="${(up + twin).replace(/\./g, '\\.')}"`));
   }
   const nav = links(page, HEADER_NAV);
   assert.equal(hrefOf(nav.find((l) => l.text === 'โปรโมชัน').attrs), '../../promotions/index.html');   // Task 5: its own page
@@ -215,14 +216,7 @@ test('hero: "ดูบริการของเรา" stays while the home ha
   assert.ok(existsSync(join(outDir, 'services', 'index.html')), 'the list page does not depend on featured');
 });
 
-// ---------- English: Task 9 ----------
-
-test('English services pages are not built (Task 9): warning, and the Thai service pages switch to the English home', () => {
-  const { outDir, result } = seedPreview();
-  assert.deepEqual(readdirSync(join(outDir, 'en')), ['index.html']);
-  assert.ok(has(result.report, 'services English pages: Task 9'), result.report.join('\n'));
-  assert.ok(!links(read(outDir, 'en/index.html'), HEADER_NAV).some((l) => /services/.test(hrefOf(l.attrs))));
-});
+// Task 9: the English services pages exist; their tests are in english.test.mjs (before: "not built until Task 9").
 
 // ---------- home services section from data ----------
 

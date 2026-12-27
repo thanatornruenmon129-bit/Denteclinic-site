@@ -58,7 +58,7 @@ test('phoneHtml keeps the phone number in one nowrap link', () => {
 
 test('timeRangeHtml keeps a Thai time range in one nobreak unit', () => {
   assert.equal(timeRangeHtml('09:00', '17:00', 'th'), '<span class="nobreak">09.00–17.00 น.</span>');
-  assert.equal(timeRangeHtml('17:00', '20:00', 'en'), '<span class="nobreak">17:00–20:00</span>');
+  assert.equal(timeRangeHtml('17:00', '20:00', 'en'), '<span class="nobreak">5:00 pm–8:00 pm</span>');   // Task 9: 12-hour (before: 17:00–20:00)
   assert.throws(() => timeRangeHtml('9', '17:00', 'th'), /HH:MM/);
 });
 
@@ -68,7 +68,7 @@ const WEEKEND = { days: [['เสาร์–อาทิตย์'], ['แล�
 
 test('timeRangeText is the plain Thai time range of the contact table', () => {
   assert.equal(timeRangeText('17:00', '20:00', 'th'), '17.00–20.00 น.');
-  assert.equal(timeRangeText('09:00', '17:00', 'en'), '09:00–17:00');
+  assert.equal(timeRangeText('09:00', '17:00', 'en'), '9:00 am–5:00 pm');
 });
 
 test('daysHtml: each group is one nowrap unit; later words in a group are nobreak (Phase 0 contact table)', () => {
@@ -119,24 +119,27 @@ const HEADER_NAV = /<nav id="site-nav"[^>]*>([\s\S]*?)<\/nav>/;
 const FOOTER_NAV = /<nav class="site-footer__nav"[^>]*>([\s\S]*?)<\/nav>/;
 
 // Task 2a, nav omission rule: without the questions their menu item would be a dead link. Task 7: the seed has questions, so the
-// case without is a content copy with none. Task 8b: the item goes to /faq/ (before: #faq on the home). An item left out for a
-// missing anchor is still seen on the English home, which has no #why.
+// case without is a content copy with none. Task 8b: the item goes to /faq/ (before: #faq on the home). Task 9: an English menu
+// has English pages only, so it never falls back to a section (before: "about" went to #why); an item left out for a missing
+// anchor is seen here in Thai, without reviews: their item falls back to #reviews, which is not there either.
 test('nav omission: an item whose page is not built, or whose anchor is not there, is left out, with a warning naming it', () => {
   const contentDir = tmp('nofaq');
   cpSync(join(ROOT, 'content'), contentDir, { recursive: true });
   writeFileSync(join(contentDir, 'faq.json'), JSON.stringify({ categories: [], reviewer: null, reviewed: null, questions: [] }));
+  writeFileSync(join(contentDir, 'reviews.json'), '[]');
   const outDir = join(tmp('nofaqout'), 'dist');
   const result = build({ mode: 'preview', outDir, now: NOW, contentDir });
   const html = read(outDir, 'index.html');
   assert.deepEqual(navText(html, HEADER_NAV), [
-    'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'รีวิวจากผู้ใช้บริการ', 'บทความ', 'ติดต่อเรา',
+    'หน้าแรก', 'โปรโมชัน', 'เกี่ยวกับเรา', 'บริการของเรา', 'บทความ', 'ติดต่อเรา',
   ]);
   assert.deepEqual(navText(html, FOOTER_NAV), [
-    'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'รีวิวจากผู้ใช้บริการ', 'ติดต่อเรา',
+    'หน้าแรก', 'เกี่ยวกับเรา', 'บริการของเรา', 'โปรโมชัน', 'บทความ', 'ติดต่อเรา',
   ]);
   assert.doesNotMatch(html, /href="[^"]*faq[^"]*"/);
   assert.ok(has(result.report, 'nav (th)', '"faq"', 'left out', 'no faq page'), result.report.join('\n'));
-  assert.ok(has(result.report, 'nav (en)', '"about"', '#why', 'left out'), result.report.join('\n'));
+  assert.ok(has(result.report, 'nav (th)', '"reviews"', '#reviews', 'left out'), result.report.join('\n'));
+  assert.ok(!has(result.report, 'nav (en)', '#'), result.report.join('\n'));
   assert.ok(!has(result.report, 'nav (th)', '"promotions"'), result.report.join('\n'));
 });
 
@@ -153,16 +156,11 @@ test('nav omission: the item is there once the section with that id exists (FAQ 
   assert.ok(!has(r.report, 'nav (th)', '"faq"'), r.report.join('\n'));
 });
 
-// ---------- Task 2a: the Thai home body is the Phase 0 <main>; the English home keeps the stub ----------
+// ---------- Task 9: both homes have the full body (before: the English one was a stub with its h1 only) ----------
 
-test('per-language body: the Thai home has the full body, the English home keeps the stub (h1 only) and its home item', () => {
+test('both homes are made from the same template: the hero is there in both languages', () => {
   const { outDir } = seedPreview();
-  const th = read(outDir, 'index.html');
-  const en = read(outDir, 'en/index.html');
-  assert.match(th, /<section class="hero" aria-labelledby="hero-title">/);
-  const enMain = /<main id="main">([\s\S]*?)<\/main>/.exec(en)[1];
-  assert.match(enMain, /^\s*<div class="container">\s*<h1>[^<]+<\/h1>\s*<\/div>\s*$/);
-  assert.equal(navText(en, HEADER_NAV).length, 1, 'English stub has no sections, so only the home item stays');
+  for (const p of ['index.html', 'en/index.html']) assert.match(read(outDir, p), /<section class="hero" aria-labelledby="hero-title">/, p);
 });
 
 test('hours: the hero and the contact table print the Phase 0 markup, character for character', () => {
@@ -321,11 +319,11 @@ test('missing English gives warnings but exit 0, and only en_pages get an Englis
   const pages = [...registeredPages, { id: 'extra', path: '/extra/', template: 'home', title_key: 'about' }];
   const r = build({ mode: 'preview', outDir, now: NOW, pages });
   assert.equal(r.exitCode, 0, r.report.join('\n'));
-  assert.ok(has(r.report, 'address.en'), r.report.join('\n'));
+  assert.ok(has(r.report, 'en.json: missing "home.hero.photo_alt"'), r.report.join('\n'));   // Task 9: the address has its English now
   assert.ok(existsSync(join(outDir, 'extra', 'index.html')));
   assert.ok(existsSync(join(outDir, 'en', 'index.html')));
   assert.ok(!existsSync(join(outDir, 'en', 'extra')), 'extra is not in en_pages');
-  assert.deepEqual(readdirSync(join(outDir, 'en')), ['index.html']);
+  assert.deepEqual(readdirSync(join(outDir, 'en')).sort(), ['contact', 'index.html', 'services']);   // Task 9 (before: the home only)
   assert.match(read(outDir, 'extra/index.html'), /class="lang-switch"[\s\S]*?href="\.\.\/en\/index\.html"/);
   assert.match(read(outDir, 'index.html'), /class="lang-switch"[\s\S]*?href="en\/index\.html"/);
 });

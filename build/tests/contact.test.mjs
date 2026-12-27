@@ -102,9 +102,9 @@ test('menu: "ติดต่อเรา" opens /contact/ from every Thai page, 
   }
 });
 
-test('contact: Thai only until Task 9, and the report says so', () => {
-  assert.ok(!existsSync(join(seed().outDir, 'en/contact')));
-  assert.ok(seed().result.report.some((l) => l.includes('contact (en)') && l.includes('Task 9')));
+test('contact: built in English too (Task 9; before: Thai only)', () => {
+  assert.ok(existsSync(join(seed().outDir, 'en/contact/index.html')));
+  assert.ok(!seed().result.report.some((l) => l.includes('contact (en)')));
 });
 
 test('release: with the LINE id confirmed the page has no placeholder', () => {

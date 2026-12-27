@@ -157,7 +157,7 @@ test('footer: the link opens the page from every page, and on English pages it i
     const link = /<div class="site-footer__bottom">\s*(<a [^>]*>[^<]*<\/a>)/.exec(seed().read(p))[1];
     assert.match(link, p === 'privacy/index.html' ? /href="index\.html"/ : /href="[^"]*privacy\/index\.html"/, p);
     assert.doesNotMatch(link, /data-ph|href="#"/, p);
-    if (p.startsWith('en/')) assert.match(link, /href="\.\.\/privacy\/index\.html" hreflang="th">Privacy policy \(Thai\)</, p);
+    if (p.startsWith('en/')) assert.match(link, /href="(?:\.\.\/)+privacy\/index\.html" hreflang="th">Privacy policy \(Thai\)</, p);   // Task 9: English pages stand deeper too
     else assert.match(link, />นโยบายความเป็นส่วนตัว</, p);
   }
 });

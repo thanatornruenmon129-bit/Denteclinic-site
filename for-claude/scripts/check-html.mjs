@@ -875,11 +875,12 @@ if (!process.env.CHECK_ROOT) {
   }
   const hasReviews = !!reviewData?.length;                               // P1-A12: /reviews/ is built with at least one review
   const nArt = articleData?.length ?? 0;                                 // P1-A13: the list and one page per article
-  const wantPages = 19 + (hasReviews ? 1 : 0) + (HAS_DENTISTS ? 1 : 0) + (nArt ? nArt + 1 : 0) + (faqAll?.length ? 1 : 0);  // P1-A16: + /faq/  // P1-A15: was 16 +, now with /contact/, /privacy/ and 404.html
-  for (const p of ['contact/index.html', 'privacy/index.html', '404.html']) if (!pagesFound.includes(p)) r.fail(`no ${p}`);
+  // P1-A17 (was 19 +): the English /en/services/, its 11 pages and /en/contact/
+  const wantPages = 32 + (hasReviews ? 1 : 0) + (HAS_DENTISTS ? 1 : 0) + (nArt ? nArt + 1 : 0) + (faqAll?.length ? 1 : 0);  // P1-A16: + /faq/  // P1-A15: was 16 +, now with /contact/, /privacy/ and 404.html
+  for (const p of ['contact/index.html', 'privacy/index.html', '404.html', 'en/index.html', 'en/services/index.html', 'en/contact/index.html']) if (!pagesFound.includes(p)) r.fail(`no ${p}`);
   if (faqAll?.length && !pagesFound.includes('faq/index.html')) r.fail('no faq/index.html');
   for (const a of articleData ?? []) if (!pagesFound.includes(`articles/${a.id}/index.html`)) r.fail(`no page for the article ${a.id}`);
-  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, en home, services, 11 service pages, about, promotions, contact, privacy, 404${hasReviews ? ', reviews' : ''}${HAS_DENTISTS ? ', dentists' : ''}${nArt ? `, articles and ${nArt} article pages` : ''}${faqAll?.length ? ', faq' : ''}), found ${pagesFound.length}`);
+  if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, services, 11 service pages and contact in both languages, about, promotions, privacy, 404${hasReviews ? ', reviews' : ''}${HAS_DENTISTS ? ', dentists' : ''}${nArt ? `, articles and ${nArt} article pages` : ''}${faqAll?.length ? ', faq' : ''}), found ${pagesFound.length}`);
   r.note(`${pagesFound.length} built pages checked (lang, skip link, one h1, heading order, landmarks, unique titles)`);
 }
 
