@@ -624,6 +624,8 @@ function checkSeo(seo, services, errors, warnings) {
   }
   for (const id of SEO_PAGES) if (!isText(d.th[id])) errors.push(`seo.json: descriptions.th.${id} must be text`);
   for (const id of ['services', 'contact']) if (!isText(d.en[id])) errors.push(`seo.json: descriptions.en.${id} must be text`);
+  // Task 11: the number of services is counted by the build, so that it is never wrong
+  for (const lang of ['th', 'en']) if (isText(d[lang].services) && !d[lang].services.includes('{count}')) errors.push(`seo.json: descriptions.${lang}.services needs {count} where the number of services goes`);
   const ids = Array.isArray(services) ? services.map((s) => s?.id) : [];
   for (const [id, text] of Object.entries(d.services_th)) {
     if (!isText(text)) errors.push(`seo.json: descriptions.services_th.${id} must be text`);

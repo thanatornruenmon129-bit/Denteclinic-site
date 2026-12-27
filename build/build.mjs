@@ -496,7 +496,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const servicePattern = service && ui.meta?.service_title;
   const head = {
     title: titles[page.id]?.[lang] ?? (servicePattern ? servicePattern.replace('{service}', service.name) : `${pageTitle} | ${ui.meta?.site_title}`),
-    description: description ?? null,
+    description: description?.replace('{count}', services.length) ?? null,   // Task 11: "{count}" in seo.json = the published services
     noindex: mode === 'preview' || here === NOT_FOUND_PATH,  // a preview put online by accident is not indexed; in a release 404 only
     canonical,
     alternates,

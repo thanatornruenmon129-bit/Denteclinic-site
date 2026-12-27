@@ -9,7 +9,7 @@
     "th": {
       "home": "คลินิกทันตกรรมเดนเต้ ถ.ราชนิคม อ.เมือง นครศรีธรรมราช จัดฟัน ขูดหินปูน อุดฟัน รากฟันเทียม และทันตกรรมเด็ก เปิดช่วงเย็นวันธรรมดา จองคิวทาง LINE หรือโทร",
       "about": "รู้จักคลินิกทันตกรรมเดนเต้ นครศรีธรรมราช พื้นที่รอและมุมให้เด็กเล่น พร้อมขั้นตอนเมื่อมาทำฟันครั้งแรก",
-      "services": "บริการทันตกรรม 11 อย่างของเดนเต้ นครศรีธรรมราช ตั้งแต่ขูดหินปูน อุดฟัน จัดฟัน ไปจนถึงรากฟันเทียมและฟันปลอม",
+      "services": "บริการทันตกรรม {count} อย่างของเดนเต้ นครศรีธรรมราช ตั้งแต่ขูดหินปูน อุดฟัน จัดฟัน ไปจนถึงรากฟันเทียมและฟันปลอม",
       "dentists": "รายชื่อทันตแพทย์ของคลินิกทันตกรรมเดนเต้ นครศรีธรรมราช พร้อมวุฒิและเลขที่ใบอนุญาต",
       "promotions": "โปรโมชันของคลินิกทันตกรรมเดนเต้ นครศรีธรรมราช พร้อมเงื่อนไขและระยะเวลา ดูก่อนนัดหมายได้ที่นี่",
       "reviews": "รีวิวจากผู้ใช้บริการคลินิกทันตกรรมเดนเต้ นครศรีธรรมราช จาก Google และ Facebook",
@@ -32,7 +32,7 @@
       "whitening": "ฟอกสีฟันที่เดนเต้ นครศรีธรรมราช ต้องตรวจอะไรก่อน ขั้นตอนเป็นอย่างไร และควรเลี่ยงอะไรหลังทำ"
     },
     "en": {
-      "services": "The 11 dental services at Dente Clinic, Nakhon Si Thammarat, from scaling and fillings to braces, implants and dentures.",
+      "services": "The {count} dental services at Dente Clinic, Nakhon Si Thammarat, from scaling and fillings to braces, implants and dentures.",
       "contact": "Address, opening hours, phone, LINE and directions to Dente Clinic on Ratchanikhom Road, Nakhon Si Thammarat."
     }
   },

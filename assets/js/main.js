@@ -30,8 +30,11 @@
       toggle.setAttribute('aria-expanded', String(open));
       if (open) {
         root.dataset.menu = 'open';
-        var first = nav.querySelector('a');
-        if (first) first.focus();
+        // the first link that shows: the language link stands here only where the header row has no room for it (Task 11)
+        Array.prototype.some.call(nav.querySelectorAll('a'), function (link) {
+          if (link.offsetWidth) link.focus();
+          return link.offsetWidth > 0;
+        });
       } else {
         delete root.dataset.menu;
         if (returnFocus) toggle.focus();

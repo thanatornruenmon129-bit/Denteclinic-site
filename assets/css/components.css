@@ -363,7 +363,7 @@
 }
 
 /* Task 10 (P1-A18): the language link, "EN" on Thai pages and "ไทย" on English ones. In the header row wherever it fits on one
-   line (the container queries at the end of this file), and first in the menu panel at every width that uses the panel. */
+   line, else first in the menu panel (the container queries at the end of this file). Task 11: never in both. */
 .lang-link {
   display: inline-flex;
   flex: none;
@@ -384,8 +384,7 @@
 .lang-link:hover { color: var(--color-text-accent); text-decoration: underline; }
 .site-header__inner > .lang-link { margin-inline-start: calc(-1 * var(--space-2)); }   /* 8px beside the menu button, not 16 */
 .js .menu-toggle { margin-inline-start: auto; }  /* logo left; menu button and language link together on the right */
-.site-nav__lang { display: none; }
-:root.js[data-menu="open"] .site-nav__lang { display: block; padding-block-end: var(--space-2); }
+.site-nav__lang { display: none; padding-block-end: var(--space-2); }
 :root.js[data-menu="open"] .site-nav__lang .lang-link { display: inline-flex; padding-inline: var(--space-4); }
 @media (max-width: 1023.98px) {
   :root:not(.js) .site-nav { order: 1; }         /* no JS: the links wrap under the row with the logo and the language link */
@@ -3319,8 +3318,7 @@ main:has(> .info:last-child) ~ .site-footer::before { background-color: var(--co
    20px, so that all of it fits from 63.5rem on. */
 @media (min-width: 1024px) {
   @container site-header (width >= 63.5rem) {
-    .site-nav__menu-only,
-    :root.js .site-nav .site-nav__lang { display: none; }
+    .site-nav__menu-only { display: none; }
     .site-nav { margin-inline: auto; }           /* free space on both sides of the menu; language link and buttons stay together */
   }
   @container site-header (63.5rem <= width < 67rem) {
@@ -3331,10 +3329,12 @@ main:has(> .info:last-child) ~ .site-footer::before { background-color: var(--co
    14.6rem in Thai, 15.6rem in English; with "จองคิว" and LINE (from 1024px) 31.2rem and 31.8rem. */
 @container site-header (width < 16rem) {
   .js .site-header__inner > .lang-link { display: none; }
+  .js .site-nav__lang { display: block; }
 }
 @media (min-width: 1024px) {
   @container site-header (width < 32rem) {
     .js .site-header__inner > .lang-link { display: none; }
+    .js .site-nav__lang { display: block; }
   }
   /* no JS: the menu is a strip that scrolls sideways; its widest item (8.4rem) fits whole beside the link from 34.1rem.
      Below that the language link is in the footer only. */

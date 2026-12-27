@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
 import { privateWithReviewer } from './article-fixtures.mjs';
+import { wholeSite } from './search-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-27T05:00:00Z');
@@ -26,8 +27,24 @@ const title = (p) => one(seed().read(p), /<title>([^<]*)<\/title>/g);
 const description = (p) => one(seed().read(p), /<meta name="description" content="([^"]*)">/g);
 const file = (id) => (id === 'home' ? 'index.html' : `${id}/index.html`);
 
+// Task 11: the number of services in the two "services" texts is {count}, filled in by the build; the words are the same.
 test('data: content/seo.json holds the titles, descriptions and share texts of the source file, unchanged', () => {
-  assert.deepEqual(json('content/seo.json'), { titles: SEO.titles, descriptions: SEO.descriptions, share_alt: SEO.share_alt });
+  const own = json('content/seo.json');
+  for (const lang of ['th', 'en']) assert.match(own.descriptions[lang].services, /\{count\}/, lang);
+  const filled = JSON.parse(JSON.stringify(own).replaceAll('{count}', '11'));
+  assert.deepEqual(filled, { titles: SEO.titles, descriptions: SEO.descriptions, share_alt: SEO.share_alt });
+});
+
+test('description of the services page: the number is the number of published services, per language', () => {
+  const outDir = join(mkdtempSync(join(tmpdir(), 'dente-seo-count-')), 'dist');
+  const result = wholeSite({
+    outDir, now: NOW,
+    more: (edit) => edit('services', (list) => list.map((s, i) => ({ ...s, approved: { th: i < 4, en: i < 2 } }))),
+  });
+  assert.equal(result.exitCode, 0, result.report.join('\n'));
+  const text = (p) => /<meta name="description" content="([^"]*)">/.exec(readFileSync(join(outDir, p), 'utf8'))[1];
+  assert.equal(text('services/index.html'), SEO.descriptions.th.services.replace('11', '4'));
+  assert.equal(text('en/services/index.html'), SEO.descriptions.en.services.replace('11', '2'));
 });
 
 test('titles: the two home titles from the source; the other pages keep "name | clinic"', () => {
@@ -70,6 +87,7 @@ test('validator: a title or description that is empty, repeated, or for a servic
   assert.match(errors((s) => { s.descriptions.services_th.braces = s.descriptions.services_th.whitening; }).join('\n'), /braces.*whitening|whitening.*braces/);
   assert.match(errors((s) => { s.descriptions.services_th.veneers = 'x'; }).join('\n'), /veneers/);
   assert.match(errors((s) => { s.share_alt.th = ''; }).join('\n'), /share_alt\.th/);
+  for (const lang of ['th', 'en']) assert.match(errors((s) => { s.descriptions[lang].services = 'บริการ 11 อย่าง'; }).join('\n'), new RegExp(`descriptions\\.${lang}\\.services needs \\{count\\}`));
   const c = loadContent(join(ROOT, 'content')).content;
   delete c.seo.descriptions.services_th.braces;
   assert.ok(validateContent(c).warnings.some((w) => w.includes('seo.json') && w.includes('braces')), 'a new service without a description is reported');

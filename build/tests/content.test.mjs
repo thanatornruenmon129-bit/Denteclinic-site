@@ -42,7 +42,7 @@ function base() {
     about: aboutBase(),
     seo: {                                       // Task 10
       titles: { home: { th: 'ก', en: 'A' } }, share_alt: { th: 'ก', en: 'A' },
-      descriptions: { th: Object.fromEntries(['home', 'about', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'contact', 'privacy'].map((k) => [k, `ก ${k}`])), services_th: { s1: 'ก s1' }, en: { services: 'A', contact: 'B' } },
+      descriptions: { th: Object.fromEntries(['home', 'about', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'contact', 'privacy'].map((k) => [k, `ก ${k} {count}`])), services_th: { s1: 'ก s1' }, en: { services: '{count} A', contact: 'B' } },
     },
     privacy: {
       approved: { th: false, en: false }, title: { th: 'ก', en: 'A' }, lead: { th: 'ก', en: 'A' },

@@ -28,6 +28,13 @@ test('rows: each row has its Thai and its English; a missing English is empty, n
   for (const r of rows) assert.ok(r.th || r.en, JSON.stringify(r));
   assert.ok(rows.some((r) => r.th === 'เด็กผู้หญิงยิ้มกว้าง เท้าคางด้วยสองมือ' && r.en === null));
   assert.ok(rows.some((r) => r.th === 'จันทร์–ศุกร์ 17.00–20.00 น.' && r.en === 'Monday–Friday 5:00 pm–8:00 pm'));
+  // Task 11: the number of services is filled in, and no mark of the build is left in a text
+  assert.ok(rows.some((r) => r.th?.includes('บริการทันตกรรม 11 อย่าง') && r.en?.includes('The 11 dental services')));
+  for (const r of rows) assert.doesNotMatch(`${r.th} ${r.en}`, /\{\w+\}/);
+});
+
+test('data: en.json holds no text for the Thai reviews page any more (the English review stands whole, without a link)', () => {
+  assert.equal('more' in content().en.reviews, false);
 });
 
 test('complete: every text, picture text, label, title and description of the built English pages is in the sheet', () => {

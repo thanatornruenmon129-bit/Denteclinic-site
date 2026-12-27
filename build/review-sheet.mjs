@@ -18,7 +18,8 @@ export function sheetGroups(content) {
   const both = (what, v) => row(what, v?.th, v?.en);                       // a { th, en } field
   const list = (what, v) => (v?.th ?? []).map((t, i) => row(`${what} ${i + 1}`, t, v.en?.[i]));
   const title = (thTitle, enTitle) => row('ชื่อหน้า (แท็บและผลค้นหา)', `${thTitle} | ${th.meta.site_title}`, `${enTitle} | ${en.meta.site_title}`);
-  const found = (id, enText = seo.descriptions.en[id]) => row('คำอธิบายในผลค้นหา', seo.descriptions.th[id], enText);
+  const count = (s) => s?.replace('{count}', services.length);   // Task 11: all services stand in the sheet
+  const found = (id, enText = seo.descriptions.en[id]) => row('คำอธิบายในผลค้นหา', count(seo.descriptions.th[id]), count(enText));
   const label = (s) => both('ชื่อบริการ', s.short ?? s.name);
   const nav = (key) => ui('เมนู', `nav.${key}`);
 

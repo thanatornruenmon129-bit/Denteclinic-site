@@ -64,7 +64,6 @@
   "reviews": {
     "note": "Reviews are individual experiences.",
     "recommends": "Recommended on Facebook",
-    "more": "See the reviews page (Thai)",
     "by": "Review from {initial}.",
     "name": null,
     "rating_label": "{rating} out of 5",

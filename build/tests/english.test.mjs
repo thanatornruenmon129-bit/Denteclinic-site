@@ -63,7 +63,8 @@ test('texts: every text of the source file is stored word for word where its Tha
     n++;
     assert.equal(typeof got === 'string' ? tagless(got) : got, want, where);
   };
-  same(SOURCE.ui, C.en, 'ui');
+  n++;                                           // Task 11 (Pao): reviews.more was removed, no page used it any more
+  same({ ...SOURCE.ui, reviews: Object.fromEntries(Object.entries(SOURCE.ui.reviews).filter(([k]) => k !== 'more')) }, C.en, 'ui');
   const { facts: { kids_alt, ...facts }, ...home } = SOURCE.home;
   same({ ...home, facts }, C.en.home, 'home');
   same(kids_alt, C.about.kids_alt.en, 'about.kids_alt');

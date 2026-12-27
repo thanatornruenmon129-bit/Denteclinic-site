@@ -1542,9 +1542,9 @@ async (page) => {
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
     const state = () => p.evaluate(() => { const e = document.activeElement; const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return { open: document.querySelector('.menu-toggle').getAttribute('aria-expanded') === 'true', name: (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 24), visible: !!top && (top === e || e.contains(top)), toggle: e.classList.contains('menu-toggle') }; });
     await p.focus('.menu-toggle'); await p.keyboard.press('Enter');
-    for (let i = 0; i < 9; i++) await p.keyboard.press('Tab');   // P1-A18: 9 links in the panel, the language link first (before: 8)
+    for (let i = 0; i < 8; i++) await p.keyboard.press('Tab');   // P1-A19: 8 links in the panel: the language link is in the row here (P1-A18: 9)
     const a = await state();
-    check(!a.open && a.visible, `${label}: Tab past the 9th item closes the menu and the next focus ("${a.name}") is visible (open ${a.open}, visible ${a.visible})`);
+    check(!a.open && a.visible, `${label}: Tab past the 8th item closes the menu and the next focus ("${a.name}") is visible (open ${a.open}, visible ${a.visible})`);
     await p.keyboard.press('Escape'); await p.focus('.menu-toggle'); await p.keyboard.press('Enter'); await p.keyboard.press('Shift+Tab');
     const b = await state();
     check(b.open && b.toggle, `${label}: Shift+Tab from the first item to the menu button keeps the menu open (open ${b.open}, on button ${b.toggle})`);
@@ -3300,7 +3300,12 @@ async (page) => {
         await p.focus('.menu-toggle'); await p.keyboard.press('Enter');
         const seq = [];
         let ok = true;
-        for (let i = 0; i < 9; i++) {   // P1-A18: 9 links in the panel, the language link first (before: 8)
+        // P1-A19 (Task 11): with the menu open the language link shows exactly once: in the row, or first in the panel where the row
+        // has no room for it. So the panel has 8 or 9 links (P1-A18: always 9, "EN" twice).
+        const lang = await p.evaluate(() => [...document.querySelectorAll('.site-header .lang-link')].filter((a) => a.getBoundingClientRect().width > 0).map((a) => (a.closest('nav') ? 'panel' : 'row')));
+        check(lang.length === 1, `${lab} lang-once: with the menu open the language link shows in: ${lang.join(' and ') || 'nowhere'}`);
+        const links = lang.includes('panel') ? 9 : 8;
+        for (let i = 0; i < links; i++) {
           const s = await onTop();
           if (i === 0 && !s.open) ok = false;
           if (!s.full || !s.top || !s.href) { ok = false; seq.push(`link ${i + 1} "${s.name}" full ${s.full} on top ${s.top}`); }
@@ -3313,7 +3318,7 @@ async (page) => {
         const b = await onTop();
         await p.keyboard.press('Tab'); await p.keyboard.press('Escape');
         const c = await onTop();
-        check(ok && !a.open && a.top && b.open && b.toggle && !c.open && c.toggle, `${lab} nav-or-menu: menu button: 9 links fully on screen and on top (${seq.join('; ') || 'yes'}); Tab past link 9 closes (open ${a.open}) and "${a.name}" is on top (${a.top}); Shift+Tab keeps it open on the button (${b.open}, ${b.toggle}); Esc closes, focus back on the button (open ${c.open}, on button ${c.toggle})`);
+        check(ok && !a.open && a.top && b.open && b.toggle && !c.open && c.toggle, `${lab} nav-or-menu: menu button: ${links} links fully on screen and on top (${seq.join('; ') || 'yes'}); Tab past link ${links} closes (open ${a.open}) and "${a.name}" is on top (${a.top}); Shift+Tab keeps it open on the button (${b.open}, ${b.toggle}); Esc closes, focus back on the button (open ${c.open}, on button ${c.toggle})`);
       }
       check(h.small.length === 0 && menuSmall.length === 0, `${lab} header-touch: header / bar / open-menu links and buttons < 44 × 44: ${[...h.small, ...menuSmall].join(', ') || 'none'}`);
       // focus-tab
