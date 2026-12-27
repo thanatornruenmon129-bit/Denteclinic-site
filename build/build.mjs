@@ -23,6 +23,11 @@ import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['th', 'en'];
 const LANG_NAME = { th: 'Thai', en: 'English' };
+// Task 10: what the first screen of a page is written in. A Thai page needs the Latin files too: spaces and digits are in them.
+const PRELOAD_FONTS = {
+  th: ['kanit-thai-600', 'kanit-thai-500', 'noto-sans-thai-looped-thai-400', 'noto-sans-thai-looped-latin-400', 'kanit-latin-600', 'kanit-latin-500'],
+  en: ['kanit-latin-600', 'kanit-latin-500', 'noto-sans-thai-looped-latin-400'],
+};
 const OTHER = { th: 'en', en: 'th' };
 const LISTS = ['services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'about'];   // about (Task 4b): one object, counted as a list of one
 const REASON = {
@@ -522,6 +527,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     cta_line_url: service ? service.line_book_url : lineBookUrl(clinic, ui),
     // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
     section_ids: { services: ids ? ids.has('services') : true },
+    // Task 10: the fonts of the first screen of every page (menu and buttons, page title, text), asked for before the CSS is read.
+    preload_fonts: PRELOAD_FONTS[lang].map((f) => asset(`fonts/${f}.woff2`)),
     u: {
       home: urlOn(here, sitePath({ path: '/' }, lang), mode),
       services: urlOn(here, sitePath({ path: servicesPath }, lang), mode),

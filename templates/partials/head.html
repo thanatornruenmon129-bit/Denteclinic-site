@@ -12,10 +12,7 @@
   <script>document.documentElement.classList.add('js');</script>
 
   <link rel="icon" type="image/png" href="{{u.logo_120}}"><!-- [PH] square favicon set from the transparent logo in Phase 1 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Noto+Sans+Thai+Looped:wght@400;500&family=Mali:wght@400&display=swap">
-
-  <link rel="stylesheet" href="{{u.css_main}}">
+{{#each preload_fonts}}  <link rel="preload" href="{{this}}" as="font" type="font/woff2" crossorigin>
+{{/each}}  <link rel="stylesheet" href="{{u.css_main}}">
   <link rel="stylesheet" href="{{u.css_motion}}"><!-- linked last; empty until Phase 2 (MASTER §7.7) -->
   <script defer src="{{u.js_main}}"></script>

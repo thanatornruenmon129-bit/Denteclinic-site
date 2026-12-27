@@ -15,7 +15,10 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-25T05:00:00Z');
 const tmp = (label) => mkdtempSync(join(tmpdir(), `dente-8p-${label}-`));
 const text = (p) => readFileSync(join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
-const SOURCE = JSON.parse(text('for-claude/specs/2026-12-25-phase1-task8-privacy.json'));
+// Task 10: one sentence of the text is replaced, because the fonts now come from the site itself
+const SEO = JSON.parse(text('for-claude/specs/2026-12-27-phase1-task10-seo.json'));
+const SOURCE_TEXT = text('for-claude/specs/2026-12-25-phase1-task8-privacy.json').replace(SEO.privacy_replace.old, SEO.privacy_replace.new);
+const SOURCE = JSON.parse(SOURCE_TEXT);
 const has = (lines, ...parts) => lines.some((l) => parts.every((p) => l.includes(p)));
 
 function run(change, opts = {}) {
@@ -36,8 +39,9 @@ const LABELS = { controller: 'ผู้ควบคุมข้อมูลส�
 
 // ---------- the text ----------
 
-test('text: content/privacy.json is the source file, character for character', () => {
-  assert.equal(text('content/privacy.json'), text('for-claude/specs/2026-12-25-phase1-task8-privacy.json'));
+test('text: content/privacy.json is the source file with the one replaced sentence, character for character', () => {
+  assert.notEqual(SOURCE_TEXT, text('for-claude/specs/2026-12-25-phase1-task8-privacy.json'));
+  assert.equal(text('content/privacy.json'), SOURCE_TEXT);
 });
 
 test('text: title, lead, headings, paragraphs and lists reach the page unchanged and in order', () => {
@@ -166,13 +170,13 @@ test('footer: the link opens the page from every page, and on English pages it i
 
 const siteFiles = (dir) => readdirSync(dir, { recursive: true }).filter((f) => /\.(?:html|css|js)$/.test(f)).map((f) => ({ path: f.replace(/\\/g, '/'), text: readFileSync(join(dir, f), 'utf8') }));
 
-test('claims: the built site has no form, no outside script, no tracking, and loads Google Fonts on every page', () => {
+test('claims: the built site has no form, no outside script, no tracking, and contacts no other host', () => {
   const files = siteFiles(seed().outDir);
   assert.ok(files.filter((f) => f.path.endsWith('.html')).length >= 20 && files.some((f) => f.path.endsWith('main.js')));
   assert.deepEqual(untrueClaims(files), []);
   // the sentences this test stands for; if they change, change the test with them
   assert.match(SOURCE.sections[0].paragraphs.th[0], /ไม่มีแบบฟอร์ม .*ไม่ใช้คุกกี้เพื่อการโฆษณาหรือวิเคราะห์/);
-  assert.match(SOURCE.sections[0].paragraphs.th[1], /Google Fonts/);
+  assert.equal(SOURCE.sections[0].paragraphs.th[1], SEO.privacy_replace.new);   // names no other company (Task 10; before: Google Fonts)
 });
 
 test('claims: each thing that would make the text untrue is found', () => {
@@ -184,7 +188,12 @@ test('claims: each thing that would make the text untrue is found', () => {
     '<script async src="https://www.googletagmanager.com/gtag/js?id=G-1"></script>', '<script src="//example.org/a.js"></script>',
     "<script>window.dataLayer=[];function gtag(){dataLayer.push(arguments)}</script>", '<img src="https://www.facebook.com/tr?id=1" alt="">',
   ]) assert.equal(page(s).length > 0, true, s);
-  assert.ok(has(untrueClaims([{ path: 'x.html', text: html.replace(/<link[^>]*fonts\.googleapis\.com\/css2[^>]*>/, '') }]), 'Google Fonts'));
+  for (const s of [
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+    '<link rel="dns-prefetch" href="//example.org">', '<link rel="preload" as="image" imagesrcset="https://example.org/a.webp 1x">',
+  ]) assert.ok(has(page(s), 'another host'), s);
+  assert.deepEqual(page('<link rel="canonical" href="https://dente.example/"><link rel="alternate" hreflang="en" href="https://dente.example/en/"><script type="application/ld+json">{}</script>'), []);
+  assert.equal(untrueClaims([{ path: 'x.css', text: '@font-face{src:url("https://fonts.gstatic.com/s/kanit/a.woff2")}' }]).length, 1);
   for (const s of ['document.cookie = "a=1";', 'navigator.sendBeacon("/x");', 'fetch("/x");', "fbq('track');", 'var s = document.createElement("script");']) {
     assert.equal(untrueClaims([{ path: 'x.js', text: `${js}\n${s}` }]).length > 0, true, s);
   }

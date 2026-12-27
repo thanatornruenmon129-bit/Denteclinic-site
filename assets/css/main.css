@@ -2,6 +2,7 @@
    motion.css is NOT imported here; index.html links it last (MASTER §7.7). */
 @layer reset, tokens, base, layout, components, utilities;
 
+@import url("fonts.css") layer(tokens);   /* Task 10: the site's own fonts and their fallback faces */
 @import url("primitives.css") layer(tokens);
 @import url("semantic.css") layer(tokens);
 @import url("why-edge-data.css") layer(tokens);   /* generated: Why photo edge masks as data: URIs (Task 7J) */

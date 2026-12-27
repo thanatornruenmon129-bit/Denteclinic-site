@@ -40,9 +40,10 @@
   --color-line-brand: var(--line-green);       /* LINE brand only, never text (MASTER §3.2.6) */
   --color-success: var(--green-700); --color-warning: var(--amber-800); --color-error: var(--red-700); --color-info: var(--blue-700); /* MASTER: hex (Decision 2) */
 
-  --font-heading: "Kanit", "Prompt", system-ui, sans-serif;            /* [TBD final] */
-  --font-body: "Noto Sans Thai Looped", "Sarabun", system-ui, sans-serif; /* [TBD final] */
-  --font-accent: "Mali", "Itim", cursive;                               /* [TBD final] */
+  /* Task 10: files and fallback faces ("… Windows / Android / Apple": a system font made as wide as the real one) in fonts.css */
+  --font-heading: "Kanit", "Kanit Windows", "Kanit Android", "Kanit Apple", "Prompt", system-ui, sans-serif;            /* [TBD final] */
+  --font-body: "Noto Sans Thai Looped", "Noto Sans Thai Looped Windows", "Noto Sans Thai Looped Android", "Noto Sans Thai Looped Apple", "Sarabun", system-ui, sans-serif; /* [TBD final] */
+  --font-accent: "Mali", "Mali Windows", "Mali Android", "Mali Apple", "Itim", cursive;                               /* [TBD final] */
 
   --text-display: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem);  /* 34→52px */
   --text-display-tablet: clamp(2.125rem, 5.5vw - 0.375rem, 3.25rem); /* same 34→52px range; 768–1023 two-column hero
