@@ -481,13 +481,18 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     cell_html: lang === 'th' ? esc(timeRangeText(h.open, h.close, lang)) : timeRangeHtml(h.open, h.close, lang),
   }));
 
-  // Title and description. A service page in English has its own pair (Task 9: en.json "meta.service_title" and its subtitle).
+  // Title and description. A service page in English has its own title (Task 9: en.json "meta.service_title"). Task 10: the home
+  // titles and the descriptions are in content/seo.json; without one there: a service its subtitle, an article its lead, the
+  // error page its own line, the English home the general text of en.json.
+  const { titles, descriptions } = content.seo;
+  const description = service ? (lang === 'th' ? descriptions.services_th[service.id] : null) ?? service.subtitle
+    : article ? article.lead
+    : descriptions[lang][page.id] ?? (page.id === 'home' ? ui.meta?.description : page.id === 'not_found' ? ui.not_found.line : null);
   const pageTitle = page.title ?? privacy?.title ?? (page.id === 'about' ? about.title : null) ?? ui[page.id]?.title ?? ui.nav[page.title_key];
   const servicePattern = service && ui.meta?.service_title;
   const head = {
-    title: servicePattern ? servicePattern.replace('{service}', service.name) : `${pageTitle} | ${ui.meta?.site_title}`,
-    description: servicePattern && service.subtitle ? service.subtitle
-      : !ui.meta?.description ? null : lang === 'th' ? `${ui.meta.description} ${clinic.phone.display}` : ui.meta.description,
+    title: titles[page.id]?.[lang] ?? (servicePattern ? servicePattern.replace('{service}', service.name) : `${pageTitle} | ${ui.meta?.site_title}`),
+    description: description ?? null,
     alternates,
   };
 

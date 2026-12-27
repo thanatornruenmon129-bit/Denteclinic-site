@@ -11,18 +11,19 @@ const fill = (s, review) => s?.replace('{initial}', review.initial).replace('{ra
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function sheetGroups(content) {
-  const { th, en, clinic, services, about } = content;
+  const { th, en, clinic, services, about, seo } = content;
   const at = (obj, path) => path.split('.').reduce((o, k) => o?.[k], obj);
   const row = (what, a, b) => ({ what, th: plain(a), en: plain(b) });
   const ui = (what, path) => row(what, at(th, path), at(en, path));       // a text of th.json / en.json
   const both = (what, v) => row(what, v?.th, v?.en);                       // a { th, en } field
   const list = (what, v) => (v?.th ?? []).map((t, i) => row(`${what} ${i + 1}`, t, v.en?.[i]));
   const title = (thTitle, enTitle) => row('ชื่อหน้า (แท็บและผลค้นหา)', `${thTitle} | ${th.meta.site_title}`, `${enTitle} | ${en.meta.site_title}`);
+  const found = (id, enText = seo.descriptions.en[id]) => row('คำอธิบายในผลค้นหา', seo.descriptions.th[id], enText);
   const label = (s) => both('ชื่อบริการ', s.short ?? s.name);
   const nav = (key) => ui('เมนู', `nav.${key}`);
 
   const shared = [
-    ui('คำอธิบายในผลค้นหา', 'meta.description'), ui('ข้อความ LINE ที่พิมพ์ไว้ให้', 'line_prefill'),
+    row('คำบรรยายรูปเมื่อแชร์ลิงก์', seo.share_alt.th, seo.share_alt.en), ui('ข้อความ LINE ที่พิมพ์ไว้ให้', 'line_prefill'),
     nav('home'), nav('services'), nav('contact'), row('เมนูท้ายหน้า', th.nav.dentists, `${en.nav.dentists} (Thai)`),
     ui('ลิงก์ข้ามเมนู', 'skip_link'), ui('ปุ่มเมนู', 'header.menu_button'), ui('ชื่อเมนู (เสียงอ่าน)', 'header.nav_label'), ui('ปุ่มบนหัวเว็บ', 'header.book'),
     ui('ปุ่ม LINE (เสียงอ่าน)', 'header.line_chat_label'), ui('ก่อนเบอร์โทร', 'hero.call_or'), ui('ปุ่มจอง', 'service.book_line'),
@@ -39,7 +40,7 @@ export function sheetGroups(content) {
   const review = content.reviews.find((r) => r.lang === 'en');
   const questions = content.faq.questions.filter((q) => Number.isInteger(q.home)).sort((a, b) => a.home - b.home);
   const home = [
-    title(th.nav.home, en.nav.home),
+    row('ชื่อหน้า (แท็บและผลค้นหา)', seo.titles.home.th, seo.titles.home.en), found('home', en.meta.description),   // Task 10
     h('บรรทัดเล็กบนสุด', 'hero.eyebrow_html'), h('หัวข้อใหญ่ บรรทัด 1', 'hero.title_line_1'), h('หัวข้อใหญ่ บรรทัด 2', 'hero.title_line_2_html'),
     h('ป้ายประกันสังคม', 'hero.sso_title'), h('ป้ายประกันสังคม', 'hero.sso_text'), h('ข้อความนำ', 'hero.lead'), h('ปุ่ม', 'hero.book'), h('ใต้ปุ่ม', 'hero.note'), h('ปุ่ม', 'hero.services_button'),
     h('ป้ายเล็ก', 'hero.chip_licence_html'), h('ป้ายเล็ก', 'hero.chip_dentists'), h('ป้ายเล็ก', 'hero.chip_sterilise'), h('คำบรรยายรูป (เสียงอ่าน)', 'hero.photo_alt'),
@@ -65,7 +66,7 @@ export function sheetGroups(content) {
   return [
     { path: '*', title: 'ทุกหน้า: หัวเว็บ ท้ายเว็บ และข้อความที่ใช้ซ้ำ', rows: shared },
     { path: '/en/', title: 'หน้าแรก', rows: home },
-    { path: '/en/services/', title: 'บริการของเรา', rows: [title(th.nav.services, en.nav.services), ...services.map((s) => both('ชื่อบริการ', s.name))] },
+    { path: '/en/services/', title: 'บริการของเรา', rows: [title(th.nav.services, en.nav.services), found('services'), ...services.map((s) => both('ชื่อบริการ', s.name))] },
     ...services.map((s) => ({
       path: `/en/services/${s.id}/`,
       title: `บริการ: ${s.name.th}`,
@@ -76,7 +77,7 @@ export function sheetGroups(content) {
         ...list('เหมาะกับใคร', s.suits), ...list('ขั้นตอน', s.steps), both('ความรู้สึก', s.feel), ...list('การดูแลหลังทำ', s.aftercare),
       ],
     })),
-    { path: '/en/contact/', title: 'ติดต่อและเส้นทาง', rows: [title(th.contact.title, en.contact.title), ui('หัวข้อใหญ่', 'contact.title'), ui('ใต้ปุ่มจอง', 'contact.note'), ...place] },
+    { path: '/en/contact/', title: 'ติดต่อและเส้นทาง', rows: [title(th.contact.title, en.contact.title), found('contact'), ui('หัวข้อใหญ่', 'contact.title'), ui('ใต้ปุ่มจอง', 'contact.note'), ...place] },
   ];
 }
 

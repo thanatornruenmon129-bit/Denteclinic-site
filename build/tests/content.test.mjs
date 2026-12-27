@@ -40,6 +40,10 @@ function base() {
       questions: [{ id: 'q1', category: 'c1', service: null, home: null, source: 'client', question: { th: 'ก', en: 'A' }, answer: { th: 'ข', en: 'B' }, approved: { th: false, en: false } }],
     },
     about: aboutBase(),
+    seo: {                                       // Task 10
+      titles: { home: { th: 'ก', en: 'A' } }, share_alt: { th: 'ก', en: 'A' },
+      descriptions: { th: Object.fromEntries(['home', 'about', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'contact', 'privacy'].map((k) => [k, `ก ${k}`])), services_th: { s1: 'ก s1' }, en: { services: 'A', contact: 'B' } },
+    },
     privacy: {
       approved: { th: false, en: false }, title: { th: 'ก', en: 'A' }, lead: { th: 'ก', en: 'A' },
       sections: [{ heading: { th: 'ก', en: 'A' }, paragraphs: { th: ['ข'], en: ['B'] }, list: null }],

@@ -196,8 +196,12 @@ test('LINE: the prefilled text is English, with the service name on a service pa
 
 test('titles and descriptions: English, one title per page; a service page has its name and its subtitle', () => {
   const { site_title, description: general } = SOURCE.ui.meta;
-  const want = { 'en/index.html': `Home | ${site_title}`, 'en/services/index.html': `Our services | ${site_title}`, 'en/contact/index.html': `Contact and directions | ${site_title}` };
-  for (const [p, t] of Object.entries(want)) { assert.equal(title(seed().read(p)), t); assert.equal(description(seed().read(p)), general, p); }
+  // Task 10: the home title and the descriptions of the services list and the contact page are new (before: "Home | …", one text)
+  const want = {
+    'en/index.html': [SEO.titles.home.en, general], 'en/services/index.html': [`Our services | ${site_title}`, SEO.descriptions.en.services],
+    'en/contact/index.html': [`Contact and directions | ${site_title}`, SEO.descriptions.en.contact],
+  };
+  for (const [p, [t, d]] of Object.entries(want)) { assert.equal(title(seed().read(p)), t); assert.equal(description(seed().read(p)), d, p); }
   for (const s of C.services) {
     const html = seed().read(`en/services/${s.id}/index.html`);
     assert.equal(title(html), `${s.name.en}, Dente Clinic Nakhon Si Thammarat`);

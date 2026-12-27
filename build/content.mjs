@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pickLang } from './lang.mjs';
 
-export const FILES = ['clinic', 'nav', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'about', 'privacy', 'th', 'en'];
+export const FILES = ['clinic', 'nav', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'about', 'privacy', 'seo', 'th', 'en'];
 const LISTS = ['services', 'dentists', 'promotions', 'reviews', 'articles'];   // the questions of faq.json: checkFaq
 const LANG_NAME = { th: 'Thai', en: 'English' };
 
@@ -607,6 +607,36 @@ function checkAbout(about, errors, warnings) {
   if (missing) warnings.push(`about: ${missing} texts have no English yet (the page is Thai only)`);
 }
 
+// Task 10: the titles of the two homes, a description per page and service for search results, and the alt text of the share
+// picture. Pages without one here: an article (its lead), an English service page (its subtitle), 404, the English home (en.json).
+const SEO_PAGES = ['home', 'about', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'contact', 'privacy'];
+
+function checkSeo(seo, services, errors, warnings) {
+  if (seo === undefined) return;                 // reported as a missing file
+  const d = seo?.descriptions;
+  if (![seo?.titles?.home, d?.th, d?.services_th, d?.en, seo?.share_alt].every(isPlainObject)) {
+    return void errors.push('seo.json must hold titles.home, descriptions.th, descriptions.services_th, descriptions.en and share_alt');
+  }
+  const isText = (v) => typeof v === 'string' && v.trim() !== '';
+  for (const lang of ['th', 'en']) {
+    if (!isText(seo.titles.home[lang])) errors.push(`seo.json: titles.home.${lang} must be text`);
+    if (!isText(seo.share_alt[lang])) errors.push(`seo.json: share_alt.${lang} must be text`);
+  }
+  for (const id of SEO_PAGES) if (!isText(d.th[id])) errors.push(`seo.json: descriptions.th.${id} must be text`);
+  for (const id of ['services', 'contact']) if (!isText(d.en[id])) errors.push(`seo.json: descriptions.en.${id} must be text`);
+  const ids = Array.isArray(services) ? services.map((s) => s?.id) : [];
+  for (const [id, text] of Object.entries(d.services_th)) {
+    if (!isText(text)) errors.push(`seo.json: descriptions.services_th.${id} must be text`);
+    if (!ids.includes(id)) errors.push(`seo.json: descriptions.services_th.${id}: no such service in services.json`);
+  }
+  for (const id of ids) if (!(id in d.services_th)) warnings.push(`seo.json: no description for the service "${id}" (its page uses its subtitle)`);
+  const seen = new Map();
+  for (const [group, texts] of Object.entries(d)) for (const [id, text] of Object.entries(texts)) {
+    if (seen.has(text)) errors.push(`seo.json: ${seen.get(text)} and ${group}.${id} have the same description`);
+    seen.set(text, `${group}.${id}`);
+  }
+}
+
 // Task 8: the privacy page. The four open fields are null until the clinic gives them; a release needs them all (build.mjs).
 export const PRIVACY_FIELDS = ['controller', 'retention', 'recipients', 'effective'];
 
@@ -651,5 +681,6 @@ export function validateContent(content, opts = {}) {
   checkFaq(content.faq, content.services, content.dentists, errors, warnings);
   checkAbout(content.about, errors, warnings);
   checkPrivacy(content.privacy, errors);
+  checkSeo(content.seo, content.services, errors, warnings);
   return { errors, warnings };
 }

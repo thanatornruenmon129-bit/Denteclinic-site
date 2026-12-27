@@ -1,11 +1,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- [PH] title area/neighbourhood (ย่าน) [TBD]; MASTER §7.2 -->
   <title>{{head.title}}</title>
 {{#if page.noindex}}  <meta name="robots" content="noindex">
-{{/if}}  {{#if head.description}}<!-- [PH] meta description wording to confirm -->
-  <meta name="description" content="{{head.description}}">{{/if}}
-{{#each head.alternates}}  <link rel="alternate" hreflang="{{this.lang}}" href="{{this.href}}">
+{{/if}}{{#if head.description}}  <meta name="description" content="{{head.description}}">
+{{/if}}{{#each head.alternates}}  <link rel="alternate" hreflang="{{this.lang}}" href="{{this.href}}">
 {{/each}}  <!-- [PH] <link rel="canonical" href="https://{domain [TBD]}/"> — added once the domain is confirmed -->
 
   <!-- Marks JS as available before first paint, so the closed mobile menu never flashes open. -->
