@@ -7,14 +7,14 @@ import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { pages as registeredPages } from '../pages.mjs';
 import { phoneHtml, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from '../units.mjs';
-import { finishPrivacy, plainPages, releaseAssets } from './release-fixtures.mjs';
+import { finishPrivacy, plainPages, plainWords, releaseAssets } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TEMPLATES = join(ROOT, 'templates');
 const NOW = new Date('2026-12-14T05:00:00Z');
 
 const tmp = (label) => mkdtempSync(join(tmpdir(), `dente-${label}-`));
-const read = (dir, path) => readFileSync(join(dir, path), 'utf8');
+const read = (dir, path) => plainWords(readFileSync(join(dir, path), 'utf8'));
 const has = (lines, ...parts) => lines.some((l) => parts.every((p) => l.includes(p)));
 
 function listTree(dir, prefix = '') {

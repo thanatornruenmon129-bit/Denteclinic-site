@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
-import { OPEN_FIELDS, editJson, finishPrivacy, plainPages, releaseAssets } from './release-fixtures.mjs';
+import { OPEN_FIELDS, editJson, finishPrivacy, plainPages, plainWords, releaseAssets } from './release-fixtures.mjs';
 import { untrueClaims } from './site-claims.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -26,7 +26,7 @@ function run(change, opts = {}) {
   cpSync(join(ROOT, 'content'), contentDir, { recursive: true });
   if (change) editJson(contentDir, 'privacy', change);
   const result = build({ mode: 'preview', outDir, now: NOW, contentDir, ...opts });
-  return { result, outDir, read: (p) => readFileSync(join(outDir, p), 'utf8') };
+  return { result, outDir, read: (p) => plainWords(readFileSync(join(outDir, p), 'utf8')) };
 }
 const once = (fn) => { let v; return () => (v ??= fn()); };
 const seed = once(() => run());

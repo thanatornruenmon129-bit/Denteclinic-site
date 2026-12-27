@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
 import * as dates from '../promos.mjs';
+import { plainWords } from './release-fixtures.mjs';
 import { review, SIX, contentWithReviews } from './review-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -18,7 +19,7 @@ const has = (lines, ...parts) => lines.some((l) => parts.every((p) => l.includes
 function run(reviews, opts = {}) {
   const outDir = join(mkdtempSync(join(tmpdir(), 'dente-6-')), 'dist');
   const result = build({ mode: 'preview', outDir, now: NOW, contentDir: reviews ? contentWithReviews(reviews) : undefined, ...opts });
-  return { result, outDir, read: (p) => readFileSync(join(outDir, p), 'utf8') };
+  return { result, outDir, read: (p) => plainWords(readFileSync(join(outDir, p), 'utf8')) };
 }
 const once = (fn) => { let v; return () => (v ??= fn()); };
 const seed = once(() => run(null));
@@ -128,7 +129,7 @@ test('page: the note stands before the list; Google link, LINE and phone after i
   const at = (s) => { const i = html.indexOf(s); assert.ok(i >= 0, s); return i; };
   assert.ok(at('รีวิวเป็นประสบการณ์เฉพาะบุคคล') < at('<article class="review-card'));
   assert.ok(html.lastIndexOf('</article>') < at(json('content/clinic.json').maps_url));
-  assert.match(html, /<a class="btn btn-pill-link" href="https:\/\/maps\.app\.goo\.gl\/[^"]*"[^>]*>ดูรีวิวบน <span lang="en">Google<\/span><\/a>/);
+  assert.match(html, /<a class="btn btn-pill-link" href="https:\/\/maps\.app\.goo\.gl\/[^"]*"[^>]*><span>ดูรีวิวบน <span lang="en">Google<\/span><\/span><\/a>/);
   assert.ok(at('maps.app.goo.gl') < at('class="btn btn-primary"') && at('class="btn btn-primary"') < at('tel:+66918242256'));
 });
 

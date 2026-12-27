@@ -7,13 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
-import { editJson, finishPrivacy, plainPages, releaseAssets } from './release-fixtures.mjs';
+import { editJson, finishPrivacy, plainPages, plainWords, releaseAssets } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TEMPLATES = join(ROOT, 'templates');
 const NOW = new Date('2026-12-22T05:00:00Z');
 const tmp = (label) => mkdtempSync(join(tmpdir(), `dente-3a-${label}-`));
-const read = (dir, path) => readFileSync(join(dir, path), 'utf8');
+const read = (dir, path) => plainWords(readFileSync(join(dir, path), 'utf8'));
 const has = (lines, ...parts) => lines.some((l) => parts.every((p) => l.includes(p)));
 const SEED = JSON.parse(readFileSync(join(ROOT, 'content', 'services.json'), 'utf8'));
 const IDS = SEED.map((s) => s.id);

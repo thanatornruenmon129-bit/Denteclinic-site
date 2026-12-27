@@ -17,7 +17,7 @@ import { todayBangkok, isPromoActive, formatDate, formatMonth } from './promos.m
 import { relUrl, rootUrl } from './urls.mjs';
 import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
-import { phoneHtml, phrasesHtml, keepTogether, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
+import { phoneHtml, phrasesHtml, keepTogether, keepWords, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
 import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
 import { bundleCss, minifyJs } from './bundle.mjs';
 import { sitemapXml, robotsTxt, dentistData, breadcrumbData, faqData, jsonLdHtml } from './search.mjs';
@@ -861,7 +861,7 @@ export function build(opts) {
       // Pass 2: the whole page, with the nav limited to anchors that exist.
       for (const page of langPages) {
         const ctx = pageContext({ ...opts(page), idsByPage });
-        files.push({ path: fileFor(sitePath(page, lang)), html: render(templates.layout, ctx, partialsFor(page)) });
+        files.push({ path: fileFor(sitePath(page, lang)), html: keepWords(render(templates.layout, ctx, partialsFor(page))) });
       }
       const built = files.filter((f) => (lang === 'th' ? !f.path.startsWith('en/') : f.path.startsWith('en/'))).map((f) => f.path);
       const thaiOnly = lang === 'en'
@@ -925,6 +925,8 @@ export function build(opts) {
     report.push(`Result: FAILED (exit 1). Nothing was written; ${outName}/ was not changed.`);
     return { exitCode: 1, report, written: [] };
   }
+  // Task 11: our notes in the templates are not for visitors. The gate has read the pages with them, so a "[PH" in a note still stops.
+  if (mode === 'release') for (const f of files) f.html = f.html.replace(/^[ \t]*<!--[\s\S]*?-->[ \t]*\r?\n/gm, '').replace(/<!--[\s\S]*?-->/g, '');
   // Task 10: a release tells search engines its pages; a preview is not indexed, so it has neither file.
   const forSearch = mode === 'preview' ? [] : [
     { path: 'sitemap.xml', html: sitemapXml(builtLangs.flatMap((lang) => [...builtPaths[lang]]).filter((p) => p !== NOT_FOUND_PATH).map((p) => new URL(p, content.clinic.site_url).href)) },

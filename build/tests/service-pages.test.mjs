@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
+import { plainWords } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-23T05:00:00Z');
@@ -37,7 +38,7 @@ function buildWith(over = {}, { mode = 'preview', more = {}, clinic = {} } = {})
   edit('clinic', (c) => ({ ...c, ...clinic }));
   const outDir = join(tmp('out'), 'dist');
   const result = build({ mode, outDir, now: NOW, contentDir });
-  return { result, outDir, page: (id) => /<main id="main">([\s\S]*?)<\/main>/.exec(readFileSync(join(outDir, 'services', id, 'index.html'), 'utf8'))[1] };
+  return { result, outDir, page: (id) => /<main id="main">([\s\S]*?)<\/main>/.exec(plainWords(readFileSync(join(outDir, 'services', id, 'index.html'), 'utf8')))[1] };
 }
 let cached;
 const preview = () => (cached ??= buildWith());

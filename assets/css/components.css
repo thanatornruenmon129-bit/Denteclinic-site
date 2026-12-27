@@ -296,6 +296,7 @@
   background-color: var(--color-accent-spot);    /* sun-400 yellow spot (Task 8B-2, MASTER v1.14; was peach-100), no border */
 }
 .view-all-pen {
+  padding-block: 0.625rem;                       /* 10px: inside the 44px at normal text; at larger text it keeps the wavy line under the label (Task 11) */
   border-radius: var(--radius-sm);               /* shape of the focus ring */
 }
 .view-all-pen::after {                           /* hand-drawn wavy underline, clear of the ู/ุ under the label */
@@ -1231,7 +1232,10 @@
 }
 .fact__text { grid-area: 1 / 1; }
 html:lang(en) .fact__text { overflow-wrap: normal; }   /* P1-A17: beside the floated photo a long word goes under it, not in two (base.css) */
-.why .fact__photo .photo__badge { inset-block: auto var(--space-2); }   /* bottom corner, over the floor: the top one is beside the tooth's crown */
+@media (min-width: 768px) {
+  .why__media .photo__badge { inset-inline-start: var(--container-pad); }   /* the photo runs past the page column: the badge starts at the column (preview only) */
+}
+.why .fact__photo .photo__badge { inset-block: auto var(--space-2); }  /* bottom corner, over the floor: the top one is beside the tooth's crown */
 /* From 768px the kids photo floats: the quote and the about link stand beside it, under the text of the third fact. */
 @media (min-width: 768px) {
   .fact-list {
@@ -1769,12 +1773,16 @@ html:lang(en) .fact__text { overflow-wrap: normal; }   /* P1-A17: beside the flo
 }
 .stars {
   display: flex;
+  flex-wrap: wrap;                               /* large text on a phone: "5 จาก 5" goes under the stars (Task 11) */
   align-items: center;
   gap: var(--space-1);
 }
 .star {
+  flex: none;                                    /* never squeezed to a dot by the text beside it */
   inline-size: 1.25rem;
-  block-size: 1.25rem;
+  max-inline-size: calc((100% - 4 * var(--space-1)) / 5 - 0.1px);   /* a narrow card: five smaller stars, still one row */
+  block-size: auto;
+  aspect-ratio: 1;
   fill: var(--color-rating);
   stroke: var(--color-rating);
   stroke-width: 1.5;
@@ -1783,6 +1791,7 @@ html:lang(en) .fact__text { overflow-wrap: normal; }   /* P1-A17: beside the flo
 .star--empty { fill: none; }
 .stars__text {
   margin-inline-start: var(--space-2);
+  white-space: nowrap;
   color: var(--color-text-strong-2);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
@@ -2591,6 +2600,7 @@ html:lang(en) .fact__text { overflow-wrap: normal; }   /* P1-A17: beside the flo
   display: inline-flex;
   align-items: center;
   min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);            /* Task 11: "ไทย" on the English pages was 24px wide */
 }
 .site-footer__nav ul {
   display: grid;
@@ -3275,6 +3285,11 @@ main:has(> .info:last-child) ~ .site-footer::before { background-color: var(--co
   /* promotion cards: 16px sides in the body and its button (24px at 100 % → 48px at 200 % left "รายละเอียด" no room) */
   .promo-card__body,
   .promo-card__cta { padding-inline: var(--space-2); }
+  .promo-ribbon {                                /* large text: no room beside the badge, so a row of its own above it (Task 11) */
+    position: static;
+    border-radius: var(--radius-sm);
+  }
+  .promo-ribbon::after { display: none; }
 }
 @container promo-track (width < 22em) {
   .promo-card--featured .promo-card__img {

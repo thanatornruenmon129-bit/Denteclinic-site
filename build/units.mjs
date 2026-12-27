@@ -23,6 +23,18 @@ export function keepTogether(text, words) {
   return words.reduce((html, word) => html.replaceAll(esc(word), `<span class="nobreak">${esc(word)}</span>`), esc(text));
 }
 
+// Task 11: Thai words the browser cut in two at the end of a line somewhere on the site ("ฟลู|ออไรด์", "กรอก|ระดูก", "ราช|นิคม"),
+// kept whole on every page. Only single words; between words a line may always break. Text only: never a tag, comment, script or
+// drawing, and nothing in a link or button (many are flex boxes, where each span would become a part with a gap). To find new ones: for-claude/scripts/p1-a19-breaks.playwright.js.
+export const KEEP_WORDS = ['ฟลูออไรด์', 'รีเทนเนอร์', 'ขากรรไกร', 'กระดูก', 'ทันตกรรม', 'โรงพยาบาล', 'เจ้าหน้าที่', 'เครื่องมือ',
+  'ราชนิคม', 'เหมาะสม', 'หลีกเลี่ยง', 'ต่อเนื่อง', 'ร่วมมือ', 'ร้องเรียน', 'ล่วงหน้า', 'สูญเสีย', 'แข็งแรง', 'เท่าไหร่', 'อ้าปาก', 'น่ารัก', 'ดูแล', 'ยาชา', 'นครศรีธรรมราช'];
+const KEEP = new RegExp(`<!--[\\s\\S]*?-->|<(script|style|svg|a|button)\\b[\\s\\S]*?</\\1>|<span class="nobreak">[^<]*</span>|<[^>]+>|(${KEEP_WORDS.join('|')})`, 'g');
+export function keepWords(html) {
+  const at = Math.max(0, html.indexOf('<body'));   // the head has no lines; a fragment has no head
+  if (!at && html.startsWith('<head')) return html;
+  return html.slice(0, at) + html.slice(at).replace(KEEP, (m, _, word) => (word ? `<span class="nobreak">${word}</span>` : m));
+}
+
 function hhmm(value, lang) {
   const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(value));
   if (!m) throw new Error(`Opening hours: ${JSON.stringify(value)} must be a time in HH:MM form, e.g. "09:00"`);

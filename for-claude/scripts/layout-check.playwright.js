@@ -3228,6 +3228,22 @@ async (page) => {
     });
     check(words.cut.length === 0, `${w}${mobile ? ' mobile' : ''} 9A thai-words: ${words.n} listed words checked at root 200 %; broken inside: ${words.cut.join(', ') || 'none'}`);
     check(words.unit.length === 0 && words.chips.length === 0, `${w}${mobile ? ' mobile' : ''} 9A hours-unit + chip-icon at root 200 %: time ranges split: ${words.unit.join('; ') || 'none'}; chip icon off its label's first line: ${words.chips.join('; ') || 'none'}`);
+    // Task 11 (P1-A19): small parts at 130 % and 200 %: a rating star never shrinks to a dot (≥ 14px) and its "5 จาก 5" stays on one
+    // line; the ribbon "โปรเด่น" and the badge "โปรโมชัน" never touch; the pen link's wavy line runs under its label, not through it.
+    for (const pct of [130, 200]) {
+      await p.addStyleTag({ content: `html{font-size:${pct}% !important}` }); await ready8f(p);
+      const parts = await p.evaluate(() => {
+        const out = [], q = (e) => e.getBoundingClientRect(), shown = (e) => e.checkVisibility({ visibilityProperty: true });
+        const stars = [...document.querySelectorAll('.star')].filter(shown), small = stars.filter((e) => q(e).width < 14);
+        if (small.length) out.push(`${small.length}/${stars.length} stars narrower than 14px (${Math.min(...small.map((e) => q(e).width)).toFixed(1)}px)`);
+        for (const e of [...document.querySelectorAll('.stars__text')].filter(shown)) { const g = document.createRange(); g.selectNodeContents(e); const n = new Set([...g.getClientRects()].map((r) => Math.round(r.top / 8))).size; if (n > 1) out.push(`"${e.textContent.trim()}" on ${n} lines`); }
+        for (const e of [...document.querySelectorAll('.promo-ribbon')].filter(shown)) { const a = q(e), b = q(e.parentElement.querySelector('.promo-badge')); if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0) out.push(`ribbon over the badge by ${(Math.min(a.right, b.right) - Math.max(a.left, b.left)).toFixed(0)}px`); }
+        for (const e of [...document.querySelectorAll('.view-all-pen')].filter(shown)) { const g = document.createRange(); g.selectNode([...e.childNodes].find((n) => n.nodeType === 3 && n.data.trim())); const t = [...g.getClientRects()].at(-1), s = getComputedStyle(e, '::after'), line = q(e).bottom - parseFloat(s.bottom) - parseFloat(s.height); if (line < t.bottom - 1) out.push(`the line of "${e.textContent.trim()}" ${(t.bottom - line).toFixed(0)}px up in the label`); }
+        return { n: stars.length, out };
+      });
+      check(parts.n > 0 && parts.out.length === 0, `${w}${mobile ? ' mobile' : ''} 9A small-parts at root ${pct} %: ${parts.n} stars, ribbon, wavy lines: ${parts.out.join('; ') || 'all whole'}`);
+    }
+    await p.addStyleTag({ content: 'html{font-size:200% !important}' }); await ready8f(p);
     const seen = await scan('paint');
     await p.addStyleTag({ content: '*, *::before, *::after { transform: none !important; rotate: none !important; translate: none !important; scale: none !important; }' });
     await ready8f(p);

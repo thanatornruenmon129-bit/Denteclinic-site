@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { KEEP_WORDS } from '../units.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -16,6 +17,10 @@ export const OPEN_FIELDS = {
   recipients: { th: 'ผู้รับทดสอบ', en: null },
   effective: '2099-01-02',
 };
+
+// A page without the spans of KEEP_WORDS (Task 11), for tests that compare the texts letter by letter; every other span stays.
+const KEPT = new RegExp(`<span class="nobreak">(${KEEP_WORDS.join('|')})</span>`, 'g');
+export const plainWords = (html) => html.replace(KEPT, '$1');
 
 // Changes one JSON file of a content folder.
 export function editJson(dir, name, change) {
