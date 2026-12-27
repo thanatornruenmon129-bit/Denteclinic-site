@@ -2,7 +2,7 @@
 // Task 3a adds the services list and one page per service.
 // id: page name (matches nav.json "page" and clinic.json "en_pages");
 // path: Thai site path (English lives under /en/); template: templates/pages/<template>.html, the same one for both
-//   languages (Task 9; until then the English home had a stub of its own, home-en.html, which nothing uses now);
+//   languages (Task 9);
 // title_key: the nav label used as the page title (th.json / en.json "nav").
 // Task 3a:
 // collection (optional): the page expands to one page per published item of that content list, at

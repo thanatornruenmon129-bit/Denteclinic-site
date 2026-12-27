@@ -2,7 +2,7 @@
 // Phase 0: tokens, contrast, html. Phase 1 (Task 1C): build unit tests and a preview smoke build.
 // Since P1-A5 (Task 2a) check-html checks a fresh preview build of the Thai home (temp folder, removed afterwards).
 // Usage: node for-claude/scripts/check.mjs
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,9 +21,18 @@ const checks = [
   { name: 'build-smoke', args: [join(root, 'build.mjs'), '--preview', '--out', smokeOut], own: true, cleanup: smokeOut },
 ];
 
+// Task 10: all of them at the same time (each writes only into its own temp folder); printed in the order of the list.
+const run = (args) => new Promise((done) => {
+  const child = spawn(process.execPath, args, { cwd: root }), res = { stdout: '', stderr: '' };
+  for (const k of ['stdout', 'stderr']) child[k].setEncoding('utf8').on('data', (d) => { res[k] += d; });
+  child.on('error', (e) => done({ ...res, stderr: `${res.stderr}${e.message}\n`, status: 1 }));
+  child.on('close', (status) => done({ ...res, status }));
+});
+const results = await Promise.all(checks.map((check) => run(check.args)));
+
 let failed = 0;
-for (const check of checks) {
-  const res = spawnSync(process.execPath, check.args, { cwd: root, encoding: 'utf8' });
+for (const [i, check] of checks.entries()) {
+  const res = results[i];
   if (check.cleanup) rmSync(check.cleanup, { recursive: true, force: true });
   const ok = res.status === 0;
   if (!ok) failed++;

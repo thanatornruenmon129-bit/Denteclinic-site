@@ -419,7 +419,7 @@ function shape(html) {
     }
     const cls = (/\bclass="([^"]*)"/.exec(attrs)?.[1] ?? '').split(/\s+/).filter(Boolean);
     const leaf = selfClose || VOID.has(tag);
-    if (skip || cls.includes('lang-switch')) {
+    if (skip || ['lang-switch', 'lang-link', 'site-nav__lang'].some((c) => cls.includes(c))) {   // Task 10: also in the header and the menu panel
       if (!leaf) skip++;
       continue;
     }

@@ -65,10 +65,10 @@
     "note": "Reviews are individual experiences.",
     "recommends": "Recommended on Facebook",
     "more": "See the reviews page (Thai)",
-    "by": null,
+    "by": "Review from {initial}.",
     "name": null,
-    "rating_label": "{rating}/5",
-    "rating_text": "{rating}/5"
+    "rating_label": "{rating} out of 5",
+    "rating_text": "{rating} out of 5"
   },
   "articles": {
     "disclaimer": "This is general information, not a diagnosis. Results vary from person to person.",
@@ -135,6 +135,6 @@
       "kids_text_html": "A slide and a small play area next to the waiting seats",
       "quote_html": "No need to be brave. Just come in."
     },
-    "reviews_subtitle": null
+    "reviews_subtitle": "From people who have visited us"
   }
 }

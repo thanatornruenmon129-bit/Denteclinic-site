@@ -20,7 +20,7 @@
             <button class="btn-icon carousel__next" type="button" aria-label="{{ui.home.next}}" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
           </div>
         </div>
-{{else}}        <ul class="review-row" role="list">
+{{else}}        <ul class="review-row{{#if reviews_whole}} review-row--whole{{/if}}" role="list">
 {{#each reviews}}          <li>
 {{> review-card}}          </li>
 {{/each}}        </ul>

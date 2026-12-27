@@ -54,7 +54,7 @@ export function sheetGroups(content) {
       ...(review.date ? [row('เดือนของรีวิว', `· ${formatMonth(review.date, 'th')}`, `· ${formatMonth(review.date, 'en')}`)] : []),
       ...(review.rating === null ? [ui('คะแนน', 'reviews.recommends')] : [ui('คะแนน', 'reviews.rating_text')]), ui('ชื่อผู้รีวิว', 'reviews.name'), ui('ชื่อผู้รีวิว (เสียงอ่าน)', 'reviews.by'),
     ].map((r) => ({ ...r, th: fill(r.th, review), en: fill(r.en, review) })) : []),
-    ui('ลิงก์', 'reviews.more'), ui('ใต้รีวิว', 'reviews.note'),
+    ui('ใต้รีวิว', 'reviews.note'),               // Task 10: the link to the Thai reviews page is gone
     h('หัวข้อ', 'faq_title'),
     ...questions.flatMap((q, i) => {
       const s = services.find((x) => x.id === q.service), name = s && (s.short ?? s.name);

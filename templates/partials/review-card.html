@@ -6,5 +6,5 @@
 {{#if this.preview}}                  <span class="sample-badge"{{{thai_lang}}}>ตัวอย่าง</span>
 {{/if}}                </div>
 {{> review-rating}}                <blockquote class="review-card__quote"><p{{#if this.text_lang}} lang="{{this.text_lang}}"{{/if}}>{{this.text}}</p></blockquote>
-{{#if this.href}}                <a class="review-card__more" href="{{this.href}}"{{{thai_hreflang}}}{{#if this.by}} aria-label="{{ui.reviews.more}} {{this.by}}"{{/if}}>{{ui.reviews.more}}</a>
+{{#if this.href}}                <a class="review-card__more" href="{{this.href}}"{{#if this.by}} aria-label="{{ui.reviews.more}} {{this.by}}"{{/if}}>{{ui.reviews.more}}</a>
 {{/if}}{{> review-who}}              </article>

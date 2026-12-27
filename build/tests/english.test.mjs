@@ -17,6 +17,7 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-27T05:00:00Z');
 const json = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 const SOURCE = json('for-claude/specs/2026-12-25-phase1-task9-english.json');
+const SEO = json('for-claude/specs/2026-12-27-phase1-task10-seo.json');
 const C = loadContent(join(ROOT, 'content')).content;
 const IDS = C.services.map((s) => s.id);
 const FEATURED = C.services.filter((s) => s.featured).sort((a, b) => a.featured - b.featured);
@@ -81,7 +82,7 @@ test('texts: nothing English is approved, and the drafts stay marked as drafts',
 
 test('texts: a Thai text of these pages without English is null, so it can be found', () => {
   const nulls = (v, path = '') => (v === null ? [path] : typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => nulls(x, path ? `${path}.${k}` : k)) : []);
-  assert.deepEqual(nulls(C.en).sort(), ['home.hero.photo_alt', 'home.reviews_subtitle', 'reviews.by', 'reviews.name']);
+  assert.deepEqual(nulls(C.en).sort(), ['home.hero.photo_alt', 'reviews.name']);   // Task 10 gave the subtitle and the reviewer line
 });
 
 test('times: 12-hour in English, in the form of the source file; Thai as before', () => {
@@ -122,7 +123,7 @@ test('English home: every text of the source file is on the page', () => {
   const all = (v) => (typeof v === 'string' ? [v] : Object.values(v).flatMap(all));
   for (const t of all(SOURCE.home)) assert.ok(text.includes(t) || html.includes(`alt="${t}"`), t);
   for (const q of Object.values(SOURCE.faq)) for (const t of [q.question, q.answer]) assert.ok(text.includes(t), t);
-  for (const t of [SOURCE.ui.reviews.note, SOURCE.ui.reviews.more, SOURCE.ui.contact.maps, SOURCE.ui.contact.address, SOURCE.ui.contact.hours, SOURCE.ui.contact.phone, SOURCE.clinic.address]) assert.ok(text.includes(t), t);
+  for (const t of [SOURCE.ui.reviews.note, SOURCE.ui.contact.maps, SOURCE.ui.contact.address, SOURCE.ui.contact.hours, SOURCE.ui.contact.phone, SOURCE.clinic.address]) assert.ok(text.includes(t), t);
 });
 
 test('English home: h1, hours from clinic.json, and the seven services in the same order', () => {
@@ -137,14 +138,28 @@ test('English home: h1, hours from clinic.json, and the seven services in the sa
   assert.match(section(html, 'services'), /<a class="view-all[^"]*" href="services\/index\.html">See all services /);
 });
 
-test('English home: one static review card, the one written in English, word for word, with a link to the Thai page', () => {
+// Task 10: the whole text and no link to the Thai page (before: three lines and the link)
+test('English home: one static review card, the one written in English, word for word, whole, with no link to a Thai page', () => {
   const sec = section(seed().read('en/index.html'), 'reviews');
   assert.equal(sec.match(/<article class="review-card"/g).length, 1);
-  assert.doesNotMatch(sec, /carousel|card-tape|bigmark|view-all|section-head__sub|aria-label=""/);
+  assert.doesNotMatch(sec, /carousel|card-tape|bigmark|view-all|review-card__more|<a /);
   assert.equal(unesc(/<blockquote[^>]*><p>([\s\S]*?)<\/p>/.exec(sec)[1]), EN_REVIEW.text);
-  assert.match(sec, new RegExp(`<a class="review-card__more" href="\\.\\./reviews/index\\.html#${EN_REVIEW.id}" hreflang="th">See the reviews page \\(Thai\\)</a>`));
+  assert.match(sec, /<ul class="review-row review-row--whole" role="list">/);
+  assert.match(readFileSync(join(ROOT, 'assets/css/components.css'), 'utf8'), /\.review-row--whole \.review-card__quote p \{[^}]*line-clamp: none/);
   assert.match(sec, /<span class="review-card__name">G\.<\/span>/);
-  assert.match(sec, /<div class="stars" role="img" aria-label="5\/5">/);
+});
+
+test('English home: the texts of Task 10 for the review section: its subtitle, the score and the reviewer', () => {
+  const sec = section(seed().read('en/index.html'), 'reviews'), t = SEO.missing_english;
+  assert.match(sec, new RegExp(`<p class="section-head__sub">${t.reviews_subtitle}</p>`));
+  assert.match(sec, new RegExp(`<div class="stars" role="img" aria-label="${t.rating.replace('{n}', '5')}">[\\s\\S]*<span class="stars__text">5 out of 5</span>`));
+  assert.match(sec, new RegExp(`<article class="review-card"[^>]* aria-label="${t.reviewer.replace('{initial}', 'G')}">`));
+});
+
+test('Thai home: its review cards keep their three lines and their link', () => {
+  const sec = section(seed().read('index.html'), 'reviews');
+  assert.doesNotMatch(sec, /review-row--whole/);
+  assert.equal(sec.match(/<a class="review-card__more"/g).length, 3);
 });
 
 test('English home: the eight questions in their order, no link to all questions; service links stay in English', () => {
@@ -211,7 +226,7 @@ test('menus: without a dentists page its two links are left out', () => {
 test('Thai-only pages: linked from an English page only where the label says "(Thai)"', () => {
   const en = new Set(EN_PAGES);
   for (const p of EN_PAGES) {
-    const html = seed().read(p).replace(/<p class="lang-switch">[\s\S]*?<\/p>/, '');
+    const html = seed().read(p).replace(/<p class="lang-switch">[\s\S]*?<\/p>/, '').replace(/<a class="lang-link"[\s\S]*?<\/a>/g, '');
     for (const [, href, attrs, label] of html.matchAll(/<a [^>]*?href="([^"#:]+\/?index\.html)(?:#[^"]*)?"([^>]*)>([\s\S]*?)<\/a>/g)) {
       const target = join(p, '..', href).replace(/\\/g, '/');
       if (!en.has(target)) { assert.match(strip(label), /\(Thai\)$/, `${p}: ${target}`); assert.match(attrs, /hreflang="th"/, `${p}: ${target}`); }
@@ -262,7 +277,7 @@ test('release, English not approved: the Thai site is released, without /en/, sw
   assert.equal(result.exitCode, 0, result.report.join('\n'));
   assert.ok(!existsSync(join(outDir, 'en')));
   assert.ok(result.written.length > 15);
-  for (const p of result.written) assert.doesNotMatch(read(p), /lang-switch|\/en\/|"en\/|hreflang/, p);
+  for (const p of result.written) assert.doesNotMatch(read(p), /lang-switch|lang-link|site-nav__lang|\/en\/|"en\/|hreflang/, p);
   assert.deepEqual(deadLinks(outDir, result.written), []);
 });
 
@@ -324,11 +339,24 @@ test('release, English approved but no service, question or review in English: t
   assert.deepEqual(deadLinks(outDir, result.written), []);
 });
 
-test('release: the review link needs the review on the Thai page', () => {
-  const { result, outDir, read } = release({ more: (edit) => edit('reviews', (list) => list.map((r) => (r.lang === 'en' ? { ...r, approved: { th: false, en: true } } : r))) });
-  assert.equal(result.exitCode, 0, result.report.join('\n'));
-  const sec = section(read('en/index.html'), 'reviews');
-  assert.ok(sec.includes('review-card__quote'));
-  assert.doesNotMatch(sec, /review-card__more/);
-  assert.deepEqual(deadLinks(outDir, result.written), []);
+// ---------- Task 10: the language link in the header and in the menu panel ----------
+
+// The two links above the footer: [the header row, the top of the menu panel].
+const langLinks = (html) => [...html.matchAll(/<a class="lang-link" href="([^"]*)" hreflang="(\w+)">([\s\S]*?)<\/a>/g)].map((m) => ({ href: m[1], lang: m[2], name: strip(m[3]), shown: strip(m[3].replace(/<span class="visually-hidden"[^>]*>[^<]*<\/span>/g, '')) }));
+
+test('language link: in the header row and first in the menu panel of every page, to the same page as the footer link', () => {
+  for (const p of seed().result.written) {
+    const html = seed().read(p), links = langLinks(html), foot = switcher(html);
+    assert.equal(links.length, 2, p);
+    for (const l of links) { assert.equal(l.href, foot.href, p); assert.equal(l.lang, foot.lang, p); }
+    assert.match(html, /<nav id="site-nav"[^>]*>\s*<p class="site-nav__lang"><a class="lang-link"/, p);
+    assert.match(html, /<\/nav>\s*<a class="lang-link"[\s\S]*?<\/a>\s*<div class="site-header__actions">/, p);
+  }
+});
+
+test('language link: shows "EN" or "ไทย"; its name says what it does and in which language, each word in its own lang', () => {
+  assert.deepEqual(langLinks(seed().read('index.html')).map((l) => [l.shown, l.name]), Array(2).fill(['EN', 'เปลี่ยนภาษา: EN English']));
+  assert.deepEqual(langLinks(seed().read('en/index.html')).map((l) => [l.shown, l.name]), Array(2).fill(['ไทย', 'Change language: ไทย']));
+  assert.match(seed().read('index.html'), /<span lang="en">EN<\/span>/);
+  assert.match(seed().read('en/index.html'), /<span lang="th">ไทย<\/span>/);
 });

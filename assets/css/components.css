@@ -362,6 +362,35 @@
   text-underline-offset: 0.45em;
 }
 
+/* Task 10 (P1-A18): the language link, "EN" on Thai pages and "ไทย" on English ones. In the header row wherever it fits on one
+   line (the container queries at the end of this file), and first in the menu panel at every width that uses the panel. */
+.lang-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: var(--leading-label);
+  text-decoration: none;
+}
+.lang-link:hover { color: var(--color-text-accent); text-decoration: underline; }
+.site-header__inner > .lang-link { margin-inline-start: calc(-1 * var(--space-2)); }   /* 8px beside the menu button, not 16 */
+.js .menu-toggle { margin-inline-start: auto; }  /* logo left; menu button and language link together on the right */
+.site-nav__lang { display: none; }
+:root.js[data-menu="open"] .site-nav__lang { display: block; padding-block-end: var(--space-2); }
+:root.js[data-menu="open"] .site-nav__lang .lang-link { display: inline-flex; padding-inline: var(--space-4); }
+@media (max-width: 1023.98px) {
+  :root:not(.js) .site-nav { order: 1; }         /* no JS: the links wrap under the row with the logo and the language link */
+}
+
 /* JS mobile menu: closed = hidden; open = panel under the sticky header */
 .js .site-nav { display: none; }
 :root.js[data-menu="open"] .site-nav {
@@ -1855,6 +1884,8 @@ html:lang(en) .fact__text { overflow-wrap: normal; }   /* P1-A17: beside the flo
   gap: var(--space-5);
 }
 .review-row > li { display: flex; }              /* equal heights, as in the carousel */
+/* Task 10: the English home: the one review whole, because the page with the full texts is Thai */
+.review-row--whole .review-card__quote p { display: block; -webkit-line-clamp: none; line-clamp: none; min-block-size: 0; overflow: visible; }
 
 /* ---------- Reviews page /reviews/ (Task 6) ---------- */
 /* CSS columns: every card keeps its natural height, the order runs down the first column, then the second. One column on
@@ -3283,10 +3314,27 @@ main:has(> .info:last-child) ~ .site-footer::before { background-color: var(--co
   .js .menu-toggle { padding-inline: var(--space-1); }
 }
 /* Task 7: an eighth link ("คำถามที่พบบ่อย") needs about 71rem, so it did not fit from 1024 to 1139px: it shows in the menu
-   panel (and the footer), not in the one-line menu. */
+   panel (and the footer), not in the one-line menu.
+   Task 10: with the language link (44px + 8px) the row needs 66.6rem. Below that the menu links stand 12px apart instead of
+   20px, so that all of it fits from 63.5rem on. */
 @media (min-width: 1024px) {
   @container site-header (width >= 63.5rem) {
-    .site-nav__menu-only { display: none; }
+    .site-nav__menu-only,
+    :root.js .site-nav .site-nav__lang { display: none; }
+    .site-nav { margin-inline: auto; }           /* free space on both sides of the menu; language link and buttons stay together */
+  }
+  @container site-header (63.5rem <= width < 67rem) {
+    .site-header__inner:has(> .lang-link) .site-nav a { padding-inline: var(--space-1); }
+  }
+}
+/* Task 10: where the row has no room for the language link (large text) it is in the menu panel only. Row with menu button:
+   14.6rem in Thai, 15.6rem in English; with "จองคิว" and LINE (from 1024px) 31.2rem and 31.8rem. */
+@container site-header (width < 16rem) {
+  .js .site-header__inner > .lang-link { display: none; }
+}
+@media (min-width: 1024px) {
+  @container site-header (width < 32rem) {
+    .js .site-header__inner > .lang-link { display: none; }
   }
 }
 @media (min-width: 1024px) {

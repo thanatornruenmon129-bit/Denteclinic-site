@@ -243,7 +243,11 @@ const wantFaq = faqData === null ? 0 : faqData.length;
 // Header details from plan Task 2 Step 2.
 if (header) {
   const nav = within(header, (e) => e.tag === 'nav')[0];
-  const navLinks = nav ? within(nav, (e) => e.tag === 'a') : [];
+  // P1-A18 (Task 10): the language link is no menu item: one stands first in the panel, one in the header row. (Before: none.)
+  const isLang = (e) => hasClass(e, 'lang-link');
+  const navLinks = nav ? within(nav, (e) => e.tag === 'a' && !isLang(e)) : [];
+  const langInNav = nav ? within(nav, isLang).length : 0, langInHeader = within(header, isLang).length;
+  if (langInNav !== 1 || langInHeader !== 2) r.fail(`header needs the language link once in the row and once in the menu panel, found ${langInHeader - langInNav} and ${langInNav}`);
   // P1-A13 (Task 7): "คำถามที่พบบ่อย" is the eighth, marked .site-nav__menu-only (menu panel only: no room in the one-line
   // menu), while the home has questions. (Before: always 7 links.)
   const only = nav ? within(nav, (e) => hasClass(e, 'site-nav__menu-only')).map((e) => text(e).trim()) : [];

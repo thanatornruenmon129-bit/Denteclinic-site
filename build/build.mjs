@@ -218,7 +218,7 @@ function navFor(content, ui, page, lang, langPages, here, mode, idsByPage, thaiU
   return { nav: visible.filter((item) => item.footer_only !== true).map(link), footer_nav: footer.map(link) };
 }
 
-function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, thaiReviews, icons, pageList, idsByPage = {} }) {
+function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, idsByPage = {} }) {
   const here = sitePath(page, lang);
   const ui = content[lang];
   // Task 9: an English name or title breaks at any space; only the Thai ones need the phrase units.
@@ -244,7 +244,9 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   if (builtLangs.includes(other)) {
     const twin = sitePath(page, other);
     const target = builtPaths[other].has(twin) ? twin : sitePath({ path: '/' }, other);
-    lang_switch = { href: urlOn(here, target, mode), lang: other, label: ui.lang_switch[other] };
+    // Task 10: the header and the menu panel show a short label, "EN" or "ไทย"; full: the rest of the link's name, if there is more.
+    const label = ui.lang_switch[other];
+    lang_switch = { href: urlOn(here, target, mode), lang: other, label, short: other === 'en' ? 'EN' : label, full: other === 'en' ? label : null };
   }
 
   // Task 3a: services from services.json (published for this mode and language, in file order). label = the short
@@ -368,11 +370,11 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   // Task 6: reviews, the text exactly as stored: on the page in file order, on the home the slots 1–3. No average, count or
   // summary is ever made here: the reviews are a selection. Three on the home = the carousel / asymmetric layout with its
   // tapes and big quote mark; fewer = a plain row.
-  // Task 9: the English home shows the first review written in English, never a translated one; the page with all reviews is
-  // Thai, so its link is there only while that page holds this review.
+  // Task 9: the English home shows the first review written in English, never a translated one. Task 10: its whole text, and no
+  // link, because the page with all reviews is Thai.
   const allReviews = published.reviews ?? [];
   const onHome = lang === 'th' ? allReviews.filter((r) => Number.isInteger(r.home)).sort((a, b) => a.home - b.home) : allReviews.slice(0, 1);
-  const reviewHref = (id) => (lang === 'th' ? `${urlOn(here, '/reviews/', mode)}#${id}` : thaiReviews.has(id) && thaiUrl('/reviews/') ? `${thaiUrl('/reviews/')}#${id}` : null);
+  const reviewHref = (id) => (lang === 'th' ? `${urlOn(here, '/reviews/', mode)}#${id}` : null);
   // The words around the initial and the score come from th.json / en.json ("reviews").
   const reviewWords = (key, r) => ui.reviews?.[key]?.replace('{initial}', r.initial).replace('{rating}', r.rating) ?? null;
   const reviews = (page.id === 'home' ? onHome : allReviews).map((r, i, list) => ({
@@ -507,6 +509,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     promotions_many: promotions.length > 1,
     reviews,
     reviews_many: reviews.length > 2,
+    reviews_whole: lang !== 'th',
     first_visit_steps: ui.home?.first_visit.steps.map((step, i) => ({ n: i + 1, ...step })) ?? [],
     articles,
     articles_preview: articles.some((a) => a.preview),
@@ -738,11 +741,10 @@ export function build(opts) {
   }
 
   const files = [];
-  const thaiReviews = new Set((plans.th?.published.reviews ?? []).map((r) => r.id));
   try {
     for (const lang of builtLangs) {
       const { instances: langPages, leftOut, published } = plans[lang];
-      const opts = (page) => ({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, thaiReviews, icons, pageList });
+      const opts = (page) => ({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList });
       const partialsFor = (page) => ({ ...templates.partials, body: templates.pageTemplates[page.template] });
       // Pass 1: each page body alone, to learn which ids (nav anchors) exist in this language.
       const idsByPage = {};
