@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Document | `DENTE_CLINIC_MASTER_REFERENCE.md` |
-| Version | **1.31** (P1-A17 English home, services and contact pages; P1-A16 the page /faq/ with the clinic's 52 questions, questions on the service pages; P1-A15 contact, privacy and 404 pages, no empty map or QR box, promotion condition back on the card, larger kids photo from 1024px; P1-A14 three facts instead of six tiles, one decoration per heading, one hero heart, promotion band, edge overlap; P1-A13 articles from data, article page, questions section and its band, review cards sized by their text; P1-A12 real reviews: source required, date optional, promo card with one link; P1-A11 promotions from data; P1-A10 dentist portraits 3:4, licence label; Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight; 8A-2 heading highlight size and colour; 8A-4 Thai eyebrow, social-security sticker, hours line; 8A-5 social-security kraft paper frame, larger Thai eyebrow; 8B-2 yellow accent spots, stronger orange, warm service tints; 8C First visit journey path; 8D asymmetric reviews, card washi tape, featured promotion, warm brown journey path; 8E fuller featured review, thin warm desktop scrollbar, section edge shapes, footer underline; 8F warmer Services band, thin warm carousel bar from 768 with arrow spacing, article polaroid frames, paper map card; 8H service circle edge, Contact map pin, header stickers and card tape on phones, bottom-bar rule; 8G Reviews heart after its title on phones; 8Z real licence facts, audience note; P1-A1 large text: no text past its box; P1-A2 large text: header, bottom bar, review excerpts; P1-A3 print, Articles + Contact stacked below 1280, 768 footer rows, menu closes when its button hides) |
+| Version | **1.32** (P1-A18 search, sharing, own fonts, one stylesheet; P1-A17 English home, services and contact pages; P1-A16 the page /faq/ with the clinic's 52 questions, questions on the service pages; P1-A15 contact, privacy and 404 pages, no empty map or QR box, promotion condition back on the card, larger kids photo from 1024px; P1-A14 three facts instead of six tiles, one decoration per heading, one hero heart, promotion band, edge overlap; P1-A13 articles from data, article page, questions section and its band, review cards sized by their text; P1-A12 real reviews: source required, date optional, promo card with one link; P1-A11 promotions from data; P1-A10 dentist portraits 3:4, licence label; Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight; 8A-2 heading highlight size and colour; 8A-4 Thai eyebrow, social-security sticker, hours line; 8A-5 social-security kraft paper frame, larger Thai eyebrow; 8B-2 yellow accent spots, stronger orange, warm service tints; 8C First visit journey path; 8D asymmetric reviews, card washi tape, featured promotion, warm brown journey path; 8E fuller featured review, thin warm desktop scrollbar, section edge shapes, footer underline; 8F warmer Services band, thin warm carousel bar from 768 with arrow spacing, article polaroid frames, paper map card; 8H service circle edge, Contact map pin, header stickers and card tape on phones, bottom-bar rule; 8G Reviews heart after its title on phones; 8Z real licence facts, audience note; P1-A1 large text: no text past its box; P1-A2 large text: header, bottom bar, review excerpts; P1-A3 print, Articles + Contact stacked below 1280, 768 footer rows, menu closes when its button hides) |
 | Date | 2026-11-24 |
 | Current phase | **Phase 0 — Mockup** → then **Phase 1 — Foundation build** |
 | Visual reference | Client mockup v1 (peach/cream homepage, received 2026-11-24) — see §3.2 and §13 |
@@ -63,6 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.32 | 2026-12-27 | Task P1-A18 (Pao, Task 10 brief): **language link in the header** (§6.2.1 rule 11). **Fonts from the site itself** with fallback faces that hold the text in place, layout shift 0.00 (§4.2.1, §7.3, §7.5 rule 2). **Search** (§7.6 rules 1, 4, 6, 7): titles and descriptions from `content/seo.json`, canonical, sitemap.xml, robots.txt, `Dentist` / `BreadcrumbList` / `FAQPage` data; every release needs `site_url`; a preview is never indexed. **Sharing** (§7.6 rule 9). **Speed** (§7.5 rules 1 and 7): one small stylesheet and one small script in the built site; `motion.css` is joined in last (§7.7). English home: the review stands whole, without a link (§6.2.7 rule 10). |
 | 1.31 | 2026-12-27 | Task P1-A17 (Pao, Task 9 brief): **English pages** (§1.2.1 rule 6): /en/, /en/services/ with its service pages and /en/contact/; all other pages stay Thai only. English times are 12-hour and long English words may wrap at large text (§4.2.4). `hreflang` between the two languages once the site's address is known (§7.6 rule 6). |
 | 1.30 | 2026-12-25 | Task P1-A16 (Pao, Task 8b brief): **questions** (§6.2.15): the page **/faq/** (Thai only) with every question by category, each with its own address; the home shows eight and a link to all; a service page shows up to three. The menu item "คำถามที่พบบ่อย" opens /faq/ (§6.2.1 rule 10). The Facebook link on Thai pages reads "คลินิกทันตกรรมเดนเต้". |
 | 1.29 | 2026-12-25 | Task P1-A15 (Pao, Task 8 brief): (1) **Promotion card:** a promotion with a condition shows it in one line under the price again (§4.3, §6.2.6 rules 2 and 10, §14.3.2 B). (2) **Facts:** the kids photo is about 200px wide and stands beside all three facts from 1024px, and has its own sign-off flag (§6.2.5 rule 3). (3) **No empty boxes:** the map and QR placeholders are gone; "ดูเส้นทางใน Google Maps" is a full outline button in the map's place (§5.2.2, §6.2.10, §14.1.2). (4) New pages: **/contact/** without a form, **/privacy/** that stops a release until it is approved and complete, **404.html** with root-absolute URLs (§6.2.10, §14.1.2, §15.2.4). |
@@ -457,6 +458,8 @@ The mockup uses a heavy, soft/rounded Thai headline, a clean body, and handwritt
 
 Final picks `[TBD - designer/client]`. Requirement: heading and body families must have harmonized x-height; test with "ฟั่น ญี่ปุ่น ปุ๋ย" for tone-mark clipping.
 
+**Font files (v1.32, P1-A18):** Kanit 500/600, Noto Sans Thai Looped 400/500 and Mali 400 come from `assets/fonts/` (Thai and Latin files apart, `unicode-range`, `swap`), with their licences beside them; no page asks another host for anything. `assets/css/fonts.css` also has fallback faces per family for Windows, Android and Apple (`size-adjust` and line metrics of the real font), so the text does not move when the font arrives. The Apple Thai width is not measured yet (no Apple device): it stands at 100 %.
+
 **Accent-font rules [G]:**
 1. Max **one** accent phrase per viewport.
 2. Size ≥ 20px; color `--color-text-accent` (≥ 4.5:1) or `--color-display-accent` only if ≥ 24px.
@@ -745,6 +748,7 @@ Rules:
 8. **Large text (v1.22, P1-A2):** `.site-header` is a container queried in **rem** (§4.2.5). (a) From `--bp-lg`, when the header is narrower than 63.5rem (the logo · 7 links · "จองคิว" · LINE row needs 63.3rem), the inline nav is replaced by the menu button, with the same panel and keyboard rules as rule 4 (Tab past the last link closes it); "จองคิว" and LINE stay in the header. At 100 % text this only happens at 1024–about 1030px windows with a classic scrollbar (Pao 2026-12-12: menu button there, instead of links wrapping onto two lines). Without JS the nav becomes one row that scrolls sideways (focused links scroll into view). (b) Below 11rem (phones at large text) the gap and the menu button's side padding tighten. (c) The logo never shrinks (`flex: none`). (d) Height: ≤ 60 / 72px at 100 % text (rule 1); at text-only 200 % the header may grow but stays ≤ 20 % of the screen height (built: 115px phones, 139px desktop = 15.5 %). (e) The open menu panel is at most the screen height minus the header and scrolls inside. (f) `scroll-padding-top` = `max(header height, 4.5rem)`. (g) (v1.23, P1-A3) When the menu button hides (a text-size or window change brings the inline nav back without crossing `--bp-lg`), the open menu closes: it never comes back open and a hidden button never reports `aria-expanded="true"` (a ResizeObserver on the button; a media query cannot follow the page's root text size).
 9. **Bottom bar reserve (v1.22, P1-A2):** the page keeps `--action-bar-h` = 4rem free under its content (scales with text); when the bar has 2 rows (under 15em of its own font, large text on phones) the footer's bottom padding grows by 4rem more, so the last footer line and the footer colour reach above the bar; `scroll-padding-bottom` covers both. None of this applies from `--bp-lg` (no bar).
 10. **Eighth item (v1.27, P1-A13):** "คำถามที่พบบ่อย" shows in the menu panel and the footer, not in the one-line menu: with 8 links the menu needs 769px instead of 644px and fits only from about 1140px (measured). `nav.json` `menu_only: true`. v1.30: it opens /faq/ (was #faq on the home).
+11. **Language link (v1.32, P1-A18):** a small outline pill (≥ 44px) with "EN" on Thai pages and "ไทย" on English ones, `lang` and `hreflang` of the other language and its full name for screen readers. It stands in the header row beside the menu button (before "จองคิว" from `--bp-lg`) and is the first item of the menu panel. In a header too narrow for it (large text) the row drops it and the panel keeps it (without JavaScript the footer link remains). The footer link stays. Without approved English it is on no page.
 
 #### 6.2.2 Buttons
 
@@ -828,6 +832,7 @@ Rules:
 7. Layout (v1.16, Task 8D, plan B T11): from 1024px the three cards form an asymmetric grid, card 1 large on the left (5/12 of the width, as tall as cards 2 + 3 plus the gap between them), cards 2 and 3 stacked on the right (7/12); no arrows (nothing overflows). Below 1024px the swipe carousel stays exactly as before (Pao 2026-12-01), in the original order. Tilts from 768px: card 1 −1°, card 2 +1°, card 3 −0.5°; 0° on phones. Card 1 shows its quote as a pull quote at `--text-h3` size (20→22px, body face, line-height 1.4, still ≤ 3 lines; Pao 2026-12-01 option a; was `--text-body-lg` in the first 8D build). Washi tape (§5.2.2) on cards 1 and 3 from 768px. Room for the tilt (built in 8D): from 768 the track's top padding is 24px (shadows of the tilted corners stay inside the scroll box), the gap at 768–1023 is 32px (card 3's tilted corner stays out of view), the panel behind the row keeps ≥ 16px round the rotated corners, and the dashed "ตัวอย่าง" badge gets 2px block padding inside tilted cards. **v1.17 (Task 8E, Pao 2026-12-01):** card 1 holds the longest review of the set (with sample content: the three sample texts reordered, no copy change; the DOM order is the visual order, so screen readers read card 1 first; the carousel below 1024 uses the same new order); from 1024 card 1's pull quote may show up to **6 lines** (cards 2 and 3 stay ≤ 3; longer text still ends with "อ่านต่อ"); a large faint quote mark (the same glyph as the small mark, 120px box, `--color-decor-soft`, aria-hidden, bottom right above the footer row, ≥ 24px clear of every text box and control) fills part of the large card's empty space, ≥ 1024 only, hidden in forced colours and print. Card 1 stays as tall as cards 2 + 3 plus the gap. With real reviews: put the longest suitable review first.
 8. **Large text (v1.22, P1-A2):** the excerpt's line clamp (3, or 6 for card 1 from 1024) is lifted when the excerpt's own box is narrower than 10em (< 768px), 12em (768–1023px) or 17em (≥ 1024px) — a container query in em on `.review-card__quote`; at 100 % text every excerpt is wider, so nothing changes. The full text shows instead of a clamp that would hide most of it. (v1.23, P1-A3) In 600–767px windows the threshold is 16em (at 100 % text the excerpt is ≥ 23em there, at 200 % ≤ 14em), which closes the old 620–767px gap.
 9. **From data (v1.26, P1-A12):** `content/reviews.json`, texts word for word (typos, spacing, emoji, line breaks). Home: the reviews with a place 1–3. Three = rule 7; one or two = a plain row (no carousel, panel, tilt, tape or big mark), its excerpt clamp lifted below 12em; none = no section. "ดูในหน้ารีวิว" opens that review on /reviews/ and stands on every card (v1.27). /reviews/ (Thai only, built with at least one review): every text whole, natural card heights in two columns from 768px (one on phones), "รีวิวเป็นประสบการณ์เฉพาะบุคคล" above the list, then the Google link, LINE and phone. Nowhere an average, a review count or a star summary, and no review structured data: the reviews are a selection.
+10. **English home (v1.32, P1-A18):** there is no English reviews page, so the review shows its whole text, without a clamp and without a link.
 
 #### 6.2.8 Carousel (Promotions, Reviews)
 
@@ -890,7 +895,7 @@ Rules: shadows max 2 layers and brown-tinted, never grey or black; cards with an
 2. Native `<details>`/`<summary>`: works without JavaScript, all closed at first, several may stand open. Row at least 56px high; a plus when closed, a minus when open, so the state never rests on colour. Hairlines between the rows, no cards, no motion (§7.7 is the later hook).
 3. From 1024px the heading stands left (4/12) and the list right (8/12); below, one column.
 4. An answer about a service has one link after it, "ดูบริการ <name>"; it is left out while that page is not built and on that service's own page (v1.30: no links to articles).
-5. Print shows every answer. No FAQ structured data yet (Task 10).
+5. Print shows every answer. `FAQPage` data on /faq/ only, with the published questions (v1.32).
 6. **/faq/ (v1.30):** no search box. On top one text pill per category (44px high, no icons), then one `<h2>` group per category; a category without a published question is left out with its pill. Each question's address is /faq/#<id>: it opens the question and stops under the sticky header; without JavaScript the browser stops at the closed question. The emergency category shows the phone above its questions.
 7. **End of /faq/:** reviewer (name and licence number of a dentist, by id; never in a tracked file), review date, the short disclaimer, then "ยังมีข้อสงสัยเกี่ยวกับสุขภาพฟัน?" with phone, LINE and Facebook. A missing reviewer or date shows a waiting line with the badge, which stops a release.
 8. **Service pages (v1.30):** the first three questions about the service, in file order, as the last row before the disclaimer, with a pill to their category on /faq/. No question: no row. One badge a page: the one at the title stands for them, until the service is approved and they are not.
@@ -923,9 +928,10 @@ Rules: shadows max 2 layers and brown-tinted, never grey or black; cards with an
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{Page} | Dente Clinic {ย่าน [TBD]}</title>
-  <meta name="description" content="{≈150 chars, page-specific}">
-  <link rel="canonical" href="https://{domain [TBD]}/{path}">
+  <title>{content/seo.json}</title>
+  <meta name="description" content="{content/seo.json}">
+  <link rel="canonical" href="{site_url}/{path}">
+  <!-- hreflang, Open Graph + Twitter card, JSON-LD (§7.6); icons; the stylesheet, then the font preloads; the script with defer -->
 </head>
 <body>
   <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก</a>
@@ -1006,9 +1012,9 @@ Rules [S/G]:
   --color-rating: var(--gold-700);
   --color-success:#2E6B3F; --color-warning:#8A5A00; --color-error:#B3261E; --color-info:#1F5A85;
 
-  --font-heading: "Kanit", "Prompt", system-ui, sans-serif;            /* [TBD final] */
-  --font-body: "Noto Sans Thai Looped", "Sarabun", system-ui, sans-serif; /* [TBD final] */
-  --font-accent: "Mali", "Itim", cursive;                               /* [TBD final] */
+  --font-heading: "Kanit", "Kanit Windows", "Kanit Android", "Kanit Apple", "Prompt", system-ui, sans-serif;            /* [TBD final] */
+  --font-body: "Noto Sans Thai Looped", "Noto Sans Thai Looped Windows", "Noto Sans Thai Looped Android", "Noto Sans Thai Looped Apple", "Sarabun", system-ui, sans-serif; /* [TBD final] */
+  --font-accent: "Mali", "Mali Windows", "Mali Android", "Mali Apple", "Itim", cursive;                               /* [TBD final] */
 
   --text-display: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem);  /* 34→52px */
   --text-h2: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);      /* 26→34px */
@@ -1072,30 +1078,32 @@ Note [V]: WCAG 2.2 became a W3C Recommendation on 5 October 2023 with 9 new succ
 | CLS | ≤ 0.1 | [V] |
 
 Applied rules [G]:
-1. Hero image = expected LCP → `fetchpriority="high"`, right-sized, AVIF/WebP.
-2. Fonts: 3 roles, but load lean — body regular + heading semibold preloaded; accent font subset to used glyphs and `font-display: optional` or `swap` (it's decorative); Thai + Basic Latin subsets; fallback metric overrides to limit shift.
+1. Hero image → `fetchpriority="high"`, right-sized, AVIF/WebP. On phones the largest paint is the hero text (measured, v1.32), so the stylesheet is asked for before the font files. Every image has `width` and `height`; one that is below the first screen at every width loads late.
+2. Fonts: 3 roles, own files, `swap`; the files of the first screen are preloaded per language (Thai pages: Kanit 500/600 and body 400, Thai and Latin; English pages: the Latin ones), the accent font is not; Thai + Basic Latin subsets; fallback faces with metric overrides (§4.2.1). Limit for the shift of the hero: 0.00.
 3. Third-party (LINE widgets, analytics, maps, chat) after interaction/idle. Static map by default.
 4. Carousels: CSS scroll-snap base; minimal JS for arrows only.
 5. Server-rendered/static HTML; no client-side-only rendering of content. Stack `[TBD]`.
 6. Budget: ≤ ~150 KB compressed JS on content pages; measure with Lighthouse (lab) + Search Console CWV (field).
+7. **Built files (v1.32, P1-A18):** the build joins the styles into one `main.css` (layers kept) and shrinks `main.js` (`build/bundle.mjs`); the sources stay readable. Targets on a phone, slow 4G, 4× slower processor: largest paint ≤ 2.5 s, shift 0.00, home ≤ 500 KB.
 
 ### 7.6 SEO & Semantic Structure
 
-1. Unique `<title>` and meta description per page.
+1. Unique `<title>` and meta description per page, from `content/seo.json` (v1.32).
 2. H1 matches intent; H2s are section titles (services, why, promotions, reviews, articles, contact).
 3. English slugs (`/services/braces/`), Thai visible titles.
-4. JSON-LD `Dentist` (schema.org) with confirmed name, address, phone, hours, geo, url, image `[TBD]`. Don't add `aggregateRating`/review markup from self-collected reviews without checking Google's current review-snippet policy (self-serving reviews are restricted for LocalBusiness).
+4. JSON-LD (v1.32), only confirmed facts of `clinic.json`: `Dentist` on home and contact (names, address, phone, hours, map link, Facebook, logo; no postcode, coordinates, price range or founding date), `BreadcrumbList` on service and article pages, `FAQPage` on /faq/. No review or rating data and no dentist's name anywhere.
 5. NAP identical to Google Business Profile `[TBD]`.
-6. `hreflang` (v1.31): on pages that exist in both languages, `th` and `en`, absolute addresses from `clinic.json` `site_url`. While `site_url` is missing the tags are left out, and a release with English pages stops.
-7. `sitemap.xml`, `robots.txt`, canonicals, helpful 404.
+6. `hreflang` (v1.31): on pages that exist in both languages, `th` and `en`, absolute addresses from `clinic.json` `site_url`. While `site_url` is missing the tags are left out of the preview.
+7. `sitemap.xml` (published pages without 404), `robots.txt`, canonicals, helpful 404. Every release needs `site_url` and stops without it (v1.32). Every preview page has `noindex`; in a release only 404 may have it, and the gate stops on any other.
 8. Health content: author/reviewer (dentist + license) and last-reviewed date on service and article pages `[TBD]`.
+9. **Sharing (v1.32):** Open Graph and Twitter card tags on every page: title, description, address, and a 1200 × 630 picture per language (`share-th.jpg`, `share-en.jpg`) with its alt text from `content/seo.json`. Icons: 48 and 96px, Apple 180px.
 
 ### 7.7 Motion Extension Points (defined now, built later)
 
 | Hook | Location | Later intent (not designed here) |
 |---|---|---|
 | `--motion-*` tokens | `semantic.css` (0ms/linear now) | Global timing scale |
-| `@media (prefers-reduced-motion: no-preference)` | `motion.css` (empty, loaded last) | All motion lives only here |
+| `@media (prefers-reduced-motion: no-preference)` | `motion.css` (empty; the build joins it in last, after every layer, v1.32) | All motion lives only here |
 | `data-reveal` | Section wrappers | Entrance effects |
 | `data-state="open|closed"` | Menu, FAQ, banner | State transitions |
 | `.is-loading` | Forms, buttons, image slots | Spinner/skeleton |

@@ -2,6 +2,16 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-27 — P1-A18: Task 10, search, sharing, speed
+- **Pao (brief), language link:** in the header row on every size and first in the menu panel; the footer link stays. The English review stands whole on /en/, without a link (MASTER v1.32).
+- **Pao (brief), fonts:** the site's own files instead of Google's, with fallback faces that hold the text in place. The privacy page says so. No page contacts another host.
+- **Pao (brief), search:** titles and descriptions word for word from `content/seo.json`. Structured data with confirmed facts only: no postcode, coordinates, price range, founding date, review data or dentist's name. Previews carry `noindex`; a release only on 404.
+- **Claude (build), `site_url`:** every release needs it now, not only one with English, because canonical, sitemap and share pictures need the full address.
+- **Claude (build), one stylesheet and script:** joined and shrunk by the project's own small `build/bundle.mjs`, in previews too, so that the checks run on what is published. What the script cannot read safely (regular expressions, template literals, an unquoted `url()`) stops the build. `motion.css` is joined in last instead of linked.
+- **Claude (build), order in the head:** the stylesheet before the font files. Measured: first paint about 0.5 s earlier. All six Thai font files of the first screen stay preloaded: with two, or none, the paint was not earlier and the real letters came 1 to 1.5 s later.
+- **Claude (build), images:** logo and social-security logo are chosen by their shown width, so sharp phone screens take the small file (still at least as many pixels as shown). The hero heart loads late; the first three pictures on /articles/ no longer do. The hero, contact and dentist pictures stay early: they are on the first screen of a computer.
+- **Claude (build), Apple fallback:** Thonburi (Thai on iPhone) could not be measured here, so its width stays at 100 %.
+
 ## 2026-12-27 — P1-A17: Task 9, English pages
 - **Pao (brief), scope:** /en/, /en/services/ with its 11 pages, /en/contact/. No promotions, articles or service-page questions in English. Only the review written in English, as a still card (MASTER v1.31).
 - **Pao (brief), approval:** every English text stays unapproved. Without approved English the Thai site is released alone, without /en/, language link or dead links. One service without approved English is left out in English only.
