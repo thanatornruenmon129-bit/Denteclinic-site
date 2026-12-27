@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
-import { editJson, finishPrivacy, plainPages } from './release-fixtures.mjs';
+import { editJson, finishPrivacy, plainPages, releaseAssets } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-25T05:00:00Z');
@@ -116,7 +116,7 @@ test('release: with the LINE id confirmed the page has no placeholder', () => {
   cpSync(join(ROOT, 'templates/pages/contact.html'), join(tpl, 'pages/contact.html'));
   const contentDir = finishPrivacy();
   editJson(contentDir, 'clinic', (c) => { c.line_verified = true; });
-  const site = run(null, { mode: 'release', contentDir, templatesDir: tpl });
+  const site = run(null, { mode: 'release', contentDir, templatesDir: tpl, assetsDir: releaseAssets() });
   assert.equal(site.result.exitCode, 0, site.result.report.join('\n'));
   assert.doesNotMatch(site.read('contact/index.html'), /data-ph|sample-badge|\[PH/);
 });

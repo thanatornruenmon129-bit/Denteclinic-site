@@ -10,7 +10,7 @@
 import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync, cpSync, rmSync, renameSync } from 'node:fs';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContent, loadPrivateDentists, validateContent, SERVICE_TEXTS, SERVICE_LISTS, PROMO_TEXTS, PROMO_LISTS, PRIVACY_FIELDS } from './content.mjs';
+import { loadContent, loadPrivateDentists, validateContent, CONFIRMED, SERVICE_TEXTS, SERVICE_LISTS, PROMO_TEXTS, PROMO_LISTS, PRIVACY_FIELDS } from './content.mjs';
 import { pickLang, isBlank } from './lang.mjs';
 import { filterForMode } from './filter.mjs';
 import { todayBangkok, isPromoActive, formatDate, formatMonth } from './promos.mjs';
@@ -21,6 +21,7 @@ import { phoneHtml, phrasesHtml, keepTogether, timeRangeHtml, timeRangeText, day
 import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
 import { bundleCss, minifyJs } from './bundle.mjs';
 import { sitemapXml, robotsTxt, dentistData, breadcrumbData, faqData, jsonLdHtml } from './search.mjs';
+import { AI_HERO_IMAGES, heroPhotoReady, leftOut } from './open-items.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['th', 'en'];
@@ -111,6 +112,9 @@ const PROMO_SIZES = {
   featured: '(min-width: 768px) 960px, calc((100vw - 56px) / 1.15)',   // cropped tall from 768px, so it asks for the 960w file
   card: '(min-width: 1296px) 286px, (min-width: 1024px) calc(25vw - 38px), (min-width: 768px) calc(50vw - 44px), calc((100vw - 56px) / 1.15)',
 };
+
+// Task 11: the hero photo is assets/img/<image>-<width>.webp, 4:3, chosen in clinic.json "hero_photo".
+const HERO_WIDTHS = [480, 768, 1024, 1440];
 
 const REVIEW_SOURCE = { google: 'Google', facebook: 'Facebook' };
 
@@ -308,9 +312,22 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const dentistsUrl = pageUrl('/dentists/') ?? thaiUrl('/dentists/');   // one page, in Thai, for both languages (Task 9)
   const aboutText = published.about[0];
   const aboutHtml = (text) => keepTogether(text, aboutText.keep_together ?? []);
-  // Task 7b: the same photo stands on the home, also while the about page is not published; it carries the badge, so a
-  // release stops on it, until the owner has signed it off (Task 8: its own flag, apart from the about text).
+  // Task 11: a part the clinic has not confirmed shows in a preview, with the badge, and is left out of a release; the same for a
+  // photo that is not signed off.
+  const part = (confirmed) => ({ show: confirmed || mode === 'preview', sample: !confirmed });
+  const confirmed = Object.fromEntries(CONFIRMED.map((flag) => [flag, part(content.clinic.confirmed[flag] === true)]));
+  const heroUrl = (width) => asset(`img/${clinic.hero_photo.image}-${width}.webp`);
+  const hero_photo = {
+    src: heroUrl(1024),
+    srcset: HERO_WIDTHS.map((width) => `${heroUrl(width)} ${width}w`).join(', '),
+    alt: clinic.hero_photo.alt,
+    cutout: clinic.hero_photo.shape === 'cutout',
+    sample: !heroPhotoReady(content.clinic.hero_photo),
+  };
+  // Task 7b: the same photo stands on the home, also while the about page is not published (Task 8: its own flag, apart from the
+  // about text).
   const kids_photo = {
+    show: part(content.about.kids_photo_approved === true).show,
     src: asset('img/about-kids-480.webp'),
     srcset: [480, 669].map((width) => `${asset(`img/about-kids-${width}.webp`)} ${width}w`).join(', '),
     alt: content.about.kids_alt[lang],
@@ -327,6 +344,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   } : null;
   // Task 8: the reception photo of the home, once on the contact page; the ways to book, in the clinic's own order.
   const interior_photo = {
+    ...part(content.clinic.interior_photo_approved === true),
     src: asset('img/why-interior-768.webp'),
     srcset: [480, 768, 1024].map((width) => `${asset(`img/why-interior-${width}.webp`)} ${width}w`).join(', '),
   };
@@ -587,6 +605,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     hours,
     weekdays: hours[0],   // Task 7b: the home fact about the hours names two groups of days
     weekend: hours[1],
+    confirmed,
+    hero_photo,
     kids_photo,
     interior_photo,
     channels,
@@ -657,9 +677,19 @@ const siteUrlProblem = (clinic) => (!clinic.site_url
   ? ['content/clinic.json "site_url" is not set: canonical, hreflang, sitemap.xml and the share pictures need the full address of the site']
   : []);
 
+// Task 11: before, only the placeholder gate kept these from going online; now each says in words what is missing.
+const heroPhotoProblem = ({ hero_photo: p }) => (heroPhotoReady(p) ? [] : [AI_HERO_IMAGES.has(p.image)
+  ? `the hero photo is still the AI picture (content/clinic.json "hero_photo.image" is "${p.image}"): it needs a real photo`
+  : `the hero photo "${p.image}" is not signed off (content/clinic.json "hero_photo.approved" is false)`]);
+const lineProblem = (clinic) => (clinic.line_verified === true ? [] : [`LINE ${clinic.line_id} is not checked (content/clinic.json "line_verified" is false): every booking button opens it`]);
+const servicesProblem = (services) => (services.some((s) => s.approved.th === true) ? [] : ['no service is approved (content/services.json "approved.th"): the site would have nothing to offer']);
+
 // Writes into a temp folder next to outDir, then swaps it in. files: the pages and, in a release, sitemap.xml and robots.txt.
-function writeOutput(outDir, files, assetsDir, photos) {
+// onlyUsed (Task 11): a release holds only the pictures its files name, so a photo that is left out is not online either.
+function writeOutput(outDir, files, assetsDir, photos, onlyUsed) {
   const tmp = `${outDir}.tmp-${process.pid}-${Date.now()}`;
+  const imgDir = join(assetsDir, 'img'), named = files.map((f) => f.html).join('\n');
+  const unused = (f) => onlyUsed && dirname(f) === imgDir && !named.includes(`/img/${basename(f)}`);
   try {
     for (const f of files) {
       const target = join(tmp, f.path);
@@ -668,7 +698,7 @@ function writeOutput(outDir, files, assetsDir, photos) {
     }
     // Task 10: the sources of the styles and the script are joined into one small file each
     const cssDir = join(assetsDir, 'css'), jsFile = join(assetsDir, 'js', 'main.js');
-    cpSync(assetsDir, join(tmp, 'assets'), { recursive: true, filter: (f) => f !== cssDir && f !== dirname(jsFile) });
+    cpSync(assetsDir, join(tmp, 'assets'), { recursive: true, filter: (f) => f !== cssDir && f !== dirname(jsFile) && !unused(f) });
     for (const [source, name, make] of [[join(cssDir, 'main.css'), 'css/main.css', () => bundleCss(cssDir)], [jsFile, 'js/main.js', () => minifyJs(readFileSync(jsFile, 'utf8'))]]) {
       if (!existsSync(source)) continue;
       mkdirSync(dirname(join(tmp, 'assets', name)), { recursive: true });
@@ -776,6 +806,9 @@ export function build(opts) {
   const articleImages = new Set(builtLangs.flatMap((lang) => plans[lang].published.articles.map((a) => a.image)));
   const missingArticleImages = [...articleImages].flatMap((image) => ARTICLE_WIDTHS.map((width) => `${image}-${width}.webp`)).filter((file) => !existsSync(join(assetsDir, 'img', file)));
   if (missingArticleImages.length) return fail('Article images are missing:', missingArticleImages.map((file) => `assets/img/${file}: file not found`));
+  // Task 11: the photo of the hero.
+  const missingHero = HERO_WIDTHS.map((width) => `${content.clinic.hero_photo.image}-${width}.webp`).filter((file) => !existsSync(join(assetsDir, 'img', file)));
+  if (missingHero.length) return fail('Files of the hero photo are missing:', missingHero.map((file) => `assets/img/${file}: file not found`));
 
   let templates;
   try {
@@ -842,25 +875,28 @@ export function build(opts) {
     gateOk = gate.ok;
     if (gate.ok) report.push('Release gate: PASSED (no placeholder on any page to be published)');
     else report.push('Release gate: FAILED: these placeholders are still on pages to be published:', ...gate.problems.map((p) => `  - ${p}`));
-    const open = privacyProblems(content.privacy, files);
-    if (open.length) {
-      gateOk = false;
-      report.push('Privacy page: FAILED: a release needs it approved and complete:', ...open.map((p) => `  - ${p}`));
-    } else report.push('Privacy page: PASSED (approved and complete)');
-    const address = siteUrlProblem(content.clinic);
-    if (address.length) {
-      gateOk = false;
-      report.push('Site address: FAILED:', ...address.map((p) => `  - ${p}`));
-    } else report.push(`Site address: PASSED (${content.clinic.site_url})`);
+    for (const [name, problems, passed] of [
+      ['Hero photo', heroPhotoProblem(content.clinic), 'a real photo, signed off'],
+      ['LINE address', lineProblem(content.clinic), 'checked'],
+      ['Services', servicesProblem(content.services), 'at least one is approved'],
+      ['Privacy page', privacyProblems(content.privacy, files), 'approved and complete'],
+      ['Site address', siteUrlProblem(content.clinic), content.clinic.site_url],
+    ]) {
+      if (problems.length) gateOk = false;
+      report.push(...(problems.length ? [`${name}: FAILED: a release stops on it:`, ...problems.map((p) => `  - ${p}`)] : [`${name}: PASSED (${passed})`]));
+    }
   } else {
     report.push('Release gate: not run (a preview shows placeholders on purpose)');
   }
+  // Task 11 (Pao): never release a page half empty: what is not confirmed goes as a whole, and is named here.
+  const gone = leftOut(content, today);
+  report.push(mode === 'release' ? 'Left out of this release, because it is not approved or confirmed:' : 'A release made now would leave out:', ...(gone.length ? gone : ['nothing']).map((l) => `  - ${l}`));
 
   report.push('To confirm before launch (informs only; does not fail the build):');
   const confirm = [...unverifiedFacts(content.clinic, files)];
   if (mode === 'preview') {
-    confirm.push(...privacyProblems(content.privacy, files).map((p) => `  - ${p} (a release stops on it)`));
-    confirm.push(...siteUrlProblem(content.clinic).map((p) => `  - ${p} (a release stops on it)`));
+    const stops = [...heroPhotoProblem(content.clinic), ...lineProblem(content.clinic), ...servicesProblem(content.services), ...privacyProblems(content.privacy, files), ...siteUrlProblem(content.clinic)];
+    confirm.push(...stops.map((p) => `  - ${p} (a release stops on it)`));
   }
   // Task 5 (Pao): a promotion may go live without its advertising approval number, but it is named here every time.
   for (const p of content.promotions) {
@@ -883,7 +919,7 @@ export function build(opts) {
     { path: 'sitemap.xml', html: sitemapXml(builtLangs.flatMap((lang) => [...builtPaths[lang]]).filter((p) => p !== NOT_FOUND_PATH).map((p) => new URL(p, content.clinic.site_url).href)) },
     { path: 'robots.txt', html: robotsTxt(content.clinic.site_url) },
   ];
-  writeOutput(outDir, [...files, ...forSearch], assetsDir, photoNamesWithSize.map(photoPath));
+  writeOutput(outDir, [...files, ...forSearch], assetsDir, photoNamesWithSize.map(photoPath), mode === 'release');
   if (forSearch.length) report.push(`Also wrote ${forSearch.map((f) => f.path).join(' and ')}.`);
   report.push(`Result: OK (exit 0). Wrote ${files.length} ${files.length === 1 ? 'page' : 'pages'} and assets/ to ${outName}/.`);
   return { exitCode: 0, report, written: files.map((f) => f.path) };

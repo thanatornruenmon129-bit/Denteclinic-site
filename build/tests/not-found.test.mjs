@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { rootUrl } from '../urls.mjs';
-import { editJson, finishPrivacy, plainPages } from './release-fixtures.mjs';
+import { editJson, finishPrivacy, plainPages, releaseAssets } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-25T05:00:00Z');
@@ -73,7 +73,8 @@ test('404: nothing in the menus is marked as the current page', () => {
   assert.doesNotMatch(seed().read('404.html'), /aria-current/);
 });
 
-test('release: "/"-ending root-absolute links, no link to a services page that is not built, no placeholder of its own', () => {
+// Task 11: a release has at least one service, so the services page is always there (before: tested with none).
+test('release: "/"-ending root-absolute links, no placeholder of its own', () => {
   const tpl = tmp('tpl'), contentDir = finishPrivacy();
   mkdirSync(join(tpl, 'pages'));
   cpSync(join(ROOT, 'templates/partials'), join(tpl, 'partials'), { recursive: true });
@@ -81,10 +82,11 @@ test('release: "/"-ending root-absolute links, no link to a services page that i
   plainPages(tpl, ['home', 'promotions', 'contact', 'privacy']);
   cpSync(join(ROOT, 'templates/pages/404.html'), join(tpl, 'pages/404.html'));
   editJson(contentDir, 'clinic', (c) => { c.line_verified = true; });
-  const site = run({ mode: 'release', contentDir, templatesDir: tpl });
+  const site = run({ mode: 'release', contentDir, templatesDir: tpl, assetsDir: releaseAssets() });
   assert.equal(site.result.exitCode, 0, site.result.report.join('\n'));
   const html = site.read('404.html');
   assert.match(html, /href="\/"/);
   assert.match(html, /href="\/contact\/"/);
-  assert.doesNotMatch(html, /\/services\/|data-ph|sample-badge|\[PH/);
+  assert.match(html, /href="\/services\/"/);
+  assert.doesNotMatch(html, /data-ph|sample-badge|\[PH/);
 });

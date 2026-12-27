@@ -1,7 +1,7 @@
   <main id="main">
 {{> home/hero}}{{> home/promotions}}
 {{> home/why}}
-{{> home/first-visit}}{{> home/services}}
+{{#if confirmed.first_visit.show}}{{> home/first-visit}}{{/if}}{{> home/services}}
 {{> home/reviews}}{{#if faq}}{{> home/faq}}{{/if}}    <div class="section info">
       <div class="container info__grid{{#if articles}}{{else}} info__grid--contact{{/if}}">
         <!-- Contact comes FIRST in the DOM so mobile shows it before articles (MASTER §2.2.4).

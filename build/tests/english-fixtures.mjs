@@ -1,12 +1,9 @@
 // TEST DATA ONLY (Task 9): approvals set in COPIES of content/, so that a release with English can be tested. The clinic has
 // approved none of this: never copy an approval, the date or the address below into content/.
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { SITE_URL, editJson, finishPrivacy } from './release-fixtures.mjs';
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export { SITE_URL };
 
 // A copy of content/ where everything the pages show is approved in Thai, and in English unless `english` is false.
@@ -15,23 +12,16 @@ export function approvedContent({ english = true, siteUrl = SITE_URL, more = () 
   const dir = finishPrivacy();
   const ok = { th: true, en: english };
   editJson(dir, 'en', (c) => { c._approved = english; });
-  editJson(dir, 'clinic', (c) => { Object.assign(c, { line_verified: true, maps_verified: true, site_url: siteUrl }); });
-  editJson(dir, 'services', (list) => list.map((s) => ({ ...s, approved: ok })));
+  editJson(dir, 'clinic', (c) => {
+    Object.assign(c, { line_verified: true, maps_verified: true, address_verified: true, site_url: siteUrl, interior_photo_approved: true, line_icon_official: true });
+    c.licence.verified = true;
+    for (const flag of Object.keys(c.confirmed)) c.confirmed[flag] = true;   // Task 11
+  });
+  editJson(dir, 'about', (a) => ({ ...a, kids_photo_approved: true }));
+  editJson(dir, 'services', (list) => list.map((s) => ({ ...s, approved: ok, ...('meaning_verified' in s ? { meaning_verified: true } : {}) })));
   editJson(dir, 'reviews', (list) => list.map((r) => ({ ...r, approved: ok })));
   editJson(dir, 'faq', (f) => ({ ...f, reviewed: '2026-12-20', questions: f.questions.map((q) => ({ ...q, approved: { th: true, en: english && q.question.en !== null } })) }));
   more((name, change) => editJson(dir, name, change));
-  return dir;
-}
-
-// The real templates without their placeholder markers (comments, data-ph, badges), so that a release can pass the gate.
-export function templatesWithoutMarkers() {
-  const dir = mkdtempSync(join(tmpdir(), 'dente-en-tpl-'));
-  cpSync(join(ROOT, 'templates'), dir, { recursive: true });
-  for (const f of readdirSync(dir, { recursive: true })) {
-    if (!f.endsWith('.html')) continue;
-    const file = join(dir, f);
-    writeFileSync(file, readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/ data-ph="[^"]*"/g, '').replace(/<span class="sample-badge[^"]*"[^>]*>ตัวอย่าง<\/span>/g, ''));
-  }
   return dir;
 }
 

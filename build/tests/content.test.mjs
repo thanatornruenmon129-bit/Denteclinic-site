@@ -28,7 +28,11 @@ function aboutBase() {
 // The smallest valid content; each validate test breaks exactly one thing.
 function base() {
   return {
-    clinic: { name: { th: 'ก', en: 'A' }, en_pages: ['home'], show_operator: false },
+    clinic: {
+      name: { th: 'ก', en: 'A' }, en_pages: ['home'], show_operator: false,
+      confirmed: { hero_note: false, chip_sterilise: false, sso_no_upfront: false, first_visit: false }, interior_photo_approved: false,   // Task 11
+      line_icon_official: false, hero_photo: { image: 'x', shape: 'cutout', alt: { th: 'ก', en: 'A' }, approved: false },
+    },
     nav: [{ key: 'home', page: 'home', anchor: null }],
     services: [{ id: 's1', name: { th: 'ก', en: 'A' }, approved: { th: false, en: false } }],
     dentists: [{ id: 'd1', name: { th: 'ก', en: 'A' }, licence_no: null, approved: { th: false, en: false } }],

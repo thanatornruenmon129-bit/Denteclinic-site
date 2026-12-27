@@ -10,8 +10,8 @@ import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
 import { timeRangeText, timeRangeHtml } from '../units.mjs';
 import { privateWithReviewer } from './article-fixtures.mjs';
-import { editJson } from './release-fixtures.mjs';
-import { approvedContent, templatesWithoutMarkers, deadLinks, unmarkedThai, SITE_URL } from './english-fixtures.mjs';
+import { editJson, releaseAssets } from './release-fixtures.mjs';
+import { approvedContent, deadLinks, unmarkedThai, SITE_URL } from './english-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-27T05:00:00Z');
@@ -47,8 +47,8 @@ function run(opts = {}) {
 }
 const once = (make) => { let v; return () => (v ??= make()); };
 const seed = once(() => run());
-const TPL = once(templatesWithoutMarkers);
-const release = (contentOpts, opts = {}) => run({ mode: 'release', contentDir: approvedContent(contentOpts), templatesDir: TPL(), privateDir: privateWithReviewer({ approved: true }), ...opts });
+// Task 11: the real templates (before: a copy without its placeholder markers)
+const release = (contentOpts, opts = {}) => run({ mode: 'release', contentDir: approvedContent(contentOpts), assetsDir: releaseAssets(), privateDir: privateWithReviewer({ approved: true }), ...opts });
 const both = once(() => release());
 const thaiOnly = once(() => release({ english: false }));   // Task 10: it needs the address too (before: null)
 
@@ -83,7 +83,8 @@ test('texts: nothing English is approved, and the drafts stay marked as drafts',
 
 test('texts: a Thai text of these pages without English is null, so it can be found', () => {
   const nulls = (v, path = '') => (v === null ? [path] : typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => nulls(x, path ? `${path}.${k}` : k)) : []);
-  assert.deepEqual(nulls(C.en).sort(), ['home.hero.photo_alt', 'reviews.name']);   // Task 10 gave the subtitle and the reviewer line
+  assert.deepEqual(nulls(C.en).sort(), ['reviews.name']);   // Task 10 gave the subtitle and the reviewer line
+  assert.equal(C.clinic.hero_photo.alt.en, null);           // Task 11: the alt of the hero photo stands with the photo
 });
 
 test('times: 12-hour in English, in the form of the source file; Thai as before', () => {

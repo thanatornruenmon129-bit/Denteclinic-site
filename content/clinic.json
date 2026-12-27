@@ -29,5 +29,19 @@
   "licensee": "ทพญ.จิราภรณ์ พัฒนธรรมรัตน์",
   "operator": null,
   "show_operator": false,
+  "confirmed": {
+    "hero_note": false,
+    "chip_sterilise": false,
+    "sso_no_upfront": false,
+    "first_visit": false
+  },
+  "hero_photo": {
+    "image": "hero",
+    "shape": "cutout",
+    "alt": { "th": "เด็กผู้หญิงยิ้มกว้าง เท้าคางด้วยสองมือ", "en": null },
+    "approved": false
+  },
+  "interior_photo_approved": false,
+  "line_icon_official": false,
   "site_url": null
 }

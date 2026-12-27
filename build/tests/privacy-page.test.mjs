@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
-import { OPEN_FIELDS, editJson, finishPrivacy, plainPages } from './release-fixtures.mjs';
+import { OPEN_FIELDS, editJson, finishPrivacy, plainPages, releaseAssets } from './release-fixtures.mjs';
 import { untrueClaims } from './site-claims.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -111,7 +111,7 @@ function release(change) {
   cpSync(join(ROOT, 'templates/pages/privacy.html'), join(tpl, 'pages/privacy.html'));
   editJson(contentDir, 'clinic', (c) => { c.line_verified = true; });
   if (change) editJson(contentDir, 'privacy', change);
-  return run(null, { mode: 'release', contentDir, templatesDir: tpl });
+  return run(null, { mode: 'release', contentDir, templatesDir: tpl, assetsDir: releaseAssets() });
 }
 
 test('release: approved and complete = published, no placeholder', () => {
@@ -149,7 +149,7 @@ test('release: a site without the privacy page stops', () => {
   mkdirSync(join(tpl, 'pages'));
   writeFileSync(join(tpl, 'layout.html'), '{{> body}}');
   plainPages(tpl, ['home']);
-  const { result } = run(null, { mode: 'release', contentDir: finishPrivacy(), templatesDir: tpl, pages: [{ id: 'home', path: '/', template: 'home', title_key: 'home' }] });
+  const { result } = run(null, { mode: 'release', contentDir: finishPrivacy(), templatesDir: tpl, assetsDir: releaseAssets(), pages: [{ id: 'home', path: '/', template: 'home', title_key: 'home' }] });
   assert.equal(result.exitCode, 1);
   assert.ok(has(result.report, 'privacy', 'no such page'), result.report.join('\n'));
 });

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { pages as registeredPages } from '../pages.mjs';
 import { phoneHtml, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from '../units.mjs';
-import { finishPrivacy, plainPages } from './release-fixtures.mjs';
+import { finishPrivacy, plainPages, releaseAssets } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TEMPLATES = join(ROOT, 'templates');
@@ -194,14 +194,17 @@ const DECORATION = [/<svg class="section-icon"[\s\S]*?<\/svg>/g, /\s*<img class=
 // Task 8 (P1-A15): the contact block has no map box and no QR box any more (its own tests: contact.test.mjs), compared apart.
 const CONTACT = /\s*<section id="contact"[\s\S]*?<\/section>/;
 test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero phone line, the about link, the verified map and address notes, the removed decoration, and the promotions, why, services, reviews, FAQ, articles and contact sections', () => {
-  const main = (html) => [SERVICES, PROMOTIONS, WHY, REVIEWS, FAQ, ARTICLES, CONTACT,...VERIFIED, ...DECORATION].reduce((s, re) => s.replace(re, ''), /<main id="main">[\s\S]*?<\/main>/.exec(html)[0]).replace(/\s+/g, ' ');
+  // Task 11: the notes in the page (comments) changed with the new flags, so only what a visitor gets is compared
+  const main = (html) => [SERVICES, PROMOTIONS, WHY, REVIEWS, FAQ, ARTICLES, CONTACT,...VERIFIED, ...DECORATION, /<!--[\s\S]*?-->/g].reduce((s, re) => s.replace(re, ''), /<main id="main">[\s\S]*?<\/main>/.exec(html)[0]).replace(/\s+/g, ' ');
   const built = /<main id="main">[\s\S]*?<\/main>/.exec(read(seedPreview().outDir, 'index.html'))[0];
   assert.match(built, HERO_CALL, 'the hero phone line is present');
   assert.match(built, ABOUT_LINK, 'the about link is present');
   assert.match(built, SERVICES, 'the services section is present');
   // Task 10: two attributes of hero images changed for speed: the sso logo is chosen by its width, the small heart waits
   const SPEED = [['sso-logo.webp 152w, assets/img/sso-logo-2x.webp 304w" sizes="(min-width: 1320px) 67px, 46px"', 'sso-logo.webp 1x, assets/img/sso-logo-2x.webp 2x"'],
-    ['width="96" height="96" loading="lazy" decoding', 'width="96" height="96" decoding']];
+    ['width="96" height="96" loading="lazy" decoding', 'width="96" height="96" decoding'],
+    // Task 11: the second line of the social security badge waits for the clinic, so a preview marks it
+    ['<span class="sso-badge__sub" data-ph="sample">ไม่ต้องสำรองจ่าย <span class="sample-badge">ตัวอย่าง</span></span>', '<span class="sso-badge__sub">ไม่ต้องสำรองจ่าย</span>']];
   let asBefore = built.replace(HERO_CALL, '').replace(ABOUT_LINK, '');
   for (const [now, before] of SPEED) { assert.equal(asBefore.split(now).length, 2, now); asBefore = asBefore.replace(now, before); }
   assert.equal(main(asBefore), main(read(ROOT, 'index.html')));
@@ -324,7 +327,7 @@ test('missing English gives warnings but exit 0, and only en_pages get an Englis
   const pages = [...registeredPages, { id: 'extra', path: '/extra/', template: 'home', title_key: 'about' }];
   const r = build({ mode: 'preview', outDir, now: NOW, pages });
   assert.equal(r.exitCode, 0, r.report.join('\n'));
-  assert.ok(has(r.report, 'en.json: missing "home.hero.photo_alt"'), r.report.join('\n'));   // Task 9: the address has its English now
+  assert.ok(has(r.report, 'clinic.hero_photo.alt.en: missing English text'), r.report.join('\n'));   // Task 9: the address has its English now; Task 11: the alt is in clinic.json
   assert.ok(existsSync(join(outDir, 'extra', 'index.html')));
   assert.ok(existsSync(join(outDir, 'en', 'index.html')));
   assert.ok(!existsSync(join(outDir, 'en', 'extra')), 'extra is not in en_pages');
@@ -354,7 +357,7 @@ test('release build of the seed: Thai built, English skipped as not approved, ex
 
 test('release with clean templates passes, has no switcher to an unbuilt English site, and lists unverified facts', () => {
   const outDir = join(tmp('clean'), 'dist');
-  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates(), contentDir: finishPrivacy() });
+  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates(), contentDir: finishPrivacy(), assetsDir: releaseAssets() });
   assert.equal(r.exitCode, 0, r.report.join('\n'));
   assert.ok(has(r.report, 'Release gate: PASSED'));
   assert.doesNotMatch(read(outDir, 'index.html'), /en\/index\.html/);
@@ -369,7 +372,7 @@ test('a failed release (data-ph in a template) exits 1 and leaves the old dist u
   writeFileSync(join(outDir, 'keep.txt'), 'old file');
   const tpl = cleanTemplates();
   writeFileSync(join(tpl, 'pages', 'home.html'), '<main><h1>{{page.title}}</h1><a href="#" data-ph="page-todo">x</a></main>\n');
-  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: tpl, contentDir: finishPrivacy() });
+  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: tpl, contentDir: finishPrivacy(), assetsDir: releaseAssets() });
   assert.equal(r.exitCode, 1);
   assert.ok(has(r.report, 'index.html', 'data-ph'), r.report.join('\n'));
   assert.deepEqual(readdirSync(outDir).sort(), ['index.html', 'keep.txt']);

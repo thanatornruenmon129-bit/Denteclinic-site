@@ -11,7 +11,7 @@ import { loadContent, validateContent } from '../content.mjs';
 import { timeRangeText } from '../units.mjs';
 import { REVIEWER, contentWithArticles, privateWithReviewer } from './article-fixtures.mjs';
 import { CATEGORIES, NINE, faqFile, question } from './faq-fixtures.mjs';
-import { editJson, finishPrivacy } from './release-fixtures.mjs';
+import { editJson, finishPrivacy, releaseAssets } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-25T05:00:00Z');
@@ -329,14 +329,14 @@ test('release: nothing approved = no page; only approved questions are published
   assert.ok(has(report, 'faq: th 0 of 52', '52 not approved'), report.join('\n'));
   assert.ok(!report.some((l) => l.includes('pages built') && l.includes(PAGE)));
   const two = faqFile([question({ approved: OK, home: 1 }), question({ id: 'q2' })], { reviewed: '2026-12-20' });
-  const some = run(null, { mode: 'release', contentDir: finishPrivacy(contentWithArticles({ faq: two })), privateDir: privateWithReviewer({ approved: true }) }).result.report;
+  const some = run(null, { mode: 'release', contentDir: finishPrivacy(contentWithArticles({ faq: two })), assetsDir: releaseAssets(), privateDir: privateWithReviewer({ approved: true }) }).result.report;
   assert.ok(has(some, 'faq: th 1 of 2'), some.join('\n'));
   assert.ok(has(some, 'pages built', PAGE), some.join('\n'));
 });
 
 test('release: an approved question whose reviewer the site cannot show stops at the gate', () => {
   const one = faqFile([question({ approved: OK })], { reviewed: '2026-12-20' });
-  const { result } = run(null, { mode: 'release', contentDir: finishPrivacy(contentWithArticles({ faq: one })) });
+  const { result } = run(null, { mode: 'release', contentDir: finishPrivacy(contentWithArticles({ faq: one })), assetsDir: releaseAssets() });
   assert.equal(result.exitCode, 1);
   assert.ok(has(result.report, `${PAGE}: placeholder marker "sample-badge"`), result.report.join('\n'));
 });

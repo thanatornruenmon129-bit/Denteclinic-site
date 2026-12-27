@@ -9,6 +9,7 @@ import { pickLang } from './lang.mjs';
 export const FILES = ['clinic', 'nav', 'services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'about', 'privacy', 'seo', 'th', 'en'];
 const LISTS = ['services', 'dentists', 'promotions', 'reviews', 'articles'];   // the questions of faq.json: checkFaq
 const LANG_NAME = { th: 'Thai', en: 'English' };
+export const CONFIRMED = ['hero_note', 'chip_sterilise', 'sso_no_upfront', 'first_visit'];   // clinic.json "confirmed" (Task 11)
 
 // ---------- loading ----------
 
@@ -201,6 +202,21 @@ function checkClinic(clinic, errors, warnings) {
     errors.push('clinic.site_url must be null or the https address of the domain without a folder, e.g. "https://example.com"');
   }
   if (typeof clinic.show_operator !== 'boolean') errors.push('clinic.show_operator must be true or false');
+  // Task 11: what the clinic has confirmed (off = left out of a release), and the photo of the hero.
+  if (!isPlainObject(clinic.confirmed)) errors.push(`clinic.confirmed must be an object with ${CONFIRMED.join(', ')}`);
+  else {
+    for (const flag of CONFIRMED) if (typeof clinic.confirmed[flag] !== 'boolean') errors.push(`clinic.confirmed.${flag} must be true or false`);
+    for (const flag of Object.keys(clinic.confirmed)) if (!CONFIRMED.includes(flag)) errors.push(`clinic.confirmed.${flag} is not known (known: ${CONFIRMED.join(', ')})`);
+  }
+  for (const flag of ['interior_photo_approved', 'line_icon_official']) if (typeof clinic[flag] !== 'boolean') errors.push(`clinic.${flag} must be true or false`);
+  const photo = clinic.hero_photo;
+  if (!isPlainObject(photo)) errors.push('clinic.hero_photo must be an object with image, shape, alt and approved');
+  else {
+    if (!(typeof photo.image === 'string' && /^[\w-]+$/.test(photo.image))) errors.push('clinic.hero_photo.image must be a base name in assets/img (no folder, no size, no .webp)');
+    if (!['cutout', 'photo'].includes(photo.shape)) errors.push('clinic.hero_photo.shape must be "cutout" or "photo"');
+    if (!(typeof photo.alt?.th === 'string' && photo.alt.th.trim() !== '')) errors.push('clinic.hero_photo.alt.th must say in Thai what the photo shows');
+    if (typeof photo.approved !== 'boolean') errors.push('clinic.hero_photo.approved must be true or false');
+  }
   if (Array.isArray(clinic.hours)) clinic.hours.forEach((row, i) => checkHoursUnits(row, i, errors));
 }
 

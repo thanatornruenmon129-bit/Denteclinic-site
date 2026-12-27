@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
-import { finishPrivacy, plainPages } from './release-fixtures.mjs';
+import { editJson, finishPrivacy, plainPages, releaseAssets } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const TEMPLATES = join(ROOT, 'templates');
@@ -158,7 +158,7 @@ test('preview: nested pages use relative URLs for assets, home, nav, skip link a
 
 test('release: nested pages link with "/"-ending relative URLs; only approved services get pages', () => {
   const outDir = join(tmp('relrel'), 'dist');
-  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates(), contentDir: finishPrivacy(contentWith(approve(['braces', 'whitening']))) });
+  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates(), contentDir: finishPrivacy(contentWith(approve(['braces', 'whitening']))), assetsDir: releaseAssets() });
   assert.equal(r.exitCode, 0, r.report.join('\n'));
   assert.deepEqual(readdirSync(join(outDir, 'services')).sort(), ['braces', 'index.html', 'whitening']);
   const page = read(outDir, 'services/braces/index.html');
@@ -190,17 +190,26 @@ test('nav: aria-current="page" on the services item on /services/ and on every s
   }
 });
 
-test('release with zero approved services: no services pages, the services menu items and the hero button are left out, with warnings', () => {
-  const outDir = join(tmp('zero'), 'dist');
-  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates(), contentDir: finishPrivacy() });
-  assert.equal(r.exitCode, 0, r.report.join('\n'));
-  assert.ok(!existsSync(join(outDir, 'services')));
-  const html = read(outDir, 'index.html');
-  assert.ok(!links(html, HEADER_NAV).some((l) => l.text === 'บริการของเรา'));
-  assert.ok(!links(html, FOOTER_NAV).some((l) => l.text === 'บริการของเรา'));
-  assert.doesNotMatch(html, /id="services"|href="#services"/);
+// Task 11 (Pao): a release without one published service stops (before: it was written without its services pages).
+test('release with zero approved services stops and says so; its warnings name the menu item and the hero button', () => {
+  const outDir = join(tmp('zero'), 'dist'), contentDir = finishPrivacy();
+  editJson(contentDir, 'services', (list) => list.map((s) => ({ ...s, approved: { th: false, en: false } })));
+  const r = build({ mode: 'release', outDir, now: NOW, templatesDir: cleanTemplates(), contentDir, assetsDir: releaseAssets() });
+  assert.equal(r.exitCode, 1);
+  assert.ok(!existsSync(outDir));
+  assert.ok(has(r.report, 'Services: FAILED'), r.report.join('\n'));
   assert.ok(has(r.report, 'nav (th)', '"services"', 'left out', 'no services page'), r.report.join('\n'));
   assert.ok(has(r.report, 'hero (th)', '#services', 'left out'), r.report.join('\n'));
+});
+
+test('release where no published service has a place on the home: no section there and no button to it, the page stays', () => {
+  const outDir = join(tmp('nofeatured'), 'dist');
+  const r = build({ mode: 'release', outDir, now: NOW, contentDir: finishPrivacy(contentWith(approve(['crowns']))), assetsDir: releaseAssets() });
+  assert.equal(r.exitCode, 0, r.report.join('\n'));
+  const html = read(outDir, 'index.html');
+  assert.doesNotMatch(html, /id="services"|href="#services"/);
+  assert.ok(links(html, HEADER_NAV).some((l) => l.text === 'บริการของเรา'));
+  assert.ok(existsSync(join(outDir, 'services/crowns/index.html')));
 });
 
 test('hero: "ดูบริการของเรา" stays while the home has #services and is left out (warning) when it has none', () => {

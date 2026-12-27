@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
 import { article, THREE, REVIEWER, contentWithArticles, privateWithReviewer } from './article-fixtures.mjs';
-import { finishPrivacy, plainPages } from './release-fixtures.mjs';
+import { finishPrivacy, plainPages, releaseAssets } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-24T05:00:00Z');
@@ -228,7 +228,7 @@ test('release: an approved article with an approved reviewer and a real picture 
   writeFileSync(join(tpl, 'layout.html'), '<title>{{page.title}}</title>{{> body}}');
   plainPages(tpl, ['home', 'promotions', 'dentists', 'contact', 'privacy', '404']);
   const assetsDir = mkdtempSync(join(tmpdir(), 'dente-7a-assets-'));
-  cpSync(join(ROOT, 'assets'), assetsDir, { recursive: true });
+  cpSync(releaseAssets(), assetsDir, { recursive: true });
   for (const w of [320, 640, 960]) cpSync(join(ROOT, `assets/img/article-kids-${w}.webp`), join(assetsDir, `img/fx-real-${w}.webp`));
   const contentDir = finishPrivacy(contentWithArticles({ articles: [article({ ...THREE[0], image: 'fx-real', approved: OK })], clinic: { line_verified: true } }));
   const site = run(null, { mode: 'release', contentDir, templatesDir: tpl, assetsDir, privateDir: privateWithReviewer({ approved: true }) });

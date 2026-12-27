@@ -18,10 +18,11 @@
           <dl class="contact-list">
 {{> contact-address}}          </dl>
 {{#if clinic.landmark}}          <p class="contact-landmark">{{clinic.landmark}}</p>
-{{/if}}          {{> maps-button}}          <div class="photo contact-page__photo" style="--ph-ratio: 4 / 3" data-real="photo">
+{{/if}}          {{> maps-button}}{{#if interior_photo.show}}          <div class="photo contact-page__photo" style="--ph-ratio: 4 / 3" data-real="photo"{{#if interior_photo.sample}} data-ph="photo-signoff"{{/if}}>
             <img src="{{interior_photo.src}}" srcset="{{interior_photo.srcset}}" sizes="(min-width: 1200px) 564px, (min-width: 1024px) 46vw, 92vw" width="1024" height="768" alt="{{ui.contact.photo_alt}}" decoding="async">
-          </div>
-        </div>
+{{#if interior_photo.sample}}            <span class="sample-badge photo__badge"{{{thai_lang}}}>ตัวอย่าง</span>
+{{/if}}          </div>
+{{/if}}        </div>
         <p class="contact-page__licence">{{{ui.footer.licence_prefix_html}}} <span class="nowrap">{{clinic.licence.number}}</span></p>
       </div>
     </div>

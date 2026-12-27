@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
-import { finishPrivacy, plainPages } from './release-fixtures.mjs';
+import { finishPrivacy, plainPages, releaseAssets } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const NOW = new Date('2026-12-23T05:00:00Z');
@@ -188,7 +188,7 @@ function release(approvedIds) {
   const contentDir = finishPrivacy();
   writeFileSync(join(contentDir, 'clinic.json'), JSON.stringify({ ...readJson(join(contentDir, 'clinic.json')), line_verified: true }));
   const list = people().map((d) => (approvedIds.includes(d.id) ? { ...d, approved: { th: true, en: false } } : d));
-  return run({ mode: 'release', contentDir, templatesDir: cleanTemplates(), privateDir: privateDir(list, { skip: ['p-7-320'] }) });
+  return run({ mode: 'release', contentDir, templatesDir: cleanTemplates(), assetsDir: releaseAssets(), privateDir: privateDir(list, { skip: ['p-7-320'] }) });
 }
 
 test('release: only approved dentists and their photos; no badge and no marker', () => {

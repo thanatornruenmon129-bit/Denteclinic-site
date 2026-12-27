@@ -158,6 +158,18 @@
   object-fit: contain;                           /* 4:3 file in a 4:3 box: no crop */
   object-position: center bottom;                /* arms sit on the box's bottom edge, under the wave */
 }
+/* Task 11: a rectangular photo in the hero (clinic.json "hero_photo.shape": "photo"): rounded and cropped to 4:3 like every other
+   photo, and it stands above the wave instead of rising from it. */
+.hero .photo--rect {
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-soft);
+}
+.hero .photo--rect img:not(.decor-accent) {
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: center;
+}
+.hero__media:has(> .photo--rect) { margin-block-end: 0; }
 .why .photo img { object-position: 50% 55%; }    /* real reception photo: keep the counter in view when cropped to 16:9 (tablet) */
 /* badge in the top-left corner: clear of faces and subjects in all nine photos */
 .photo__badge {
@@ -697,6 +709,10 @@
    Task 8F (Pao 2026-12-01, MASTER v1.18 §3.2.5): Services is peach-100, so the scallop into Reviews (cream-50) reads as
    a shape (1.15:1 instead of 1.03:1). Peach-100 never touches the apricot Why band (First visit, cream-50, sits between). */
 .services { background-color: var(--color-surface-soft); }
+/* Task 11: without First visit, Services follows the apricot Why band, which peach-100 may not touch: it is peach-50 then, or
+   cream-100 where the peach-50 questions come next. */
+.why + .services { background-color: var(--color-surface-tint); }
+.why + .services:has(+ .faq) { background-color: var(--color-surface-warm); }
 .info { background-color: var(--color-surface-warm); }
 .service-list {
   /* < 768: horizontal scroll-snap list, ~2.15 items visible → next item peeks ~15% */
@@ -1097,7 +1113,7 @@
 }
 .about-kids__text > * + * { margin-block-start: var(--space-3); }
 @media (min-width: 768px) {
-  .about-kids { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .about-kids:has(> .photo) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }   /* Task 11: one column without the photo */
   .about-kids__photo { max-inline-size: 27.5rem; }   /* 440px: the file is 669px wide */
 }
 .about-visit { background-color: var(--color-surface-tint); }
@@ -1327,6 +1343,29 @@ html:lang(en) .fact__text { overflow-wrap: normal; }   /* P1-A17: beside the flo
   .feature-tile {
     flex-direction: row;
     align-items: center;
+  }
+}
+
+/* Task 11: photos that are not signed off are left out of a release. Without the kids photo the facts take the whole width;
+   without the reception photo the heading, the quote and the link stand left and the three facts right. */
+.fact-list:not(:has(> .fact--photo)) > .fact:last-child { padding-block-end: 0; }
+@media (min-width: 1024px) {
+  .fact-list:not(:has(> .fact--photo)) > .fact:nth-child(n) { margin-inline-end: 0; }
+  .fact-list:not(:has(> .fact--photo))::before { content: none; }
+  .why__inner:not(:has(> .why__media)) { grid-template-columns: minmax(0, 1fr); }
+  .why__inner:not(:has(> .why__media)) > .why__body {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-7);
+    align-items: start;
+    justify-items: start;
+  }
+  .why__inner:not(:has(> .why__media)) > .why__body > .fact-list {
+    grid-area: 1 / 2 / span 3;
+    inline-size: 100%;
+    margin-block-start: 0;
   }
 }
 
@@ -2696,6 +2735,7 @@ main:has(> .info:last-child) ~ .site-footer::before { background-color: var(--co
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M6 100C2 90 0 80 2 70C4 61 9 56 9 48C9 37 12 26 21 17C29 9 39 5 49 9C57 12 61 4 71 4C83 4 91 12 94 24C97 34 94 42 96 51C98 60 100 69 100 79C100 89 98 95 97 100Z'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M6 100C2 90 0 80 2 70C4 61 9 56 9 48C9 37 12 26 21 17C29 9 39 5 49 9C57 12 61 4 71 4C83 4 91 12 94 24C97 34 94 42 96 51C98 60 100 69 100 79C100 89 98 95 97 100Z'/%3E%3C/svg%3E");
 }
+.hero__media .photo--rect::before { content: none; }   /* Task 11: a rectangle covers the shape; only scraps of it showed */
 /* left + corner: a lighter peach (the main blob's token at 55 %, no new colour) */
 .hero::before,
 .hero__inner::after,

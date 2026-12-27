@@ -109,17 +109,11 @@ test('kids photo: whole picture (3:4), alt from about.json, badge while the owne
 });
 
 // Task 8 (Pao): the photo has its own flag, kids_photo_approved; "approved" is for the text of the about page only.
-test('kids photo: signed off (kids_photo_approved) = no badge, whatever the about text; not signed off = a release stops on it', () => {
+// Task 11 (Pao): not signed off = a release leaves it out (launch.test.mjs; before: it stopped).
+test('kids photo: signed off (kids_photo_approved) = no badge, whatever the about text', () => {
   const signed = run({ 'about.json': (a) => { a.kids_photo_approved = true; } }).html();
   assert.doesNotMatch(facts(signed)[2], /data-ph|sample-badge/);
   const textOnly = run({ 'about.json': (a) => { a.approved.th = true; } }).html();
   assert.match(facts(textOnly)[2], /data-ph="photo-signoff"[\s\S]*sample-badge/);
   assert.equal(readJson(join(ROOT, 'content/about.json')).kids_photo_approved, false, 'the owner has not signed it off');
-  // a release of the real home fails on other placeholders too, so the count of the badge markers tells
-  const count = (over) => {
-    const { result } = run(over, { mode: 'release' });
-    assert.equal(result.exitCode, 1);
-    return Number(/index\.html: placeholder marker "data-ph" found (\d+) times/.exec(result.report.join('\n'))[1]);
-  };
-  assert.equal(count({}) - count({ 'about.json': (a) => { a.kids_photo_approved = true; } }), 1);
 });

@@ -785,12 +785,11 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     const img = within(ph, (e) => e.tag === 'img' && !('data-decor' in e.attrs))[0];
     // P1-A14: the kids corner photo is real, but not signed off by the owner: badge and marker until it is.
     // P1-A15 (Task 8, Pao): its own flag kids_photo_approved (before: "approved" of the about text)
-    if (isReal && hasClass(ph, 'fact__photo')) {
-      const signed = JSON.parse(read(join(ROOT, 'content', 'about.json')) ?? '{}').kids_photo_approved === true;
-      if (signed ? 'data-ph' in ph.attrs || byClass(ph, 'sample-badge').length : ph.attrs['data-ph'] !== 'photo-signoff' || !byClass(ph, 'sample-badge').length) r.fail(`the kids corner photo must carry data-ph="photo-signoff" and the ตัวอย่าง badge exactly while it is not signed off (kids_photo_approved: ${signed})`);
-    } else if (isReal) {
-      if ('data-ph' in ph.attrs) r.fail(`${where} is data-real="photo" and must not carry data-ph`);
-      if (byClass(ph, 'sample-badge').length) r.fail(`${where} is a real photo: it must not carry a ตัวอย่าง badge`);
+    // P1-A19 (Task 11, Pao): the same for the reception photo, clinic.json interior_photo_approved (before: never a badge)
+    if (isReal) {
+      const [flag, file] = hasClass(ph, 'fact__photo') ? ['kids_photo_approved', 'about.json'] : ['interior_photo_approved', 'clinic.json'];
+      const signed = JSON.parse(read(join(ROOT, 'content', file)) ?? '{}')[flag] === true;
+      if (signed ? 'data-ph' in ph.attrs || byClass(ph, 'sample-badge').length : ph.attrs['data-ph'] !== 'photo-signoff' || !byClass(ph, 'sample-badge').length) r.fail(`${where} (real) must carry data-ph="photo-signoff" and the ตัวอย่าง badge exactly while it is not signed off (${flag}: ${signed})`);
       const alt = (img?.attrs.alt ?? '').trim();
       if (!alt) r.fail(`${where} (real) needs a non-empty alt`);
       else if (/ตัวอย่าง|\[PH|placeholder|ภาพประกอบ|^(image|photo|รูป|ภาพ)$/i.test(alt)) r.fail(`${where} (real) alt is a placeholder: "${alt}"`);

@@ -115,8 +115,9 @@ async (page) => {
     const dist = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
     const decor = [...accentBoxes, ...blobs.filter((x) => x.b).map((x) => ({ kind: x.kind, ...x.b }))];
     const hits = [];
-    // a blob sits behind its photo by design, so the photo's own ตัวอย่าง badge is exempt for blobs (never for hearts/sparkles)
-    for (const d of decor) for (const t of texts) if (!(t.inPhoto && /blob/.test(d.kind)) && meets(d, t)) hits.push(`${d.kind}×${t.name}`);
+    // a blob sits behind its photo by design, so the photo's own ตัวอย่าง badge is exempt for blobs (never for hearts/sparkles);
+    // P1-A19: the same for the paper layer behind the reception photo, which has a badge now
+    for (const d of decor) for (const t of texts) if (!(t.inPhoto && /blob|why-back/.test(d.kind)) && meets(d, t)) hits.push(`${d.kind}×${t.name}`);
     // fractional layout width: on scaled displays clientWidth is rounded down (e.g. 805 vs a 805.56px body)
     const cw = Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width);
     const overflow = decor.filter((d) => d.left < -0.5 || d.right > cw + 0.5).map((d) => `${d.kind} [${Math.round(d.left)}…${Math.round(d.right)}]`);
@@ -218,7 +219,7 @@ async (page) => {
       const ox = R.left + (R.width - dw) * px, oy = R.top + (R.height - dh) * py;
       const c = { left: ox + 0.34 * dw, right: ox + 0.89 * dw, top: oy + 0.51 * dh, bottom: oy + 0.94 * dh };
       const vis = (Math.max(0, Math.min(c.right, R.right) - Math.max(c.left, R.left)) * Math.max(0, Math.min(c.bottom, R.bottom) - Math.max(c.top, R.top))) / ((c.right - c.left) * (c.bottom - c.top));
-      why = { real: whyBlock.dataset.real === 'photo', badges: whyBlock.querySelectorAll('.sample-badge').length, ratio: +(R.width / R.height).toFixed(3), objectPosition: op, counterVisible: +vis.toFixed(3), counterTopIn: c.top >= R.top };
+      why = { real: whyBlock.dataset.real === 'photo', waiting: whyBlock.dataset.ph === 'photo-signoff', badges: whyBlock.querySelectorAll('.sample-badge').length, ratio: +(R.width / R.height).toFixed(3), objectPosition: op, counterVisible: +vis.toFixed(3), counterTopIn: c.top >= R.top };
     }
     const all = res().map((e) => e.encodedBodySize);
     return {
@@ -240,7 +241,8 @@ async (page) => {
     check(m.imgs.every((i) => i.enough), `${label}: srcset choice ≥ rendered width × DPR (${m.imgs.map((i) => `${i.kind} ${i.rendered}px→${i.chosen}w`).join('; ')})`);
     check(m.badgeClearOfFace === true, `${label}: hero ตัวอย่าง badge clear of the face`);
     const y = m.why || {};
-    check(y.real === true && y.badges === 0, `${label}: Why photo is the real photo (data-real="photo") with no ตัวอย่าง badge (badges ${y.badges})`);
+    // P1-A19 (Pao): the photo is not signed off yet (clinic.json interior_photo_approved), so a preview shows one badge
+    check(y.real === true && y.badges === 1 && y.waiting, `${label}: Why photo is the real photo (data-real="photo") with one ตัวอย่าง badge until it is signed off (badges ${y.badges})`);
     check(y.counterTopIn === true && y.counterVisible >= 0.85, `${label}: Why reception counter in view (${Math.round((y.counterVisible || 0) * 100)}% visible, top edge in: ${y.counterTopIn}; ratio ${y.ratio}, object-position ${y.objectPosition})`);
     lines.push(`INFO  ${label}: first view loads ${m.firstView.length} image file(s), ${m.firstViewKb} KB (${m.firstView.map((f) => `${f.file} ${f.kb}`).join(', ') || 'none'}); after full scroll ${m.allKbAfterScroll} KB`);
   };
@@ -1088,6 +1090,8 @@ async (page) => {
   // P1-A14 (Task 7b): the kids corner photo and the rules between the facts are content, not part of the edge: not painted.
   const I_STYLE = '.why .fact { border-color: transparent !important; } .why .fact__photo, .why .fact__photo * { visibility: hidden !important; } .why { background: #fff !important; } .why, .why * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .why svg, .why img.decor-accent, .why .photo img { visibility: hidden !important; } .why .feature-tile, .why .sample-badge, .why .btn { background: transparent !important; border-color: transparent !important; box-shadow: none !important; } .why .photo { background: #000 !important; } .why__edge-back { background: #f00 !important; } .why__drop { background: #00f !important; } .site-header, .action-bar { visibility: hidden !important; }';
   const whyPaint = async (p) => {
+    // P1-A19: a phone's scrollbar takes no room, but shows for a moment after the scroll and lay over the wave's right end
+    await p.addStyleTag({ content: '@media (hover: none) { ::-webkit-scrollbar { display: none; } }' });
     await p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; await document.fonts.ready; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
     const vp = p.viewportSize();
     const secH = await p.evaluate(() => document.querySelector('.why').getBoundingClientRect().height);
@@ -1097,8 +1101,9 @@ async (page) => {
       const R = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom, w: q.width, h: q.height }; };
       const sec = document.querySelector('.why'), photo = sec.querySelector('.photo'), img = photo.querySelector('img'), ps = getComputedStyle(photo);
       const runs = []; const wk = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) });
-      for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (el.closest('.visually-hidden, [hidden]')) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) runs.push({ name: el.className.split(' ')[0] || el.tagName.toLowerCase(), left: q.left, top: q.top, right: q.right, bottom: q.bottom }); }
-      const boxes = [...sec.querySelectorAll('.fact, .why__quote, .sample-badge, .section-head__title, .btn')].map((e) => ({ name: e.className.split(' ')[0], ...R(e) }));
+      for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (el.closest('.visually-hidden, [hidden], .why__media .sample-badge')) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) runs.push({ name: el.className.split(' ')[0] || el.tagName.toLowerCase(), left: q.left, top: q.top, right: q.right, bottom: q.bottom }); }
+      // P1-A19: the badge on the reception photo itself stands above the shapes, not beside them
+      const boxes = [...sec.querySelectorAll('.fact, .why__quote, .sample-badge, .section-head__title, .btn')].filter((e) => !e.closest('.why__media')).map((e) => ({ name: e.className.split(' ')[0], ...R(e) }));
       // counter box (image fractions x 0.34–0.89, y 0.51–0.94, as in the 7B check) through object-fit: cover + object-position
       const ir = R(img), s = Math.max(ir.w / img.naturalWidth, ir.h / img.naturalHeight), dw = img.naturalWidth * s, dh = img.naturalHeight * s;
       const [px, py] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
@@ -1704,7 +1709,7 @@ async (page) => {
   const T84 = {
     eyebrow: 'คลินิกทันตกรรมเดนเต้', lines: ['ทำฟันกับเดนเต้', 'ใช้ประกันสังคมได้'],   // Pao 2026-11-30: line 2 shortened from "ใช้สิทธิประกันสังคมได้" (301px at 34px wrapped below ~335px)
     lead: 'ขูดหินปูน อุดฟัน ถอนฟัน ผ่าฟันคุด ฟันปลอม ใช้สิทธิได้ แค่พกบัตรประชาชนมาด้วยนะคะ',
-    hours: ['จ.–ศ. 17.00–20.00 น.', 'ส.–อา. และวันหยุดนักขัตฤกษ์ 09.00–17.00 น.'], badge: ['ประกันสังคม', 'ไม่ต้องสำรองจ่าย'],
+    hours: ['จ.–ศ. 17.00–20.00 น.', 'ส.–อา. และวันหยุดนักขัตฤกษ์ 09.00–17.00 น.'], badge: ['ประกันสังคม', 'ไม่ต้องสำรองจ่าย ตัวอย่าง'],   // P1-A19: line 2 waits for the clinic, so a preview marks it
     table: [['จันทร์–ศุกร์', '17.00–20.00 น.'], ['เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์', '09.00–17.00 น.']],
   };
   const ssoMeasure = (p) => p.evaluate(async () => {

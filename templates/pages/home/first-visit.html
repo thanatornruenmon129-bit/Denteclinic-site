@@ -6,10 +6,11 @@
             <p class="section-head__sub">{{ui.home.first_visit.subtitle}}</p>
           </div>
         </div>
-        <!-- [PH] each step must match the clinic's real practice (MASTER §4.4.4) -->
-        <div class="first-visit__body" data-ph="sample">
-          <span class="sample-badge"{{{thai_lang}}}>ตัวอย่าง</span>
-          <ol class="steps" role="list">
+        <!-- Each step must match the clinic's real practice (MASTER §4.4.4): the whole section waits for content/clinic.json
+             "confirmed.first_visit" and is left out of a release until then (Task 11). -->
+        <div class="first-visit__body"{{#if confirmed.first_visit.sample}} data-ph="sample"{{/if}}>
+{{#if confirmed.first_visit.sample}}          <span class="sample-badge"{{{thai_lang}}}>ตัวอย่าง</span>
+{{/if}}          <ol class="steps" role="list">
 {{#each first_visit_steps}}            <li class="step">
               <span class="step__num" aria-hidden="true">{{this.n}}</span>
               <h3 class="step__title">{{{this.title_html}}}</h3>

@@ -1,16 +1,18 @@
     <section id="why" class="section why" aria-labelledby="why-title">
       <div class="container why__inner">
-        <div class="why__media">
+{{#if interior_photo.show}}        <div class="why__media">
           <!-- Task 7I: soft water edge = mask assets/img/shape-why-edge.svg (replaceable); back layer and droplets are separate
                decorative elements so Phase 2 can move them at different speeds -->
           <span class="why__edge-back" aria-hidden="true"></span>
-          <!-- [REAL] owner's phone photo; pending client sign-off on visible third-party brand displays (Colgate, Oral-B), CCTV cameras and a person-shaped standee in the window -->
-          <div class="photo" style="--ph-ratio: 4 / 3" data-real="photo">
+          <!-- [REAL] owner's phone photo; pending client sign-off on visible third-party brand displays (Colgate, Oral-B), CCTV cameras and a person-shaped standee in the window
+               (Task 11: content/clinic.json "interior_photo_approved"; until then a release leaves it out) -->
+          <div class="photo" style="--ph-ratio: 4 / 3" data-real="photo"{{#if interior_photo.sample}} data-ph="photo-signoff"{{/if}}>
             <img src="{{interior_photo.src}}" srcset="{{interior_photo.srcset}}" sizes="(min-width: 1024px) 50vw, 100vw" width="1024" height="768" alt="{{ui.contact.photo_alt}}" loading="lazy" decoding="async">
-          </div>
+{{#if interior_photo.sample}}            <span class="sample-badge photo__badge"{{{thai_lang}}}>ตัวอย่าง</span>
+{{/if}}          </div>
           <span class="why__drops" aria-hidden="true"><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span></span>
         </div>
-        <div class="why__body">
+{{/if}}        <div class="why__body">
           <h2 id="why-title" class="section-head__title">{{ui.home.facts.title}}</h2>
           <!-- Task 7b (Pao 2026-12-24): three checkable facts (confirmed-facts.md) instead of six icon tiles. Days and times come from
                content/clinic.json. Social security is not repeated here: the hero says it. -->
@@ -23,21 +25,22 @@
               <h3>{{{ui.home.facts.dentists_title_html}}}</h3>
 {{#if u.dentists}}              <a class="fact__link" href="{{u.dentists}}"{{{thai_hreflang}}}>{{{ui.home.facts.dentists_link_html}}}</a>
 {{/if}}            </li>
-            <li class="fact fact--photo">
-              <!-- [REAL] owner's photo, not retouched, never cropped (the crowned tooth and the slide stay in view); owner's sign-off pending
-                   on the small framed photos and licence cards on the wall: the badge goes when content/about.json "kids_photo_approved" is true -->
+            <li class="fact{{#if kids_photo.show}} fact--photo{{/if}}">
+{{#if kids_photo.show}}              <!-- [REAL] owner's photo, not retouched, never cropped (the crowned tooth and the slide stay in view); owner's sign-off pending
+                   on the small framed photos and licence cards on the wall: the badge goes when content/about.json "kids_photo_approved" is true;
+                   until then a release leaves the photo out (Task 11) -->
               <div class="photo fact__photo" style="--ph-ratio: 3 / 4" data-real="photo"{{#if kids_photo.unsigned}} data-ph="photo-signoff"{{/if}}>
                 <img src="{{kids_photo.src}}" srcset="{{kids_photo.srcset}}" sizes="(min-width: 1024px) 200px, 128px" width="669" height="892" alt="{{kids_photo.alt}}" loading="lazy" decoding="async">
 {{#if kids_photo.unsigned}}                <span class="sample-badge photo__badge"{{{thai_lang}}}>ตัวอย่าง</span>
 {{/if}}              </div>
-              <div class="fact__text">
+{{/if}}              <div class="fact__text">
                 <h3>{{ui.home.facts.kids_title}}</h3>
                 <p>{{{ui.home.facts.kids_text_html}}}</p>
               </div>
             </li>
           </ul>
           <p class="why__quote">{{{ui.home.facts.quote_html}}}</p>
-          <!-- [PH mascot asset] tooth + crown mascot goes here once supplied as SVG (MASTER §5.2.2); layout works without it -->
+          <!-- the tooth + crown mascot goes here once supplied as SVG (MASTER §5.2.2); the layout is finished without it -->
 {{#if u.about}}          <a class="btn btn-pill-link" href="{{u.about}}">{{about.home_link}}</a>
 {{/if}}        </div>
       </div>

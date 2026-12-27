@@ -29,8 +29,7 @@
       "services_button": "ดูบริการของเรา",
       "chip_licence_html": "<span class=\"nobreak\">ใบอนุญาต</span><span class=\"nobreak\">สถานพยาบาล</span>",
       "chip_dentists": "ทันตแพทย์ 7 ท่าน",
-      "chip_sterilise": "ฆ่าเชื้ออุปกรณ์",
-      "photo_alt": "เด็กผู้หญิงยิ้มกว้าง เท้าคางด้วยสองมือ"
+      "chip_sterilise": "ฆ่าเชื้ออุปกรณ์"
     },
     "promotions": {
       "title_html": "<span class=\"heading-mark\">โปรโมชัน</span>พิเศษ",

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { loadContent, validateContent } from '../content.mjs';
 import * as units from '../units.mjs';
-import { finishPrivacy, plainPages } from './release-fixtures.mjs';
+import { finishPrivacy, plainPages, releaseAssets } from './release-fixtures.mjs';
 
 const keepTogether = (...args) => units.keepTogether(...args);
 
@@ -161,7 +161,7 @@ function release(aboutApproved, dentistsApproved = true, photoSigned = true) {
   const edit = (name, over) => writeFileSync(join(contentDir, name), JSON.stringify({ ...readJson(join(contentDir, name)), ...over }));
   edit('clinic.json', { line_verified: true, maps_verified: true });
   edit('about.json', { approved: { th: aboutApproved, en: false }, kids_photo_approved: photoSigned });
-  return run({ mode: 'release', contentDir, templatesDir: cleanTemplates(), privateDir: privateDir({ approved: dentistsApproved }) });
+  return run({ mode: 'release', contentDir, templatesDir: cleanTemplates(), assetsDir: releaseAssets(), privateDir: privateDir({ approved: dentistsApproved }) });
 }
 
 test('release, approved: the page is built with no badge and no marker, and the menu opens it', () => {
@@ -171,12 +171,14 @@ test('release, approved: the page is built with no badge and no marker, and the 
   assert.equal(links(read('index.html'), HEADER).find((l) => l.text === 'เกี่ยวกับเรา').href, 'about/');
 });
 
-// Task 8 (Pao): the photo and the text are approved apart.
-test('release, text approved but the kids photo not signed off: stops on the photo of the about page', () => {
-  const { result, outDir } = release(true, true, false);
-  assert.equal(result.exitCode, 1);
-  assert.ok(!existsSync(outDir));
-  assert.ok(has(result.report, 'about/index.html: placeholder marker "data-ph" found once'), result.report.join('\n'));
+// Task 8 (Pao): the photo and the text are approved apart. Task 11 (Pao): without its sign-off the photo is left out (before: the
+// release stopped on it); the text about the play corner stays.
+test('release, text approved but the kids photo not signed off: the page is built without the photo', () => {
+  const { result, read } = release(true, true, false);
+  assert.equal(result.exitCode, 0, result.report.join('\n'));
+  assert.doesNotMatch(read('about/index.html'), /about-kids__photo|about-kids-\d|data-ph|sample-badge/);
+  assert.match(read('about/index.html'), /<h2 id="kids-title">/);
+  assert.match(release(true).read('about/index.html'), /about-kids-480\.webp/);
 });
 
 test('release, not approved: no page, the menu falls back to the home #why, no home link, and the report says why', () => {
