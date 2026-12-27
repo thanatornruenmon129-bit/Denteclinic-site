@@ -1005,11 +1005,14 @@ async (page) => {
   {
     const ctx = await hCtx(1440, false); const p = await ctx.newPage(); await p.goto(BASE);
     const r = await p.evaluate(() => ({
-      nav: [...document.querySelectorAll('.site-header nav a')].map((a) => [a.textContent.trim(), a.getAttribute('href'), a.getAttribute('aria-current')]),
+      nav: [...document.querySelectorAll('.site-header nav a')].filter((a) => !a.closest('.site-nav__lang')).map((a) => [a.textContent.trim(), a.getAttribute('href'), a.getAttribute('aria-current')]),
+      // P1-A18: the language link: first in the menu panel, and once in the header row, outside the menu
+      langs: [...document.querySelectorAll('.site-header .lang-link')].map((a) => [a.closest('nav') ? ([...a.closest('nav').querySelectorAll('a')][0] === a ? 'first in the panel' : 'later in the panel') : 'row', a.getAttribute('href'), a.getAttribute('hreflang'), a.getBoundingClientRect().width > 0]),
       hero: document.querySelector('.hero .btn-secondary').getAttribute('href'),
       ids: [...document.querySelectorAll('[id]')].map((e) => e.id),
     }));
     check(JSON.stringify(r.nav.map(([t, h]) => [t, h])) === JSON.stringify(H_NAV), `7H-2: header menu order + targets (${r.nav.map(([t, h]) => `${t}→${h}`).join(', ')})`);
+    check(JSON.stringify(r.langs) === JSON.stringify([['first in the panel', 'en/index.html', 'en', false], ['row', 'en/index.html', 'en', true]]), `7H-2: language link once in the panel (first, hidden while the panel is) and once in the header row, shown (${r.langs.map((x) => x.join(' ')).join('; ')})`);
     const missing = r.nav.filter(([, h]) => h.startsWith('#') && (h === '#' || !r.ids.includes(h.slice(1)))).map(([t, h]) => `${t}→${h}`);
     check(missing.length === 0 && !r.nav.some(([, h]) => h === '#'), `7H-2: every header menu hash is an existing id, no bare "#" (${missing.join(', ') || 'all resolve'})`);
     check(r.nav.filter(([, , c]) => c === 'page').length === 1 && r.nav[0][2] === 'page', `7H-2: aria-current="page" stays on หน้าแรก only`);
@@ -1268,9 +1271,12 @@ async (page) => {
   const FILE_URL = 'file:///C:/Users/hp/Desktop/dente%20web/dist/index.html';   // P1-A5: the built page (node build.mjs --preview)
   for (const [w, mobile] of [[1440, false], [360, true]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 7J file-open-why`;
-    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); const errs = [];
-    p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 120)); });
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); const errs = [], hints = [];
+    // P1-A18: Chrome refuses the font preload hints on file:// (a message per hint, nothing else); the fonts themselves load
+    // from the stylesheet. So a message about one of those hints is set apart, and the row asks that every font did load.
+    p.on('console', (m) => { if (m.type() === 'error') (/\/assets\/fonts\/[\w-]+\.woff2/.test(`${m.location().url} ${m.text()}`) ? hints : errs).push(m.text().slice(0, 120)); });
     await p.goto(FILE_URL);
+    const fonts = await p.evaluate(async () => { await document.fonts.ready; const own = [...document.fonts].filter((f) => /^"?(Kanit|Noto Sans Thai Looped|Mali)"?$/.test(f.family)); const files = [...document.querySelectorAll('link[rel="preload"][as="font"]')].length; return { files, loaded: own.filter((f) => f.status === 'loaded').length, error: own.filter((f) => f.status === 'error').length }; });
     const masks = await p.evaluate(() => { const m = (e) => { const s = getComputedStyle(e); return (s.maskImage || s.webkitMaskImage || 'none').slice(0, 60); }; return { photo: m(document.querySelector('.why .photo')), back: m(document.querySelector('.why__edge-back')) }; });
     const { geo, grid } = await whyPaint(p);
     const s = geo.sec, ph = geo.photo;
@@ -1282,7 +1288,7 @@ async (page) => {
     check(n > 0 && inn / n >= 0.99, `${label}: photo visible over its safe zone (${n ? ((inn / n) * 100).toFixed(1) : 0}% painted)`);
     check(back >= 100, `${label}: paper layer visible (${back} sampled px)`);
     const blocked = errs.filter((e) => /CORS|ERR_FAILED|blocked/i.test(e));
-    check(blocked.length === 0, `${label}: no blocked-resource console errors (${blocked.join(' | ') || 'none'})`);
+    check(blocked.length === 0 && fonts.error === 0 && fonts.loaded >= fonts.files && fonts.files > 0, `${label}: no blocked-resource console errors (${blocked.join(' | ') || 'none'}; ${hints.length} about font hints); fonts loaded ${fonts.loaded}, of the first screen ${fonts.files}, failed ${fonts.error}`);
     await ctx.close();
   }
 
@@ -1536,9 +1542,9 @@ async (page) => {
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
     const state = () => p.evaluate(() => { const e = document.activeElement; const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); return { open: document.querySelector('.menu-toggle').getAttribute('aria-expanded') === 'true', name: (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 24), visible: !!top && (top === e || e.contains(top)), toggle: e.classList.contains('menu-toggle') }; });
     await p.focus('.menu-toggle'); await p.keyboard.press('Enter');
-    for (let i = 0; i < 8; i++) await p.keyboard.press('Tab');   // P1-A13: 8 items in the panel (before: 7)
+    for (let i = 0; i < 9; i++) await p.keyboard.press('Tab');   // P1-A18: 9 links in the panel, the language link first (before: 8)
     const a = await state();
-    check(!a.open && a.visible, `${label}: Tab past the 8th item closes the menu and the next focus ("${a.name}") is visible (open ${a.open}, visible ${a.visible})`);
+    check(!a.open && a.visible, `${label}: Tab past the 9th item closes the menu and the next focus ("${a.name}") is visible (open ${a.open}, visible ${a.visible})`);
     await p.keyboard.press('Escape'); await p.focus('.menu-toggle'); await p.keyboard.press('Enter'); await p.keyboard.press('Shift+Tab');
     const b = await state();
     check(b.open && b.toggle, `${label}: Shift+Tab from the first item to the menu button keeps the menu open (open ${b.open}, on button ${b.toggle})`);
@@ -3288,13 +3294,13 @@ async (page) => {
       const menuSmall = [];
       if (!(await p.isVisible('.menu-toggle'))) {
         // rows / lines clustered by the box middle with 4px tolerance (a fallback-font run can sit a pixel off)
-        const f = await p.evaluate(() => { const as = [...document.querySelectorAll('#site-nav a')].filter((a) => !a.closest('.site-nav__menu-only') || a.getBoundingClientRect().width > 0) /* P1-A13: the panel-only item is not part of the one-line menu */; const shownN = as.filter((a) => a.getBoundingClientRect().width > 0).length; const spread = (ys) => (ys.length ? Math.max(...ys) - Math.min(...ys) : 0); const rows = spread(as.map((a) => { const q = a.getBoundingClientRect(); return (q.top + q.bottom) / 2; })) > 4 ? 2 : 1; const multi = as.filter((a) => { const g = document.createRange(); g.selectNodeContents(a); return spread([...g.getClientRects()].filter((r) => r.width > 0.5).map((r) => (r.top + r.bottom) / 2)) > 4; }).map((a) => a.textContent.trim()); return { shownN, rows, multi }; });
+        const f = await p.evaluate(() => { const as = [...document.querySelectorAll('#site-nav a')].filter((a) => !a.closest('.site-nav__menu-only, .site-nav__lang') || a.getBoundingClientRect().width > 0) /* P1-A13, P1-A18: the two panel-only links are not part of the one-line menu */; const shownN = as.filter((a) => a.getBoundingClientRect().width > 0).length; const spread = (ys) => (ys.length ? Math.max(...ys) - Math.min(...ys) : 0); const rows = spread(as.map((a) => { const q = a.getBoundingClientRect(); return (q.top + q.bottom) / 2; })) > 4 ? 2 : 1; const multi = as.filter((a) => { const g = document.createRange(); g.selectNodeContents(a); return spread([...g.getClientRects()].filter((r) => r.width > 0.5).map((r) => (r.top + r.bottom) / 2)) > 4; }).map((a) => a.textContent.trim()); return { shownN, rows, multi }; });
         check(f.shownN === 7 && f.rows === 1 && f.multi.length === 0, `${lab} nav-or-menu: no menu button, so the inline nav must fit: ${f.shownN}/7 links shown, ${f.rows} row(s), links on 2+ lines: ${f.multi.join(', ') || 'none'}`);
       } else {
         await p.focus('.menu-toggle'); await p.keyboard.press('Enter');
         const seq = [];
         let ok = true;
-        for (let i = 0; i < 8; i++) {   // P1-A13: 8 items in the panel (before: 7)
+        for (let i = 0; i < 9; i++) {   // P1-A18: 9 links in the panel, the language link first (before: 8)
           const s = await onTop();
           if (i === 0 && !s.open) ok = false;
           if (!s.full || !s.top || !s.href) { ok = false; seq.push(`link ${i + 1} "${s.name}" full ${s.full} on top ${s.top}`); }
@@ -3307,7 +3313,7 @@ async (page) => {
         const b = await onTop();
         await p.keyboard.press('Tab'); await p.keyboard.press('Escape');
         const c = await onTop();
-        check(ok && !a.open && a.top && b.open && b.toggle && !c.open && c.toggle, `${lab} nav-or-menu: menu button: 8 links fully on screen and on top (${seq.join('; ') || 'yes'}); Tab past link 8 closes (open ${a.open}) and "${a.name}" is on top (${a.top}); Shift+Tab keeps it open on the button (${b.open}, ${b.toggle}); Esc closes, focus back on the button (open ${c.open}, on button ${c.toggle})`);
+        check(ok && !a.open && a.top && b.open && b.toggle && !c.open && c.toggle, `${lab} nav-or-menu: menu button: 9 links fully on screen and on top (${seq.join('; ') || 'yes'}); Tab past link 9 closes (open ${a.open}) and "${a.name}" is on top (${a.top}); Shift+Tab keeps it open on the button (${b.open}, ${b.toggle}); Esc closes, focus back on the button (open ${c.open}, on button ${c.toggle})`);
       }
       check(h.small.length === 0 && menuSmall.length === 0, `${lab} header-touch: header / bar / open-menu links and buttons < 44 × 44: ${[...h.small, ...menuSmall].join(', ') || 'none'}`);
       // focus-tab
@@ -4537,7 +4543,9 @@ async (page) => {
     const buttons = (label, m) => check(m.btns.length > 0 && m.btns.every((x) => !x.out && x.lines <= 2), `${label} buttons: ${m.btns.length}, text past its button or over two lines: ${m.btns.filter((x) => x.out || x.lines > 2).map((x) => `"${x.t}" (${x.lines} lines)`).join(', ') || 'none'}`);
     // the header: logo and menu button; from 1024px the two booking buttons too; with room (1440px, normal text) the three menu
     // items instead of the menu button
-    const header = (label, w, m) => check(m.bar.length === (w < 1024 ? 2 : w < 1440 || label.includes('200%') ? 4 : 6) && m.clash.length === 0 && m.bar.every((x) => x.l >= -0.5 && x.r <= m.cw + 0.5 && x.lines === 1), `${label} header: ${m.bar.length} links and buttons (${m.bar.map((x) => x.t).join(', ')}); over each other: ${m.clash.join(', ') || 'none'}; off the screen or over two lines: ${m.bar.filter((x) => x.l < -0.5 || x.r > m.cw + 0.5 || x.lines > 1).map((x) => x.t).join(', ') || 'none'}`);
+    // P1-A18: plus the language link, where the header is at least 16rem wide (from 1024px: 32rem); before: never
+    const langIn = (label, w, m) => (m.cw / (label.includes('200%') ? 32 : 16) >= (w < 1024 ? 16 : 32) ? 1 : 0);
+    const header = (label, w, m) => check(m.bar.length === (w < 1024 ? 2 : w < 1440 || label.includes('200%') ? 4 : 6) + langIn(label, w, m) && m.clash.length === 0 && m.bar.every((x) => x.l >= -0.5 && x.r <= m.cw + 0.5 && x.lines === 1), `${label} header: ${m.bar.length} links and buttons, language link ${langIn(label, w, m) ? 'in the row' : 'not in the row (no room)'} (${m.bar.map((x) => x.t).join(', ')}); over each other: ${m.clash.join(', ') || 'none'}; off the screen or over two lines: ${m.bar.filter((x) => x.l < -0.5 || x.r > m.cw + 0.5 || x.lines > 1).map((x) => x.t).join(', ') || 'none'}`);
     for (const [url, name] of PAGES9M) {
       for (const [w, mobile] of ALL9M) {
         const label = `${w}${mobile ? ' mobile' : ''} 9M ${name}`, { base, m } = await f9m(url, w, mobile);

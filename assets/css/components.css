@@ -3336,6 +3336,11 @@ main:has(> .info:last-child) ~ .site-footer::before { background-color: var(--co
   @container site-header (width < 32rem) {
     .js .site-header__inner > .lang-link { display: none; }
   }
+  /* no JS: the menu is a strip that scrolls sideways; its widest item (8.4rem) fits whole beside the link from 34.1rem.
+     Below that the language link is in the footer only. */
+  @container site-header (width < 36rem) {
+    :root:not(.js) .site-header__inner > .lang-link { display: none; }
+  }
 }
 @media (min-width: 1024px) {
   @container site-header (width < 63.5rem) {
