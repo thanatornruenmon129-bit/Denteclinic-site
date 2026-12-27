@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-27 — P1-A17: Task 9, English pages
+- **Pao (brief), scope:** /en/, /en/services/ with its 11 pages, /en/contact/. No promotions, articles or service-page questions in English. Only the review written in English, as a still card (MASTER v1.31).
+- **Pao (brief), approval:** every English text stays unapproved. Without approved English the Thai site is released alone, without /en/, language link or dead links. One service without approved English is left out in English only.
+- **Pao (brief), links:** English menus list English pages; a link to a Thai page says "(Thai)". The language link opens the same page in the other language. `hreflang` waits for `site_url`; a release with English stops while it is missing.
+- **Claude (build), missing English:** an item without English is left out in previews too, with a warning, so that no English page shows Thai text.
+- **Claude (build), no own wording:** where no English text was given the element is left out or shows the plain fact: hero photo `alt=""`, no line under "Reviews", reviewer "G.", rating "5/5", full day names, the general description on services and contact.
+- **Claude (build), large text:** on English pages a word wider than its line at 200 % text breaks inside the word; beside the kids photo it goes under the photo. Type stays the same size and Thai pages do not change.
+- **Claude (build), left in place:** `templates/pages/home-en.html` is not used any more; it was not deleted (rule: never delete outside `for-claude/scratch/`).
+
 ## 2026-12-25 — P1-A16: Task 8b, the client's questions
 - **Pao (brief), data:** the client's 52 questions replace the seven of Task 7, word for word, all unapproved. The reviewer is a dentist id; the date is not known yet, so the page says it waits for it.
 - **Pao (brief), /faq/:** Thai only, no search box, category links as plain text pills, every question closed at first and with its own address, no FAQ structured data. Eight questions on the home, up to three on a service page.

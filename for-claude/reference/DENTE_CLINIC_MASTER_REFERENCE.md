@@ -9,7 +9,7 @@
 | Field | Value |
 |---|---|
 | Document | `DENTE_CLINIC_MASTER_REFERENCE.md` |
-| Version | **1.30** (P1-A16 the page /faq/ with the clinic's 52 questions, questions on the service pages; P1-A15 contact, privacy and 404 pages, no empty map or QR box, promotion condition back on the card, larger kids photo from 1024px; P1-A14 three facts instead of six tiles, one decoration per heading, one hero heart, promotion band, edge overlap; P1-A13 articles from data, article page, questions section and its band, review cards sized by their text; P1-A12 real reviews: source required, date optional, promo card with one link; P1-A11 promotions from data; P1-A10 dentist portraits 3:4, licence label; Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight; 8A-2 heading highlight size and colour; 8A-4 Thai eyebrow, social-security sticker, hours line; 8A-5 social-security kraft paper frame, larger Thai eyebrow; 8B-2 yellow accent spots, stronger orange, warm service tints; 8C First visit journey path; 8D asymmetric reviews, card washi tape, featured promotion, warm brown journey path; 8E fuller featured review, thin warm desktop scrollbar, section edge shapes, footer underline; 8F warmer Services band, thin warm carousel bar from 768 with arrow spacing, article polaroid frames, paper map card; 8H service circle edge, Contact map pin, header stickers and card tape on phones, bottom-bar rule; 8G Reviews heart after its title on phones; 8Z real licence facts, audience note; P1-A1 large text: no text past its box; P1-A2 large text: header, bottom bar, review excerpts; P1-A3 print, Articles + Contact stacked below 1280, 768 footer rows, menu closes when its button hides) |
+| Version | **1.31** (P1-A17 English home, services and contact pages; P1-A16 the page /faq/ with the clinic's 52 questions, questions on the service pages; P1-A15 contact, privacy and 404 pages, no empty map or QR box, promotion condition back on the card, larger kids photo from 1024px; P1-A14 three facts instead of six tiles, one decoration per heading, one hero heart, promotion band, edge overlap; P1-A13 articles from data, article page, questions section and its band, review cards sized by their text; P1-A12 real reviews: source required, date optional, promo card with one link; P1-A11 promotions from data; P1-A10 dentist portraits 3:4, licence label; Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight; 8A-2 heading highlight size and colour; 8A-4 Thai eyebrow, social-security sticker, hours line; 8A-5 social-security kraft paper frame, larger Thai eyebrow; 8B-2 yellow accent spots, stronger orange, warm service tints; 8C First visit journey path; 8D asymmetric reviews, card washi tape, featured promotion, warm brown journey path; 8E fuller featured review, thin warm desktop scrollbar, section edge shapes, footer underline; 8F warmer Services band, thin warm carousel bar from 768 with arrow spacing, article polaroid frames, paper map card; 8H service circle edge, Contact map pin, header stickers and card tape on phones, bottom-bar rule; 8G Reviews heart after its title on phones; 8Z real licence facts, audience note; P1-A1 large text: no text past its box; P1-A2 large text: header, bottom bar, review excerpts; P1-A3 print, Articles + Contact stacked below 1280, 768 footer rows, menu closes when its button hides) |
 | Date | 2026-11-24 |
 | Current phase | **Phase 0 — Mockup** → then **Phase 1 — Foundation build** |
 | Visual reference | Client mockup v1 (peach/cream homepage, received 2026-11-24) — see §3.2 and §13 |
@@ -63,6 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.31 | 2026-12-27 | Task P1-A17 (Pao, Task 9 brief): **English pages** (§1.2.1 rule 6): /en/, /en/services/ with its service pages and /en/contact/; all other pages stay Thai only. English times are 12-hour and long English words may wrap at large text (§4.2.4). `hreflang` between the two languages once the site's address is known (§7.6 rule 6). |
 | 1.30 | 2026-12-25 | Task P1-A16 (Pao, Task 8b brief): **questions** (§6.2.15): the page **/faq/** (Thai only) with every question by category, each with its own address; the home shows eight and a link to all; a service page shows up to three. The menu item "คำถามที่พบบ่อย" opens /faq/ (§6.2.1 rule 10). The Facebook link on Thai pages reads "คลินิกทันตกรรมเดนเต้". |
 | 1.29 | 2026-12-25 | Task P1-A15 (Pao, Task 8 brief): (1) **Promotion card:** a promotion with a condition shows it in one line under the price again (§4.3, §6.2.6 rules 2 and 10, §14.3.2 B). (2) **Facts:** the kids photo is about 200px wide and stands beside all three facts from 1024px, and has its own sign-off flag (§6.2.5 rule 3). (3) **No empty boxes:** the map and QR placeholders are gone; "ดูเส้นทางใน Google Maps" is a full outline button in the map's place (§5.2.2, §6.2.10, §14.1.2). (4) New pages: **/contact/** without a form, **/privacy/** that stops a release until it is approved and complete, **404.html** with root-absolute URLs (§6.2.10, §14.1.2, §15.2.4). |
 | 1.28 | 2026-12-24 | Task P1-A14 (Pao, Task 7b brief): (1) **section edge shapes** overlap the next band by 2px and the footer wave has the colour of the band above it on every page (§5.2.2). (2) **Promotion card** on the home: badge, title, price, end date, "ดูเงื่อนไข"; the terms are on /promotions/ only; one card without a photo is a low band; the only price placeholder is "X,XXX บาท" (§6.2.6 rules 2, 6, 9, 10; §14.3.2 B). (3) The section #why is now **"ที่เดนเต้มีอะไรบ้าง"**: three facts in plain rows instead of six icon tiles, with the kids corner photo (§1.2.2, §2.2, §4.3, §5.2.2, §6.2.5, §15). (4) **At most one decoration per section heading**, no line icons before headings, one heart in the hero (§3.2.5, §4.2.2, §5.2.2). |
@@ -124,7 +125,9 @@
 /first-visit/           มาครั้งแรก (recommended)          ← anxiety-reduction page; can live inside /about/
 /faq/                   คำถามที่พบบ่อย (built, v1.30, Thai only)
 /privacy/               นโยบายความเป็นส่วนตัว (PDPA)      ← required
-/en/...                 English mirror — scope [TBD]
+/en/                    English home (built, v1.31)
+/en/services/           English services list and one page per service (built, v1.31)
+/en/contact/            English contact page (built, v1.31)
 ```
 
 The mockup nav shows ~7 items; one label is not legible in the image `[TBD - confirm with designer]` (possibly a branches/locations page — add `/branches/` only if the clinic has more than one branch).
@@ -135,6 +138,13 @@ Rules:
 3. **[G]** `/dentists/` and `/first-visit/` may be merged into `/about/` sections to keep the mockup nav, but the content must exist somewhere — they are the strongest anxiety reducers.
 4. **[G]** Promotions and reviews are separate pages so they can be switched off or updated without touching the home page if approval status changes.
 5. **[G]** Articles: launch only with at least 3 real, dentist-reviewed articles `[TBD]`. An empty or stale article section damages trust more than having none.
+6. **English pages (v1.31, Pao):** home, services and contact only.
+   - The English home has hero, facts, first visit, services (the same seven), reviews, questions (the eight home questions, no "see all") and contact. No promotions and no articles. English service pages have no questions.
+   - Reviews are never translated: only reviews written in English are shown, as one still card, not a carousel.
+   - The English menus list English pages only. A link to a Thai page is allowed only where its label says "(Thai)": dentists, reviews, privacy.
+   - The language link goes to the same page in the other language; if there is none, to that language's home.
+   - A page or an item is published in English only when its English is approved. If the English is not approved, the Thai site is published without /en/, without the language link and without links to it.
+   - A text without an English version is left out, never replaced by Thai or by a new text.
 
 #### 1.2.2 Home Page Section Order (Reading order = DOM order; follows mockup)
 
@@ -487,7 +497,8 @@ Final picks `[TBD - designer/client]`. Requirement: heading and body families mu
 
 - Arabic numerals for prices, times, phones.
 - Price format: `39,999 บาท` (as in mockup) or `฿39,999` — pick one site-wide `[TBD]`.
-- Times: 24-hour `09:00–19:00`.
+- Times: 24-hour `09:00–19:00`. English pages (v1.31): 12-hour, `5:00 pm–8:00 pm`.
+- English pages (v1.31): a word wider than its line at text-only 200 % breaks inside the word (`overflow-wrap: break-word`), and a time range may wrap at its spaces. Type is not made smaller. Beside the kids photo a long word goes under the photo instead.
 - Year system (พ.ศ. vs ค.ศ.) in Thai copy `[TBD]`; be consistent.
 - **Spelling:** use the Royal Institute spelling **"โปรโมชัน"** (no tone mark), not "โปรโมชั่น" as in the mockup. Keep a project glossary (§4.4.5).
 
@@ -1075,7 +1086,7 @@ Applied rules [G]:
 3. English slugs (`/services/braces/`), Thai visible titles.
 4. JSON-LD `Dentist` (schema.org) with confirmed name, address, phone, hours, geo, url, image `[TBD]`. Don't add `aggregateRating`/review markup from self-collected reviews without checking Google's current review-snippet policy (self-serving reviews are restricted for LocalBusiness).
 5. NAP identical to Google Business Profile `[TBD]`.
-6. `hreflang` if English exists.
+6. `hreflang` (v1.31): on pages that exist in both languages, `th` and `en`, absolute addresses from `clinic.json` `site_url`. While `site_url` is missing the tags are left out, and a release with English pages stops.
 7. `sitemap.xml`, `robots.txt`, canonicals, helpful 404.
 8. Health content: author/reviewer (dentist + license) and last-reviewed date on service and article pages `[TBD]`.
 
@@ -1320,7 +1331,7 @@ Mockup shows 7: ทันตกรรมทั่วไป, ทันตกร�
 - [ ] §9.2 service list confirmed (drives sitemap)
 - [ ] §9.7 channels confirmed; real LINE link replaces `@dente` `[PH]` if different
 - [ ] Price publishing decision
-- [ ] TH-only or TH+EN decision
+- [x] TH-only or TH+EN decision: Thai, with English home, services and contact (v1.31)
 - [ ] Advertising approval path confirmed (§8.1)
 - [ ] Review policy confirmed
 
@@ -1403,7 +1414,7 @@ Standards referenced, not re-fetched **[S]** — confirm during implementation:
 2. **CTA color:** Option A (exact orange + brown text) or B (deeper orange + white text)?
 3. **Advertising approval:** who submits, and are promotions/reviews/prices approved for launch?
 4. **Unreadable mockup nav item** — what is it (branches/locations?).
-5. **Language scope:** Thai only or Thai + English?
+5. **Language scope:** answered (v1.31, §1.2.1 rule 6): Thai, with English home, services and contact.
 6. **Primary audience emphasis:** the mockup leads with children/families — confirm that pediatric/family is the positioning. v1.20: Pao's estimate (2026-12-11) is mostly working adults, mainly women; not yet confirmed by the client.
 7. **Stack/CMS and content maintainer.**
 
