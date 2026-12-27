@@ -174,7 +174,7 @@ test('English contact: title, hours, ways to book, address, Maps, licence', () =
 });
 
 test('LINE: the prefilled text is English, with the service name on a service page', () => {
-  const prefills = (html) => [...new Set([...html.matchAll(/oaMessage\/%40dente\/\?([^"]*)"/g)].map((m) => decodeURIComponent(m[1])))];
+  const prefills = (html) => [...new Set([...html.matchAll(/oaMessage\/%40dente\/\?([^"]*)"/g)].map((m) => decodeURIComponent(unesc(m[1]))))];
   for (const p of ['en/index.html', 'en/services/index.html', 'en/contact/index.html']) assert.deepEqual(prefills(seed().read(p)), [SOURCE.ui.line_prefill], p);
   for (const s of C.services) assert.deepEqual(prefills(main(seed().read(`en/services/${s.id}/index.html`))), [`Interested in booking: ${s.name.en}`], s.id);
 });

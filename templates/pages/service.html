@@ -5,7 +5,7 @@
       <div class="container service-head">
         <div class="service-head__text">
           <h1 class="page-header__title">{{{service.name_html}}}</h1>
-{{#if service.preview}}          <span class="sample-badge">ตัวอย่าง</span>
+{{#if service.preview}}          <span class="sample-badge"{{{thai_lang}}}>ตัวอย่าง</span>
 {{/if}}{{#if service.subtitle}}          <p class="page-header__sub"{{#if service.preview}} data-ph="service-copy"{{/if}}>{{service.subtitle}}</p>
 {{/if}}          <!-- Handoff (MASTER §8.3): LINE primary with "สนใจนัดหมาย: <service>" prefilled (MASTER §6.2), phone as the text link.
                In the header, so it stays in the first view on a phone (MASTER §1.2.5). -->

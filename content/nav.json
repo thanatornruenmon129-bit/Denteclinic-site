@@ -7,5 +7,5 @@
   { "key": "faq", "page": "faq", "anchor": null, "footer_order": 7, "menu_only": true },
   { "key": "articles", "page": "articles", "anchor": null, "fallback": { "page": "home", "anchor": "articles" }, "footer_order": 5 },
   { "key": "contact", "page": "contact", "anchor": null, "fallback": { "page": "home", "anchor": "contact" }, "footer_order": 8 },
-  { "key": "dentists", "page": "dentists", "anchor": null, "footer_order": 9, "footer_only": true }
+  { "key": "dentists", "page": "dentists", "anchor": null, "footer_order": 9, "footer_only": true, "thai_link": true }
 ]

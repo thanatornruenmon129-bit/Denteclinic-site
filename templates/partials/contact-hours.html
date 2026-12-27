@@ -6,7 +6,7 @@
                     <caption class="visually-hidden">{{ui.contact.hours}}</caption>
                     <tbody>
                       <!-- explicit roles: the cells are stacked (display: block, time under its day) and must stay table cells for screen readers -->
-{{#each hours}}                      <tr><th scope="row" role="rowheader">{{{this.days_html}}}</th><td role="cell">{{this.time_text}}</td></tr>
+{{#each hours}}                      <tr><th scope="row" role="rowheader">{{{this.days_html}}}</th><td role="cell">{{{this.cell_html}}}</td></tr>
 {{/each}}                    </tbody>
                   </table>
                 </dd>

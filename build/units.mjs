@@ -23,16 +23,16 @@ export function keepTogether(text, words) {
   return words.reduce((html, word) => html.replaceAll(esc(word), `<span class="nobreak">${esc(word)}</span>`), esc(text));
 }
 
-function hhmm(value, sep) {
+function hhmm(value, lang) {
   const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(value));
   if (!m) throw new Error(`Opening hours: ${JSON.stringify(value)} must be a time in HH:MM form, e.g. "09:00"`);
-  return `${m[1]}${sep}${m[2]}`;
+  return lang === 'th' ? `${m[1]}.${m[2]}` : `${m[1] % 12 || 12}:${m[2]} ${m[1] < 12 ? 'am' : 'pm'}`;
 }
 
-// th: "09.00–17.00 น." (Phase 0 form); en: "09:00–17:00" (24-hour, as stored; wording is Task 9).
+// th: "09.00–17.00 น." (Phase 0 form); en: "9:00 am–5:00 pm" (12-hour, Task 9).
 // The plain text is what the Phase 0 contact table prints (its cell is narrow enough to need no unit).
 export function timeRangeText(open, close, lang) {
-  return lang === 'th' ? `${hhmm(open, '.')}–${hhmm(close, '.')} น.` : `${hhmm(open, ':')}–${hhmm(close, ':')}`;
+  return `${hhmm(open, lang)}–${hhmm(close, lang)}${lang === 'th' ? ' น.' : ''}`;
 }
 
 export function timeRangeHtml(open, close, lang) {

@@ -18,7 +18,7 @@ import { relUrl, rootUrl } from './urls.mjs';
 import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
 import { phoneHtml, phrasesHtml, keepTogether, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
-import { pages as registeredPages, templateFor, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
+import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['th', 'en'];
@@ -134,16 +134,30 @@ const faqReviewer = (faq, dentists) => {
 // The items of one content file: a list, one object (about) or, in faq.json (Task 8b), its "questions".
 const itemsOf = (content, name) => (name === 'faq' ? content.faq.questions : [].concat(content[name]));
 
-// The items of a content list a page may show in this language: filtered for the mode and flattened to the
-// language; in a release an item with missing text in this language is left out (as the report counts it).
-function publishList(list, mode, lang, today) {
-  const out = [];
-  for (const item of filterForMode(list, { mode, lang, today }).published) {
+// Task 9: the items of a content file that pages of this language may show at all. The English pages show the services, the
+// questions of the home and the reviews written in English; everything else stands on Thai pages only.
+function itemsFor(content, name, lang) {
+  const items = itemsOf(content, name);
+  if (lang === 'th' || name === 'services') return items;
+  if (name === 'faq') return items.filter((q) => Number.isInteger(q.home));
+  if (name === 'reviews') return items.filter((r) => r.lang === lang);
+  return [];
+}
+
+// The items of a content file this language shows, filtered for the mode and flattened to the language, and why the others are
+// left out. An item with missing text in this language is left out of a release, and in English of a preview too (Task 9:
+// no half empty page).
+function publishItems(content, name, lang, mode, today) {
+  const { published, skipped } = filterForMode(itemsFor(content, name, lang), { mode, lang, today });
+  const left = [...skipped];
+  const shown = [];
+  for (const item of published) {
     let missing = false;
     const flat = pickLang(item, lang, () => (missing = true));
-    if (!(missing && mode === 'release')) out.push(flat);
+    if (missing && (mode === 'release' || lang !== 'th')) left.push({ id: item.id, reason: 'missing-english' });
+    else shown.push(flat);
   }
-  return out;
+  return { shown, left };
 }
 
 // Task 4a: a dentist without a name or a licence number gets no card (MASTER §15.2.2), so the empty skeleton
@@ -177,23 +191,26 @@ function lineBookUrl(clinic, ui) {
 // Nav omission rule (Task 2a): an item whose anchor is not an id on its target page is left out (it would be a
 // dead link, e.g. #faq before the FAQ section exists); it comes back by itself once the id exists. Home (no
 // anchor) always shows. idsByPage: page id → Set of ids in that page's body in this language.
-// Task 4b: an item whose own page is not built goes to its fallback (about → the home #why).
-function navItem(item, langPages) {
-  return item.fallback && !langPages.some((p) => p.id === item.page) ? { ...item, ...item.fallback } : item;
+// Task 4b: an item whose own page is not built goes to its fallback (about → the home #why). Task 9: in Thai only; an English
+// menu holds the English pages, and of the Thai ones only an item with "thai_link" (dentists), marked "(Thai)".
+function navItem(item, langPages, lang) {
+  return lang === 'th' && item.fallback && !langPages.some((p) => p.id === item.page) ? { ...item, ...item.fallback } : item;
 }
 
-function navFor(content, ui, page, lang, langPages, here, mode, idsByPage) {
-  const visible = content.nav.map((item) => navItem(item, langPages)).filter((item) => langPages.some((p) => p.id === item.page)
-    && (!item.anchor || idsByPage[item.page]?.has(item.anchor)));
+function navFor(content, ui, page, lang, langPages, here, mode, idsByPage, thaiUrl) {
+  const thaiTarget = (item) => (lang !== 'th' && item.thai_link === true ? thaiUrl(`/${item.page}/`) : null);
+  const visible = content.nav.map((item) => navItem(item, langPages, lang)).filter((item) => (langPages.some((p) => p.id === item.page)
+    && (!item.anchor || idsByPage[item.page]?.has(item.anchor))) || thaiTarget(item));
   const link = (item) => {
     const target = langPages.find((p) => p.id === item.page);
+    if (!target) return { label: `${ui.nav[item.key]} (Thai)`, href: thaiTarget(item), current: false, menu_only: false, thai: true };
     const samePage = target.id === page.id;
     const href = item.anchor
       ? samePage ? `#${item.anchor}` : urlOn(here, `${sitePath(target, lang)}#${item.anchor}`, mode)
       : urlOn(here, sitePath(target, lang), mode);
     // Task 3a: a page with nav_parent (a service page) marks its parent's item (services) as current too.
     // Task 7: menu_only = in the menu panel (and the footer), hidden in the one-line header menu, which has no room for it.
-    return { label: ui.nav[item.key], href, current: (samePage || page.nav_parent === item.page) && !item.anchor, menu_only: item.menu_only === true };
+    return { label: ui.nav[item.key], href, current: (samePage || page.nav_parent === item.page) && !item.anchor, menu_only: item.menu_only === true, thai: false };
   };
   const footer = visible
     .filter((item) => typeof item.footer_order === 'number')
@@ -201,17 +218,27 @@ function navFor(content, ui, page, lang, langPages, here, mode, idsByPage) {
   return { nav: visible.filter((item) => item.footer_only !== true).map(link), footer_nav: footer.map(link) };
 }
 
-function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, idsByPage = {} }) {
+function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, thaiReviews, icons, pageList, idsByPage = {} }) {
   const here = sitePath(page, lang);
   const ui = content[lang];
+  // Task 9: an English name or title breaks at any space; only the Thai ones need the phrase units.
+  const nameHtml = lang === 'th' ? phrasesHtml : esc;
+  // Task 9: a Thai page linked from an English one: its address, or null while it is not built.
+  const thaiUrl = (path) => (builtPaths.th?.has(path) ? urlOn(here, path, mode) : null);
   const clinic = { ...pickLang(content.clinic, lang, () => {}), line_url: lineProfileUrl(content.clinic) };
   // Task 8b: the Facebook link text. Too long for a phone at 200 % text, so it may break, only before "เดนเต้".
   // One element around it: the links are inline-flex, where a break between loose pieces does nothing.
   clinic.name_html = `<span>${keepTogether(clinic.name, ['เดนเต้']).replace('<span', '<wbr><span')}</span>`;
   const asset = (p) => urlOn(here, `/assets/${p}`, mode);
 
-  // The switcher goes to this page in the other language when that page is built, else to the other home
-  // (Task 3a: the Thai services pages have no English twin until Task 9).
+  // Task 9: a page that is built in both languages names both addresses (hreflang); they are absolute, so they need the address
+  // of the site (clinic.json site_url), without which a release with English stops (siteUrlProblem).
+  const twins = LANGS.map((l) => ({ lang: l, path: sitePath(page, l) }));
+  const alternates = content.clinic.site_url && twins.every((t) => builtPaths[t.lang]?.has(t.path))
+    ? twins.map((t) => ({ lang: t.lang, href: new URL(t.path, content.clinic.site_url).href }))
+    : [];
+
+  // The switcher goes to this page in the other language when that page is built, else to the other home.
   let lang_switch = null;
   const other = OTHER[lang];
   if (builtLangs.includes(other)) {
@@ -244,7 +271,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   // time, each the clinic's own full sentence; none known = the neutral line in the template.
   const servicePage = (s) => ({
     ...view(s),
-    name_html: phrasesHtml(s.name),
+    name_html: nameHtml(s.name),
     line_book_url: lineBookUrl(clinic, { line_prefill: ui.service ? `${ui.service.line_prefill_prefix}${s.name}` : null }),
     ...Object.fromEntries(['subtitle', 'suits', 'feel', 'hygiene', 'aftercare'].map((f) => [f, s[f] ?? null])),
     steps: s.steps?.map((text, i) => ({ n: i + 1, text })) ?? null,
@@ -267,7 +294,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   });
   // Task 4b: links to other pages of this language; null while the page is not built.
   const pageUrl = (path) => (builtPaths[lang].has(sitePath({ path }, lang)) ? urlOn(here, sitePath({ path }, lang), mode) : null);
-  const dentistsUrl = pageUrl('/dentists/');
+  const dentistsUrl = pageUrl('/dentists/') ?? thaiUrl('/dentists/');   // one page, in Thai, for both languages (Task 9)
   const aboutText = published.about[0];
   const aboutHtml = (text) => keepTogether(text, aboutText.keep_together ?? []);
   // Task 7b: the same photo stands on the home, also while the about page is not published; it carries the badge, so a
@@ -341,10 +368,12 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   // Task 6: reviews, the text exactly as stored: on the page in file order, on the home the slots 1–3. No average, count or
   // summary is ever made here: the reviews are a selection. Three on the home = the carousel / asymmetric layout with its
   // tapes and big quote mark; fewer = a plain row.
-  const reviewsPath = sitePath({ path: '/reviews/' }, lang);
+  // Task 9: the English home shows the first review written in English, never a translated one; the page with all reviews is
+  // Thai, so its link is there only while that page holds this review.
   const allReviews = published.reviews ?? [];
-  const onHome = allReviews.filter((r) => Number.isInteger(r.home)).sort((a, b) => a.home - b.home);
-  // Task 9: the words around the initial and the score come from th.json / en.json ("reviews").
+  const onHome = lang === 'th' ? allReviews.filter((r) => Number.isInteger(r.home)).sort((a, b) => a.home - b.home) : allReviews.slice(0, 1);
+  const reviewHref = (id) => (lang === 'th' ? `${urlOn(here, '/reviews/', mode)}#${id}` : thaiReviews.has(id) && thaiUrl('/reviews/') ? `${thaiUrl('/reviews/')}#${id}` : null);
+  // The words around the initial and the score come from th.json / en.json ("reviews").
   const reviewWords = (key, r) => ui.reviews?.[key]?.replace('{initial}', r.initial).replace('{rating}', r.rating) ?? null;
   const reviews = (page.id === 'home' ? onHome : allReviews).map((r, i, list) => ({
     id: r.id,
@@ -352,7 +381,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     text_lang: r.lang === lang ? null : r.lang,
     initial: r.initial,
     by: reviewWords('by', r),
-    name: reviewWords('name', r),
+    name: reviewWords('name', r) ?? `${r.initial}.`,
     rating_label: reviewWords('rating_label', r),
     rating_text: reviewWords('rating_text', r),
     stars: r.rating === null ? null : [1, 2, 3, 4, 5].map((n) => ({ empty: n > r.rating })),
@@ -360,7 +389,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     date: r.date ? formatMonth(r.date, lang) : null,
     service: builtService(r.service),
     preview: r._preview === true,
-    href: `${urlOn(here, reviewsPath, mode)}#${r.id}`,   // Task 7 (Pao): "ดูในหน้ารีวิว" on every home card, cut or not
+    href: reviewHref(r.id),   // Task 7 (Pao): "ดูในหน้ารีวิว" on every home card, cut or not
     large: list.length === 3 && i === 0,
     tape: list.length === 3 ? ['end', null, 'start'][i] : null,
   }));
@@ -398,10 +427,10 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
 
   // Task 7: the questions, answers word for word; the phone number, LINE id and times in them stay on one line. The link is
   // left out while its page is not built.
-  // Task 8b: Thai pages only until Task 9. The home shows the questions with a "home" place, in that order; /faq/ all of them by
-  // category, each with its own address; a service page the first three about it.
+  // Task 8b: the home shows the questions with a "home" place, in that order; /faq/ all of them by category, each with its own
+  // address; a service page the first three about it. Task 9: in English the home only.
   const facts = [clinic.phone.display, clinic.line_id, ...clinic.hours.map((h) => timeRangeText(h.open, h.close, lang))];
-  const questions = lang === 'th' ? published.faq ?? [] : [];
+  const questions = published.faq ?? [];
   const questionView = (q) => ({
     anchor: page.id === 'faq' ? q.id : null,
     question_html: keepTogether(q.question, FAQ_WORDS),
@@ -423,7 +452,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     reviewed: content.faq.reviewed ? formatDate(content.faq.reviewed, lang) : null,
     more_html: keepTogether(ui.faq.more, ['เกี่ยวกับ']),
   } : null;
-  const aboutService = service ? questions.filter((q) => q.service === service.id).slice(0, SERVICE_QUESTIONS) : [];
+  const aboutService = service && lang === 'th' ? questions.filter((q) => q.service === service.id).slice(0, SERVICE_QUESTIONS) : [];
   const serviceFaq = aboutService.length > 0 ? {
     questions: aboutService.map(questionView),
     badge: !service.preview && aboutService.some((q) => q._preview === true),   // one badge on the page (Task 3b)
@@ -433,23 +462,39 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   } : null;
 
   // Opening hours (home body, Task 2a): days_html for the contact table, short_html for the hero, both from the
-  // hand-written Thai units; time_html (no-break unit, hero) and time_text (plain, contact table) as in Phase 0.
-  // English has no units: its labels are plain escaped text, and a missing label stays null, so a template
-  // that uses it fails loudly instead of printing an empty cell.
+  // hand-written Thai units; time_html (no-break unit, hero) and cell_html (contact table: plain text) as in Phase 0.
+  // English has no units: its labels are plain escaped text (the full days in the hero too, while there is no short label), its
+  // times stay on one line in the table as well, and a missing label stays null, so a template that uses it fails loudly instead
+  // of printing an empty cell.
   const hours = clinic.hours.map((h) => ({
     days: h.days,
     days_html: lang === 'th' ? daysHtml(h.units_th.days) : h.days ? esc(h.days) : null,
-    short_html: lang === 'th' ? daysShortHtml(h.units_th.short) : h.short ? esc(h.short) : null,
+    short_html: lang === 'th' ? daysShortHtml(h.units_th.short) : h.short || h.days ? esc(h.short || h.days) : null,
     time_html: timeRangeHtml(h.open, h.close, lang),
-    time_text: timeRangeText(h.open, h.close, lang),
+    cell_html: lang === 'th' ? esc(timeRangeText(h.open, h.close, lang)) : timeRangeHtml(h.open, h.close, lang),
   }));
+
+  // Title and description. A service page in English has its own pair (Task 9: en.json "meta.service_title" and its subtitle).
+  const pageTitle = page.title ?? privacy?.title ?? (page.id === 'about' ? about.title : null) ?? ui[page.id]?.title ?? ui.nav[page.title_key];
+  const servicePattern = service && ui.meta?.service_title;
+  const head = {
+    title: servicePattern ? servicePattern.replace('{service}', service.name) : `${pageTitle} | ${ui.meta?.site_title}`,
+    description: servicePattern && service.subtitle ? service.subtitle
+      : !ui.meta?.description ? null : lang === 'th' ? `${ui.meta.description} ${clinic.phone.display}` : ui.meta.description,
+    alternates,
+  };
 
   return {
     lang,
+    head,
+    // Task 9: attributes on an English page: lang="th" on the "ตัวอย่าง" badge, its one Thai word, and hreflang="th" on a link to
+    // a page that exists in Thai only.
+    thai_lang: lang === 'th' ? '' : ' lang="th"',
+    thai_hreflang: lang === 'th' ? '' : ' hreflang="th"',
     ui,
     clinic,
     brand: content.clinic.name.en,
-    page: { id: page.id, noindex: here === NOT_FOUND_PATH, title: page.title ?? privacy?.title ?? (page.id === 'about' ? about.title : null) ?? ui[page.id]?.title ?? ui.nav[page.title_key] },
+    page: { id: page.id, noindex: here === NOT_FOUND_PATH, title: pageTitle },
     services,
     services_preview: services.some((s) => s.preview),
     featured_services: featured,
@@ -492,8 +537,9 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       js_main: asset('js/main.js'),
       logo_120: asset('img/dente-logo-120.png'),
       logo_240: asset('img/dente-logo-240.png'),
+      img: asset('img/x').slice(0, -2),   // the picture folder, for the pictures named in a template
     },
-    ...navFor(content, ui, page, lang, langPages, here, mode, idsByPage),
+    ...navFor(content, ui, page, lang, langPages, here, mode, idsByPage, thaiUrl),
     lang_switch,
     // Task 2b: a fact's placeholder marker (data-ph and its [PH] comment) shows only while its flag is not true.
     unverified: { line: content.clinic.line_verified !== true, maps: content.clinic.maps_verified !== true },
@@ -515,21 +561,14 @@ function contentSummary(content, mode, langs, today) {
   const skippedByLang = {};
   for (const name of LISTS) {
     const parts = [];
-    const items = itemsOf(content, name);
     for (const lang of langs) {
-      const { published, skipped } = filterForMode(items, { mode, lang, today });
-      const reasons = skipped.map((s) => s.reason);
-      let shown = 0;
-      for (const item of published) {
-        let missing = false;
-        pickLang(item, lang, () => (missing = true));
-        if (missing && mode === 'release') reasons.push('missing-english');
-        else shown++;
-      }
+      const items = itemsFor(content, name, lang);
+      if (lang !== 'th' && items.length === 0) continue;   // Task 9: a list English pages never show
+      const { shown, left } = publishItems(content, name, lang, mode, today);
       const counts = {};
-      for (const r of reasons) counts[r] = (counts[r] || 0) + 1;
+      for (const { reason } of left) counts[reason] = (counts[reason] || 0) + 1;
       const why = Object.entries(counts).map(([r, n]) => `${n} ${REASON[r]}`).join(', ');
-      parts.push(`${lang} ${shown} of ${items.length}${why ? ` (left out: ${why})` : ''}`);
+      parts.push(`${lang} ${shown.length} of ${items.length}${why ? ` (left out: ${why})` : ''}`);
       const toConfirm = Object.entries(counts).filter(([r]) => r !== 'expired' && r !== 'not-started');
       if (toConfirm.length) {
         (skippedByLang[lang] ??= []).push(`${name}: ${toConfirm.map(([r, n]) => `${n} ${REASON[r]}`).join(', ')}`);
@@ -572,6 +611,11 @@ function privacyProblems(privacy, files) {
   for (const f of PRIVACY_FIELDS) if (privacy[f] === null) problems.push(`content/privacy.json "${f}" is missing: the clinic must give it`);
   return problems;
 }
+
+// Task 9: with pages in both languages each must name its twin (hreflang), which needs the address of the site.
+const siteUrlProblem = (clinic, builtLangs) => (builtLangs.length > 1 && !clinic.site_url
+  ? ['content/clinic.json "site_url" is not set: the links between the Thai and English pages (hreflang) need the full address of the site']
+  : []);
 
 // Writes into a temp folder next to outDir, then swaps it in.
 function writeOutput(outDir, files, assetsDir, photos) {
@@ -644,9 +688,15 @@ export function build(opts) {
   const plans = {};
   const builtPaths = {};
   for (const lang of builtLangs) {
-    const defs = lang === 'th' ? pageList : pageList.filter((p) => enPages.includes(p.id));
-    const dentists = showableDentists(publishList(content.dentists, mode, lang, today));
-    const published = { services: publishList(content.services, mode, lang, today), dentists: dentists.shown, about: publishList([content.about], mode, lang, today), promotions: publishList(content.promotions, mode, lang, today), reviews: publishList(content.reviews, mode, lang, today), articles: publishList(content.articles, mode, lang, today), faq: publishList(itemsOf(content, 'faq'), mode, lang, today) };
+    const defs = lang === 'th' ? pageList : pageList.filter((p) => enPages.includes(p.id) || (p.collection && enPages.includes(p.nav_parent)));
+    const published = {};
+    for (const name of LISTS) {
+      const { shown, left } = publishItems(content, name, lang, mode, today);
+      published[name] = shown;
+      if (lang !== 'th') for (const l of left) navWarnings.push(`${name} (${lang}): "${l.id}" is not on the ${LANG_NAME[lang]} pages: ${REASON[l.reason]}`);
+    }
+    const dentists = showableDentists(published.dentists);
+    published.dentists = dentists.shown;
     for (const a of published.articles) {
       if (lang === 'th' && a.reviewer && !reviewerOf(a, published.dentists)) navWarnings.push(`articles (${lang}): "${a.id}" waits for its reviewer: ${a.reviewer} ${a.reviewed ? 'is not on the site yet (no private data, or not approved)' : 'is set, but the review date is not'}`);
     }
@@ -682,17 +732,18 @@ export function build(opts) {
 
   let templates;
   try {
-    templates = readTemplates(templatesDir, new Set(builtLangs.flatMap((lang) => plans[lang].instances.map((p) => templateFor(p, lang)))));
+    templates = readTemplates(templatesDir, new Set(builtLangs.flatMap((lang) => plans[lang].instances.map((p) => p.template))));
   } catch (e) {
     return fail('Templates could not be read:', [e.message]);
   }
 
   const files = [];
+  const thaiReviews = new Set((plans.th?.published.reviews ?? []).map((r) => r.id));
   try {
     for (const lang of builtLangs) {
       const { instances: langPages, leftOut, published } = plans[lang];
-      const opts = (page) => ({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList });
-      const partialsFor = (page) => ({ ...templates.partials, body: templates.pageTemplates[templateFor(page, lang)] });
+      const opts = (page) => ({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, thaiReviews, icons, pageList });
+      const partialsFor = (page) => ({ ...templates.partials, body: templates.pageTemplates[page.template] });
       // Pass 1: each page body alone, to learn which ids (nav anchors) exist in this language.
       const idsByPage = {};
       for (const page of langPages) {
@@ -704,7 +755,7 @@ export function build(opts) {
         }
       }
       for (const navEntry of content.nav) {
-        const item = navItem(navEntry, langPages);
+        const item = navItem(navEntry, langPages, lang);
         const target = langPages.find((p) => p.id === item.page);
         if (item !== navEntry && target && idsByPage[target.id].has(item.anchor)) {
           navWarnings.push(`nav (${lang}): "${item.key}" goes to #${item.anchor} on the ${item.page} page instead: no ${navEntry.page} page is built (${leftOut.find((l) => l.id === navEntry.page)?.why ?? `not built in ${lang}`})`);
@@ -750,13 +801,21 @@ export function build(opts) {
       gateOk = false;
       report.push('Privacy page: FAILED: a release needs it approved and complete:', ...open.map((p) => `  - ${p}`));
     } else report.push('Privacy page: PASSED (approved and complete)');
+    const address = siteUrlProblem(content.clinic, builtLangs);
+    if (address.length) {
+      gateOk = false;
+      report.push('Language links: FAILED:', ...address.map((p) => `  - ${p}`));
+    }
   } else {
     report.push('Release gate: not run (a preview shows placeholders on purpose)');
   }
 
   report.push('To confirm before launch (informs only; does not fail the build):');
   const confirm = [...unverifiedFacts(content.clinic, files)];
-  if (mode === 'preview') confirm.push(...privacyProblems(content.privacy, files).map((p) => `  - ${p} (a release stops on it)`));
+  if (mode === 'preview') {
+    confirm.push(...privacyProblems(content.privacy, files).map((p) => `  - ${p} (a release stops on it)`));
+    confirm.push(...siteUrlProblem(content.clinic, builtLangs).map((p) => `  - ${p} (a release with English stops on it)`));
+  }
   // Task 5 (Pao): a promotion may go live without its advertising approval number, but it is named here every time.
   for (const p of content.promotions) {
     if (Object.values(p.approved).includes(true) && isPromoActive(p, today) && isBlank(p.approval_ref)) {

@@ -15,7 +15,7 @@
         </address>
         <nav class="site-footer__nav" aria-label="{{ui.footer.nav_label}}">
           <ul role="list">
-{{#each footer_nav}}            <li><a href="{{this.href}}"{{#if this.current}} aria-current="page"{{/if}}>{{this.label}}</a></li>
+{{#each footer_nav}}            <li><a href="{{this.href}}"{{#if this.current}} aria-current="page"{{/if}}{{#if this.thai}} hreflang="th"{{/if}}>{{this.label}}</a></li>
 {{/each}}          </ul>
         </nav>
       </div>

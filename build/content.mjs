@@ -195,6 +195,11 @@ function checkClinic(clinic, errors, warnings) {
   if (!Array.isArray(clinic.en_pages) || !clinic.en_pages.every((p) => typeof p === 'string')) {
     errors.push('clinic.en_pages must be a list of page names, e.g. ["home"]');
   }
+  // Task 9: the address of the site, for the links between the two languages; the site stands at the root of its own domain.
+  const site = clinic.site_url ?? null;
+  if (site !== null && !(typeof site === 'string' && /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+\/?$/.test(site))) {
+    errors.push('clinic.site_url must be null or the https address of the domain without a folder, e.g. "https://example.com"');
+  }
   if (typeof clinic.show_operator !== 'boolean') errors.push('clinic.show_operator must be true or false');
   if (Array.isArray(clinic.hours)) clinic.hours.forEach((row, i) => checkHoursUnits(row, i, errors));
 }
@@ -263,6 +268,8 @@ function checkNav(content, errors) {
     }
     // Task 7: menu_only = in the menu panel and the footer, not in the one-line header menu.
     if ('menu_only' in item && typeof item.menu_only !== 'boolean') errors.push(`nav[${i}] (key "${item.key}"): menu_only must be true or false`);
+    // Task 9: thai_link = a Thai page the English footer links to, marked "(Thai)".
+    if ('thai_link' in item && typeof item.thai_link !== 'boolean') errors.push(`nav[${i}] (key "${item.key}"): thai_link must be true or false`);
     const label = isPlainObject(content.th) && isPlainObject(content.th.nav) ? content.th.nav[item.key] : undefined;
     if (typeof label !== 'string' || label === '') errors.push(`nav: key "${item.key}" has no label in th.json (nav.${item.key})`);
   });

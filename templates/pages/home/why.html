@@ -6,7 +6,7 @@
           <span class="why__edge-back" aria-hidden="true"></span>
           <!-- [REAL] owner's phone photo; pending client sign-off on visible third-party brand displays (Colgate, Oral-B), CCTV cameras and a person-shaped standee in the window -->
           <div class="photo" style="--ph-ratio: 4 / 3" data-real="photo">
-            <img src="assets/img/why-interior-768.webp" srcset="assets/img/why-interior-480.webp 480w, assets/img/why-interior-768.webp 768w, assets/img/why-interior-1024.webp 1024w" sizes="(min-width: 1024px) 50vw, 100vw" width="1024" height="768" alt="{{ui.contact.photo_alt}}" loading="lazy" decoding="async">
+            <img src="{{interior_photo.src}}" srcset="{{interior_photo.srcset}}" sizes="(min-width: 1024px) 50vw, 100vw" width="1024" height="768" alt="{{ui.contact.photo_alt}}" loading="lazy" decoding="async">
           </div>
           <span class="why__drops" aria-hidden="true"><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span></span>
         </div>
@@ -21,14 +21,14 @@
             </li>
             <li class="fact">
               <h3>{{{ui.home.facts.dentists_title_html}}}</h3>
-{{#if u.dentists}}              <a class="fact__link" href="{{u.dentists}}">{{{ui.home.facts.dentists_link_html}}}</a>
+{{#if u.dentists}}              <a class="fact__link" href="{{u.dentists}}"{{{thai_hreflang}}}>{{{ui.home.facts.dentists_link_html}}}</a>
 {{/if}}            </li>
             <li class="fact fact--photo">
               <!-- [REAL] owner's photo, not retouched, never cropped (the crowned tooth and the slide stay in view); owner's sign-off pending
                    on the small framed photos and licence cards on the wall: the badge goes when content/about.json "kids_photo_approved" is true -->
               <div class="photo fact__photo" style="--ph-ratio: 3 / 4" data-real="photo"{{#if kids_photo.unsigned}} data-ph="photo-signoff"{{/if}}>
                 <img src="{{kids_photo.src}}" srcset="{{kids_photo.srcset}}" sizes="(min-width: 1024px) 200px, 128px" width="669" height="892" alt="{{kids_photo.alt}}" loading="lazy" decoding="async">
-{{#if kids_photo.unsigned}}                <span class="sample-badge photo__badge">ตัวอย่าง</span>
+{{#if kids_photo.unsigned}}                <span class="sample-badge photo__badge"{{{thai_lang}}}>ตัวอย่าง</span>
 {{/if}}              </div>
               <div class="fact__text">
                 <h3>{{ui.home.facts.kids_title}}</h3>
