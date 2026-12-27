@@ -41,7 +41,7 @@ test('complete: every text, picture text, label, title and description of the bu
     const html = readFileSync(join(outDir, p), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
     const group = groups.find((g) => g.path === `/${p.replace(/index\.html$/, '')}`);
     const known = norm([...shared, ...group.rows.map((r) => r.en)].filter(Boolean).join(' | '));
-    const found = [...html.matchAll(/>([^<]+)</g)].map((m) => m[1]).concat([...html.matchAll(/\s(?:alt|aria-label|content)="([^"]+)"/g)].map((m) => m[1]).filter((t) => !/width=device|^noindex$/.test(t)));
+    const found = [...html.matchAll(/>([^<]+)</g)].map((m) => m[1]).concat([...html.matchAll(/\s(?:alt|aria-label|content)="([^"]+)"/g)].map((m) => m[1]).filter((t) => !/width=device|^(?:noindex|website|en_US|summary_large_image)$/.test(t)));   // Task 10: words for machines
     for (const raw of found) {
       let t = norm(unesc(raw));
       if (!t || /^\d$/.test(t) || FACTS.includes(t)) continue;

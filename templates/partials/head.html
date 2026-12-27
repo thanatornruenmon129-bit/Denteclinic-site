@@ -5,12 +5,27 @@
 {{/if}}{{#if head.description}}  <meta name="description" content="{{head.description}}">
 {{/if}}{{#if head.canonical}}  <link rel="canonical" href="{{head.canonical}}">
 {{/if}}{{#each head.alternates}}  <link rel="alternate" hreflang="{{this.lang}}" href="{{this.href}}">
-{{/each}}{{#each head.json_ld}}  <script type="application/ld+json">{{{this}}}</script>
+{{/each}}  <meta property="og:title" content="{{head.title}}">
+{{#if head.description}}  <meta property="og:description" content="{{head.description}}">
+{{/if}}  <meta property="og:type" content="{{head.type}}">
+  <meta property="og:site_name" content="{{clinic.name}}">
+  <meta property="og:locale" content="{{head.locale}}">
+{{#if head.canonical}}  <meta property="og:url" content="{{head.canonical}}">
+{{/if}}{{#if head.share_image}}  <meta property="og:image" content="{{head.share_image}}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{head.share_alt}}">
+  <meta name="twitter:image:alt" content="{{head.share_alt}}">
+{{/if}}  <meta name="twitter:card" content="summary_large_image">
+{{#each head.json_ld}}  <script type="application/ld+json">{{{this}}}</script>
 {{/each}}
   <!-- Marks JS as available before first paint, so the closed mobile menu never flashes open. -->
   <script>document.documentElement.classList.add('js');</script>
 
-  <link rel="icon" type="image/png" href="{{u.logo_120}}"><!-- [PH] square favicon set from the transparent logo in Phase 1 -->
+  <link rel="icon" type="image/png" sizes="48x48" href="{{u.img}}/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="{{u.img}}/favicon-96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{u.img}}/apple-touch-icon.png">
 {{#each preload_fonts}}  <link rel="preload" href="{{this}}" as="font" type="font/woff2" crossorigin>
 {{/each}}  <link rel="stylesheet" href="{{u.css_main}}">
   <link rel="stylesheet" href="{{u.css_motion}}"><!-- linked last; empty until Phase 2 (MASTER §7.7) -->

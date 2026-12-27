@@ -499,6 +499,11 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     noindex: mode === 'preview' || here === NOT_FOUND_PATH,  // a preview put online by accident is not indexed; in a release 404 only
     canonical,
     alternates,
+    // sharing (Open Graph): the picture needs a full address, so it waits for the address of the site
+    type: article ? 'article' : 'website',
+    locale: lang === 'en' ? 'en_US' : 'th_TH',
+    share_image: absolute(`/assets/img/share-${lang}.jpg`),
+    share_alt: content.seo.share_alt[lang],
     json_ld: [],
   };
 

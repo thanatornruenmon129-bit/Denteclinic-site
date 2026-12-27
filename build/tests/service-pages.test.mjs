@@ -212,7 +212,7 @@ test('release: an approved service page has no marker of its own even with blank
 test('release: flexible-dentures approved while its meaning is unconfirmed adds a [PH] marker of its own for the gate', () => {
   const { result } = buildWith(APPROVED, { mode: 'release', more: { 'flexible-dentures': APPROVED }, clinic: { line_verified: true, maps_verified: true } });
   assert.equal(result.exitCode, 1);
-  // Both pages share the layout's [PH] comments; flexible-dentures must have exactly one more.
-  const count = (id) => Number(new RegExp(`services/${id}/index\\.html: placeholder marker "\\[PH" found (\\d+) times`).exec(result.report.join('\n'))?.[1]);
-  assert.equal(count('flexible-dentures'), count('braces') + 1, result.report.join('\n'));
+  // Task 10: the shared parts have no [PH] comment left (before: four), so braces has none and flexible-dentures only its own.
+  const found = (id) => new RegExp(`services/${id}/index\\.html: placeholder marker "\\[PH" found (once|\\d+ times)`).exec(result.report.join('\n'))?.[1] ?? 'none';
+  assert.deepEqual([found('braces'), found('flexible-dentures')], ['none', 'once'], result.report.join('\n'));
 });
