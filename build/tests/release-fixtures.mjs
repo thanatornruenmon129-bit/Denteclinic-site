@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
+export const SITE_URL = 'https://dente.example';
+
 export const OPEN_FIELDS = {
   controller: { th: 'บริษัททดสอบ ไม่มีจริง', en: null },
   retention: { th: 'ระยะเวลาทดสอบ', en: null },
@@ -29,6 +31,7 @@ export function finishPrivacy(dir) {
     cpSync(join(ROOT, 'content'), dir, { recursive: true });
   }
   editJson(dir, 'privacy', (p) => ({ ...p, ...OPEN_FIELDS, approved: { th: true, en: false } }));
+  editJson(dir, 'clinic', (c) => ({ ...c, site_url: SITE_URL }));   // Task 10: every release needs the address of the site
   return dir;
 }
 

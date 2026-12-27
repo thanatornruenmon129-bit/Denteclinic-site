@@ -160,8 +160,9 @@ test('page: a list only where the data has one; source links are https', () => {
   assert.match(html, /<a [^>]*href="https:\/\/example\.org\/one"[^>]*>Test source: one<\/a>/);
 });
 
-test('no article or FAQ structured data on any page yet (Task 10)', () => {
-  for (const p of seed().result.written) assert.doesNotMatch(seed().read(p), /application\/ld\+json|itemtype=/i, p);
+// Task 10: articles get the path to them (BreadcrumbList, search.test.mjs), but no Article data, which would name the reviewer
+test('no Article structured data on any page', () => {
+  for (const p of seed().result.written) assert.doesNotMatch(seed().read(p), /"@type":"(?:\w*Article|Person|MedicalWebPage)"|itemtype=/i, p);
 });
 
 // ---------- the home section ----------

@@ -192,8 +192,9 @@ test('/faq/ end: a reviewer the site cannot show = the waiting line with the bad
   assert.ok(has(site.result.report, 'faq (th)', 'reviewer', SOURCE.reviewer), site.result.report.join('\n'));
 });
 
-test('no article or FAQ structured data on /faq/ (Task 10)', () => {
-  assert.doesNotMatch(seed().read(PAGE), /ld\+json|FAQPage|itemscope/);
+test('FAQ structured data on /faq/ only (Task 10; its texts: search.test.mjs)', () => {
+  assert.match(seed().read(PAGE), /<script type="application\/ld\+json">\{"@context":"https:\/\/schema\.org","@type":"FAQPage"/);
+  for (const p of seed().result.written.filter((x) => x !== PAGE)) assert.doesNotMatch(seed().read(p), /FAQPage|itemscope/, p);
 });
 
 // ---------- the home ----------

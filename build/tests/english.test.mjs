@@ -50,7 +50,7 @@ const seed = once(() => run());
 const TPL = once(templatesWithoutMarkers);
 const release = (contentOpts, opts = {}) => run({ mode: 'release', contentDir: approvedContent(contentOpts), templatesDir: TPL(), privateDir: privateWithReviewer({ approved: true }), ...opts });
 const both = once(() => release());
-const thaiOnly = once(() => release({ english: false, siteUrl: null }));
+const thaiOnly = once(() => release({ english: false }));   // Task 10: it needs the address too (before: null)
 
 // ---------- texts ----------
 
@@ -294,12 +294,13 @@ test('release, English approved: all English pages, no placeholder, no dead link
   assert.equal(switcher(read('services/braces/index.html')).href, '../../en/services/braces/');
 });
 
-test('release, English approved without site_url: it stops and says why; without English it does not need one', () => {
-  const { result, outDir } = release({ siteUrl: null });
-  assert.equal(result.exitCode, 1);
-  assert.ok(has(result.report, 'site_url', 'hreflang'), result.report.join('\n'));
-  assert.ok(!existsSync(outDir));
-  assert.equal(thaiOnly().result.exitCode, 0);
+test('release without site_url: it stops and says why, with English and without', () => {
+  for (const english of [true, false]) {
+    const { result, outDir } = release({ english, siteUrl: null });
+    assert.equal(result.exitCode, 1);
+    assert.ok(has(result.report, 'site_url', 'hreflang'), result.report.join('\n'));
+    assert.ok(!existsSync(outDir));
+  }
 });
 
 // One service the clinic has not approved in English, or whose English is not complete.

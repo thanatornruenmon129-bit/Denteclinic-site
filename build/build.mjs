@@ -19,6 +19,7 @@ import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
 import { phoneHtml, phrasesHtml, keepTogether, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
 import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
+import { sitemapXml, robotsTxt, dentistData, breadcrumbData, faqData, jsonLdHtml } from './search.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['th', 'en'];
@@ -237,11 +238,13 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const asset = (p) => urlOn(here, `/assets/${p}`, mode);
 
   // Task 9: a page that is built in both languages names both addresses (hreflang); they are absolute, so they need the address
-  // of the site (clinic.json site_url), without which a release with English stops (siteUrlProblem).
+  // of the site (clinic.json site_url), without which a release stops (siteUrlProblem). Task 10: canonical = the page's own.
+  const absolute = (path) => (content.clinic.site_url ? new URL(path, content.clinic.site_url).href : null);
   const twins = LANGS.map((l) => ({ lang: l, path: sitePath(page, l) }));
   const alternates = content.clinic.site_url && twins.every((t) => builtPaths[t.lang]?.has(t.path))
-    ? twins.map((t) => ({ lang: t.lang, href: new URL(t.path, content.clinic.site_url).href }))
+    ? twins.map((t) => ({ lang: t.lang, href: absolute(t.path) }))
     : [];
+  const canonical = page.path === NOT_FOUND_PATH ? null : absolute(here);
 
   // The switcher goes to this page in the other language when that page is built, else to the other home.
   let lang_switch = null;
@@ -493,8 +496,24 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const head = {
     title: titles[page.id]?.[lang] ?? (servicePattern ? servicePattern.replace('{service}', service.name) : `${pageTitle} | ${ui.meta?.site_title}`),
     description: description ?? null,
+    noindex: mode === 'preview' || here === NOT_FOUND_PATH,  // a preview put online by accident is not indexed; in a release 404 only
+    canonical,
     alternates,
+    json_ld: [],
   };
+
+  // Task 10: JSON-LD. The clinic on the home and contact pages, the path to a service or an article, the questions of /faq/.
+  if (page.id === 'home' || page.id === 'contact') head.json_ld.push(dentistData(content.clinic, lang));
+  if (page.nav_parent && content.clinic.site_url) {
+    const list = pageList.find((p) => p.id === page.nav_parent);
+    head.json_ld.push(breadcrumbData([
+      { name: ui.nav.home, url: absolute(sitePath({ path: '/' }, lang)) },
+      { name: ui.nav[list.title_key], url: absolute(sitePath(list, lang)) },
+      { name: page.title, url: canonical },
+    ]));
+  }
+  if (faqPage) head.json_ld.push(faqData(faqPage.groups.flatMap((g) => questions.filter((q) => q.category === g.id))));
+  head.json_ld = head.json_ld.map(jsonLdHtml);
 
   return {
     lang,
@@ -506,7 +525,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     ui,
     clinic,
     brand: content.clinic.name.en,
-    page: { id: page.id, noindex: here === NOT_FOUND_PATH, title: pageTitle },
+    page: { id: page.id, title: pageTitle },
     services,
     services_preview: services.some((s) => s.preview),
     featured_services: featured,
@@ -627,12 +646,13 @@ function privacyProblems(privacy, files) {
   return problems;
 }
 
-// Task 9: with pages in both languages each must name its twin (hreflang), which needs the address of the site.
-const siteUrlProblem = (clinic, builtLangs) => (builtLangs.length > 1 && !clinic.site_url
-  ? ['content/clinic.json "site_url" is not set: the links between the Thai and English pages (hreflang) need the full address of the site']
+// Task 9: with pages in both languages each must name its twin (hreflang), which needs the address of the site. Task 10: every
+// release needs it, for canonical, sitemap.xml and the share pictures (before: only a release with English).
+const siteUrlProblem = (clinic) => (!clinic.site_url
+  ? ['content/clinic.json "site_url" is not set: canonical, hreflang, sitemap.xml and the share pictures need the full address of the site']
   : []);
 
-// Writes into a temp folder next to outDir, then swaps it in.
+// Writes into a temp folder next to outDir, then swaps it in. files: the pages and, in a release, sitemap.xml and robots.txt.
 function writeOutput(outDir, files, assetsDir, photos) {
   const tmp = `${outDir}.tmp-${process.pid}-${Date.now()}`;
   try {
@@ -815,11 +835,11 @@ export function build(opts) {
       gateOk = false;
       report.push('Privacy page: FAILED: a release needs it approved and complete:', ...open.map((p) => `  - ${p}`));
     } else report.push('Privacy page: PASSED (approved and complete)');
-    const address = siteUrlProblem(content.clinic, builtLangs);
+    const address = siteUrlProblem(content.clinic);
     if (address.length) {
       gateOk = false;
-      report.push('Language links: FAILED:', ...address.map((p) => `  - ${p}`));
-    }
+      report.push('Site address: FAILED:', ...address.map((p) => `  - ${p}`));
+    } else report.push(`Site address: PASSED (${content.clinic.site_url})`);
   } else {
     report.push('Release gate: not run (a preview shows placeholders on purpose)');
   }
@@ -828,7 +848,7 @@ export function build(opts) {
   const confirm = [...unverifiedFacts(content.clinic, files)];
   if (mode === 'preview') {
     confirm.push(...privacyProblems(content.privacy, files).map((p) => `  - ${p} (a release stops on it)`));
-    confirm.push(...siteUrlProblem(content.clinic, builtLangs).map((p) => `  - ${p} (a release with English stops on it)`));
+    confirm.push(...siteUrlProblem(content.clinic).map((p) => `  - ${p} (a release stops on it)`));
   }
   // Task 5 (Pao): a promotion may go live without its advertising approval number, but it is named here every time.
   for (const p of content.promotions) {
@@ -846,7 +866,13 @@ export function build(opts) {
     report.push(`Result: FAILED (exit 1). Nothing was written; ${outName}/ was not changed.`);
     return { exitCode: 1, report, written: [] };
   }
-  writeOutput(outDir, files, assetsDir, photoNamesWithSize.map(photoPath));
+  // Task 10: a release tells search engines its pages; a preview is not indexed, so it has neither file.
+  const forSearch = mode === 'preview' ? [] : [
+    { path: 'sitemap.xml', html: sitemapXml(builtLangs.flatMap((lang) => [...builtPaths[lang]]).filter((p) => p !== NOT_FOUND_PATH).map((p) => new URL(p, content.clinic.site_url).href)) },
+    { path: 'robots.txt', html: robotsTxt(content.clinic.site_url) },
+  ];
+  writeOutput(outDir, [...files, ...forSearch], assetsDir, photoNamesWithSize.map(photoPath));
+  if (forSearch.length) report.push(`Also wrote ${forSearch.map((f) => f.path).join(' and ')}.`);
   report.push(`Result: OK (exit 0). Wrote ${files.length} ${files.length === 1 ? 'page' : 'pages'} and assets/ to ${outName}/.`);
   return { exitCode: 0, report, written: files.map((f) => f.path) };
 }

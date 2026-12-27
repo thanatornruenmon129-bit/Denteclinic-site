@@ -4,10 +4,10 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { editJson, finishPrivacy } from './release-fixtures.mjs';
+import { SITE_URL, editJson, finishPrivacy } from './release-fixtures.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-export const SITE_URL = 'https://dente.example';
+export { SITE_URL };
 
 // A copy of content/ where everything the pages show is approved in Thai, and in English unless `english` is false.
 // `edit(name, change)` calls in `more` run last.
@@ -54,6 +54,7 @@ export function deadLinks(outDir, written) {
   return dead;
 }
 
-// Thai text on an English page that is not inside an element marked lang="th" (texts and attribute values).
-export const unmarkedThai = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(\w+)\b[^>]*\slang="th"[^>]*>[^<]*<\/\1>/g, '')
+// Thai text on an English page that is not inside an element marked lang="th" (texts and attribute values). JSON-LD is data for
+// search engines, not page text (Task 10: it holds the clinic's Thai name).
+export const unmarkedThai = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '').replace(/<(\w+)\b[^>]*\slang="th"[^>]*>[^<]*<\/\1>/g, '')
   .match(/[^\n<>"]*[฀-๿][^\n<>"]*/g) ?? [];

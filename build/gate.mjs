@@ -21,6 +21,8 @@ function lineOf(text, index) {
 export function releaseGate(files) {
   const problems = [];
   for (const { path, html } of files) {
+    // Task 10: only the error page may keep search engines out
+    if (path !== '404.html' && /<meta\s[^>]*\bnoindex\b/i.test(html)) problems.push(`${path}: "noindex" would hide the page from search engines`);
     for (const { name, re } of MARKERS) {
       const hits = [...html.matchAll(re)];
       if (hits.length === 0) continue;

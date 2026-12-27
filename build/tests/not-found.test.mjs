@@ -64,10 +64,9 @@ test('every other page keeps relative URLs only', () => {
   for (const p of seed().result.written.filter((f) => f !== '404.html')) assert.deepEqual(urls(seed().read(p)).filter((u) => u.startsWith('/')), [], p);
 });
 
-test('noindex: on 404.html only', () => {
-  const robots = (p) => /<meta name="robots" content="([^"]*)">/.exec(seed().read(p))?.[1] ?? null;
-  assert.deepEqual(seed().result.written.filter((p) => robots(p) !== null), ['404.html']);
-  assert.equal(robots('404.html'), 'noindex');
+// Task 10: the preview has noindex on every page; "404 only" is true for a release (search.test.mjs)
+test('noindex: 404.html has it', () => {
+  assert.match(seed().read('404.html'), /<meta name="robots" content="noindex">/);
 });
 
 test('404: nothing in the menus is marked as the current page', () => {
