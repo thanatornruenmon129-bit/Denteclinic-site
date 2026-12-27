@@ -3,10 +3,11 @@
   "lang": "en",
   "skip_link": "Skip to main content",
   "meta": {
-    "site_title": "Dente Clinic",
-    "description": null
+    "site_title": "Dente Clinic, Nakhon Si Thammarat",
+    "description": "Dente Clinic is a dental clinic on Ratchanikhom Road, Mueang, Nakhon Si Thammarat. Book by phone, LINE or Facebook.",
+    "service_title": "{service}, Dente Clinic Nakhon Si Thammarat"
   },
-  "line_prefill": null,
+  "line_prefill": "Hello, I would like to book an appointment.",
   "header": {
     "logo_alt": "Dente Clinic",
     "menu_button": "Menu",
@@ -22,7 +23,14 @@
   },
   "service": {
     "book_line": "Book via LINE",
-    "line_prefill_prefix": "Interested in booking: "
+    "line_prefill_prefix": "Interested in booking: ",
+    "suits": "Who it is for",
+    "steps": "What happens",
+    "feel": "How it feels",
+    "hygiene": "Hygiene and sterilisation",
+    "aftercare": "Aftercare",
+    "cost": "Cost and time",
+    "cost_ask": "Ask about cost and time on LINE or by phone"
   },
   "nav": {
     "home": "Home",
@@ -32,7 +40,8 @@
     "reviews": "Reviews",
     "faq": "FAQ",
     "articles": "Articles",
-    "contact": "Contact us"
+    "contact": "Contact us",
+    "dentists": "Dentists"
   },
   "action_bar": {
     "label": "Quick contact",
@@ -51,5 +60,81 @@
     "th": "ไทย",
     "en": "English"
   },
-  "disclaimer": "Information on this website is general and is not a diagnosis or treatment. Results vary by individual. Please consult a dentist for examination and advice."
+  "disclaimer": "Information on this website is general and is not a diagnosis or treatment. Results vary by individual. Please consult a dentist for examination and advice.",
+  "reviews": {
+    "note": "Reviews are individual experiences.",
+    "recommends": "Recommended on Facebook",
+    "more": "See the reviews page (Thai)",
+    "by": null,
+    "name": null,
+    "rating_label": "{rating}/5",
+    "rating_text": "{rating}/5"
+  },
+  "articles": {
+    "disclaimer": "This is general information, not a diagnosis. Results vary from person to person.",
+    "breadcrumb_label": "Breadcrumb",
+    "service": "See service:"
+  },
+  "faq": {
+    "service": "See service:"
+  },
+  "contact": {
+    "title": "Contact and directions",
+    "note": "Tell us which day suits you and which service you need, then wait for the clinic to confirm.",
+    "photo_alt": "Reception desk, waiting area and pink decorative tree at the clinic",
+    "address": "Address",
+    "hours": "Opening hours",
+    "phone": "Phone",
+    "maps_html": "Get directions on Google Maps"
+  },
+  "home": {
+    "hero": {
+      "eyebrow_html": "Dente Clinic, Nakhon Si Thammarat",
+      "title_line_1": "Dental care at Dente",
+      "title_line_2_html": "Social security accepted",
+      "sso_title": "Social security",
+      "sso_text": "No upfront payment",
+      "lead": "Use your Thai social security benefits for scaling, fillings, extractions, wisdom tooth removal and dentures. Just bring your ID card.",
+      "book": "Book via LINE",
+      "note": "Our team replies during opening hours",
+      "services_button": "See our services",
+      "chip_licence_html": "Licensed facility",
+      "chip_dentists": "7 dentists",
+      "chip_sterilise": "Sterilised instruments",
+      "photo_alt": null
+    },
+    "first_visit": {
+      "title": "Your first visit",
+      "subtitle": "What to expect on the day",
+      "steps": [
+        {
+          "title_html": "Book",
+          "text_html": "Choose a day and time by LINE or phone"
+        },
+        {
+          "title_html": "Check-up and plan",
+          "text_html": "The dentist checks your mouth and explains your options"
+        },
+        {
+          "title_html": "Cost before treatment",
+          "text_html": "We tell you the estimated cost before every treatment"
+        }
+      ]
+    },
+    "services_title_html": "<span class=\"heading-mark\">Our dental services</span>",
+    "reviews_title_html": "<span class=\"heading-mark\">Reviews</span>",
+    "faq_title": "Frequently asked questions",
+    "contact_title": "Contact Dente",
+    "facts": {
+      "title": "What you will find at Dente",
+      "evening_title_html": "Open on weekday evenings",
+      "weekend_label_html": "<br>Weekends and public holidays",
+      "dentists_title_html": "7 dentists",
+      "dentists_link_html": "See our dentists (Thai)",
+      "kids_title": "A play corner for children",
+      "kids_text_html": "A slide and a small play area next to the waiting seats",
+      "quote_html": "No need to be brave. Just come in."
+    },
+    "reviews_subtitle": null
+  }
 }

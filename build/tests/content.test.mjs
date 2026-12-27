@@ -206,9 +206,11 @@ test('seed: loads and validates with zero errors', () => {
   assert.deepEqual(seedCheck.errors, []);
 });
 
-test('seed: warnings mention address.en and the missing dentist names in ONE line; none for facebook_url', () => {
+// Task 9: the address has its English now (before: address.en); the short weekday names have none.
+test('seed: warnings mention a missing English text and the missing dentist names in ONE line; none for facebook_url', () => {
   const w = seedCheck.warnings;
-  assert.ok(has(w, 'address.en'), w.join('\n'));
+  assert.ok(has(w, 'clinic.hours[0].short.en', 'missing English'), w.join('\n'));
+  assert.ok(!has(w, 'address.en'), w.join('\n'));
   const dentistLines = w.filter((m) => m.startsWith('dentists'));
   assert.equal(dentistLines.length, 1, dentistLines.join('\n'));
   assert.ok(has(dentistLines, '7 entries', 'name', 'Thai', 'English'), dentistLines[0]);
@@ -258,7 +260,7 @@ test('seed: clinic facts from confirmed-facts.md and the amendments', () => {
   assert.equal(c.show_operator, false);
   assert.deepEqual(c.en_pages, ['home', 'services', 'contact']);
   assert.equal(c.address.th, '175/165-166 ถ.ราชนิคม ต.ท่าวัง อ.เมือง นครศรีธรรมราช');
-  assert.equal(c.address.en, null);
+  assert.equal(c.address.en, '175/165-166 Ratchanikhom Road, Tha Wang, Mueang, Nakhon Si Thammarat');   // Task 9 (before: null)
   assert.deepEqual(c.licence, { number: '80103008462', verified: false });
   assert.equal(c.licensee, 'ทพญ.จิราภรณ์ พัฒนธรรมรัตน์');
   assert.equal(c.operator, null);

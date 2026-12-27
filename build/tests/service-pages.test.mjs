@@ -50,15 +50,15 @@ const listItems = (html, tag) => [...(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${t
 
 // ---------- data ----------
 
-test('seed: every service has the drafted copy as {th, en: null}; the unknown facts are null; people-only notes stay out', () => {
+// Task 9: with the English drafts (before: en was null everywhere), lists of the same length; still unapproved in both languages.
+test('seed: every service has the drafted copy in both languages; the unknown facts are null; people-only notes stay out', () => {
   for (const s of SEED) {
     for (const f of ['subtitle', 'feel']) {
-      assert.ok(typeof s[f]?.th === 'string' && s[f].th !== '', `${s.id}.${f}`);
-      assert.equal(s[f].en, null, `${s.id}.${f}`);
+      for (const lang of ['th', 'en']) assert.ok(typeof s[f]?.[lang] === 'string' && s[f][lang] !== '', `${s.id}.${f}.${lang}`);
     }
     for (const f of ['suits', 'steps', 'aftercare']) {
       assert.ok(Array.isArray(s[f]?.th) && s[f].th.length > 0, `${s.id}.${f}`);
-      assert.equal(s[f].en, null, `${s.id}.${f}`);
+      assert.equal(s[f].en?.length, s[f].th.length, `${s.id}.${f}`);
     }
     for (const f of ['hygiene', 'price', 'packages', 'duration', 'visits', 'summary']) assert.equal(s[f], null, `${s.id}.${f}`);
     assert.ok(!('missing_facts' in s) && !('note' in s), s.id);

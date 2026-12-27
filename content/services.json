@@ -1,244 +1,365 @@
 [
   {
     "id": "braces", "name": { "th": "จัดฟัน", "en": "Braces" }, "en_draft": true, "featured": 3, "icon": "braces", "summary": null,
-    "subtitle": { "th": "ค่อยๆ เคลื่อนฟันให้เรียงตัวและสบกันดีขึ้น", "en": null },
+    "subtitle": { "th": "ค่อยๆ เคลื่อนฟันให้เรียงตัวและสบกันดีขึ้น", "en": "Gradually move teeth into better alignment and improve the bite" },
     "suits": { "th": [
       "ฟันซ้อน ฟันห่าง หรือฟันยื่น",
       "กัดฟันแล้วฟันบนกับฟันล่างไม่ลงกัน"
-    ], "en": null },
+    ], "en": [
+      "Crowded, spaced or protruding teeth",
+      "Upper and lower teeth that do not meet properly when you bite"
+    ] },
     "steps": { "th": [
       "ตรวจช่องปากและเก็บข้อมูลฟัน",
       "คุยแผนการรักษาและค่าใช้จ่ายก่อนเริ่ม",
       "ติดเครื่องมือ แล้วมาปรับตามนัด",
       "ถอดเครื่องมือ แล้วใส่รีเทนเนอร์ตามที่ทันตแพทย์แนะนำ"
-    ], "en": null },
-    "feel": { "th": "ช่วงแรกและหลังปรับเครื่องมืออาจตึงหรือปวดฟันอยู่บ้าง เครื่องมืออาจเสียดสีกระพุ้งแก้มจนกว่าจะชิน", "en": null },
+    ], "en": [
+      "Check your mouth and take records of your teeth",
+      "Go through the treatment plan and cost before starting",
+      "Fit the braces, then return for adjustments",
+      "Remove the braces, then wear a retainer as your dentist advises"
+    ] },
+    "feel": { "th": "ช่วงแรกและหลังปรับเครื่องมืออาจตึงหรือปวดฟันอยู่บ้าง เครื่องมืออาจเสียดสีกระพุ้งแก้มจนกว่าจะชิน", "en": "Teeth may feel tight or sore at first and after each adjustment. The braces may rub your cheeks until you get used to them." },
     "hygiene": null,
     "aftercare": { "th": [
       "แปรงฟันให้ทั่วรอบเครื่องมือหลังอาหาร",
       "เลี่ยงของแข็งและของเหนียวที่ทำให้เครื่องมือหลุด",
       "ถ้าเครื่องมือหลุดหรือทิ่ม ให้ติดต่อคลินิก"
-    ], "en": null },
+    ], "en": [
+      "Brush all around the braces after meals",
+      "Avoid hard and sticky food that can loosen the braces",
+      "Contact the clinic if a part comes loose or digs in"
+    ] },
     "price": null, "packages": null, "duration": null, "visits": null,
     "approved": { "th": false, "en": false }
   },
   {
     "id": "general-dentistry", "name": { "th": "ทันตกรรมทั่วไป (ขูดหินปูน อุดฟัน ถอนฟัน)", "en": "General dentistry (scaling, fillings, extractions)" }, "short": { "th": "ทันตกรรมทั่วไป", "en": "General dentistry" }, "en_draft": true, "featured": 1, "icon": "general", "summary": null,
-    "subtitle": { "th": "ดูแลฟันพื้นฐาน ตั้งแต่ตรวจฟันไปจนถึงรักษาฟันผุ", "en": null },
+    "subtitle": { "th": "ดูแลฟันพื้นฐาน ตั้งแต่ตรวจฟันไปจนถึงรักษาฟันผุ", "en": "Everyday dental care, from check-ups to treating decay" },
     "suits": { "th": [
       "อยากตรวจสุขภาพฟัน",
       "มีหินปูน ฟันผุ หรือปวดฟัน"
-    ], "en": null },
+    ], "en": [
+      "You want a dental check-up",
+      "You have tartar, tooth decay or toothache"
+    ] },
     "steps": { "th": [
       "ตรวจช่องปาก แล้วบอกว่าต้องทำอะไรบ้าง",
       "คุยทางเลือกและค่าใช้จ่ายก่อนเริ่ม",
       "ทำการรักษาที่ตกลงกัน เช่น ขูดหินปูน อุดฟัน หรือถอนฟัน",
       "แนะนำวิธีดูแล และนัดตรวจครั้งต่อไป"
-    ], "en": null },
-    "feel": { "th": "ขูดหินปูนอาจเสียวฟันบ้าง ส่วนการถอนฟันจะใช้ยาชา หลังยาชาหมดฤทธิ์อาจปวดหรือบวมได้", "en": null },
+    ], "en": [
+      "Check your mouth and explain what needs to be done",
+      "Go through the options and cost before starting",
+      "Carry out the agreed treatment, such as scaling, a filling or an extraction",
+      "Explain aftercare and arrange your next check-up"
+    ] },
+    "feel": { "th": "ขูดหินปูนอาจเสียวฟันบ้าง ส่วนการถอนฟันจะใช้ยาชา หลังยาชาหมดฤทธิ์อาจปวดหรือบวมได้", "en": "Scaling may cause some sensitivity. Extractions are done with local anaesthetic. You may have some pain or swelling once it wears off." },
     "hygiene": null,
     "aftercare": { "th": [
       "หลังขูดหินปูนอาจเสียวฟันชั่วคราว",
       "หลังถอนฟัน กัดผ้าก๊อซและดูแลแผลตามที่ทันตแพทย์บอก",
       "ถ้าเลือดไม่หยุด ปวดมากขึ้น หรือบวมมากขึ้น ให้ติดต่อคลินิกหรือไปโรงพยาบาล"
-    ], "en": null },
+    ], "en": [
+      "Teeth may be sensitive for a short time after scaling",
+      "After an extraction, bite on the gauze and care for the wound as your dentist tells you",
+      "If bleeding does not stop, or pain or swelling gets worse, contact the clinic or go to a hospital"
+    ] },
     "price": null, "packages": null, "duration": null, "visits": null,
     "approved": { "th": false, "en": false }
   },
   {
     "id": "pediatric-dentistry", "name": { "th": "ทันตกรรมสำหรับเด็ก", "en": "Children's dentistry" }, "en_draft": true, "featured": 2, "icon": "pediatric", "summary": null,
-    "subtitle": { "th": "ดูแลฟันเด็ก ทั้งฟันน้ำนมและฟันแท้ที่กำลังขึ้น", "en": null },
+    "subtitle": { "th": "ดูแลฟันเด็ก ทั้งฟันน้ำนมและฟันแท้ที่กำลังขึ้น", "en": "Dental care for children, for both baby teeth and new adult teeth" },
     "suits": { "th": [
       "เด็กที่มาหาหมอฟันครั้งแรก",
       "เด็กที่ฟันผุหรือปวดฟัน",
       "ผู้ปกครองที่อยากรู้วิธีดูแลฟันลูก"
-    ], "en": null },
+    ], "en": [
+      "Children visiting a dentist for the first time",
+      "Children with tooth decay or toothache",
+      "Parents who want to know how to care for their child’s teeth"
+    ] },
     "steps": { "th": [
       "คุยกับผู้ปกครองเรื่องสุขภาพ การแปรงฟัน และอาหาร",
       "ตรวจฟันเด็ก",
       "บอกผลตรวจ และแนะนำการรักษาถ้าจำเป็น"
-    ], "en": null },
-    "feel": { "th": "เด็กบางคนอาจกลัวหรือไม่ยอมอ้าปากในครั้งแรก บอกทันตแพทย์ได้ถ้าลูกเคยกลัวหมอฟันมาก่อน", "en": null },
+    ], "en": [
+      "Talk with the parent about health, brushing and diet",
+      "Check the child’s teeth",
+      "Explain the findings and recommend treatment if needed"
+    ] },
+    "feel": { "th": "เด็กบางคนอาจกลัวหรือไม่ยอมอ้าปากในครั้งแรก บอกทันตแพทย์ได้ถ้าลูกเคยกลัวหมอฟันมาก่อน", "en": "Some children are scared or will not open their mouth on the first visit. Tell the dentist if your child has been afraid of dentists before." },
     "hygiene": null,
     "aftercare": { "th": [
       "ช่วยลูกแปรงฟันทุกวัน",
       "มาตรวจตามที่ทันตแพทย์นัด"
-    ], "en": null },
+    ], "en": [
+      "Help your child brush every day",
+      "Come back for check-ups as your dentist advises"
+    ] },
     "price": null, "packages": null, "duration": null, "visits": null,
     "approved": { "th": false, "en": false }
   },
   {
     "id": "root-canal", "name": { "th": "รักษารากฟัน", "en": "Root canal treatment" }, "en_draft": true, "featured": 7, "icon": "root-canal", "summary": null,
-    "subtitle": { "th": "รักษาฟันที่โพรงประสาทอักเสบหรือติดเชื้อ เพื่อเก็บฟันซี่นั้นไว้", "en": null },
+    "subtitle": { "th": "รักษาฟันที่โพรงประสาทอักเสบหรือติดเชื้อ เพื่อเก็บฟันซี่นั้นไว้", "en": "Treats a tooth with an inflamed or infected pulp so the tooth can be kept" },
     "suits": { "th": [
       "ฟันผุลึกหรือฟันแตกถึงโพรงประสาท",
       "ทันตแพทย์ตรวจแล้วว่าฟันซี่นั้นยังเก็บไว้ได้"
-    ], "en": null },
+    ], "en": [
+      "Deep decay or a crack that reaches the pulp",
+      "A tooth your dentist has checked and found can still be kept"
+    ] },
     "steps": { "th": [
       "ตรวจและเอกซเรย์ฟัน",
       "ทำความสะอาดคลองรากฟัน",
       "อุดปิดคลองรากฟัน",
       "บูรณะฟัน บางซี่ต้องครอบฟันต่อ"
-    ], "en": null },
-    "feel": { "th": "ใช้ยาชาระหว่างทำ หลังทำอาจปวดหรือเจ็บเวลาเคี้ยวได้ช่วงหนึ่ง", "en": null },
+    ], "en": [
+      "Examine and X-ray the tooth",
+      "Clean the root canals",
+      "Fill and seal the root canals",
+      "Restore the tooth; some teeth then need a crown"
+    ] },
+    "feel": { "th": "ใช้ยาชาระหว่างทำ หลังทำอาจปวดหรือเจ็บเวลาเคี้ยวได้ช่วงหนึ่ง", "en": "Local anaesthetic is used during treatment. The tooth may be sore, or hurt when you chew, for a while afterwards." },
     "hygiene": null,
     "aftercare": { "th": [
       "เลี่ยงเคี้ยวของแข็งด้วยฟันซี่ที่รักษาจนกว่าจะบูรณะเสร็จ",
       "มาตามนัดให้ครบ",
       "ถ้าปวดมากขึ้นหรือบวม ให้ติดต่อคลินิก"
-    ], "en": null },
+    ], "en": [
+      "Avoid chewing hard food on the treated tooth until it has been restored",
+      "Come to every appointment",
+      "Contact the clinic if the pain gets worse or you have swelling"
+    ] },
     "price": null, "packages": null, "duration": null, "visits": null,
     "approved": { "th": false, "en": false }
   },
   {
     "id": "crowns", "name": { "th": "ครอบฟัน", "en": "Crowns" }, "en_draft": true, "featured": null, "icon": "crowns", "summary": null,
-    "subtitle": { "th": "ใส่ครอบคลุมฟันที่เสียหายมาก ให้กลับมาใช้งานได้", "en": null },
+    "subtitle": { "th": "ใส่ครอบคลุมฟันที่เสียหายมาก ให้กลับมาใช้งานได้", "en": "Cover a badly damaged tooth so it can be used again" },
     "suits": { "th": [
       "ฟันแตก ฟันสึก หรือมีวัสดุอุดขนาดใหญ่",
       "ฟันที่รักษารากแล้ว"
-    ], "en": null },
+    ], "en": [
+      "Teeth that are broken, worn or have a large filling",
+      "Teeth that have had root canal treatment"
+    ] },
     "steps": { "th": [
       "ตรวจฟันและเลือกวัสดุ",
       "เตรียมผิวฟันและเก็บรูปฟัน",
       "ลองครอบ ปรับการสบฟัน แล้วยึด"
-    ], "en": null },
-    "feel": { "th": "อาจใช้ยาชาตอนเตรียมฟัน หลังทำอาจเสียวฟันได้ระยะหนึ่ง", "en": null },
+    ], "en": [
+      "Check the tooth and choose the material",
+      "Prepare the tooth and record its shape",
+      "Try the crown, adjust the bite, then fix it in place"
+    ] },
+    "feel": { "th": "อาจใช้ยาชาตอนเตรียมฟัน หลังทำอาจเสียวฟันได้ระยะหนึ่ง", "en": "Local anaesthetic may be used while the tooth is prepared. The tooth may be sensitive for a while afterwards." },
     "hygiene": null,
     "aftercare": { "th": [
       "แปรงฟันและใช้ไหมขัดฟันรอบครอบทุกวัน",
       "เลี่ยงกัดของแข็งมาก",
       "ถ้าครอบหลวมหรือกัดแล้วค้ำ ให้กลับมาปรับ"
-    ], "en": null },
+    ], "en": [
+      "Brush and floss around the crown every day",
+      "Avoid biting very hard things",
+      "Come back for an adjustment if the crown feels loose or too high"
+    ] },
     "price": null, "packages": null, "duration": null, "visits": null,
     "approved": { "th": false, "en": false }
   },
   {
     "id": "dentures", "name": { "th": "ฟันปลอม", "en": "Dentures" }, "en_draft": true, "featured": 6, "icon": "dentures", "summary": null,
-    "subtitle": { "th": "ทดแทนฟันที่หายไป ช่วยให้เคี้ยวและพูดสะดวกขึ้น", "en": null },
+    "subtitle": { "th": "ทดแทนฟันที่หายไป ช่วยให้เคี้ยวและพูดสะดวกขึ้น", "en": "Replace missing teeth to make chewing and speaking easier" },
     "suits": { "th": [
       "คนที่เสียฟันบางซี่หรือทั้งปาก"
-    ], "en": null },
+    ], "en": [
+      "People missing some or all of their teeth"
+    ] },
     "steps": { "th": [
       "ตรวจเหงือกและฟันที่เหลือ",
       "พิมพ์ปาก",
       "ลองฟันและปรับ",
       "รับฟันปลอม แล้วกลับมาปรับถ้าไม่พอดี"
-    ], "en": null },
-    "feel": { "th": "ช่วงแรกอาจรู้สึกคับ พูดไม่ชัด หรือน้ำลายมากกว่าปกติ ถ้ากดเจ็บให้กลับมาปรับ", "en": null },
+    ], "en": [
+      "Check the gums and remaining teeth",
+      "Take impressions of your mouth",
+      "Try the dentures and adjust them",
+      "Receive your dentures, then come back for adjustments if they do not fit well"
+    ] },
+    "feel": { "th": "ช่วงแรกอาจรู้สึกคับ พูดไม่ชัด หรือน้ำลายมากกว่าปกติ ถ้ากดเจ็บให้กลับมาปรับ", "en": "At first they may feel tight, your speech may be unclear, or you may have more saliva than usual. Come back for an adjustment if they press and hurt." },
     "hygiene": null,
     "aftercare": { "th": [
       "ฟันปลอมแบบถอดได้ ให้ถอดล้างทุกวัน",
       "ถอดก่อนนอน เว้นแต่ทันตแพทย์บอกเป็นอย่างอื่น",
       "อย่าดัดหรือกรอเอง"
-    ], "en": null },
+    ], "en": [
+      "Take removable dentures out and clean them every day",
+      "Take them out before bed unless your dentist tells you otherwise",
+      "Do not bend or file them yourself"
+    ] },
     "price": null, "packages": null, "duration": null, "visits": null,
     "approved": { "th": false, "en": false }
   },
   {
     "id": "dental-implants", "name": { "th": "รากฟันเทียม", "en": "Dental implants" }, "en_draft": true, "featured": 4, "icon": "implants", "summary": null,
-    "subtitle": { "th": "ฝังรากเทียมในกระดูกขากรรไกร แล้วใส่ฟันไว้ด้านบน", "en": null },
+    "subtitle": { "th": "ฝังรากเทียมในกระดูกขากรรไกร แล้วใส่ฟันไว้ด้านบน", "en": "An implant is placed in the jawbone and a tooth is fitted on top" },
     "suits": { "th": [
       "คนที่เสียฟันและสนใจฟันแบบติดแน่น",
       "ต้องให้ทันตแพทย์ประเมินกระดูกและสุขภาพก่อน"
-    ], "en": null },
+    ], "en": [
+      "People who have lost teeth and are interested in a fixed option",
+      "Your dentist must assess your bone and general health first"
+    ] },
     "steps": { "th": [
       "ตรวจ เอกซเรย์ และวางแผน",
       "ฝังรากเทียม",
       "รอให้กระดูกยึดกับรากเทียม",
       "ใส่ฟันบนรากเทียม"
-    ], "en": null },
-    "feel": { "th": "ใช้ยาชาระหว่างฝัง หลังทำอาจปวดและบวมได้ในช่วงแรก", "en": null },
+    ], "en": [
+      "Examine, X-ray and plan",
+      "Place the implant",
+      "Wait for the bone to bond with the implant",
+      "Fit the tooth on the implant"
+    ] },
+    "feel": { "th": "ใช้ยาชาระหว่างฝัง หลังทำอาจปวดและบวมได้ในช่วงแรก", "en": "Local anaesthetic is used while the implant is placed. You may have pain and swelling at first." },
     "hygiene": null,
     "aftercare": { "th": [
       "ดูแลแผลและกินยาตามที่ทันตแพทย์สั่ง",
       "งดสูบบุหรี่ตามคำแนะนำของทันตแพทย์",
       "ทำความสะอาดรอบรากเทียมทุกวันและมาตรวจตามนัด"
-    ], "en": null },
+    ], "en": [
+      "Care for the wound and take medicine as your dentist prescribes",
+      "Do not smoke, as your dentist advises",
+      "Clean around the implant every day and come to your check-ups"
+    ] },
     "price": null, "packages": null, "duration": null, "visits": null,
     "approved": { "th": false, "en": false }
   },
   {
     "id": "flexible-dentures", "name": { "th": "ฟันยาง", "en": "Flexible dentures" }, "en_draft": true, "featured": null, "icon": "flexible-dentures", "summary": null,
     "meaning_verified": false,
-    "subtitle": { "th": "ฟันปลอมถอดได้ที่ฐานทำจากวัสดุยืดหยุ่น", "en": null },
+    "subtitle": { "th": "ฟันปลอมถอดได้ที่ฐานทำจากวัสดุยืดหยุ่น", "en": "Removable dentures with a flexible base" },
     "suits": { "th": [
       "คนที่เสียฟันบางซี่และสนใจฟันปลอมฐานนิ่ม"
-    ], "en": null },
+    ], "en": [
+      "People missing some teeth who are interested in a soft-based denture"
+    ] },
     "steps": { "th": [
       "ตรวจว่าเหมาะกับแบบนี้หรือไม่",
       "พิมพ์ปาก",
       "ลองและปรับให้พอดี"
-    ], "en": null },
-    "feel": { "th": "ช่วงแรกอาจรู้สึกไม่ชิน ถ้ากดเจ็บให้กลับมาปรับ", "en": null },
+    ], "en": [
+      "Check whether this type suits you",
+      "Take impressions of your mouth",
+      "Try them and adjust the fit"
+    ] },
+    "feel": { "th": "ช่วงแรกอาจรู้สึกไม่ชิน ถ้ากดเจ็บให้กลับมาปรับ", "en": "They may feel unfamiliar at first. Come back for an adjustment if they press and hurt." },
     "hygiene": null,
     "aftercare": { "th": [
       "ถอดล้างทุกวันตามวิธีที่ทันตแพทย์แนะนำ",
       "อย่าดัดหรือกรอเอง"
-    ], "en": null },
+    ], "en": [
+      "Take them out and clean them every day as your dentist advises",
+      "Do not bend or file them yourself"
+    ] },
     "price": null, "packages": null, "duration": null, "visits": null,
     "approved": { "th": false, "en": false }
   },
   {
     "id": "night-guard", "name": { "th": "เฝือกนอนกัดฟัน", "en": "Night guard" }, "en_draft": true, "featured": null, "icon": "night-guard", "summary": null,
-    "subtitle": { "th": "อุปกรณ์ใส่ตอนนอน ช่วยป้องกันฟันสึกจากการกัดฟัน", "en": null },
+    "subtitle": { "th": "อุปกรณ์ใส่ตอนนอน ช่วยป้องกันฟันสึกจากการกัดฟัน", "en": "Worn during sleep to help protect teeth from wear caused by grinding" },
     "suits": { "th": [
       "คนที่นอนกัดฟัน",
       "คนที่ทันตแพทย์ตรวจพบว่าฟันสึก"
-    ], "en": null },
+    ], "en": [
+      "People who grind their teeth at night",
+      "People whose dentist has found tooth wear"
+    ] },
     "steps": { "th": [
       "ตรวจฟันและการสบฟัน",
       "พิมพ์ปาก",
       "ลองและปรับเฝือกให้พอดี"
-    ], "en": null },
-    "feel": { "th": "คืนแรกๆ อาจรู้สึกคับหรือน้ำลายมากกว่าปกติ", "en": null },
+    ], "en": [
+      "Check your teeth and bite",
+      "Take impressions of your mouth",
+      "Try the guard and adjust the fit"
+    ] },
+    "feel": { "th": "คืนแรกๆ อาจรู้สึกคับหรือน้ำลายมากกว่าปกติ", "en": "It may feel tight, or you may have more saliva than usual, for the first few nights." },
     "hygiene": null,
     "aftercare": { "th": [
       "ล้างทุกเช้าหลังถอด แล้วเก็บในกล่อง",
       "เก็บให้ห่างความร้อน",
       "นำมาด้วยเมื่อมาตรวจฟัน"
-    ], "en": null },
+    ], "en": [
+      "Clean it every morning after taking it out, then keep it in its case",
+      "Keep it away from heat",
+      "Bring it with you to your dental check-ups"
+    ] },
     "price": null, "packages": null, "duration": null, "visits": null,
     "approved": { "th": false, "en": false }
   },
   {
     "id": "gap-bonding", "name": { "th": "อุดปิดช่องว่าง", "en": "Gap bonding" }, "en_draft": true, "featured": null, "icon": "gap-bonding", "summary": null,
-    "subtitle": { "th": "ใช้วัสดุสีเหมือนฟันเติมช่องระหว่างฟัน", "en": null },
+    "subtitle": { "th": "ใช้วัสดุสีเหมือนฟันเติมช่องระหว่างฟัน", "en": "Tooth-coloured material fills the space between teeth" },
     "suits": { "th": [
       "คนที่ฟันห่างเล็กน้อย โดยทันตแพทย์ต้องดูการสบฟันก่อน"
-    ], "en": null },
+    ], "en": [
+      "People with small gaps; the dentist needs to check your bite first"
+    ] },
     "steps": { "th": [
       "ตรวจฟันและการสบฟัน",
       "เลือกสีให้ใกล้ฟันเดิม",
       "เติมวัสดุ แล้วแต่งรูปฟัน"
-    ], "en": null },
-    "feel": { "th": "ส่วนใหญ่ไม่ต้องกรอฟันมาก อาจเสียวฟันเล็กน้อย และต้องใช้เวลาชินกับรูปฟันใหม่", "en": null },
+    ], "en": [
+      "Check your teeth and bite",
+      "Match the shade to your own teeth",
+      "Add the material and shape the tooth"
+    ] },
+    "feel": { "th": "ส่วนใหญ่ไม่ต้องกรอฟันมาก อาจเสียวฟันเล็กน้อย และต้องใช้เวลาชินกับรูปฟันใหม่", "en": "Most cases need little or no filing. You may have slight sensitivity and need time to get used to the new shape." },
     "hygiene": null,
     "aftercare": { "th": [
       "เลี่ยงใช้ฟันหน้ากัดของแข็ง",
       "วัสดุติดสีหรือบิ่นได้เมื่อใช้ไปนานๆ",
       "ใช้ไหมขัดฟันทุกวัน"
-    ], "en": null },
+    ], "en": [
+      "Avoid biting hard things with your front teeth",
+      "The material can stain or chip over time",
+      "Floss every day"
+    ] },
     "price": null, "packages": null, "duration": null, "visits": null,
     "approved": { "th": false, "en": false }
   },
   {
     "id": "whitening", "name": { "th": "ฟอกสีฟัน", "en": "Teeth whitening" }, "en_draft": true, "featured": 5, "icon": "whitening", "summary": null,
-    "subtitle": { "th": "ทำให้สีฟันธรรมชาติอ่อนลง", "en": null },
+    "subtitle": { "th": "ทำให้สีฟันธรรมชาติอ่อนลง", "en": "Lightens the colour of natural teeth" },
     "suits": { "th": [
       "คนที่ฟันเหลืองหรือมีคราบสี",
       "ต้องตรวจฟันและเหงือกก่อนทำ"
-    ], "en": null },
+    ], "en": [
+      "People with yellow or stained teeth",
+      "Your teeth and gums must be checked first"
+    ] },
     "steps": { "th": [
       "ตรวจฟันผุและเหงือก",
       "เทียบสีฟันก่อนทำ",
       "ฟอกสีฟันตามวิธีที่ทันตแพทย์เลือก"
-    ], "en": null },
-    "feel": { "th": "บางคนเสียวฟันหรือระคายเหงือกชั่วคราว วัสดุอุดและครอบฟันจะไม่เปลี่ยนสีตาม", "en": null },
+    ], "en": [
+      "Check for tooth decay and gum problems",
+      "Record the shade before starting",
+      "Whiten the teeth with the method your dentist chooses"
+    ] },
+    "feel": { "th": "บางคนเสียวฟันหรือระคายเหงือกชั่วคราว วัสดุอุดและครอบฟันจะไม่เปลี่ยนสีตาม", "en": "Some people have temporary tooth sensitivity or gum irritation. Fillings and crowns do not change colour." },
     "hygiene": null,
     "aftercare": { "th": [
       "ช่วงแรกเลี่ยงชา กาแฟ และอาหารสีเข้มตามที่ทันตแพทย์แนะนำ",
       "ถ้าเสียวฟันมากหรือนาน ให้ติดต่อคลินิก"
-    ], "en": null },
+    ], "en": [
+      "At first, avoid tea, coffee and dark-coloured food as your dentist advises",
+      "Contact the clinic if sensitivity is strong or does not go away"
+    ] },
     "price": null, "packages": null, "duration": null, "visits": null,
     "approved": { "th": false, "en": false }
   }
