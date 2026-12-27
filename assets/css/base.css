@@ -103,4 +103,10 @@
   /* P1-A1: one Thai word (or a time range such as "17.00–20.00 น.") that must never break: inline, no box of its own.
      Only for units shorter than any line they can sit on at text-only 200 % (layout check 9A proves it). */
   .nobreak { white-space: nowrap; }
+
+  /* P1-A17 (Phase 1 Task 9), English pages only: English words and times ("5:00 pm–8:00 pm") are longer than the Thai ones. On a
+     phone at text-only 200 % a word wider than its line breaks inside instead of running past its box, and a time becomes a unit
+     like span.nowrap. Nothing changes where they fit, and nothing on Thai pages. */
+  html:lang(en) body { overflow-wrap: break-word; }
+  html:lang(en) .nobreak { display: inline-block; max-inline-size: 100%; white-space: normal; }
 }

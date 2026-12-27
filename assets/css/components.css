@@ -1186,6 +1186,7 @@
   border-radius: var(--radius-md);
 }
 .fact__text { grid-area: 1 / 1; }
+html:lang(en) .fact__text { overflow-wrap: normal; }   /* P1-A17: beside the floated photo a long word goes under it, not in two (base.css) */
 .why .fact__photo .photo__badge { inset-block: auto var(--space-2); }   /* bottom corner, over the floor: the top one is beside the tooth's crown */
 /* From 768px the kids photo floats: the quote and the about link stand beside it, under the text of the third fact. */
 @media (min-width: 768px) {

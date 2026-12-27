@@ -4482,6 +4482,91 @@ async (page) => {
     }
   }
 
+  // ---------- Task 9M: the English pages (P1-A17, Phase 1 Task 9; brief 2026-12-25) ----------
+  // On dist/: /en/ (all questions open), /en/services/, /en/services/braces/, /en/services/general-dentistry/ (the longest name) and
+  // /en/contact/, at 320 / 360 / 390 (mobile), 768 / 1024 / 1440 / 1920: no-overflow, targets, headings, contrast (the 9D
+  // measures), and
+  //   lang: the page is English, Thai letters only inside lang="th";
+  //   header: logo, menu and buttons on the screen, none over another; the open one-line menu keeps every item on one line;
+  //   words: no word over two lines, no ".nobreak" / ".nowrap" unit split where it fits; type: nothing under 15px;
+  //   buttons: the text of every button inside it, in at most two lines.
+  // The same pages with text-only 200 %; forced colours and print on the home and a service page.
+  {
+    const ALL9M = [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]];
+    const PAGES9M = [['en/index.html', 'home'], ['en/services/index.html', 'services'], ['en/services/braces/index.html', 'braces'], ['en/services/general-dentistry/index.html', 'general-dentistry'], ['en/contact/index.html', 'contact']];
+    const f9m = async (url, w, mobile, prep = {}) => {
+      const ctx = await hCtx(w, mobile); const p = await ctx.newPage();
+      if (prep.media) await p.emulateMedia(prep.media);
+      await p.goto(`${BASE}${url}`);
+      if (prep.css) await p.addStyleTag({ content: prep.css });
+      await p.evaluate(() => document.querySelectorAll('main details').forEach((d) => { d.open = true; }));
+      await ready9d(p);
+      const base = await m9d(p);
+      const m = await p.evaluate(() => {
+        const $$ = (s, r = document) => [...r.querySelectorAll(s)], cw = document.documentElement.clientWidth;
+        const seen = (e) => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().width > 1;
+        // lines: a rect that starts below the middle of the line before it is on a new one
+        const rows = (g) => { let n = 0, mid = -Infinity; for (const q of [...g.getClientRects()].filter((x) => x.width > 0.5).sort((a, b) => a.top - b.top)) if (q.top > mid) { n++; mid = q.top + q.height / 2; } return n; };
+        const all = (e) => { const g = document.createRange(); g.selectNodeContents(e); return rows(g); };
+        // a word may break only where its block is narrower than the word (overflow-wrap)
+        const fits = (el, word) => { let n = el; while (getComputedStyle(n).display.startsWith('inline') && n.parentElement) n = n.parentElement; const c = getComputedStyle(n), room = n.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); const s = document.createElement('span'); s.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; s.textContent = word; el.append(s); const w = s.getBoundingClientRect().width; s.remove(); return w <= room; };
+        const inScroller = (e) => { for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(n).overflowX)) return true; return false; };
+        // text past its own box, or past the screen outside a sideways list; texts only screen readers get are left out
+        const past = $$('main *').filter((e) => seen(e) && !e.closest('.visually-hidden') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).filter((e) => { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(), b = e.getBoundingClientRect(); return q.right > b.right + 1 || q.left < b.left - 1 || (q.right > cw + 0.5 && !inScroller(e)); }).map((e) => `${e.tagName.toLowerCase()}.${e.className} "${e.textContent.trim().slice(0, 14)}"`);
+        const thai = [], split = [], small = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+          const el = t.parentElement, text = t.textContent;
+          if (!text.trim() || ['SCRIPT', 'STYLE'].includes(el.tagName)) continue;
+          if (/[\u0E00-\u0E7F]/.test(text) && el.closest('[lang]').lang !== 'th') thai.push(text.trim().slice(0, 20));
+          if (!seen(el) || el.closest('.visually-hidden, .skip-link')) continue;
+          if (parseFloat(getComputedStyle(el).fontSize) < 15) small.push(`"${text.trim().slice(0, 16)}" ${getComputedStyle(el).fontSize}`);
+          for (const word of text.matchAll(/[A-Za-z0-9’']+/g)) { const g = document.createRange(); g.setStart(t, word.index); g.setEnd(t, word.index + word[0].length); if (rows(g) > 1 && fits(el, word[0])) split.push(word[0]); }
+        }
+        const units = $$('.nobreak, .nowrap').filter((e) => seen(e) && all(e) > 1 && fits(e.parentElement, e.textContent.trim())).map((e) => e.textContent);
+        const btns = $$('.btn').filter(seen).map((e) => { const b = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(); return { t: e.textContent.replace(/\s+/g, ' ').trim(), lines: Math.max(...[...e.querySelectorAll('span'), e].map(all)), out: q.left < b.left - 0.5 || q.right > b.right + 0.5 || q.top < b.top - 0.5 || q.bottom > b.bottom + 0.5 }; });
+        const bar = $$('.site-header a, .site-header button').filter(seen).map((e) => { const q = e.getBoundingClientRect(); return { t: (e.textContent.trim() || 'icon').slice(0, 14), l: q.left, r: q.right, y: q.top, b: q.bottom, lines: e.closest('.site-nav') ? all(e) : 1 }; });
+        const clash = bar.flatMap((a, i) => bar.slice(i + 1).filter((b) => a.r > b.l + 0.5 && b.r > a.l + 0.5 && a.b > b.y + 0.5 && b.b > a.y + 0.5).map((b) => `${a.t} / ${b.t}`));
+        return { lang: document.documentElement.lang, past, thai, split, small, units, btns, bar, clash, cw };
+      });
+      await ctx.close();
+      return { base, m };
+    };
+    // at 200 % the heading stickers (decoration, aria-hidden) are cut at the screen edge on phones, exactly as on the Thai home
+    const flow = (label, base, m, big) => { const over = big ? base.over.filter((x) => !x.startsWith('svg.decor-sticker')) : base.over; check(over.length === 0 && base.sw[0] <= base.sw[1] && m.past.length === 0, `${label} no-overflow: scroll ${base.sw.join('/')}, past the screen: ${over.slice(0, 4).join('; ') || 'none'}; text past its box: ${m.past.slice(0, 4).join('; ') || 'none'}`); };
+    const buttons = (label, m) => check(m.btns.length > 0 && m.btns.every((x) => !x.out && x.lines <= 2), `${label} buttons: ${m.btns.length}, text past its button or over two lines: ${m.btns.filter((x) => x.out || x.lines > 2).map((x) => `"${x.t}" (${x.lines} lines)`).join(', ') || 'none'}`);
+    // the header: logo and menu button; from 1024px the two booking buttons too; with room (1440px, normal text) the three menu
+    // items instead of the menu button
+    const header = (label, w, m) => check(m.bar.length === (w < 1024 ? 2 : w < 1440 || label.includes('200%') ? 4 : 6) && m.clash.length === 0 && m.bar.every((x) => x.l >= -0.5 && x.r <= m.cw + 0.5 && x.lines === 1), `${label} header: ${m.bar.length} links and buttons (${m.bar.map((x) => x.t).join(', ')}); over each other: ${m.clash.join(', ') || 'none'}; off the screen or over two lines: ${m.bar.filter((x) => x.l < -0.5 || x.r > m.cw + 0.5 || x.lines > 1).map((x) => x.t).join(', ') || 'none'}`);
+    for (const [url, name] of PAGES9M) {
+      for (const [w, mobile] of ALL9M) {
+        const label = `${w}${mobile ? ' mobile' : ''} 9M ${name}`, { base, m } = await f9m(url, w, mobile);
+        flow(label, base, m, false);
+        check(base.targets.length === 0, `${label} targets: under 44 × 44: ${base.targets.join(', ') || 'none'}`);
+        check(base.h1s === 1 && base.h1First && base.skips === 0, `${label} headings: ${base.h1s} h1 "${base.h1}", first in main ${base.h1First}, ${base.skips} level skips`);
+        check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, below the limit: ${base.lowC.join('; ') || 'none'}`);
+        check(m.lang === 'en' && m.thai.length === 0, `${label} lang: page "${m.lang}", Thai not marked: ${m.thai.join(', ') || 'none'}`);
+        header(label, w, m); buttons(label, m);
+        check(m.split.length === 0 && m.units.length === 0 && m.small.length === 0, `${label} words: split ${[...m.split, ...m.units].join(', ') || 'none'}; type under 15px: ${m.small.join(', ') || 'none'}`);
+      }
+    }
+    for (const [url, name] of PAGES9M) {
+      for (const [w, mobile] of ALL9M) {
+        const label = `${w}${mobile ? ' mobile' : ''} text 200% 9M ${name}`, { base, m } = await f9m(url, w, mobile, { css: 'html{font-size:200% !important}' });
+        flow(label, base, m, true); header(label, w, m);
+        check(m.split.length === 0 && m.btns.every((x) => !x.out), `${label} words: split ${m.split.join(', ') || 'none'}; text past its button: ${m.btns.filter((x) => x.out).map((x) => `"${x.t}"`).join(', ') || 'none'}`);
+      }
+    }
+    for (const [url, name] of [PAGES9M[0], PAGES9M[2]]) {
+      for (const [mode, media] of [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]]) {
+        for (const [w, mobile] of [[360, true], [1440, false]]) {
+          const { base } = await f9m(url, w, mobile, { media });
+          check(base.h1Shown && base.mainShown && base.over.length === 0, `${w}${mobile ? ' mobile' : ''} 9M ${name} ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen`);
+        }
+      }
+    }
+  }
+
   lines.push(failures ? `RESULT: FAIL (${failures})` : 'RESULT: PASS');
   return lines.join('\n');
 }
