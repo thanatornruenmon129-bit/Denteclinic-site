@@ -19,6 +19,7 @@ import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
 import { phoneHtml, phrasesHtml, keepTogether, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
 import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
+import { bundleCss, minifyJs } from './bundle.mjs';
 import { sitemapXml, robotsTxt, dentistData, breadcrumbData, faqData, jsonLdHtml } from './search.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -408,7 +409,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const allArticles = published.articles ?? [];
   const shortName = (id) => published.services.find((s) => s.id === id)?.short ?? services.find((s) => s.id === id)?.name;
   const serviceLink = (id) => { const s = builtService(id); return s && { href: s.href, name: shortName(id) }; };
-  const articleView = (a, where) => {
+  const articleView = (a, where, i = 0) => {   // Task 10: the first row of the list is on the first screen: not lazy
     const url = (width) => asset(`img/${a.image}-${width}.webp`);
     return {
       id: a.id,
@@ -416,7 +417,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       title_html: keepTogether(a.title, ARTICLE_WORDS),
       href: urlOn(here, sitePath({ path: `/articles/${a.id}/` }, lang), mode),
       level: where === 'list' ? 2 : 3,
-      image: { src: url(where === 'page' ? 640 : 320), srcset: ARTICLE_WIDTHS.map((width) => `${url(width)} ${width}w`).join(', '), sizes: ARTICLE_SIZES[where], sample: AI_ARTICLE_IMAGES.has(a.image) },
+      image: { src: url(where === 'page' ? 640 : 320), srcset: ARTICLE_WIDTHS.map((width) => `${url(width)} ${width}w`).join(', '), sizes: ARTICLE_SIZES[where], lazy: !(where === 'list' && i < 3), sample: AI_ARTICLE_IMAGES.has(a.image) },
       preview: a._preview === true,
     };
   };
@@ -432,7 +433,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     };
   };
   const listed = page.id !== 'home' ? allArticles : allArticles.length < HOME_ARTICLES ? [] : allArticles.slice(0, HOME_ARTICLES);
-  const articles = listed.map((a) => articleView(a, page.id === 'home' ? 'home' : 'list'));
+  const articles = listed.map((a, i) => articleView(a, page.id === 'home' ? 'home' : 'list', i));
   const article = page.item && page.collection === 'articles' ? articlePage(page.item) : null;
 
   // Task 7: the questions, answers word for word; the phone number, LINE id and times in them stay on one line. The link is
@@ -572,7 +573,6 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       privacy: urlOn(here, '/privacy/', mode),   // Task 8: one page, in Thai, for every language
       privacy_is_thai: lang !== 'th',
       css_main: asset('css/main.css'),
-      css_motion: asset('css/motion.css'),
       js_main: asset('js/main.js'),
       logo_120: asset('img/dente-logo-120.png'),
       logo_240: asset('img/dente-logo-240.png'),
@@ -666,7 +666,14 @@ function writeOutput(outDir, files, assetsDir, photos) {
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, f.html);
     }
-    cpSync(assetsDir, join(tmp, 'assets'), { recursive: true });
+    // Task 10: the sources of the styles and the script are joined into one small file each
+    const cssDir = join(assetsDir, 'css'), jsFile = join(assetsDir, 'js', 'main.js');
+    cpSync(assetsDir, join(tmp, 'assets'), { recursive: true, filter: (f) => f !== cssDir && f !== dirname(jsFile) });
+    for (const [source, name, make] of [[join(cssDir, 'main.css'), 'css/main.css', () => bundleCss(cssDir)], [jsFile, 'js/main.js', () => minifyJs(readFileSync(jsFile, 'utf8'))]]) {
+      if (!existsSync(source)) continue;
+      mkdirSync(dirname(join(tmp, 'assets', name)), { recursive: true });
+      writeFileSync(join(tmp, 'assets', name), make());
+    }
     for (const photo of photos) cpSync(photo, join(tmp, 'assets', 'img', 'dentists', basename(photo)));
     if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
     renameSync(tmp, outDir);

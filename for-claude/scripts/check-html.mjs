@@ -266,11 +266,11 @@ if (header) {
   else if (!('data-ph' in line.attrs)) r.fail('header LINE button lacks data-ph');
 }
 
-// Logo: pre-resized PNGs with 1x/2x srcset, never the 1932px original.
+// Logo: pre-resized PNGs, chosen by the width it is shown at (Task 10; before: 1x/2x), never the 1932px original.
 const logo = all((e) => e.tag === 'img' && e.attrs.alt === 'Dente Clinic')[0];
 if (!logo) r.fail('no logo <img alt="Dente Clinic">');
-else if (!/dente-logo-120\.png/.test(logo.attrs.src ?? '') || !/dente-logo-240\.png\s+2x/.test(logo.attrs.srcset ?? '')) {
-  r.fail('logo must use dente-logo-120.png with srcset "dente-logo-240.png 2x"');
+else if (!/dente-logo-120\.png/.test(logo.attrs.src ?? '') || !/dente-logo-120\.png 120w, \S*dente-logo-240\.png 240w/.test(logo.attrs.srcset ?? '') || !logo.attrs.sizes) {
+  r.fail('logo must use dente-logo-120.png with srcset "dente-logo-120.png 120w, dente-logo-240.png 240w" and sizes');
 }
 if (/dente-logo\.jpg/.test(visible)) r.fail('index.html references the 1932px original dente-logo.jpg');
 

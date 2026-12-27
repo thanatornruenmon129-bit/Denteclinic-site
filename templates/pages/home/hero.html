@@ -10,7 +10,7 @@
                The SSO logo is an official government mark: scaled proportionally only (never cropped, recoloured, rotated or stretched).
                It sits upright in the white window of Pao's kraft paper frame (sso-frame, Task 8A-5; only the frame image is tilted).
                Both alt="": the frame is decoration and the badge text next to it already says ประกันสังคม (MASTER §5.2.6). -->
-          <p class="sso-badge"><span class="sso-badge__mark"><img class="sso-badge__frame" src="{{u.img}}/sso-frame.webp" srcset="{{u.img}}/sso-frame.webp 1x, {{u.img}}/sso-frame-2x.webp 2x" alt="" width="140" height="144" decoding="async"><span class="sso-badge__window"><img class="sso-badge__logo" src="{{u.img}}/sso-logo.webp" srcset="{{u.img}}/sso-logo.webp 1x, {{u.img}}/sso-logo-2x.webp 2x" alt="" width="152" height="160" decoding="async"></span></span><span class="sso-badge__text"><strong class="sso-badge__title">{{ui.home.hero.sso_title}}</strong><span class="sso-badge__sub">{{ui.home.hero.sso_text}}</span></span></p>
+          <p class="sso-badge"><span class="sso-badge__mark"><img class="sso-badge__frame" src="{{u.img}}/sso-frame.webp" srcset="{{u.img}}/sso-frame.webp 1x, {{u.img}}/sso-frame-2x.webp 2x" alt="" width="140" height="144" decoding="async"><span class="sso-badge__window"><img class="sso-badge__logo" src="{{u.img}}/sso-logo.webp" srcset="{{u.img}}/sso-logo.webp 152w, {{u.img}}/sso-logo-2x.webp 304w" sizes="(min-width: 1320px) 67px, 46px" alt="" width="152" height="160" decoding="async"></span></span><span class="sso-badge__text"><strong class="sso-badge__title">{{ui.home.hero.sso_title}}</strong><span class="sso-badge__sub">{{ui.home.hero.sso_text}}</span></span></p>
           </div>
           <!-- no expertise claim (MASTER §8.1) -->
           <!-- 8A-5 (Pao): "ใช้สิทธิได้" holds two invisible WORD JOINERs (U+2060) so it never breaks; a .nowrap span made the
@@ -60,7 +60,7 @@
             <img src="{{u.img}}/hero-1024.webp" srcset="{{u.img}}/hero-480.webp 480w, {{u.img}}/hero-768.webp 768w, {{u.img}}/hero-1024.webp 1024w, {{u.img}}/hero-1440.webp 1440w" sizes="(min-width: 1296px) 584px, (min-width: 1024px) calc(50vw - 64px), (min-width: 768px) calc(50vw - 44px), calc(100vw - 32px)" width="1440" height="1080" alt="{{#if ui.home.hero.photo_alt}}{{ui.home.hero.photo_alt}}{{/if}}" fetchpriority="high" decoding="async">
             <span class="sample-badge photo__badge"{{{thai_lang}}}>ตัวอย่าง</span>
             <!-- [PH] paper-cut accents (AI art, Task 7C): decoration only, positioned in % of this photo box; client to OK -->
-            <img class="decor-accent decor-accent--heart-a" data-decor="heart" src="{{u.img}}/decor-heart-a.webp" alt="" aria-hidden="true" width="96" height="96" decoding="async">
+            <img class="decor-accent decor-accent--heart-a" data-decor="heart" src="{{u.img}}/decor-heart-a.webp" alt="" aria-hidden="true" width="96" height="96" loading="lazy" decoding="async">
           </div>
         </div>
       </div>

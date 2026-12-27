@@ -105,7 +105,7 @@ test('preview pages show the phone, use relative URLs only, and EN links back to
   }
   assert.match(read(outDir, 'en/index.html'), /href="\.\.\/index\.html"/);
   assert.ok(existsSync(join(outDir, 'assets', 'css', 'main.css')));
-  assert.equal(read(outDir, 'assets/js/main.js'), read(ROOT, 'assets/js/main.js'));
+  assert.ok(existsSync(join(outDir, 'assets', 'js', 'main.js')));   // Task 10: made smaller (bundle.test.mjs); before: a byte-for-byte copy
 });
 
 test('the phone is emitted inside the Phase 0 nowrap unit (amendment 19)', () => {
@@ -199,7 +199,12 @@ test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace coll
   assert.match(built, HERO_CALL, 'the hero phone line is present');
   assert.match(built, ABOUT_LINK, 'the about link is present');
   assert.match(built, SERVICES, 'the services section is present');
-  assert.equal(main(built.replace(HERO_CALL, '').replace(ABOUT_LINK, '')), main(read(ROOT, 'index.html')));
+  // Task 10: two attributes of hero images changed for speed: the sso logo is chosen by its width, the small heart waits
+  const SPEED = [['sso-logo.webp 152w, assets/img/sso-logo-2x.webp 304w" sizes="(min-width: 1320px) 67px, 46px"', 'sso-logo.webp 1x, assets/img/sso-logo-2x.webp 2x"'],
+    ['width="96" height="96" loading="lazy" decoding', 'width="96" height="96" decoding']];
+  let asBefore = built.replace(HERO_CALL, '').replace(ABOUT_LINK, '');
+  for (const [now, before] of SPEED) { assert.equal(asBefore.split(now).length, 2, now); asBefore = asBefore.replace(now, before); }
+  assert.equal(main(asBefore), main(read(ROOT, 'index.html')));
 });
 
 // ---------- Task 2b (P1-A6): contact facts from data, flags drive the markers, phone beside LINE ----------
