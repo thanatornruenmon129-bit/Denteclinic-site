@@ -6,9 +6,9 @@
 import { timeRangeText } from './units.mjs';
 import { formatMonth } from './promos.mjs';
 
-const plain = (s) => (typeof s === 'string' ? s.replace(/<[^>]+>/g, '').replace(/⁠/g, '').trim() : null);
+export const plain = (s) => (typeof s === 'string' ? s.replace(/<[^>]+>/g, '').replace(/⁠/g, '').trim() : null);
 const fill = (s, review) => s?.replace('{initial}', review.initial).replace('{rating}', review.rating) ?? null;
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function sheetGroups(content) {
   const { th, en, clinic, services, about, seo } = content;

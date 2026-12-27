@@ -1,0 +1,107 @@
+// Task 11 (P1-A19): the Thai sheet for the clinic, for A4 paper: page 1 = the questions only the clinic can answer, then every text a
+// dentist or the owner approves, one block and one box each. Node built-ins only; it is not part of the website.
+// reviewBlocks(content)  → [{ path, title, parts: [{ what, text | list | steps }] }]   every text comes from the data
+// thaiSheetHtml(content) → one HTML page that loads nothing
+// The file is written by for-claude/scripts/th-review-sheet.mjs. Left out: the questions and answers (52), menus, buttons, English.
+// The dentists stand here as a number only; none of their data is read.
+import { esc, plain } from './review-sheet.mjs';
+
+export const QUESTIONS = [
+  'ชื่อเจ้าของคลินิกหรือบริษัทที่จะใส่ในนโยบายความเป็นส่วนตัว',
+  'เก็บข้อมูลนัดหมายและแชตของคนไข้ไว้นานเท่าไร',
+  'ส่งข้อมูลคนไข้ให้ใครบ้าง เช่น แล็บทำฟัน หรือสำนักงานประกันสังคม',
+  '"ไม่ต้องสำรองจ่าย" ใช้ได้กับขูดหินปูน อุดฟัน ถอนฟัน ผ่าฟันคุด และฟันปลอม ทุกอย่างหรือไม่',
+  '"ฟันยาง" ในรายการบริการ หมายถึงฟันปลอมฐานนิ่ม หรือฟันยางกันกระแทกตอนเล่นกีฬา',
+  'ให้ใช้รูปมุมเด็กเล่น และรูปเคาน์เตอร์ บนเว็บได้หรือไม่',
+  'ทันตแพทย์ทั้ง 7 ท่านยินยอมให้ใส่ชื่อ เลขที่ใบอนุญาต วุฒิ และรูปหรือไม่',
+  'รีวิวทั้ง 6 อันในหน้าตัวอย่าง ใช้ได้หรือไม่',
+  'วันที่ตรวจเนื้อหาคำถามที่พบบ่อย',
+  'ทันตแพทย์ท่านใดเป็นผู้ตรวจบทความ 3 เรื่อง',
+];
+
+export function reviewBlocks(content) {
+  const { th, services, about, articles, privacy } = content;
+  const one = (what, v) => (v?.th ? [{ what, text: v.th }] : []);
+  const many = (what, v, kind = 'list') => (v?.th?.length ? [{ what, [kind]: v.th }] : []);
+  // a section of an article or of the privacy page: its paragraphs, then its list
+  const section = (s) => [{ what: s.heading.th, text: s.paragraphs.th, ...(s.list?.th ? { list: s.list.th } : {}) }];
+  const label = th.service;
+  return [
+    ...services.map((s) => ({
+      path: `/services/${s.id}/`,
+      title: `บริการ: ${s.name.th}`,
+      parts: [
+        ...one('ใต้ชื่อ', s.subtitle), ...many(label.suits, s.suits), ...many(label.steps, s.steps, 'steps'), ...one(label.feel, s.feel), ...one(label.hygiene, s.hygiene),
+        ...many(label.aftercare, s.aftercare), ...one('ราคา', s.price), ...many('แพ็กเกจ', s.packages), ...one('ระยะเวลา', s.duration), ...one('จำนวนครั้ง', s.visits),
+      ],
+    })),
+    {
+      path: '/about/',
+      title: about.title.th,
+      parts: [
+        ...one('ข้อความนำ', about.intro), ...one(about.kids_title.th, about.kids_text), ...one('คำบรรยายรูป (เสียงอ่าน)', about.kids_alt),
+        { what: about.steps_title.th, steps: about.steps.map((s) => `${s.title.th}: ${s.text.th}`) }, ...one('ใต้ขั้นตอน', about.steps_note), ...one('หัวข้อ', about.place_title),
+      ],
+    },
+    ...articles.map((a) => ({
+      path: `/articles/${a.id}/`,
+      title: `บทความ: ${a.title.th}`,
+      parts: [...one('ข้อความนำ', a.lead), ...a.sections.flatMap(section), { what: 'แหล่งข้อมูล', list: a.sources.map((s) => s.name) }],
+    })),
+    { path: '/privacy/', title: privacy.title.th, parts: [...one('ข้อความนำ', privacy.lead), ...privacy.sections.flatMap(section)] },
+  ];
+}
+
+const STYLE = `
+  @page { size: A4; margin: 14mm 12mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; max-width: 186mm; padding: 4mm 0; font: 10.5pt/1.5 "Noto Sans Thai Looped", "Leelawadee UI", Tahoma, sans-serif; color: black; background: white; }
+  h1 { font-size: 17pt; line-height: 1.3; margin: 0 0 2mm; }
+  h2 { font-size: 13pt; line-height: 1.3; margin: 0 0 1.5mm; break-after: avoid; }
+  h2 small { font-size: 9pt; font-weight: normal; }
+  p, ul, ol { margin: 0; }
+  .sign { display: flex; gap: 8mm; margin-top: 4mm; }
+  .sign span { flex: 1; border-bottom: 1px solid black; }
+  .questions { margin-top: 5mm; padding-inline-start: 7mm; break-after: page; }
+  .questions li { margin-bottom: 3mm; break-inside: avoid; }
+  .write { height: 13mm; margin-top: 1mm; border: 1px solid gray; }
+  .block { display: grid; grid-template-columns: 1fr 52mm; gap: 0 4mm; margin-top: 6mm; padding-top: 3mm; border-top: 1px solid gray; }
+  .block h2 { grid-column: 1 / -1; }
+  .short { break-inside: avoid; }
+  .answer { border: 1px solid gray; padding: 1.5mm 2mm; font-size: 9pt; }
+  .part { margin-bottom: 1.5mm; }
+  .part strong { display: block; font-size: 9pt; break-after: avoid; }
+  .part ul, .part ol { padding-inline-start: 5mm; }
+`;
+
+export function thaiSheetHtml(content) {
+  const t = (s) => esc(plain(s));
+  const items = (list) => list.map((x) => `<li>${t(x)}</li>`).join('');
+  const part = (p) => `<div class="part"><strong>${t(p.what)}</strong>${[].concat(p.text ?? []).map((x) => `<p>${t(x)}</p>`).join('')}${p.list ? `<ul>${items(p.list)}</ul>` : ''}${p.steps ? `<ol>${items(p.steps)}</ol>` : ''}</div>`;
+  // a long text (an article, the privacy page) may run over two pages; a service stays whole
+  const block = (b) => `<section class="block${b.path.startsWith('/services/') ? ' short' : ''}">
+<h2>${t(b.title)} <small lang="en">${esc(b.path)}</small></h2>
+<div>${b.parts.map(part).join('\n')}</div>
+<div class="answer">OK / แก้เป็น</div>
+</section>`;
+  return `<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คำถามและข้อความให้คลินิกตรวจ: Dente Clinic</title>
+<style>${STYLE}</style>
+</head>
+<body>
+<h1>คำถามถึงคลินิก</h1>
+<p>เขียนคำตอบในช่องใต้คำถาม หน้าถัดไปเป็นข้อความบนเว็บไซต์ เขียน <span lang="en">OK</span> ถ้าใช้ได้ หรือเขียนข้อความที่ต้องการแทน</p>
+<p class="sign">ผู้ตอบ <span></span> วันที่ <span></span></p>
+<ol class="questions">
+${QUESTIONS.map((q) => `<li>${esc(q)}<div class="write"></div></li>`).join('\n')}
+</ol>
+<h1>ข้อความบนเว็บไซต์</h1>
+${reviewBlocks(content).map(block).join('\n')}
+</body>
+</html>
+`;
+}
