@@ -117,7 +117,8 @@ test('the seed: three groups in order, with the words of the brief; what stops a
   const text = statusReport(seed(), TODAY).join('\n');
   const [client, dentist, pao] = ['ลูกค้าต้องตอบ', 'ทันตแพทย์ต้องตรวจ', 'เปาต้องทำ'].map((g) => text.indexOf(`\n${g}`));
   assert.ok(client > 0 && client < dentist && dentist < pao, text);
-  for (const q of ['ชื่อเจ้าของคลินิกหรือบริษัทที่จะใส่ในนโยบายความเป็นส่วนตัว', 'เก็บข้อมูลนัดหมายและแชตของคนไข้ไว้นานเท่าไร', 'ส่งข้อมูลคนไข้ให้ใครบ้าง', '"ไม่ต้องสำรองจ่าย"', '"ฟันยาง"', 'บริการ 11 จาก 11', 'คำถามที่พบบ่อย 52 จาก 52', 'บทความ 3 จาก 3', 'รีวิว 6 จาก 6']) assert.ok(text.includes(q), q);
+  assert.ok(!text.includes('ชื่อเจ้าของคลินิก'), 'P2-A2b (Pao): no owner\'s name on the site, so nobody is asked for it');
+  for (const q of ['เก็บข้อมูลนัดหมายและแชตของคนไข้ไว้นานเท่าไร', 'ส่งข้อมูลคนไข้ให้ใครบ้าง', '"ไม่ต้องสำรองจ่าย"', '"ฟันยาง"', 'บริการ 11 จาก 11', 'คำถามที่พบบ่อย 52 จาก 52', 'บทความ 3 จาก 3', 'รีวิว 6 จาก 6']) assert.ok(text.includes(q), q);
   assert.match(text, /\* [^\n]*ที่อยู่เว็บไซต์[^\n]*\n[^\n]*site_url/);
 });
 

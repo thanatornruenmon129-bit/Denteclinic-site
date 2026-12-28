@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-28 — P2-A2b: dentists page in peach, home facts, privacy controller
+- **Pao, labels on the dentists page:** "ท่านก่อนหน้า", "ท่านถัดไป" and "เลือกทันตแพทย์" are confirmed; they are no drafts any more.
+- **Pao, no owner's name on the site:** the controller on /privacy/ is "คลินิกทันตกรรมเดนเต้"; the page already shows address and phone. The question is gone from `--status` and the Thai review sheet. The approvals of the page are as before.
+- **Pao, large home photo:** it will be the photo of a model; still awaited.
+- **Pao (prototypes):** both approved prototypes are the target for look and movement; peach instead of pink on the dentists stage (MASTER v1.35 §6.2.16), the home facts as in MASTER §6.2.5.
+- **Claude (build), home stylesheet:** `home.css` is asked for inside its section, not in the head: measured, the first paint is about 0.8 s earlier than with the link in the head.
+- **Claude (build), frozen Phase 0 page:** the old styles that only the root `index.html` uses moved to `phase0.css`; the built site does not carry them any more. The page itself looks the same in every pixel (1440 and 390).
+- **Claude (build), hours:** the words stay as the data has them ("…และวันหยุดเปิด"; the prototype left out "เปิด"); the heading "เปิดช่วงเย็นวันธรรมดา" is for screen readers only, as the prototype does not show it.
+
 ## 2026-12-28 — P2-A2: Phase 2 rules, dentists page, service drawings, promotion picture, first visit
 - **Pao (rules file):** look, movement and materials are Claude's to decide; limits of Phase 1 on motion, 3D and decoration are lifted (MASTER v1.34).
 - **Pao (brief):** the whitening promotion shows its AI picture again, with the badge. This replaces "no AI picture on a promotion" (P1-A14).

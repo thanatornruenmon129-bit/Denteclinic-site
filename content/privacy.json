@@ -96,7 +96,10 @@
       "list": null
     }
   ],
-  "controller": null,
+  "controller": {
+    "th": "คลินิกทันตกรรมเดนเต้",
+    "en": null
+  },
   "retention": null,
   "recipients": null,
   "effective": null,

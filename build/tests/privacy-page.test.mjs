@@ -17,7 +17,9 @@ const tmp = (label) => mkdtempSync(join(tmpdir(), `dente-8p-${label}-`));
 const text = (p) => readFileSync(join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
 // Task 10: one sentence of the text is replaced, because the fonts now come from the site itself
 const SEO = JSON.parse(text('for-claude/specs/2026-12-27-phase1-task10-seo.json'));
-const SOURCE_TEXT = text('for-claude/specs/2026-12-25-phase1-task8-privacy.json').replace(SEO.privacy_replace.old, SEO.privacy_replace.new);
+// P2-A2b (Pao): the controller is filled in; the rest stays character for character
+const SOURCE_TEXT = text('for-claude/specs/2026-12-25-phase1-task8-privacy.json').replace(SEO.privacy_replace.old, SEO.privacy_replace.new)
+  .replace('"controller": null,', '"controller": {\n    "th": "คลินิกทันตกรรมเดนเต้",\n    "en": null\n  },');
 const SOURCE = JSON.parse(SOURCE_TEXT);
 const has = (lines, ...parts) => lines.some((l) => parts.every((p) => l.includes(p)));
 
@@ -39,7 +41,7 @@ const LABELS = { controller: 'ผู้ควบคุมข้อมูลส�
 
 // ---------- the text ----------
 
-test('text: content/privacy.json is the source file with the one replaced sentence, character for character', () => {
+test('text: content/privacy.json is the source file with the one replaced sentence and the controller, character for character', () => {
   assert.notEqual(SOURCE_TEXT, text('for-claude/specs/2026-12-25-phase1-task8-privacy.json'));
   assert.equal(text('content/privacy.json'), SOURCE_TEXT);
 });
@@ -56,9 +58,17 @@ test('text: Thai only', () => {
 
 // ---------- the open fields ----------
 
-test('open fields: all four are null in the data and each shows "รอข้อมูลจากคลินิก" with the badge', () => {
+// P2-A2b (Pao): the controller is the clinic by its name, no owner's name on the site
+test('controller: the clinic, without a badge', () => {
+  assert.deepEqual(SOURCE.controller, { th: 'คลินิกทันตกรรมเดนเต้', en: null });
+  const cell = rows(main(seed()))[LABELS.controller];
+  assert.equal(plain(cell), 'คลินิกทันตกรรมเดนเต้');
+  assert.doesNotMatch(cell, /sample-badge|data-ph/);
+});
+
+test('open fields: the other three are null in the data and each shows "รอข้อมูลจากคลินิก" with the badge', () => {
   const found = rows(main(seed()));
-  for (const [field, label] of Object.entries(LABELS)) {
+  for (const [field, label] of Object.entries(LABELS).filter(([f]) => f !== 'controller')) {
     assert.equal(SOURCE[field], null);
     assert.equal(plain(found[label] ?? ''), 'รอข้อมูลจากคลินิก ตัวอย่าง', label);
     assert.match(found[label], /class="sample-badge"/, label);
@@ -137,11 +147,11 @@ for (const field of Object.keys(LABELS)) {
   });
 }
 
-test('release of the seed: names the approval and all four fields', () => {
+test('release of the seed: names the approval and the three open fields', () => {
   const { report, exitCode } = run(null, { mode: 'release' }).result;
   assert.equal(exitCode, 1);
   assert.ok(has(report, 'privacy', 'not approved'));
-  for (const field of Object.keys(LABELS)) assert.ok(has(report, 'content/privacy.json', field, 'missing'), field);
+  for (const field of Object.keys(LABELS)) assert.equal(has(report, 'content/privacy.json', `"${field}"`, 'missing'), field !== 'controller', field);
 });
 
 test('release: a site without the privacy page stops', () => {
