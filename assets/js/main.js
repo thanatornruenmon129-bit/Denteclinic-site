@@ -210,6 +210,16 @@
     openFromAddress();
   }
 
+  /** /dentists/ (P2-A2): the stage draws itself from the list (dentists.js). If that did not work, the list shows again. */
+  function initStageGuard() {
+    window.addEventListener('load', function () {
+      window.setTimeout(function () {
+        var page = document.querySelector('.dentists');
+        if (page && !page.classList.contains('is-ready')) page.classList.add('is-plain');
+      }, 4000);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initCtaPreview();
     initPromoExpiry();                           // before the carousels: it may take one away
@@ -217,5 +227,6 @@
     initCarousels();
     initStepsPath();
     initQuestionLink();
+    initStageGuard();
   });
 })();

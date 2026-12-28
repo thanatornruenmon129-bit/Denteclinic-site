@@ -48,3 +48,42 @@ export function findPrivate({ files, dentists, licensee, allow = {} }) {
   }
   return found;
 }
+
+// Phase 2 (P2-A2): the cut-outs, small portraits and outlines of the dentists page. The blob comparison in check-private.mjs finds
+// an exact copy; these find one that was renamed into a text (base64), drawn as a path, saved again in another format, or named so.
+export const PRIVATE_NAME = /(?:^|\/)[^/]*-(?:cutout|face|outline)\.(?:webp|png|jpe?g|avif|gif|svg|json)$/i;
+
+// Width and height of a WebP or PNG from its first bytes, or null.
+export function pictureSize(b) {
+  if (b.length > 30 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') {
+    const kind = b.toString('latin1', 12, 16);
+    if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (kind === 'VP8L') { const n = b.readUInt32LE(21); return [1 + (n & 0x3fff), 1 + ((n >>> 14) & 0x3fff)]; }
+    if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  }
+  if (b.length > 24 && b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  return null;
+}
+
+const RUN = 8;   // so many numbers in a row are the same line, whatever stands between them
+const numbers = (text) => text.match(/-?\d+(?:\.\d+)?/g) ?? [];
+// pictures: [Buffer]; outlines: [string]. → (text) => 'picture' | 'outline' | null
+export function pictureFinder({ pictures = [], outlines = [] }) {
+  const codes = [];
+  for (const b of pictures) {
+    for (const part of [0.1, 0.5, 0.9]) {
+      const at = Math.floor(b.length * part);
+      for (const shift of [0, 1, 2]) {
+        const code = b.subarray(at + shift, at + shift + 48).toString('base64');
+        if (code.length >= 60) codes.push(code);   // 3 bytes are 4 letters: one of the three shifts is in step with the file
+      }
+    }
+  }
+  const lines = new Set();
+  for (const o of outlines) { const n = numbers(o); for (let i = 0; i + RUN <= n.length; i++) lines.add(n.slice(i, i + RUN).join(' ')); }
+  return (text) => {
+    if (codes.some((c) => text.includes(c))) return 'picture';
+    if (lines.size) { const n = numbers(text); for (let i = 0; i + RUN <= n.length; i++) if (lines.has(n.slice(i, i + RUN).join(' '))) return 'outline'; }
+    return null;
+  };
+}

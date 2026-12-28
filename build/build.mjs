@@ -19,7 +19,7 @@ import { render } from './render.mjs';
 import { releaseGate } from './gate.mjs';
 import { phoneHtml, phrasesHtml, keepTogether, keepWords, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from './units.mjs';
 import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
-import { bundleCss, minifyJs } from './bundle.mjs';
+import { bundleCss, minifyCss, minifyJs } from './bundle.mjs';
 import { sitemapXml, robotsTxt, dentistData, breadcrumbData, faqData, jsonLdHtml } from './search.mjs';
 import { AI_ARTICLE_IMAGES, AI_HERO_IMAGES, AI_PROMO_IMAGES, heroPhotoReady, leftOut, statusReport } from './open-items.mjs';
 
@@ -173,6 +173,16 @@ function publishItems(content, name, lang, mode, today) {
 // entries of content/dentists.json give no page. Returns the dentists to show and how many were left out.
 const PHOTO_WIDTHS = [320, 640];
 const photoFile = (photo, width) => `${photo}-${width}.webp`;
+// P2-A2: what the stage of the dentists page needs beside them (for-claude/scripts/dentist-outlines.py makes the last two). All or
+// none: without them the stage shows the photo, without a photo a drawn silhouette.
+const STAGE_FILES = { cutout: '-cutout.webp', face: '-face.webp', outline: '-outline.json' };
+// "ทพญ.ก ข" → title, first name, family name; a name written in another way stands whole on the first strip.
+function nameParts(name) {
+  const m = /^((?:ทพญ|ทพ)\.)?\s*(\S+)(?:\s+(.+))?$/.exec(String(name).trim());
+  return m ? { title: m[1] ?? '', first: m[2], last: m[3] ?? '' } : { title: '', first: name, last: '' };
+}
+// {"white": [3 paths], "orange": [3 paths]} → "path|path|path;path|path|path" for a data attribute.
+const outlineText = (json) => ['white', 'orange'].map((k) => json[k].join('|')).join(';');
 function showableDentists(list) {
   const shown = list.filter((d) => !isBlank(d.name) && !isBlank(d.licence_no));
   return { shown, leftOut: list.length - shown.length };
@@ -227,7 +237,7 @@ function navFor(content, ui, page, lang, langPages, here, mode, idsByPage, thaiU
   return { nav: visible.filter((item) => item.footer_only !== true).map(link), footer_nav: footer.map(link) };
 }
 
-function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, idsByPage = {} }) {
+function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, stage = new Map(), pageFiles = {}, idsByPage = {} }) {
   const here = sitePath(page, lang);
   const ui = content[lang];
   // Task 9: an English name or title breaks at any space; only the Thai ones need the phrase units.
@@ -300,8 +310,11 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       name_html: phrasesHtml(d.name),
       qualification_html: isBlank(d.qualification) ? null : phrasesHtml(d.qualification),
       licence_no: d.licence_no,
-      photo: d.photo ? { src: url(PHOTO_WIDTHS[0]), srcset: PHOTO_WIDTHS.map((width) => `${url(width)} ${width}w`).join(', ') } : null,
-      lazy: i >= 4,
+      photo: d.photo ? { src: url(PHOTO_WIDTHS[0]), srcset: PHOTO_WIDTHS.map((width) => `${url(width)} ${width}w`).join(', '), large: url(PHOTO_WIDTHS[1]) } : null,
+      // P2-A2: what dentists.js reads from the list; the first one is in the page itself, so it shows at once
+      ...nameParts(d.name),
+      parts: (d.qualification_parts ?? (isBlank(d.qualification) ? [] : [d.qualification])).join(';;'),
+      stage: stage.has(d.photo) ? { cutout: asset(`img/dentists/${d.photo}${STAGE_FILES.cutout}`), face: asset(`img/dentists/${d.photo}${STAGE_FILES.face}`), outline: outlineText(stage.get(d.photo)) } : null,
       preview: d._preview === true,
     };
   });
@@ -574,6 +587,10 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
     section_ids: { services: ids ? ids.has('services') : true },
     // Task 10: the fonts of the first screen of every page (menu and buttons, page title, text), asked for before the CSS is read.
+    // P2-A2: a page's own stylesheet and script (assets/css/<template>.css, assets/js/<template>.js), after the shared ones
+    page_css: pageFiles[page.template]?.css ? asset(`css/${page.template}.css`) : null,
+    page_js: pageFiles[page.template]?.js ? asset(`js/${page.template}.js`) : null,
+    preload_image: page.id === 'dentists' ? dentists[0]?.stage?.cutout ?? null : null,
     preload_fonts: PRELOAD_FONTS[lang].map((f) => asset(`fonts/${f}.woff2`)),
     u: {
       home: urlOn(here, sitePath({ path: '/' }, lang), mode),
@@ -684,7 +701,7 @@ const servicesProblem = (services) => (services.some((s) => s.approved.th === tr
 
 // Writes into a temp folder next to outDir, then swaps it in. files: the pages and, in a release, sitemap.xml and robots.txt.
 // onlyUsed (Task 11): a release holds only the pictures its files name, so a photo that is left out is not online either.
-function writeOutput(outDir, files, assetsDir, photos, onlyUsed) {
+function writeOutput(outDir, files, assetsDir, photos, onlyUsed, pageFiles = {}) {
   const tmp = `${outDir}.tmp-${process.pid}-${Date.now()}`;
   const imgDir = join(assetsDir, 'img'), named = files.map((f) => f.html).join('\n');
   const unused = (f) => onlyUsed && dirname(f) === imgDir && !named.includes(`/img/${basename(f)}`);
@@ -697,7 +714,11 @@ function writeOutput(outDir, files, assetsDir, photos, onlyUsed) {
     // Task 10: the sources of the styles and the script are joined into one small file each
     const cssDir = join(assetsDir, 'css'), jsFile = join(assetsDir, 'js', 'main.js');
     cpSync(assetsDir, join(tmp, 'assets'), { recursive: true, filter: (f) => f !== cssDir && f !== dirname(jsFile) && !unused(f) });
-    for (const [source, name, make] of [[join(cssDir, 'main.css'), 'css/main.css', () => bundleCss(cssDir)], [jsFile, 'js/main.js', () => minifyJs(readFileSync(jsFile, 'utf8'))]]) {
+    for (const [source, name, make] of [[join(cssDir, 'main.css'), 'css/main.css', () => bundleCss(cssDir)], [jsFile, 'js/main.js', () => minifyJs(readFileSync(jsFile, 'utf8'))],
+      ...Object.entries(pageFiles).flatMap(([page, own]) => [   // P2-A2: a page's own files
+        ...(own.css ? [[join(cssDir, `${page}.css`), `css/${page}.css`, () => `${minifyCss(readFileSync(join(cssDir, `${page}.css`), 'utf8'))}\n`]] : []),
+        ...(own.js ? [[join(assetsDir, 'js', `${page}.js`), `js/${page}.js`, () => minifyJs(readFileSync(join(assetsDir, 'js', `${page}.js`), 'utf8'))]] : []),
+      ])]) {
       if (!existsSync(source)) continue;
       mkdirSync(dirname(join(tmp, 'assets', name)), { recursive: true });
       writeFileSync(join(tmp, 'assets', name), make());
@@ -806,6 +827,17 @@ export function build(opts) {
     .flatMap((lang) => plans[lang].published.dentists.map((d) => d.photo).filter(Boolean)));
   const photoNamesWithSize = [...photoNames].flatMap((photo) => PHOTO_WIDTHS.map((width) => photoFile(photo, width)));
   const photoPath = (file) => join(privateDir ?? '', 'dentists', file);
+  // P2-A2: the cut-out, small portrait and outline of the stage, where a dentist has them: all three or none.
+  const stage = new Map(), stageFiles = [];
+  for (const photo of photoNames) {
+    const names = Object.values(STAGE_FILES).map((end) => `${photo}${end}`);
+    if (!privateDir || !names.some((file) => existsSync(photoPath(file)))) continue;
+    photoNamesWithSize.push(...names.filter((file) => !existsSync(photoPath(file))));   // named below as missing
+    stageFiles.push(...names.filter((file) => file.endsWith('.webp')));
+    const outline = photoPath(`${photo}${STAGE_FILES.outline}`);
+    if (!existsSync(outline)) continue;
+    try { stage.set(photo, JSON.parse(readFileSync(outline, 'utf8'))); outlineText(stage.get(photo)); } catch { return fail('An outline could not be read:', [`content-private/dentists/${photo}${STAGE_FILES.outline}: make it again with for-claude/scripts/dentist-outlines.py`]); }
+  }
   const missingPhotos = photoNamesWithSize.filter((file) => !privateDir || !existsSync(photoPath(file)));
   if (missingPhotos.length) return fail('Dentist photos are missing:', missingPhotos.map((file) => `content-private/dentists/${file}: file not found`));
 
@@ -828,11 +860,18 @@ export function build(opts) {
     return fail('Templates could not be read:', [e.message]);
   }
 
+  // P2-A2: pages with their own stylesheet or script; only those of built pages are written.
+  const pageFiles = {};
+  for (const name of Object.keys(templates.pageTemplates)) {
+    const own = { css: existsSync(join(assetsDir, 'css', `${name}.css`)), js: existsSync(join(assetsDir, 'js', `${name}.js`)) };
+    if (own.css || own.js) pageFiles[name] = own;
+  }
+
   const files = [];
   try {
     for (const lang of builtLangs) {
       const { instances: langPages, leftOut, published } = plans[lang];
-      const opts = (page) => ({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList });
+      const opts = (page) => ({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, stage, pageFiles });
       const partialsFor = (page) => ({ ...templates.partials, body: templates.pageTemplates[page.template] });
       // Pass 1: each page body alone, to learn which ids (nav anchors) exist in this language.
       const idsByPage = {};
@@ -932,7 +971,7 @@ export function build(opts) {
     { path: 'sitemap.xml', html: sitemapXml(builtLangs.flatMap((lang) => [...builtPaths[lang]]).filter((p) => p !== NOT_FOUND_PATH).map((p) => new URL(p, content.clinic.site_url).href)) },
     { path: 'robots.txt', html: robotsTxt(content.clinic.site_url) },
   ];
-  writeOutput(outDir, [...files, ...forSearch], assetsDir, photoNamesWithSize.map(photoPath), mode === 'release');
+  writeOutput(outDir, [...files, ...forSearch], assetsDir, [...photoNamesWithSize, ...stageFiles].map(photoPath), mode === 'release', pageFiles);
   if (forSearch.length) report.push(`Also wrote ${forSearch.map((f) => f.path).join(' and ')}.`);
   report.push(`Result: OK (exit 0). Wrote ${files.length} ${files.length === 1 ? 'page' : 'pages'} and assets/ to ${outName}/.`);
   return { exitCode: 0, report, written: files.map((f) => f.path) };

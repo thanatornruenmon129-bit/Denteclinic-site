@@ -63,23 +63,29 @@ test('the real script stays the same program, and gets smaller', () => {
 test('the real styles: no comment, no import, all sources in it, fonts found, clearly smaller', () => {
   const out = bundleCss(CSS), bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/[\s;]+/g, '');
   assert.doesNotMatch(out, /\/\*|@import/);
-  for (const f of readdirSync(CSS).filter((x) => x !== 'main.css')) assert.ok(bare(out).includes(bare(readFileSync(join(CSS, f), 'utf8'))), f);
+  // P2-A2: a page's own file (dentists.css) stays out of the shared one
+  const shared = readdirSync(CSS).filter((x) => !existsSync(join(ROOT, 'templates/pages', x.replace(/\.css$/, '.html'))));
+  for (const f of shared.filter((x) => x !== 'main.css')) assert.ok(bare(out).includes(bare(readFileSync(join(CSS, f), 'utf8'))), f);
   const count = (s, c) => s.split(c).length;
   assert.equal(count(out, '{'), count(out, '}'));
-  const all = readdirSync(CSS).reduce((n, f) => n + readFileSync(join(CSS, f)).length, 0);
+  const all = shared.reduce((n, f) => n + readFileSync(join(CSS, f)).length, 0);
   assert.ok(out.length < all * 0.75, `${out.length} of ${all}`);
   for (const [, u] of out.matchAll(/url\("(\.\.[^"]+)"\)/g)) assert.ok(existsSync(join(CSS, u)), u);
 });
 
-test('built site: one stylesheet and one script, linked once, no sources beside them', () => {
+// P2-A2 (Phase 2 rules): beside the shared pair only a page's own files, asked for by that page alone.
+test('built site: one shared stylesheet and script, linked once, no sources beside them; a page\'s own ones only on that page', () => {
   for (const s of [preview(), release()]) {
-    assert.deepEqual(readdirSync(join(s.outDir, 'assets/css')), ['main.css']);
-    assert.deepEqual(readdirSync(join(s.outDir, 'assets/js')), ['main.js']);
+    const own = (dir) => readdirSync(join(s.outDir, dir)).filter((f) => !/^main\./.test(f)).map((f) => f.replace(/\.\w+$/, ''));
+    assert.ok(readdirSync(join(s.outDir, 'assets/css')).includes('main.css') && readdirSync(join(s.outDir, 'assets/js')).includes('main.js'));
+    for (const name of [...own('assets/css'), ...own('assets/js')]) assert.ok(existsSync(join(ROOT, 'templates/pages', `${name}.html`)), name);
     assert.equal(s.read('assets/css/main.css'), bundleCss(CSS));
     assert.equal(s.read('assets/js/main.js'), minifyJs(readFileSync(join(ROOT, 'assets/js/main.js'), 'utf8')));
     for (const p of s.result.written) {
-      assert.equal(s.read(p).match(/<link rel="stylesheet"/g).length, 1, p);
-      assert.equal(s.read(p).match(/<script[^>]* src=/g).length, 1, p);
+      const page = p.split('/').at(-2) ?? 'home', files = (re) => [...s.read(p).matchAll(re)].map((m) => m[1]);
+      const css = files(/<link rel="stylesheet" href="[^"]*?([\w-]+)\.css"/g), js = files(/<script[^>]* src="[^"]*?([\w-]+)\.js"/g);
+      assert.deepEqual([css[0], js[0]], ['main', 'main'], p);
+      for (const x of [...css.slice(1), ...js.slice(1)]) assert.equal(x, page, p);
       assert.ok(s.read(p).indexOf('<link rel="stylesheet"') < s.read(p).indexOf('<link rel="preload"'), `${p}: the styles are asked for before the fonts (measured: 0.5 s earlier first paint)`);
     }
   }

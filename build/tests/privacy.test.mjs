@@ -95,3 +95,34 @@ test('check-private: without content-private/ it passes and says that nothing wa
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /nothing to compare/);
 });
+
+// ---------- Phase 2 (P2-A2): cut-outs and outlines ----------
+
+const png = (w, h, seed) => { const b = Buffer.alloc(900, seed); b.writeUInt32BE(0x89504e47, 0); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); for (let i = 40; i < 900; i++) b[i] = (i * seed * 7) % 251; return b; };
+const CUT = png(720, 960, 3);
+const OUTLINE = JSON.stringify([['M12.5 30L44 51.5L90 70L101 99L140 120Z']]);
+const WITH_CUT = { ...PRIVATE, 'content-private/dentists/p-cutout.webp': CUT, 'content-private/dentists/p-outline.json': OUTLINE };
+
+test('check-private: a cut-out or an outline in git is found, whatever way it got there', () => {
+  const page = (b) => `<img src="data:image/webp;base64,${b.toString('base64')}">`;
+  const cases = {
+    'an exact copy': [{ 'assets/a.webp': CUT }, /assets\/a\.webp: a copy of a private portrait/],
+    'written into a page': [{ 'a.html': page(CUT) }, /a\.html: holds a dentist's picture/],
+    'written into a page, one byte later': [{ 'a.html': page(Buffer.concat([Buffer.from('x'), CUT])) }, /a\.html: holds a dentist's picture/],
+    'saved again': [{ 'shot.png': png(720, 960, 5) }, /shot\.png: a picture in exactly the size of a cut-out/],
+    'the outline as another path': [{ 'a.svg': '<path d="M 44,51.5 90,70 101,99 140,120 z"/>' }, /a\.svg: holds a dentist's outline/],
+    'by its name': [{ 'x/p-cutout.png': 'other bytes' }, /p-cutout\.png: named like/],
+    'the outline file by its name': [{ 'x/p-outline.json': '[]' }, /p-outline\.json: named like/],
+  };
+  for (const [name, [files, want]] of Object.entries(cases)) {
+    const r = run(repo(files, { untracked: WITH_CUT }));
+    assert.equal(r.code, 1, `${name}: ${r.out}`);
+    assert.match(r.out, want, name);
+  }
+  const clean = run(repo({ 'a.svg': '<path d="M 44,51.5 90,70 101,99z"/>', 'b.png': png(960, 720, 5) }, { untracked: WITH_CUT }));
+  assert.equal(clean.code, 0, clean.out);
+});
+
+test('check-private: the names of cut-outs and outlines are refused on a computer without the private folder too', () => {
+  assert.equal(run(repo({ 'x/p-face.webp': 'x' })).code, 1);
+});

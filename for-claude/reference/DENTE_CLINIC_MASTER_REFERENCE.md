@@ -63,7 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
-| 1.34 | 2026-12-28 | Task P2-A2 (Pao, Phase 2 rules): motion, canvas and 3D in scope (§0.1, §7.7), decoration limits lifted for Phase 2 pieces (§5.2.2). |
+| 1.34 | 2026-12-28 | Task P2-A2 (Pao, Phase 2 rules): motion, canvas and 3D in scope (§0.1, §7.7), decoration limits lifted for Phase 2 pieces (§5.2.2). **Dentists stage** (§6.2.16), its colours (§7.3). |
 | 1.33 | 2026-12-28 | Task P1-A19 (Pao, Task 11 brief): **what a release publishes** (§8.5): unconfirmed statements and unsigned photos have their own flags and are left out whole; what still stops a release is listed there; our notes in the page source stay out of a release. **Hero photo** chosen in the data, cut-out or rectangle (§5.2.2). **Bands** when First visit is left out (§3.2.5). **Whole Thai words** at line ends (§4.2.4). **Large text**: stars, ribbon, pen underline (§6.2.2). `node build.mjs --status` lists everything open. |
 | 1.32 | 2026-12-27 | Task P1-A18 (Pao, Task 10 brief): **language link in the header** (§6.2.1 rule 11). **Fonts from the site itself** with fallback faces that hold the text in place, layout shift 0.00 (§4.2.1, §7.3, §7.5 rule 2). **Search** (§7.6 rules 1, 4, 6, 7): titles and descriptions from `content/seo.json`, canonical, sitemap.xml, robots.txt, `Dentist` / `BreadcrumbList` / `FAQPage` data; every release needs `site_url`; a preview is never indexed. **Sharing** (§7.6 rule 9). **Speed** (§7.5 rules 1 and 7): one small stylesheet and one small script in the built site; `motion.css` is joined in last (§7.7). English home: the review stands whole, without a link (§6.2.7 rule 10). |
 | 1.31 | 2026-12-27 | Task P1-A17 (Pao, Task 9 brief): **English pages** (§1.2.1 rule 6): /en/, /en/services/ with its service pages and /en/contact/; all other pages stay Thai only. English times are 12-hour and long English words may wrap at large text (§4.2.4). `hreflang` between the two languages once the site's address is known (§7.6 rule 6). |
@@ -906,6 +906,16 @@ Rules: shadows max 2 layers and brown-tinted, never grey or black; cards with an
 7. **End of /faq/:** reviewer (name and licence number of a dentist, by id; never in a tracked file), review date, the short disclaimer, then "ยังมีข้อสงสัยเกี่ยวกับสุขภาพฟัน?" with phone, LINE and Facebook. A missing reviewer or date shows a waiting line with the badge, which stops a release.
 8. **Service pages (v1.30):** the first three questions about the service, in file order, as the last row before the disclaimer, with a pill to their category on /faq/. No question: no row. One badge a page: the one at the title stands for them, until the service is approved and they are not.
 
+#### 6.2.16 Dentists Stage (v1.34, P2-A2; `/dentists/` only)
+
+1. Back to front: pink water, peach sun with screentone and white rays, the dentist cut by the lower edge, torn paper edge, information. At rest nothing stands in front of the dentist; the logo on the coat stays visible where the coat is that long.
+2. The name is the headline: title on a yellow tag, first name large on flame-750 paper, family name about two thirds of it on brown-900 paper, over its corner and clearly to the right. A long name first shifts less, then gets smaller; it never leaves the screen. Under it white strips: the qualification in 1–3 parts (`qualification_parts` in the private file, every word kept), then the licence number.
+3. Round up / down buttons on the tear, a row of small portraits under the information. Both stay in one place for every dentist. One dentist: neither.
+4. Change by button, portrait, arrow key or sideways swipe: a wave from the upper right to the lower left, under one second, may be interrupted. The mouse wheel and an upward swipe only scroll the page. Reduced motion: the next dentist at once, still water.
+5. Phones and every screen higher than wide: portrait on top, buttons beside it, information, portraits.
+6. The page holds the plain list of all dentists (§15.2.2). It shows without JavaScript, in print, in forced colours, and when the stage did not start. A dentist without a cut-out: the photo as a print; without a photo: a drawn silhouette.
+7. Names, numbers, portraits, cut-outs and outlines live in `content-private/` only (`check-private.mjs`).
+
 ### 6.3 Common Pitfalls to Avoid
 
 - Icon-only buttons with no accessible name.
@@ -990,6 +1000,7 @@ Rules [S/G]:
   --honey-100:#FFEAB0; --coral-100:#FFD6C8; --blush-100:#FFE3D3; --marigold-100:#FFE2A8; --rose-100:#FFD8E0; --sand-100:#F8E2C6;
   /* v1.16 (Task 8D), §3.2.2 */
   --brown-500:#9A6B47;
+  --pink-100:#FCCFE0; --pink-200:#FBC3DA; --tangerine-600:#EC6A1C; --sun-peach:#FFCF9F; --sun-dot:#FF9A4D;   /* v1.34: dentists stage only (§6.2.16), never text */
 }
 
 /* 2. tokens/semantic.css — components use ONLY these

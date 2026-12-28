@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, reporter } from './lib.mjs';
-import { findPrivate } from '../../build/privacy.mjs';
+import { PRIVATE_NAME, findPrivate, pictureFinder, pictureSize } from '../../build/privacy.mjs';
 
 // Known earlier exceptions, by exact path, for the licensee's own entry only (clinic.json "licensee"). From the brief:
 // the name in the first two files, the sample licence number in the next two. The other names were allowed by Pao on
@@ -32,6 +32,8 @@ const json = (path) => JSON.parse(readFileSync(join(ROOT, path), 'utf8').replace
 // "<mode> <blob> <stage>\t<path>"
 const tracked = list('ls-files', '-s', '-z').map((l) => ({ blob: l.split(' ')[1], path: l.slice(l.indexOf('\t') + 1) }));
 for (const { path } of tracked) if (path.startsWith('content-private/')) r.fail(`${path}: a private file is tracked by git`);
+// Phase 2 (P2-A2): these names belong to the cut-outs, small portraits and outlines of content-private/dentists/ only
+for (const { path } of tracked) if (PRIVATE_NAME.test(path)) r.fail(`${path}: named like a cut-out, a small portrait or an outline of a dentist`);
 
 if (!existsSync(join(ROOT, 'content-private', 'dentists.json'))) {
   r.note('no content-private/dentists.json on this computer: nothing to compare');
@@ -58,6 +60,19 @@ const blobs = new Set(photos.map((f) => {
   return createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
 }));
 for (const { path, blob } of tracked) if (blobs.has(blob)) r.fail(`${path}: a copy of a private portrait`);
+
+
+// Phase 2 (P2-A2): a picture written into a text (base64), an outline drawn in a text, a picture saved again in the size of a cut-out.
+const isPicture = (f) => /\.(?:webp|png|jpe?g)$/i.test(f);
+const finder = pictureFinder({
+  pictures: photos.filter(isPicture).map((f) => readFileSync(join(photoDir, f))),
+  outlines: photos.filter((f) => f.endsWith('.json')).map((f) => readFileSync(join(photoDir, f), 'utf8')),
+});
+for (const { path, text } of files) { const kind = finder(text); if (kind) r.fail(`${path}: holds a dentist's ${kind}`); }
+const cutouts = new Set(photos.filter((f) => /-cutout\./.test(f)).map((f) => String(pictureSize(readFileSync(join(photoDir, f))))));
+for (const { path } of tracked) {
+  if (cutouts.size && /\.(?:webp|png)$/i.test(path) && existsSync(join(ROOT, path)) && cutouts.has(String(pictureSize(readFileSync(join(ROOT, path)))))) r.fail(`${path}: a picture in exactly the size of a cut-out`);
+}
 
 r.note(`${tracked.length} tracked files compared with ${dentists.length} dentists and ${photos.length} portrait files`);
 r.done();

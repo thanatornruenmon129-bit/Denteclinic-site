@@ -3859,25 +3859,31 @@ async (page) => {
     check(all.length === 11 && bad.length === 0, `360x640 mobile 9E first view: ${all.length} pages, lowest LINE button edge ${low.toFixed(0)}px; under the action bar on: ${bad.join('; ') || 'none'}`);
   }
 
-  // ---------- Task 9F: dentists page (P1-A9, Phase 1 Task 4a; brief 2026-12-23) ----------
+  // ---------- Task 9F: dentists page (P1-A9, Phase 1 Task 4a; the stage since P2-A2, 2026-12-28) ----------
   // Needs a build with content-private/ (real data). PRIVACY: rows print counts and card numbers, never a text of the page.
-  // At 320 / 360 / 390 (mobile), 768 / 1024 / 1440 / 1920: no-overflow, targets, headings, contrast (the 9D measures), and
+  // A. The plain list (class is-plain: what shows without JavaScript or when the stage did not start). At 320 / 360 / 390
+  //   (mobile), 768 / 1024 / 1440 / 1920: no-overflow, targets, headings, contrast (the 9D measures), and
   //   grid: 7 cards, one per row below 768, two at 768–1023 (P1-A11), 4 + 3 from 1024, the last row centred; every portrait the same size, 3:4 (P1-A10,
   //     MASTER v1.24; was 4:5) and uncropped;
   //   cards: photo loaded, alt = the visible name; name on ≤ 2 lines broken only at its space; licence label and number each whole, on one line (two at 320 and 768); text
   //     beside the photo below 1024, under it from 1024 (P1-A11; was 768); body text ≥ 17px; no text over the tilted frame;
   //   page: one badge; only the h1 and the badge above the cards; LINE button (general prefill) and phone after them;
   //   footer: "ทันตแพทย์" is the last footer link and current; the header has no dentists link.
-  // Text-only 200 % (320 / 360 / 390 / 768 / 1024 / 1440): no-overflow, every text inside its box, no word broken inside
+  //   Text-only 200 % (320 / 360 / 390 / 768 / 1024 / 1440): no-overflow, every text inside its box, no word broken inside
   //   a name. Forced colours and print (360, 1440): h1 and all portraits shown, no overflow, no tilt.
+  // B. The stage, at 320 … 1920 and upright tablets, with reduced motion, every dentist in turn: every strip inside the stage,
+  //   buttons and portraits (≥ 44px) in one place for all, the stage inside the window; also with 200 % text.
+  // C. The stage's behaviour: change under 1 s, quick clicks end at the last one, arrow keys, swipe, a vertical swipe or the
+  //   wheel only scrolls, drawing stops off screen, reduced motion changes at once, script missing or JavaScript off → list.
   {
     const f9 = async (w, mobile, prep) => {
       const ctx = await hCtx(w, mobile); const p = await ctx.newPage();
       if (prep && prep.media) await p.emulateMedia(prep.media);
       await p.goto(`${BASE}dentists/index.html`);
+      await p.evaluate(() => document.querySelector('.dentists').classList.add('is-plain'));
       if (prep && prep.css) await p.addStyleTag({ content: prep.css });
       await ready9d(p);
-      await p.evaluate(async () => { for (const i of document.querySelectorAll('main img')) { i.loading = 'eager'; await i.decode().catch(() => {}); } });
+      await p.evaluate(async () => { for (const i of document.querySelectorAll('.dentist-card img')) { i.loading = 'eager'; await i.decode().catch(() => {}); } });
       const base = await m9d(p);
       const m = await p.evaluate(() => {
         const R = (e) => e.getBoundingClientRect(), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -3931,6 +3937,79 @@ async (page) => {
         const bad = (c) => !(c.loaded && c.w > 0 && c.tilt === 'none');
         check(base.h1Shown && base.over.length === 0 && m.cards.length === 7 && !m.cards.some(bad) && (mode === 'print' || base.targets.length === 0), `${w}${mobile ? ' mobile' : ''} 9F dentists ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, portrait missing or tilted on card(s): ${nums(m.cards, bad)}`);
       }
+    }
+
+    // B. the stage
+    const URL9F = `${BASE}dentists/index.html`;
+    const stage9f = async (w, h, { mobile = false, big = false } = {}) => {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile });
+      const p = await ctx.newPage();
+      if (big) await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%'; }));
+      await p.goto(URL9F); await p.waitForSelector('.dentists.is-ready'); await ready9d(p);
+      const m = await p.evaluate(async () => {
+        const R = (e) => e.getBoundingClientRect(), $$ = (q) => [...document.querySelectorAll(q)], S = R(document.querySelector('.dentist-stage')), cw = document.documentElement.clientWidth, places = new Set(), out = [];
+        const btns = $$('.stage-pick button'), bar = document.querySelector('.action-bar'), label = R(document.querySelector('.page-header__title'));
+        for (let i = 0; i < btns.length; i++) {
+          btns[i].click(); await new Promise((r) => requestAnimationFrame(r));
+          places.add([R(document.querySelector('.stage-pick')), R(document.querySelector('.stage-steps'))].map((q) => [q.left, q.top].map(Math.round).join()).join(' '));
+          const strips = $$('.stage-bar'), row = Math.min(...btns.map((b) => R(b).top));
+          const ok = strips.length >= 3 && strips.every((b) => R(b).left >= -1 && R(b).right <= cw - 4 && R(b).top >= S.top && R(b).bottom <= row + 2) && btns.filter((b) => b.getAttribute('aria-pressed') === 'true').length === 1 && btns[i].getAttribute('aria-pressed') === 'true'
+            && !!document.querySelector('.stage-move image, .stage-fig__nobody') && strips.every((b) => parseFloat(getComputedStyle(b).fontSize) >= 17) && document.querySelector('.stage-name').textContent.replace(/\s/g, '') === $$('.dentist-card__name')[i].textContent.replace(/\s/g, '');
+          if (!ok) out.push(i + 1);
+        }
+        const small = $$('.stage-pick button, .stage-steps button').filter((b) => b.offsetWidth < 44 || b.offsetHeight < 44).length, gone = $$('.stage-pick button, .stage-steps button').filter((b) => R(b).left < -1 || R(b).right > cw + 1).length;
+        return { n: btns.length, out, places: places.size, small, gone, sw: document.documentElement.scrollWidth <= cw, h: Math.round(S.bottom), window: innerHeight - (bar && getComputedStyle(bar).display !== 'none' ? R(bar).height : 0), list: getComputedStyle(document.querySelector('.dentist-list')).display, h1: label.left >= -2 && label.right <= cw, hs: $$('main h1').length };
+      });
+      await ctx.close();
+      return m;
+    };
+    for (const [w, h, mobile] of [[320, 640, true], [360, 780, true], [390, 844, true], [768, 1024, true], [820, 1180, true], [1024, 1366, true], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]]) {
+      const m = await stage9f(w, h, { mobile });
+      check(m.n === 7 && !m.out.length && m.places === 1 && !m.small && !m.gone && m.sw && m.list === 'none' && m.h1 && m.hs === 1, `${w}×${h} 9F stage: ${m.n} dentists; strips off the stage or wrong on: ${m.out.join(', ') || 'none'}; places of buttons and portraits: ${m.places}; under 44px ${m.small}, off screen ${m.gone}; no overflow ${m.sw}`);
+      if (h >= 720 && w >= 360) check(m.h <= m.window + 1.5, `${w}×${h} 9F stage fits the window: ends at ${m.h} of ${Math.round(m.window)}`);
+    }
+    for (const [w, h, mobile] of [[320, 640, true], [390, 844, true], [820, 1180, true], [1440, 900]]) {
+      const m = await stage9f(w, h, { mobile, big: true });
+      check(m.n === 7 && !m.out.length && m.places === 1 && !m.gone && m.sw, `${w}×${h} text 200% 9F stage: strips off the stage or wrong on: ${m.out.join(', ') || 'none'}; portraits or buttons off screen ${m.gone}; no overflow ${m.sw}`);
+    }
+    // C. behaviour
+    {
+      const at = (p) => p.evaluate(() => [...document.querySelectorAll('.stage-pick button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true') + 1);
+      const nameAt = (p) => p.evaluate(() => { const t = document.querySelector('.stage-name').textContent.replace(/\s/g, ''); return [...document.querySelectorAll('.dentist-card__name')].findIndex((h) => h.textContent.replace(/\s/g, '') === t) + 1; });
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage();
+      await p.addInitScript(() => { const q = window.requestAnimationFrame.bind(window); window.__f = 0; window.requestAnimationFrame = (k) => { window.__f += 1; return q(k); }; });
+      await p.goto(URL9F); await p.waitForSelector('.dentists.is-ready'); await p.waitForTimeout(900);
+      // "over" = the strips stand still and the wave's canvas is empty again (transparent in its middle)
+      const ms = await p.evaluate(() => new Promise((done) => { const t = performance.now(), c = document.querySelector('.stage-wave'), g = c.getContext('2d'); let up = false; document.querySelector('[data-step="1"]').click();
+        const look = () => { const a = [0.1, 0.5, 0.9].some((x) => [0.1, 0.5, 0.9].some((y) => g.getImageData(c.width * x, c.height * y, 1, 1).data[3] > 0)); up = up || a; if (up && !a && !document.querySelector('.stage-info').getAnimations({ subtree: true }).some((k) => k.playState === 'running')) done(Math.round(performance.now() - t)); else if (performance.now() - t > 3000) done(-1); else setTimeout(look, 16); }; look(); }));
+      check(ms > 0 && ms < 1100 && (await nameAt(p)) === 2, `9F stage change: over after ${ms} ms, the next dentist shows`);
+      for (let k = 0; k < 3; k++) { await p.click('[data-step="1"]'); await p.waitForTimeout(90); }
+      await p.waitForTimeout(1000);
+      const quick = [await at(p), await nameAt(p)];
+      await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(900); const left = await nameAt(p);
+      await p.focus('.stage-pick button:nth-child(7)'); await p.keyboard.press('Enter'); await p.waitForTimeout(900); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(900);
+      const round = [await nameAt(p), await p.evaluate(() => [...document.querySelectorAll('.stage-pick button')].indexOf(document.activeElement) + 1)];
+      check(quick.join() === '5,5' && left === 4 && round.join() === '1,1', `9F stage input: three quick clicks end at ${quick[1]} (want 5), arrow left ${left} (want 4), from the 7th arrow right to ${round[0]} with the focus on ${round[1]}`);
+      await p.mouse.move(400, 500); const before = await at(p); await p.mouse.wheel(0, 300); await p.waitForTimeout(400);
+      const wheel = [await p.evaluate(() => scrollY > 100), (await at(p)) === before];
+      await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(500);
+      const still = await p.evaluate(async () => { const a = window.__f; await new Promise((r) => setTimeout(r, 500)); return window.__f - a; }), off = await p.evaluate(() => document.querySelector('.dentist-stage').getBoundingClientRect().bottom <= 0);
+      check(wheel[0] && wheel[1] && (!off || still === 0), `9F stage wheel only scrolls ${wheel.join('/')}; drawn frames in 0.5 s once off screen: ${off ? still : 'not off screen at this size'}`);
+      await ctx.close();
+      const tctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), t = await tctx.newPage(); await t.goto(URL9F); await t.waitForSelector('.dentists.is-ready'); await t.waitForTimeout(700);
+      const cdp = await tctx.newCDPSession(t), swipe = async (x0, y0, x1, y1) => { const pt = (x, y) => [{ x, y }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(x0, y0) }); for (let k = 1; k <= 8; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(x0 + (x1 - x0) * k / 8, y0 + (y1 - y0) * k / 8) }); await t.waitForTimeout(16); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await t.waitForTimeout(950); };
+      await swipe(300, 250, 80, 262); const s1 = await nameAt(t); await swipe(80, 250, 300, 240); await swipe(80, 250, 300, 240); const s2 = await nameAt(t); await swipe(200, 600, 205, 200);
+      const v = [await nameAt(t), await t.evaluate(() => Math.round(scrollY))];
+      check(s1 === 2 && s2 === 7 && v[0] === 7 && v[1] > 100, `9F stage swipe: left → ${s1} (want 2), twice right → ${s2} (want 7); up only scrolls: dentist ${v[0]}, page at ${v[1]}`);
+      await tctx.close();
+      const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }), r = await rctx.newPage(); await r.goto(URL9F); await r.waitForSelector('.dentists.is-ready'); await r.click('[data-step="1"]');
+      const calm = [await nameAt(r), await r.evaluate(() => document.getAnimations().length)]; check(calm.join() === '2,0', `9F stage reduced motion: the next dentist at once (${calm[0]}), running animations ${calm[1]}`);
+      await rctx.close();
+      const bctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), b = await bctx.newPage(); await b.route('**/js/dentists.js', (q) => q.abort()); await b.goto(URL9F); await b.waitForTimeout(4600);
+      const fallback = await b.evaluate(() => [getComputedStyle(document.querySelector('.dentist-list')).display !== 'none', getComputedStyle(document.querySelector('.dentist-stage')).display === 'none']); await bctx.close();
+      const nctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }), n = await nctx.newPage(); await n.goto(URL9F);
+      const nojs = [await n.locator('.dentist-card__name:visible').count(), await n.locator('.dentist-stage:visible').count()]; await nctx.close();
+      check(fallback.every(Boolean) && nojs.join() === '7,0', `9F list instead of the stage: script missing ${fallback.join('/')}; JavaScript off: ${nojs[0]} names shown, stage ${nojs[1]}`);
     }
   }
 

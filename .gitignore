@@ -10,3 +10,7 @@ for-claude/screenshots/7g-debug/
 for-claude/scratch/
 dist/
 content-private/
+# Phase 2: cut-outs, small portraits and outlines of the dentists, wherever they are
+*-cutout.*
+*-face.webp
+*-outline.json

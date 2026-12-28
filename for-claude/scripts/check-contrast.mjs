@@ -105,6 +105,11 @@ for (const fg of ['--color-border-strong', '--color-focus', '--color-rating']) {
 // (non-text ≥ 3:1), pinned to brown-500.
 for (const bg of ['--color-bg', '--color-surface']) pairs.push({ fg: '--color-path', bg, min: 3.0, option: 'B' });
 { const got = resolveHex(rootMap, '--color-path'); if (!got || got.toUpperCase() !== '#9A6B47') r.fail(`8D value: --color-path = ${got ?? 'unresolved'} (want #9A6B47)`); }
+// P2-A2: the dentists stage. White sign on the orange round buttons (non-text), line icons in the same orange on white strips,
+// focus ring on the pink sheet. (White on the name strips = flame-750 and brown-900: covered above.)
+pairs.push({ fg: '--color-surface', bg: '--color-stage-accent', min: 3.0, option: 'B' });
+pairs.push({ fg: '--color-stage-accent', bg: '--color-surface', min: 3.0, option: 'B' });
+for (const bg of ['--color-stage-sheet', '--color-stage-water']) pairs.push({ fg: '--color-focus', bg, min: 3.0, option: 'B' });
 // (The 8D "โปรเด่น" ribbon, brown-900 on --color-accent-spot, is already covered by the 8B-2 pair above.)
 
 let lowest = null;

@@ -421,6 +421,13 @@ function checkDentists(list, errors) {
     if (item.photo !== null && item.photo !== undefined && !(typeof item.photo === 'string' && /^[\w-]+$/.test(item.photo))) {
       errors.push(`${where}: photo must be null or a base name of letters, digits, "-" and "_" (no folder, no size, no .webp)`);
     }
+    // P2-A2: the qualification as it stands on the paper strips of the stage: a list of 1 to 3, together the same words in the same
+    // order ("|" = a place where a line may break; brackets and "+" between two strips may go).
+    if (item.qualification_parts !== null && item.qualification_parts !== undefined) {
+      const words = (t) => t.replace(/[\s|()+]+/g, '');
+      if (!Array.isArray(item.qualification_parts) || item.qualification_parts.length < 1 || item.qualification_parts.length > 3 || item.qualification_parts.some((t) => typeof t !== 'string' || t.trim() === '')) errors.push(`${where}: qualification_parts must be null or a list of 1 to 3 texts`);
+      else if (words(item.qualification_parts.join('')) !== words(item.qualification?.th ?? '')) errors.push(`${where}: qualification_parts must hold every word of qualification.th, in the same order`);
+    }
   });
 }
 
