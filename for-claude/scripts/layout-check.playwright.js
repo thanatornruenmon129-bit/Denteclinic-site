@@ -3952,6 +3952,7 @@ async (page) => {
       await p.goto(URL9F); await p.waitForSelector('.dentists.is-ready'); await ready9d(p);
       const m = await p.evaluate(async () => {
         const R = (e) => e.getBoundingClientRect(), $$ = (q) => [...document.querySelectorAll(q)], S = R(document.querySelector('.dentist-stage')), cw = document.documentElement.clientWidth, places = new Set(), out = [];
+        let top = 1e9, low = 1e9;                  // P2-A2b: clear room above the highest paper and under the small portraits
         const btns = $$('.stage-pick button'), bar = document.querySelector('.action-bar'), label = R(document.querySelector('.page-header__title'));
         for (let i = 0; i < btns.length; i++) {
           btns[i].click(); await new Promise((r) => requestAnimationFrame(r));
@@ -3960,9 +3961,10 @@ async (page) => {
           const ok = strips.length >= 3 && strips.every((b) => R(b).left >= -1 && R(b).right <= cw - 4 && R(b).top >= S.top && R(b).bottom <= row + 2) && btns.filter((b) => b.getAttribute('aria-pressed') === 'true').length === 1 && btns[i].getAttribute('aria-pressed') === 'true'
             && !!document.querySelector('.stage-move image, .stage-fig__nobody') && strips.every((b) => parseFloat(getComputedStyle(b).fontSize) >= 17) && document.querySelector('.stage-name').textContent.replace(/\s/g, '') === $$('.dentist-card__name')[i].textContent.replace(/\s/g, '');
           if (!ok) out.push(i + 1);
+          top = Math.min(top, ...$$('.stage-bar, .stage-bar__title').map((b) => R(b).top - S.top)); low = Math.min(low, ...btns.map((b) => S.bottom - R(b).bottom));
         }
         const small = $$('.stage-pick button, .stage-steps button').filter((b) => b.offsetWidth < 44 || b.offsetHeight < 44).length, gone = $$('.stage-pick button, .stage-steps button').filter((b) => R(b).left < -1 || R(b).right > cw + 1).length;
-        return { n: btns.length, out, places: places.size, small, gone, sw: document.documentElement.scrollWidth <= cw, h: Math.round(S.bottom), window: innerHeight - (bar && getComputedStyle(bar).display !== 'none' ? R(bar).height : 0), list: getComputedStyle(document.querySelector('.dentist-list')).display, h1: label.left >= -2 && label.right <= cw, hs: $$('main h1').length };
+        return { top: Math.round(top), low: Math.round(low), sun: Math.round(R(document.querySelector('.stage-sun')).top - S.top), n: btns.length, out, places: places.size, small, gone, sw: document.documentElement.scrollWidth <= cw, h: Math.round(S.bottom), window: innerHeight - (bar && getComputedStyle(bar).display !== 'none' ? R(bar).height : 0), list: getComputedStyle(document.querySelector('.dentist-list')).display, h1: label.left >= -2 && label.right <= cw, hs: $$('main h1').length };
       });
       await ctx.close();
       return m;
@@ -3971,6 +3973,11 @@ async (page) => {
       const m = await stage9f(w, h, { mobile });
       check(m.n === 7 && !m.out.length && m.places === 1 && !m.small && !m.gone && m.sw && m.list === 'none' && m.h1 && m.hs === 1, `${w}×${h} 9F stage: ${m.n} dentists; strips off the stage or wrong on: ${m.out.join(', ') || 'none'}; places of buttons and portraits: ${m.places}; under 44px ${m.small}, off screen ${m.gone}; no overflow ${m.sw}`);
       if (h >= 720 && w >= 360) check(m.h <= m.window + 1.5, `${w}×${h} 9F stage fits the window: ends at ${m.h} of ${Math.round(m.window)}`);
+    }
+    // P2-A2b (Pao): in a low, wide window nothing touches the header or the lower edge
+    for (const [w, h] of [[1024, 640], [1280, 640], [1536, 730], [1900, 820], [1920, 1080]]) {
+      const m = await stage9f(w, h);
+      check(m.n === 7 && !m.out.length && m.top >= 32 && m.low >= 32 && m.sun >= 8, `${w}×${h} 9F stage clear room: ${m.top}px over the title tag, ${m.low}px under the portraits (want ≥ 32), ${m.sun}px over the sun's rays (want ≥ 8); wrong on: ${m.out.join(', ') || 'none'}`);
     }
     for (const [w, h, mobile] of [[320, 640, true], [390, 844, true], [820, 1180, true], [1440, 900]]) {
       const m = await stage9f(w, h, { mobile, big: true });

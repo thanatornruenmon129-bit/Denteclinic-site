@@ -19,9 +19,9 @@
   --honey-100:#FFEAB0; --coral-100:#FFD6C8; --blush-100:#FFE3D3; --marigold-100:#FFE2A8; --rose-100:#FFD8E0; --sand-100:#F8E2C6;
   /* Task 8D (Pao 2026-12-01, option b; MASTER v1.16 §3.2.2): warm brown for the First visit journey path only. */
   --brown-500:#9A6B47;
-  /* Phase 2 (P2-A2): the dentists stage. Pink = water and screentone behind it; tangerine = its cut-paper edge and round buttons
-     (white sign on it 3.17:1). Never a text colour. */
-  --pink-100:#FCCFE0; --pink-200:#FBC3DA; --pink-400:#F58FB6; --tangerine-600:#EC6A1C; --sun-peach:#FFCF9F; --sun-dot:#FF9A4D;
+  /* Phase 2 (P2-A2, P2-A2b): the dentists stage. peach-250 = the water before it is drawn; sun-pale and sun-dot = the sun; tangerine = its
+     cut-paper edge and round buttons (white sign on it 3.17:1). Pink = first visit cards only. Never a text colour. */
+  --pink-100:#FCCFE0; --pink-400:#F58FB6; --tangerine-600:#EC6A1C; --peach-250:#FFCFA3; --sun-pale:#FFE9A6; --sun-dot:#FFC94F;
 
   /* Decision 2 (Pao, 2026-11-24): hex literals that MASTER §7.3 writes inside the semantic
      block, moved here with unchanged values so semantic.css stays hex-free. */

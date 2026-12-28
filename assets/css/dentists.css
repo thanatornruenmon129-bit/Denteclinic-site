@@ -38,7 +38,11 @@
       .dentist-stage {
         position: relative;
         display: block;
-        block-size: clamp(35rem, 100svh - var(--header-h), min(62.5rem, 88vw));   /* the window under the header; 560 to 1000px */
+        --stage-h: clamp(35rem, 100svh - var(--header-h), min(62.5rem, 88vw));   /* the window under the header; 560 to 1000px */
+        --stage-u: min(1vw, var(--stage-h) * 0.0202);   /* the unit of the information: smaller in a low, wide window, so nothing touches the header */
+        --stage-fig: min(var(--stage-h) * 0.98, 60rem, 66vw);   /* height of the person */
+        --stage-sun-y: calc(var(--stage-h) * 1.03 - var(--stage-fig) * 0.62);   /* the middle of the sun, behind the head */
+        block-size: var(--stage-h);
         overflow: hidden;
         isolation: isolate;
         background-color: var(--color-stage-water);
@@ -58,8 +62,8 @@
       .stage-sun {
         position: absolute;
         z-index: 0;
-        inset: calc(103% - min(98%, 60rem, 66vw) * 0.62) auto auto 21%;
-        inline-size: min(47%, 86vh);
+        inset: var(--stage-sun-y) auto auto 21%;
+        inline-size: min(47%, var(--stage-sun-y) * 2 - 1.5rem);   /* the longest rays stay 12px under the header while they turn */
         aspect-ratio: 1;
         max-inline-size: none;
         overflow: visible;
@@ -70,7 +74,7 @@
       .stage-sun__disc { fill: var(--color-stage-sun); }
       .stage-sun__dot { fill: var(--color-stage-sun-dot); }
       .stage-who { position: absolute; z-index: 1; inset: 0 auto 0 0; inline-size: 42%; pointer-events: none; user-select: none; }
-      .stage-fig { position: absolute; inset: auto auto -3% 50%; block-size: min(98%, 60rem, 66vw); aspect-ratio: 3 / 4; translate: -50% 0; }
+      .stage-fig { position: absolute; inset: auto auto -3% 50%; block-size: var(--stage-fig); aspect-ratio: 3 / 4; translate: -50% 0; }
       .stage-move { position: absolute; inset: 0; transform-origin: 50% 100%; }
       .stage-move svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
       .stage-fig__back { fill: var(--color-stage-accent); }
@@ -85,9 +89,10 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 2.125rem;                           /* 34px */
+        gap: min(2.125rem, var(--stage-h) * 0.056);   /* 34px */
+        padding-block-start: 2rem;               /* the title tag stands above the first strip: optical middle */
       }
-      .stage-bars { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1rem; }
+      .stage-bars { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: min(1rem, var(--stage-h) * 0.02); }
       .stage-name { display: contents; }
       .stage-bar {
         position: relative;
@@ -96,8 +101,8 @@
         align-items: center;
         max-inline-size: calc(100% - var(--i) * 0.875rem);
         margin-inline-start: calc(var(--i) * 0.875rem);
-        padding: 0.6875rem 2.5rem 0.6875rem 1.25rem;
-        font-size: clamp(1.0625rem, 1.65vw, 1.5625rem);   /* 17 to 25px */
+        padding: min(0.6875rem, var(--stage-h) * 0.014) 2.5rem min(0.6875rem, var(--stage-h) * 0.014) 1.25rem;
+        font-size: clamp(1.0625rem, var(--stage-u) * 1.65, 1.5625rem);   /* 17 to 25px */
         line-height: 1.4;
         rotate: var(--r);
         transform-origin: 0 50%;
@@ -121,15 +126,15 @@
       .stage-bar--first {
         margin-inline-start: 0;
         padding: 0.06em 0.62em 0.1em 0.36em;
-        font-size: clamp(2.75rem, 6.6vw, 6.5rem);   /* 44 to 104px */
+        font-size: clamp(2.75rem, var(--stage-u) * 6.6, 6.5rem);   /* 44 to 104px */
         line-height: 1.18;
         transform-origin: 0 100%;
       }
       .stage-bar--last {                         /* about two thirds of the first name, over its corner, clearly to the right */
         z-index: 1;
-        margin: -0.52em 0 0.28em clamp(3.75rem, 11.5vw, 11.875rem);
+        margin: -0.52em 0 0.28em clamp(3.75rem, var(--stage-u) * 11.5, 11.875rem);
         padding: 0.14em 0.95em 0.22em 0.5em;
-        font-size: clamp(2rem, 4.7vw, 4.75rem);
+        font-size: clamp(2rem, var(--stage-u) * 4.7, 4.75rem);
         line-height: 1.22;
       }
       .stage-bar__title {
@@ -140,7 +145,7 @@
         background-color: var(--color-accent-spot);
         clip-path: polygon(3% 8%, 97% 0, 100% 88%, 0 100%);
         color: var(--color-text);
-        font-size: clamp(1rem, 1.5vw, 1.375rem);
+        font-size: clamp(1rem, var(--stage-u) * 1.5, 1.375rem);
         line-height: 1;
         rotate: -6deg;
       }
@@ -235,7 +240,7 @@
         @keyframes stage-twinkle { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.72) rotate(18deg); } }
         @keyframes stage-turn { to { transform: rotate(360deg); } }
         .stage-star { animation: stage-twinkle 3.2s ease-in-out infinite; }
-        .stage-sun__rays { animation: stage-turn 60s linear infinite; }
+        .stage-sun__rays { animation: stage-turn 24s linear infinite; }
 
         .stage-move.is-out { transition: transform 0.37s cubic-bezier(0.6, 0, 0.9, 0.6); transform: translate(-7%, 4%) rotate(-4deg); }
         .stage-move.is-pre { transform: translate(9%, -2%) rotate(4deg); }

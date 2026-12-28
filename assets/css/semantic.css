@@ -38,9 +38,9 @@
   --color-step-1: var(--sun-200); --color-step-2: var(--pink-100); --color-step-3: var(--peach-300);   /* P2-A2: the cards of the first visit */
   --color-step-mark-1: var(--apricot-400); --color-step-mark-2: var(--pink-400); --color-step-mark-3: var(--tangerine-600); --color-step-mark-4: var(--sun-400);   /* the shape behind each drawing */
   --color-icon-tint: var(--apricot-300);       /* P2-A2: the soft fill of the service drawings (gum, plate, pulp); teeth are --color-surface */
-  --color-stage-water: var(--pink-200);        /* Phase 2: dentists stage, before the water is drawn */
-  --color-stage-sheet: var(--pink-100);        /* its information side */
-  --color-stage-sun: var(--sun-peach); --color-stage-sun-dot: var(--sun-dot);   /* the sun behind the portrait */
+  --color-stage-water: var(--peach-250);       /* Phase 2: dentists stage, before the water is drawn */
+  --color-stage-sheet: var(--apricot-100);     /* its information side */
+  --color-stage-sun: var(--sun-pale); --color-stage-sun-dot: var(--sun-dot);   /* the sun behind the portrait */
   --color-stage-accent: var(--tangerine-600);  /* cut-paper edge, round buttons, chosen portrait; never text */
   --color-focus: var(--brown-900);
   --color-rating: var(--gold-700);

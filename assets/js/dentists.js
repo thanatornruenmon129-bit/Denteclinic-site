@@ -211,7 +211,7 @@
 
   // ---------- the torn sheet with its screentone, and the stars ----------
   const STARS = {
-    side: [[0.93, 0.13, 34, PAPER, 10], [0.835, 0.095, 15, TANGERINE, -14], [0.965, 0.30, 11, SUN, 20], [0.545, 0.085, 13, SUN, 12], [0.515, 0.93, 17, PAPER, -8]],
+    side: [[0.93, 0.13, 34, PAPER, 10], [0.835, 0.095, 15, TANGERINE, -14], [0.965, 0.47, 11, SUN, 20], [0.60, 0.075, 13, SUN, 12], [0.515, 0.93, 17, PAPER, -8]],
     top: [[0.93, 0.05, 15, PAPER, 12], [0.80, 0.025, 8, TANGERINE, -10]],
   };
   function star(size) {
@@ -238,18 +238,18 @@
     const edge = 'M' + points(a) + close, sheet = 'M' + points(b) + close;
     tear.replaceChildren();
     const defs = make('defs', {}, tear);
-    [['tone-pink', '#F58FB6'], ['tone-orange', '#FF9A4D']].forEach((t) => make('circle', { cx: 8, cy: 8, r: 4.6, fill: t[1] }, make('pattern', { id: t[0], width: 16, height: 16, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(32)' }, defs)));
+    [['tone-peach', '#FFB67C'], ['tone-orange', '#FA8A3A']].forEach((t) => make('circle', { cx: 8, cy: 8, r: 4.6, fill: t[1] }, make('pattern', { id: t[0], width: 16, height: 16, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(32)' }, defs)));
     const at = 'translate(' + px(w * 1.05) + ' ' + px(h * 1.08) + ') scale(' + px(up ? w * 0.8 : w * 0.36) + ' ' + px(up ? (h - y0) * 0.72 : h * 0.56) + ')';
     const round = { gradientUnits: 'userSpaceOnUse', cx: 0, cy: 0, r: 1, gradientTransform: at };
     gradient('linearGradient', { id: 'tone-grow', x1: up ? 0 : 0.35, y1: up ? 0.35 : 0, x2: 1, y2: 1 }, [[0.35, '#fff', 0], [1, '#fff', 1]], defs);
     gradient('radialGradient', Object.assign({ id: 'tone-corner' }, round), [[0.8, '#fff', 1], [1, '#fff', 0]], defs);
-    gradient('radialGradient', Object.assign({ id: 'tone-warm' }, round), [[0.35, '#FFD9B8', 1], [1, '#FFD9B8', 0]], defs);
+    gradient('radialGradient', Object.assign({ id: 'tone-warm' }, round), [[0.35, '#FFCB98', 1], [1, '#FFD9B8', 0]], defs);
     [['mask-grow', 'tone-grow'], ['mask-corner', 'tone-corner']].forEach((m) => make('rect', { width: '100%', height: '100%', fill: 'url(#' + m[1] + ')' }, make('mask', { id: m[0] }, defs)));
     make('path', { d: edge, fill: '#A0400C', opacity: '.18', transform: 'translate(' + (up ? '0 -6' : '-8 5') + ')' }, tear);
     make('path', { d: edge, fill: PAPER }, tear);
     make('path', { d: sheet, class: 'stage-sheet' }, tear);
     make('path', { d: sheet, fill: 'url(#tone-warm)' }, tear);
-    make('path', { d: sheet, fill: 'url(#tone-pink)', opacity: '.62' }, make('g', { mask: 'url(#mask-grow)' }, tear));
+    make('path', { d: sheet, fill: 'url(#tone-peach)', opacity: '.62' }, make('g', { mask: 'url(#mask-grow)' }, tear));
     make('path', { d: sheet, fill: 'url(#tone-orange)' }, make('g', { mask: 'url(#mask-corner)' }, tear));
     STARS[up ? 'top' : 'side'].forEach((s, k) => {
       const g = make('g', { transform: 'translate(' + px(w * s[0]) + ' ' + px(up ? y0 + h * s[1] : h * s[1]) + ') rotate(' + s[4] + ')' }, tear);
@@ -269,7 +269,7 @@
     'float w2=(sin(x*.010-t*.85+1.7)*12.+sin(x*.022+t*1.3)*6.)*A;',
     'float w3=(sin(x*.008+t*.6+4.)*16.+sin(x*.019-t*.95)*7.)*A;',
     'float top=H-min(H*.085,62.);float px=.8;',
-    'vec3 deep=vec3(.902,.373,.588),mid=vec3(.957,.541,.710),pk=vec3(.980,.690,.808),lt=vec3(1.,.827,.898),hi=vec3(1.,.965,.976);',
+    'vec3 deep=vec3(.933,.545,.275),mid=vec3(.973,.682,.439),pk=vec3(1.,.796,.616),lt=vec3(1.,.894,.792),hi=vec3(1.,.973,.937);',
     'float d=clamp((top-u.y)/H,0.,1.);',
     'vec3 c=mix(pk,mid,smoothstep(.08,.62,d));c=mix(c,deep,smoothstep(.55,1.05,d));',
     // the light on the surface seen from below: a net of patches, big above, small and thin below
@@ -282,7 +282,7 @@
     'float s0=x*.0062+u.y*.0024;float sh=f(vec2(s0+t*.05,3.));c=mix(c,lt,st(.60,sh,.035)*.26*(1.-d));',
     // bands of the surface, back to front
     'c=mix(c,mix(pk,lt,.45),st(top-46.+w3,u.y,px));c=mix(c,lt,st(top-20.+w2,u.y,px));',
-    'float s=top+w1;c=mix(c,hi,st(s,u.y,px));c=mix(c,vec3(1.,.925,.95),st(s+15.+w2*.5,u.y,px));',
+    'float s=top+w1;c=mix(c,hi,st(s,u.y,px));c=mix(c,vec3(1.,.945,.88),st(s+15.+w2*.5,u.y,px));',
     // bubbles
     'for(int i=0;i<16;i++){float k=float(i),a=h(vec2(k,3.7)),b=h(vec2(k,9.1));float sp=26.+a*46.;float y=mod(b*H*1.3+t*sp+K*30.*a,H*1.05)-20.;',
     'float X=a*W+sin(t*1.3+k)*9.;float r=(3.+b*b*13.)*(1.+.12*sin(t*3.+k));vec2 o=u-vec2(X,y);o.x*=1.+.12*sin(t*4.+k*2.);float l=length(o);',
@@ -301,7 +301,7 @@
       gl.attachShader(program, s);
     });
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { gl = null; return; }   // the pink of the stage stays
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { gl = null; return; }   // the peach of the stage stays
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -317,7 +317,7 @@
   const NX = -0.54, NY = 0.842;                     // its way
   const easeIn = (x) => (x < 0 ? 0 : x > 1 ? 1 : Math.pow(x, 1.35)), easeOut = (x) => (x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 2.3));
   // colour | how far behind its front runs | its back | where its swells lie
-  const LAYERS = [['#FFE3EE', 0, 3, 0], ['#FBB2CD', 1, 2, -0.5], ['#FFFFFF', 2, 1, -1.05], ['#F27CAA', 2.25, 0.75, -1.05], ['#EC6397', 3, 0, -1.7]];
+  const LAYERS = [['#FFEFDD', 0, 3, 0], ['#FFCB98', 1, 2, -0.5], ['#FFFFFF', 2, 1, -1.05], ['#F9A766', 2.25, 0.75, -1.05], ['#F18A41', 3, 0, -1.7]];
   const fx = front.getContext('2d');
   let view = { w: 0, h: 0, e: 1, dpr: 1 };
   function drawWave(now, dt) {
@@ -359,7 +359,7 @@
             const b = s + (Math.sin((v + d) * 0.0105 / e + p - 1.7) * 30 + Math.sin((v + d) * 0.0235 / e - (p - 1.7) * 1.4 + 1) * 13) * e, x = NX * b + NY * (v + d), y = NY * b - NX * (v + d);
             if (d) fx.lineTo(x, y); else fx.moveTo(x, y);
           }
-          fx.strokeStyle = k % 3 ? '#F7A0C1' : '#FFE3EE';
+          fx.strokeStyle = k % 3 ? '#FDBE8B' : '#FFF1E2';
           fx.lineWidth = (k % 3 ? 9 : 5) * e;
           fx.stroke();
         }
