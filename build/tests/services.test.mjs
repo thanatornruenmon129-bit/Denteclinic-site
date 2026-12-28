@@ -250,12 +250,12 @@ test('home: the section badge and data-ph="list" show while a shown service is u
   assert.doesNotMatch(home, /\[PH - confirm list\]/);
 });
 
-test('home: the Phase 0 icons are reused byte for byte (general, kids, braces, implants, whitening)', () => {
+// P2-A2: the service drawings are new (before: five of them were the Phase 0 icons byte for byte).
+test('home: each circle holds the drawing of its own service', () => {
   const sec = section(read(seedPreview().outDir, 'index.html'));
-  const phase0 = section(read(ROOT, 'index.html'));
-  const svg = (html, i) => [...html.matchAll(/<svg class="service-item__icon"[\s\S]*?<\/svg>/g)][i][0];
-  // Phase 0 order: general 0, kids 1, braces 2, implants 3, clear 4, whitening 5, cosmetic 6; built: featured order.
-  for (const [built, old] of [[0, 0], [1, 1], [2, 2], [3, 3], [4, 5]]) assert.equal(svg(sec, built), svg(phase0, old));
+  const shown = [...sec.matchAll(/data-slug="([^"]+)"[\s\S]*?(<svg class="service-item__icon"[\s\S]*?<\/svg>)/g)];
+  assert.ok(shown.length >= 5);
+  for (const [, id, svg] of shown) assert.ok(read(join(TEMPLATES, 'partials', 'icons', `${SEED.find((s) => s.id === id).icon}.svg`), '').includes(svg), id);
 });
 
 // ---------- /services/ list ----------
@@ -273,20 +273,25 @@ test('/services/: h1 "บริการของเรา", all 11 in services.
 
 // ---------- icons ----------
 
-test('icons: every service has an icon file: one inline 24px stroke SVG, no fill, no external reference', () => {
+// P2-A2: one family on a 48 grid; colours, weights and the soft fill come from classes (before: 24 grid, one weight, no fill).
+test('icons: every service has a drawing of the same family: 48 grid, only the shared classes, a part that moves, no external reference', () => {
   for (const s of SEED) {
     const file = join(TEMPLATES, 'partials', 'icons', `${s.icon}.svg`);
     assert.ok(existsSync(file), `${s.id}: ${file}`);
     const svg = read(file, '').replace(/<!--[\s\S]*?-->/g, '').trim();
-    assert.match(svg, /^<svg class="service-item__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">[\s\S]*<\/svg>$/, s.id);
+    assert.match(svg, /^<svg class="service-item__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">[\s\S]*<\/svg>$/, s.id);
     assert.equal(svg.match(/<svg/g).length, 1, s.id);
-    assert.doesNotMatch(svg, /\bfill=|href=|src=|url\(|<image|<use|style=/, s.id);
+    assert.doesNotMatch(svg, /\bfill=|stroke=|href=|src=|url\(|<image|<use|style=|\bid=/, s.id);
+    const classes = [...svg.replace(/^<svg[^>]*>/, '').matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(' '));
+    assert.deepEqual(classes.filter((k) => !['i-soft', 'i-tint', 'i-fill', 'i-line', 'i-thin', 'i-fine', 'i-dot', 'i-a'].includes(k)), [], s.id);
+    assert.ok(classes.includes('i-a') && classes.includes('i-soft'), s.id);
+    assert.ok(svg.length < 2600, `${s.id}: ${svg.length}`);
   }
 });
 
 test('icons: the built pages carry no comment from the icon files', () => {
   const sec = section(read(seedPreview().outDir, 'index.html'));
-  assert.doesNotMatch(sec, /PROVISIONAL/);
+  assert.doesNotMatch(sec, /PROVISIONAL|48 grid/);
 });
 
 // ---------- the gate still bites ----------

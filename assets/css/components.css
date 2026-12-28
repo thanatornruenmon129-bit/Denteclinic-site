@@ -768,17 +768,27 @@
 .service-list > li:nth-child(7n+5) .service-item__circle { background-color: var(--color-service-tint-5); }
 .service-list > li:nth-child(7n+6) .service-item__circle { background-color: var(--color-service-tint-6); }
 .service-list > li:nth-child(7n+7) .service-item__circle { background-color: var(--color-service-tint-7); }
-.service-item__icon {
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
+/* P2-A2 (MASTER v1.34 §6.2.4): the 11 service drawings and the small ones of the first visit, one family on a 48 grid. Two line
+   weights that grow with the drawing, teeth white, one soft tint. */
+.service-item__icon,
+.drawing {
+  inline-size: 3.75rem;                          /* 60px in the 96px circle */
+  block-size: 3.75rem;
+  overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 2.1;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.i-soft { fill: var(--color-surface); }
+.i-tint,
+.i-fill { fill: var(--color-icon-tint); }
+.i-fill { stroke: none; }
+.i-thin,
+.i-fine { stroke-width: 1.3; }
+.i-dot { fill: currentColor; stroke: none; }
 /* keep the same 2px stroke as the 24px icons when the glyph is drawn larger */
-.service-item__icon *,
 .feature-tile__icon * { vector-effect: non-scaling-stroke; }
 .service-item__name {
   font-family: var(--font-heading);
@@ -810,7 +820,7 @@
   }
   .service-list > li { flex: 0 0 calc((100% - 3 * var(--svc-gap)) / 4); }
   .service-item__circle { inline-size: 7.5rem; } /* 120px */
-  .service-item__icon { inline-size: 3rem; block-size: 3rem; }
+  .service-item__icon { inline-size: 4.75rem; block-size: 4.75rem; }   /* 76px */
 }
 
 @media (min-width: 1024px) {
@@ -891,12 +901,12 @@
     inline-size: 12rem;                          /* 192px */
     background-color: var(--color-surface);
   }
-  .service-head__visual .service-item__icon { inline-size: 5rem; block-size: 5rem; }   /* 80px */
+  .service-head__visual .service-item__icon { inline-size: 7.5rem; block-size: 7.5rem; }   /* 120px */
 }
 @media (min-width: 1024px) {
   .service-head__visual { margin-inline-end: var(--space-8); }
   .service-head__visual .service-item__circle { inline-size: 15rem; }                  /* 240px */
-  .service-head__visual .service-item__icon { inline-size: 6.5rem; block-size: 6.5rem; }   /* 104px */
+  .service-head__visual .service-item__icon { inline-size: 9.5rem; block-size: 9.5rem; }   /* 152px */
 }
 /* Body: open rows on the page colour, not cards. From 1024px the heading stands left of its text. */
 .service-info {

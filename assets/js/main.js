@@ -210,6 +210,27 @@
     openFromAddress();
   }
 
+  /** Service drawings (P2-A2, MASTER §6.2.4): on touch screens each one moves once when it comes into view, one after another.
+   *  With a mouse or the keyboard the styles do it alone (motion.css). Reduced motion: nothing moves. */
+  function initServiceDrawings() {
+    var items = document.querySelectorAll('.service-item');
+    if (!items.length || !('IntersectionObserver' in window)) return;
+    if (!window.matchMedia('(hover: none)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var free = 0;                                  // when the next one may start
+    var watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var item = entry.target;
+        watch.unobserve(item);
+        var now = performance.now(), at = Math.max(now, free);
+        free = at + 170;
+        window.setTimeout(function () { item.classList.add('is-playing'); }, at - now);
+        window.setTimeout(function () { item.classList.remove('is-playing'); }, at - now + 1500);
+      });
+    }, { threshold: 0.7 });
+    items.forEach(function (item) { watch.observe(item); });
+  }
+
   /** /dentists/ (P2-A2): the stage draws itself from the list (dentists.js). If that did not work, the list shows again. */
   function initStageGuard() {
     window.addEventListener('load', function () {
@@ -228,5 +249,6 @@
     initStepsPath();
     initQuestionLink();
     initStageGuard();
+    initServiceDrawings();
   });
 })();

@@ -1,0 +1,53 @@
+/* Motion of shared parts (Phase 2 rules; joined in last by the build). Everything stands inside prefers-reduced-motion: no-preference. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Service drawings (P2-A2, MASTER §6.2.4): the circle pops up like a spring, the drawing sways, its moving part (.i-a) does what
+       that treatment does. With a mouse or the keyboard on hover / focus; on touch screens once when it comes into view
+       (main.js sets .is-playing, one after another). */
+    @keyframes svc-pop { 0% { transform: none; } 32% { transform: scale(1.13) translateY(-5px); } 56% { transform: scale(0.97) translateY(1px); } 78% { transform: scale(1.03) translateY(-1px); } 100% { transform: none; } }
+    @keyframes svc-sway { 0%, 100% { transform: none; } 25% { transform: rotate(-6deg); } 55% { transform: rotate(4.5deg); } 80% { transform: rotate(-2deg); } }
+    @keyframes svc-hop { 0%, 100% { transform: none; } 25% { transform: translateY(-3px) rotate(-5deg); } 50% { transform: none; } 72% { transform: translateY(-2px) rotate(5deg); } }
+    @keyframes svc-look { 0%, 100% { transform: none; } 30% { transform: translate(-9px, 4px) rotate(-10deg); } 62% { transform: translate(-3px, 8px) rotate(4deg); } }
+    @keyframes svc-spin { 0% { transform: none; } 12% { transform: scaleX(-1); } 25% { transform: none; } 37% { transform: scaleX(-1); } 50% { transform: none; } 65% { transform: scaleX(-1); } 82%, 100% { transform: none; } }
+    @keyframes svc-wire { 0%, 100% { transform: none; } 25% { transform: translateY(1.6px) scaleX(1.05); } 50% { transform: translateY(-1px) scaleX(0.97); } 75% { transform: translateY(0.5px); } }
+    @keyframes svc-file { 0%, 100% { transform: none; } 22% { transform: translateY(-5px); } 44% { transform: none; } 64% { transform: translateY(-4px); } 82% { transform: none; } }
+    @keyframes svc-cap { 0%, 100% { transform: none; } 22% { transform: translateY(-3px); } 48%, 66% { transform: translateY(4.5px); } 56% { transform: translateY(3px); } }
+    @keyframes svc-bite { 0%, 40%, 80%, 100% { transform: none; } 20%, 60% { transform: translateY(3.4px); } }
+    @keyframes svc-screw { 0% { transform: none; } 18% { transform: translateY(-6px) rotate(-3deg); } 34% { transform: translateY(-4.5px) rotate(3deg); } 50% { transform: translateY(-3px) rotate(-3deg); } 66% { transform: translateY(-1.5px) rotate(2deg); } 84%, 100% { transform: none; } }
+    @keyframes svc-bend { 0%, 100% { transform: none; } 25% { transform: scale(1.09, 0.88); } 50% { transform: scale(0.93, 1.1); } 75% { transform: scale(1.03, 0.96); } }
+    @keyframes svc-moon { 0%, 100% { transform: none; } 35% { transform: rotate(-20deg) translateY(-1px); } 70% { transform: rotate(11deg); } }
+    @keyframes svc-fill { 0% { transform: scaleY(0); } 70%, 100% { transform: none; } }
+    @keyframes svc-twinkle { 0%, 100% { transform: none; } 25% { transform: scale(0.45) rotate(-25deg); } 55% { transform: scale(1.16) rotate(8deg); } 78% { transform: scale(0.94); } }
+
+    .i-a { transform-box: fill-box; transform-origin: 50% 50%; }
+    .service-item {
+      --svc-part: svc-look;
+      --svc-body: svc-sway;
+      --svc-time: 0.95s;
+      &[data-slug="pediatric-dentistry"] { --svc-part: svc-spin; --svc-body: svc-hop; }
+      &[data-slug="braces"] { --svc-part: svc-wire; }
+      &[data-slug="root-canal"] { --svc-part: svc-file; }
+      &[data-slug="crowns"] { --svc-part: svc-cap; }
+      &[data-slug="dentures"] { --svc-part: svc-bite; }
+      &[data-slug="dental-implants"] { --svc-part: svc-screw; --svc-time: 1.15s; }
+      &[data-slug="flexible-dentures"] { --svc-part: svc-bend; }
+      &[data-slug="night-guard"] { --svc-part: svc-moon; --svc-time: 1.2s; }
+      &[data-slug="gap-bonding"] { --svc-part: svc-fill; }
+      &[data-slug="whitening"] { --svc-part: svc-twinkle; }
+      &[data-slug="gap-bonding"] .i-a { transform-origin: 50% 0; }
+    }
+    .service-item:focus-visible,
+    .service-item.is-playing {
+      .service-item__circle { animation: svc-pop 0.55s ease-out; }
+      .service-item__icon { animation: var(--svc-body) var(--svc-time) ease-in-out; }
+      .i-a { animation: var(--svc-part) var(--svc-time) ease-in-out; }
+    }
+    @media (hover: hover) {
+      .service-item:hover {
+        .service-item__circle { animation: svc-pop 0.55s ease-out; }
+        .service-item__icon { animation: var(--svc-body) var(--svc-time) ease-in-out; }
+        .i-a { animation: var(--svc-part) var(--svc-time) ease-in-out; }
+      }
+    }
+  }
+}
