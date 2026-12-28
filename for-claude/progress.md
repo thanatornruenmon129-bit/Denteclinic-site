@@ -1685,3 +1685,31 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open questions: (1) the address for `site_url`; (2) "11 อย่าง" / "11 dental services" in the descriptions is wrong as soon as fewer services are published; (3) the English text `reviews.more` is stored but not used any more; (4) a look at the site on an iPhone; (5) the earlier open items (English review sheet, 52 answers and review date, privacy fields, LINE ID, licence, kids photo, promotion data).
 - Decisions made: see decisions.md 2026-12-27 (P1-A18).
 - Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents.
+
+## Task P1-A19 — Phase 1 Task 11: final check and release readiness (2026-12-28) — PHASE 1 BUILT, waiting for approvals
+
+- Start: plan `plans/` (dcc7927). Then one commit per section, tests first.
+- Done: (A) number of services counted, one language link while the phone menu is open, unused English text removed (921a981). (B) release with what is confirmed: own flags, left out whole when off, hero photo chosen in the data, list of what a release leaves out (868ec88). (C) `node build.mjs --status` (be83f08). (D) Thai review sheet (48532eb). (E) final check and fixes (5230d18 and the closing commit). (F) `launch-steps.md` in Thai, `pre-launch-checklist.md` and `hero-swap-checklist.md` rewritten. MASTER v1.33.
+- Found by the final check and fixed: (1) our notes in the page source would have been published (53 different ones); (2) Thai words cut in two at line ends, 23 words now kept whole; (3) double gap in the Google pills on /about/ and /reviews/; (4) footer links "ไทย" and "Home" narrower than 44px; (5) at large text on phones: ribbon over the badge, review stars squeezed to dots, wavy line through its own label; (6) preview badge on the reception photo outside the page column; (7) review sheet without a side margin on a phone.
+- Later, taste: breaks between the parts of a compound (ผู้|ปกครอง); straight and curly apostrophes mixed in the English texts; the paper heart is AI art; a missing English hero description does not stop a release.
+- Checks on the final code: tests **535/535**; check.mjs **6/6** (privacy check included); layout check, 27 groups, three side by side, 516 s: 5033 / 3 / 20; after two fixes groups 11, 18 and 24 again: **5036 PASS / 0 FAIL / 20 INFO** in all. The other groups ran before the last change, which touches only the titles of three pages (two services, one article).
+- Of the three: two were mine and real (a kept word in a page title was wider than a 320px screen at 200 % text; titles are skipped now). One was the measurement: a 1px ring lying exactly between two pixel rows; the check now moves the circle onto a whole row first, limit unchanged.
+- Release audits, both fixture releases: links, names, headings, facts, hosts 0 findings on 39 + 7 pages; browser audit 46 pages, 920 scans, 2,486 keyboard stops, 0 findings. A copy with planted faults: every kind was reported. Firefox's engine (installed Zen Browser 1.28b, Gecko 162): 117 page views, 0 findings. Safari: not possible here.
+- Speed, home, 360×740 at 2x, slow 4G, 4× slower processor, median of 3: everything approved 2904 ms, least 2568 ms, the release of P1-A18 measured beside them 2948 ms (it had 2392 ms in the last session, so the computer was slower today, not the page). Shift 0.0000. First visit 327 and 236 KB.
+- Box diff against the build before the task: 88 page views, 21,012 elements; only the two footer links on English pages (at 360 "© Dente Clinic" now stands on its own row, as on the Thai pages), the two pills, and 0.1px on one question. Join check: 0 lines on the home at 52 sizes and on 39 pages at 12 sizes.
+- Release rules, old → new: LINE bubble a placeholder → may be released, on the open list. Play corner photo without sign-off stopped → left out. Reception photo without a flag → needs sign-off, left out until then. Zero services released → stops. AI hero photo and unchecked LINE stopped only through page markers → own stops as well. Hero note, sterilise label, "no advance payment", First visit always shown → only when confirmed. All pictures copied → only used ones. HTML comments published → removed after the gate has read them. The gate's list of markers is unchanged.
+- Changed check rows: layout groups 1, 3, 5 expect the new badges in a preview; new row 9A small-parts at 130 and 200 %; 8H-0 as above. Unit tests that compare built text with the data take the kept-word spans out first. No limit was loosened.
+- Screenshots: `screenshots/p1-a19-{home-full,home-least,hero-rect,th-review-page1}-{360,1440}.png`.
+
+### Open at the end of Phase 1, and who owns it (`node build.mjs --status` is the living list, 33 items)
+
+| Owner | Before the first release | Can follow later |
+|---|---|---|
+| Clinic | name, storage time, recipients and approval of the privacy page; the real hero photo with sign-off | the four statements and two photos on the home; "ฟันยาง"; about page; dentists' consent; reviews; review date and reviewer; promotion data; English texts |
+| Dentist | at least one service checked | the other services, 52 answers, 3 articles |
+| Pao | domain and host (`site_url`); booking button on a real phone (`line_verified`); start date of the privacy page | licence number against the certificate; official LINE icon; article pictures; look on an iPhone; Phase 2 |
+
+- Next: approvals, then `launch-steps.md`. Phase 2 not started.
+- Open questions for Pao: (1) the home says "ทันตแพทย์ 7 ท่าน" while /about/ counts the dentists shown: until all seven have agreed the two differ; (2) domain and host.
+- Decisions made: see decisions.md 2026-12-28 (P1-A19).
+- Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents.

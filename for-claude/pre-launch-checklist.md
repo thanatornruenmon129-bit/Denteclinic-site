@@ -1,12 +1,47 @@
 # Pre-launch checklist
 
-Items to check on real devices before the site goes live.
+State: 2026-12-28, end of Phase 1 (Task P1-A19). How to launch, step by step and in Thai: `for-claude/launch-steps.md`.
+What is still open in the data, always up to date: `node build.mjs --status`.
 
-- [ ] Search and sharing (Task P1-A18): put the site's address into `site_url` in `content/clinic.json`: every release stops without it. After the site is online: open /robots.txt and /sitemap.xml once, hand the sitemap in at Google Search Console, test the home, one service page and /faq/ with Google's Rich Results Test, and send one Thai and one English link in LINE and Facebook to see the share picture. Check that the texts "11 อย่าง" / "11 dental services" in `content/seo.json` still match the number of published services.
-- [ ] iPhone (Task P1-A18): open the home once on a slow connection and watch whether the Thai text moves when the letters change. The width of the Apple fallback letters could not be measured here.
-- [ ] English pages (Task P1-A17): the clinic fills in `for-claude/review-sheets/th-en-review.html` (print it on A4); then the approvals in `content/` can be set. Then check once that the language link on a phone opens the same page in the other language.
-- [ ] Check the hero image on a real phone in landscape (~740x360) for flicker at load. Note (Task 7G): the intermittent "blob-girl" check failure was a test artifact (Playwright's full-page capture briefly resized the emulated window to 6×6, so the hero re-picked its srcset file mid-capture), not a page bug; the real-phone check stays as a final confirmation.
-- [ ] Why photo (Task 7I): if Pao supplies a final reception photo or her own drawn edge, swap `assets/img/why-interior-*.webp` / `assets/img/shape-why-edge.svg` (keep the `#side` and `#bottom` views; the desktop hump views `#top`/`#top-back` were removed in Task 7L and check-tokens refuses them; then `node for-claude/scripts/make-why-edge.mjs --from-svg` to rebuild `assets/css/why-edge-data.css`), then re-run layout-check 7I, 7J (file-open-why) and 7L (why-top-straight): the mask safe zone, the counter/sign/name area visible through the mask (≥ 85 %), text ≥ 24px from the shapes, no straight stretch, no sharp tip.
-- [ ] Open the site once by double-click on Windows Chrome (`file:///…/index.html`) and once on a real phone: the Why photo, its apricot paper layer, and the droplets all show, and (desktop) the photo's top edge is straight at the section line (Task 7L) (Task 7J: masks are data: URIs because Chrome blocks mask files on `file://`).
-- [ ] Footer Facebook link (Task 7K): tap "Facebook Dente Clinic" once on a real phone — it must open the clinic's page https://www.facebook.com/denteclinic.khon (in the Facebook app or the browser). Also replace the footer licence placeholder `XXXXXXXXXXX` with the verified number and remove its ตัวอย่าง badge.
-- [ ] Task 7M (see `for-claude/qa-final-report.md`, last section): iPhone + iPad Safari pass (Why tagline / service-name wrapping, tile rows at 1024, Articles/Contact at 1024, footer at 768); tap every LINE / phone / Facebook / Google Maps link on a real phone; double-click `index.html` in Windows Chrome; Tab through the open mobile menu on a laptop (it must close after the last item); phone "large text" setting (article cards, Maps pill).
+## Done, checked on this computer
+
+- [x] Every link and button on all pages of two fixture releases (everything approved, and the least that can be released): right target, no dead link, no `#` (`p1-a19-audit.mjs`).
+- [x] 320 to 1920 px, tablets both ways, 400 % zoom, 200 % text, forced colours, print, reduced motion, no JavaScript, keyboard only (`p1-a19-audit.playwright.js`, `layout-check.playwright.js`).
+- [x] Same phone, hours, address, LINE and licence number on every page. Nothing is loaded from another host.
+- [x] A second engine: Firefox's (the installed Zen Browser), every page at 360, 820 and 1440 (`p1-a19-gecko.mjs`). Not Safari's: see below.
+- [x] The hint "11 อย่าง" in `content/seo.json` is gone: the number of services is counted.
+- [x] The footer licence line shows the clinic's number (its certificate still has to be compared, see below).
+- [x] A placeholder, an unsigned photo or an open privacy field cannot reach a release: the build stops or leaves it out.
+
+## Only a person can do: before the first release
+
+- [ ] **LINE:** on a real phone, tap the booking button: it must open the clinic's own LINE @dente with the prepared message, and the staff must see it. Then `line_verified` in `content/clinic.json`.
+- [ ] **Licence:** compare 80103008462 with the clinic's certificate. Then `licence.verified`.
+- [ ] **Review sheet:** the clinic fills in `for-claude/review-sheets/th-review.html` (the ten questions on page 1 first). English can follow later: `th-en-review.html`.
+- [ ] **Hero photo:** `for-claude/hero-swap-checklist.md`.
+- [ ] **Address of the site:** choose domain and host (open, Pao). The site must stand at the root of the domain and `404.html` must be set as the error page.
+
+## Only a person can do: on real devices, once the site is online
+
+iPhone and iPad (Safari could not be tested here):
+- [ ] Home, one service page, /faq/, /contact/: nothing cut off, no word cut in two, the wavy photo edge and the droplets in the Why section show.
+- [ ] The home once on a slow connection: does the Thai text move when the letters change? (Apple's fallback letters could not be measured here.)
+- [ ] iPad upright and sideways: service circles, articles beside contact, footer.
+
+Any phone:
+- [ ] Tap every kind of link once: phone, LINE, Facebook (opens https://www.facebook.com/denteclinic.khon), Google Maps.
+- [ ] The language link opens the same page in the other language (once English is approved).
+- [ ] Hero photo sideways (about 740 × 360): no flicker while loading.
+- [ ] The phone's own "large text" setting: menu, a promotion card, a review card, the Maps button.
+
+Search and sharing:
+- [ ] Open /robots.txt and /sitemap.xml once. Hand the sitemap in at Google Search Console.
+- [ ] Test the home, one service page and /faq/ with Google's Rich Results Test.
+- [ ] Send one link in LINE and one in Facebook: picture, title and text appear.
+
+## Later, when it applies
+
+- [ ] **Official LINE icon** from LINE's own download page instead of our drawn bubble, then `line_icon_official` in `content/clinic.json`. Does not stop a release (Pao, P1-A19).
+- [ ] **AI article pictures:** replace them with real ones (`content/articles.json`).
+- [ ] **Why photo:** if a final reception photo or an own drawn edge arrives, swap `assets/img/why-interior-*.webp` / `assets/img/shape-why-edge.svg` (keep the `#side` and `#bottom` views), run `node for-claude/scripts/make-why-edge.mjs --from-svg`, then the layout groups 7I, 7J and 7L.
+- [ ] **Promotions:** the site is rebuilt and uploaded the day after a promotion ends; it does not disappear by itself.

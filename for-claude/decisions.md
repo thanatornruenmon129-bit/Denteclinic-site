@@ -2,6 +2,17 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-28 — P1-A19: Task 11, final check and release readiness
+- **Pao (brief), what a release needs:** the site can go online with what is confirmed; the rest is left out whole and follows later. Own flags for the hero note, the sterilise label, "no advance payment" and First visit, all off (MASTER v1.33 §8.5).
+- **Pao (answers this session):** the LINE bubble we drew may go into a release; the official icon stays on the open list. The play corner photo and the reception photo have a flag each and are left out while it is off; neither stops a release.
+- **Pao (brief), hero photo:** chosen in the data, as a cut-out or a rectangle. The AI girl stops every release.
+- **Claude (build), clearer stops:** hero photo, LINE address and "no published service" have their own section in the release output. A release without any service was possible before; now it stops.
+- **Claude (build), pictures:** a release holds only the pictures its pages use.
+- **Claude (build), notes in the source:** the gate still reads the HTML comments, then a release drops them. They named open questions, third parties and internal tasks.
+- **Claude (build), bands:** without First visit, Services is peach-50, or cream-100 before the questions, because peach-100 may not touch the apricot band.
+- **Claude (build), Thai line ends:** 23 single words are kept whole. Breaks between the parts of a compound (ผู้|ปกครอง) stay: keeping whole phrases together would leave ragged lines on phones.
+- **Claude (build), large text:** ribbon on its own row, stars never squeezed, wavy line below the label.
+
 ## 2026-12-27 — P1-A18: Task 10, search, sharing, speed
 - **Pao (brief), language link:** in the header row on every size and first in the menu panel; the footer link stays. The English review stands whole on /en/, without a link (MASTER v1.32).
 - **Pao (brief), fonts:** the site's own files instead of Google's, with fallback faces that hold the text in place. The privacy page says so. No page contacts another host.
