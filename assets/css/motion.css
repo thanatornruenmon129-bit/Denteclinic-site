@@ -42,6 +42,9 @@
       .service-item__icon { animation: var(--svc-body) var(--svc-time) ease-in-out; }
       .i-a { animation: var(--svc-part) var(--svc-time) ease-in-out; }
     }
+    /* First visit (P2-A2): a disc jumps a little when the path that draws itself arrives (main.js sets .is-reached). */
+    .is-reached > .step__art { animation: svc-pop 0.55s ease-out; }
+    .is-reached > .step__art .i-a { animation: svc-bite 0.9s ease-in-out 0.1s; }
     @media (hover: hover) {
       .service-item:hover {
         .service-item__circle { animation: svc-pop 0.55s ease-out; }

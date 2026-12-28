@@ -120,17 +120,18 @@
   /**
    * First visit journey path (Task 8C, MASTER v1.15 §5.2.2): one dotted path from circle 1 past circle 2 to an arrow
    * next to circle 3, written from the measured circles so it follows the layout (side by side or stacked).
-   * Each leg is a gentle S-curve (≤ 4px off the axis), 7px clear of the circles. Decoration only: no JS, no path.
+   * Each leg is a gentle S-curve (≤ 4px off the axis), 11px clear of the discs. Decoration only: no JS, no path.
    */
   function initStepsPath() {
     var svg = document.querySelector('.steps__path');
     var line = svg && svg.querySelector('.steps__path-line');
     var steps = document.querySelector('.steps');
     if (!line || !steps) return;
-    var nums = steps.querySelectorAll('.step__num');
+    var nums = steps.querySelectorAll('.step__art');   /* P2-A2: the discs with the drawings */
     if (nums.length < 2) return;
-    var CLEAR = 7;
-    var WOBBLE = 13;   /* max control-point offset (leg / 6 on short legs); the curve strays 0.29 × this (≤ 4px) off the axis */
+    var CLEAR = 11;   /* clear of the paper shape behind each disc */
+    var BELOW = 6;    /* under a disc the shape hardly shows */
+    var WOBBLE = 13;   /* max control-point offset (leg / 6 on short legs, almost straight under 60px: the arrow needs a calm end); the curve strays 0.29 × this (≤ 4px) off the axis */
 
     function r1(v) { return Math.round(v * 10) / 10; }
 
@@ -144,17 +145,44 @@
       var d = '';
       for (var i = 0; i < c.length - 1; i++) {
         var a = c[i], b = c[i + 1];
-        var leg = side ? (b.x - b.r) - (a.x + a.r) - 2 * CLEAR : (b.y - b.r) - (a.y + a.r) - 2 * CLEAR;
-        var h = Math.min(WOBBLE, leg / 6) * (i % 2 ? -1 : 1);
+        var leg = side ? (b.x - b.r) - (a.x + a.r) - 2 * CLEAR : (b.y - b.r) - (a.y + a.r) - CLEAR - BELOW;
+        var h = Math.min(WOBBLE, leg / (leg < 60 ? 14 : 6)) * (i % 2 ? -1 : 1);
         if (side) {
           var x1 = a.x + a.r + CLEAR, x2 = b.x - b.r - CLEAR, lx = (x2 - x1) / 3;
           d += 'M' + r1(x1) + ' ' + r1(a.y) + 'C' + r1(x1 + lx) + ' ' + r1(a.y - h) + ' ' + r1(x1 + 2 * lx) + ' ' + r1(a.y + h) + ' ' + r1(x2) + ' ' + r1(a.y);
         } else {
-          var y1 = a.y + a.r + CLEAR, y2 = b.y - b.r - CLEAR, ly = (y2 - y1) / 3;
+          var y1 = a.y + a.r + BELOW, y2 = b.y - b.r - CLEAR, ly = (y2 - y1) / 3;
           d += 'M' + r1(a.x) + ' ' + r1(y1) + 'C' + r1(a.x + h) + ' ' + r1(y1 + ly) + ' ' + r1(a.x - h) + ' ' + r1(y1 + 2 * ly) + ' ' + r1(a.x) + ' ' + r1(y2);
         }
       }
       line.setAttribute('d', d);
+      ends = c.map(function (q) { return side ? q.x - q.r : q.y - q.r; });
+      across = side;
+      if (tip !== null) reveal();
+    }
+
+    /* P2-A2 (MASTER §5.2.2): the path draws itself as the visitor scrolls and never goes back; a disc jumps a little when
+       the path arrives. Reduced motion: the whole path at once. */
+    var ends = [], across = false, tip = null, asked = false;
+    var items = steps.children;
+    function reveal() {
+      asked = false;
+      var o = svg.getBoundingClientRect(), vh = window.innerHeight;
+      /* side by side: from the row 85 % down the window to 45 %; stacked: the tip stays 68 % down the window */
+      var to = across ? (0.85 * vh - o.top) / (0.4 * vh) * o.width : 0.68 * vh - o.top;
+      if (window.scrollY + vh >= document.documentElement.scrollHeight - 2) to = o.width + o.height;   /* the end of the page: nothing more to wait for */
+      tip = Math.max(tip, Math.min(to, across ? o.width : o.height));
+      svg.style.clipPath = across ? 'inset(-20px ' + r1(o.width - tip) + 'px -20px -20px)' : 'inset(-20px -20px ' + r1(o.height - tip) + 'px -20px)';
+      for (var i = 0; i < ends.length; i++) if (tip >= ends[i] - 4) items[i].classList.add('is-reached');
+      if (tip < ends[ends.length - 1]) return;
+      tip = null;
+      svg.style.clipPath = '';
+      window.removeEventListener('scroll', ask);
+    }
+    function ask() { if (!asked && tip !== null) { asked = true; window.requestAnimationFrame(reveal); } }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      tip = 0;
+      window.addEventListener('scroll', ask, { passive: true });
     }
 
     if ('ResizeObserver' in window) new ResizeObserver(draw).observe(steps);

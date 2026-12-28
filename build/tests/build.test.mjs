@@ -205,7 +205,10 @@ test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace coll
     ['width="96" height="96" loading="lazy" decoding', 'width="96" height="96" decoding'],
     // Task 11: the second line of the social security badge waits for the clinic, so a preview marks it
     ['<span class="sso-badge__sub" data-ph="sample">ไม่ต้องสำรองจ่าย <span class="sample-badge">ตัวอย่าง</span></span>', '<span class="sso-badge__sub">ไม่ต้องสำรองจ่าย</span>']];
-  let asBefore = built.replace(HERO_CALL, '').replace(ABOUT_LINK, '');
+  // P2-A2: each step of the first visit has its drawing around the number; the words are the same
+  const ART = /<span class="step__art" aria-hidden="true"><svg class="drawing"[\s\S]*?<\/svg><span class="step__num">(\d)<\/span><\/span>/g;
+  assert.equal(built.match(ART).length, 3);
+  let asBefore = built.replace(HERO_CALL, '').replace(ABOUT_LINK, '').replace(ART, '<span class="step__num" aria-hidden="true">$1</span>');
   for (const [now, before] of SPEED) { assert.equal(asBefore.split(now).length, 2, now); asBefore = asBefore.replace(now, before); }
   assert.equal(main(asBefore), main(read(ROOT, 'index.html')));
 });

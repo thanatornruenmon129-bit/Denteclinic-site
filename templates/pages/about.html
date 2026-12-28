@@ -30,7 +30,7 @@
         <div class="first-visit__body">
           <ol class="steps about-steps" role="list">
 {{#each about.steps}}            <li class="about-step">
-              <span class="step__num" aria-hidden="true">{{this.n}}</span>
+              <span class="step__art" aria-hidden="true">{{{this.art_html}}}<span class="step__num">{{this.n}}</span></span>
               <h3>{{this.title}}</h3>
               <p>{{{this.text_html}}}</p>
             </li>

@@ -47,8 +47,8 @@ test('seed: braces has ended, the new year whitening promotion is next, unapprov
   assert.deepEqual(list.map((p) => p.id), ['braces-2569-11', 'whitening-newyear-2570']);
   assert.equal(list[0].end, '2026-11-30');
   const { id, title, service, image, featured, approved, ...rest } = list[1];
-  assert.deepEqual([title.th, service, image, approved], ['ฟอกสีฟันรับปีใหม่', 'whitening', null, { th: false, en: false }]);
-  assert.ok(list.every((p) => p.image === null), 'Task 7b (Pao): no AI picture on a promotion');
+  assert.deepEqual([title.th, service, image, approved], ['ฟอกสีฟันรับปีใหม่', 'whitening', 'promo-whitening', { th: false, en: false }]);
+  assert.equal(list[0].image, null);   // P2-A2 (Pao): the whitening promotion shows its AI picture again, with the badge (Task 7b: none)
   assert.deepEqual(Object.keys(rest).sort(), ['approval_ref', 'condition', 'end', 'excludes', 'includes', 'not_with', 'price', 'start', 'terms']);
   assert.ok(Object.values(rest).every((v) => v === null), JSON.stringify(rest));
 });
@@ -102,11 +102,11 @@ test('page: always built, title and h1; the expired braces promotion is on no pa
   assert.ok(!existsSync(join(site.outDir, 'en/promotions')));
 });
 
-test('page, seed: one block without a picture; the price placeholder and the missing date with a badge, other empty lines are left out', () => {
+test('page, seed: one block with the AI picture and its badge; the price placeholder and the missing date with a badge, other empty lines are left out', () => {
   const list = blocks(page(seed()));
   assert.equal(list.length, 1);
   assert.match(list[0], /id="whitening-newyear-2570"/);
-  assert.doesNotMatch(list[0], /<img|class="photo/);
+  assert.match(list[0], /<div class="photo promo-block__img"[^>]*data-ph="image"><img src="[^"]*promo-whitening-640\.webp"[\s\S]*?<span class="sample-badge photo__badge" aria-hidden="true">ตัวอย่าง<\/span><\/div>/);
   assert.deepEqual(rowsOf(list[0]), [
     ['ราคา/ส่วนลด', 'X,XXX บาท ตัวอย่าง'],
     ['ระยะเวลา', 'รอข้อมูลจากคลินิก ตัวอย่าง'],
@@ -215,8 +215,9 @@ test('home, four: the carousel, the featured promotion first and only one featur
 // Task 7b (Pao, 2026-12-24): badge, title, price, button; an end date only when there is one.
 test('home, seed: badge, title, price placeholder with a badge and the button, nothing else', () => {
   const html = section(seed());
-  assert.equal(strip(cards(html)[0]), 'โปรโมชัน ฟอกสีฟันรับปีใหม่ X,XXX บาท ตัวอย่าง ดูเงื่อนไข');
-  assert.doesNotMatch(html, /<img|class="photo|รอข้อมูลจากคลินิก|39,999|\{วันที่\}/);
+  assert.equal(strip(cards(html)[0]), 'ตัวอย่าง โปรโมชัน ฟอกสีฟันรับปีใหม่ X,XXX บาท ตัวอย่าง ดูเงื่อนไข');   // the first badge is the picture's
+  assert.match(html, /<div class="photo promo-card__img"[^>]*data-ph="image"><img /);
+  assert.doesNotMatch(html, /รอข้อมูลจากคลินิก|39,999|\{วันที่\}/);
 });
 
 // Task 8 (Pao, 2026-12-25): the condition is back on the card, one line under the price (MASTER §14.3.2 C).

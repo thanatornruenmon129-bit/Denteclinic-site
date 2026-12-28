@@ -703,7 +703,8 @@ async (page) => {
     // what each card set sits on: the nearest ancestor with a painted background
     const effBg = (el) => { for (let n = el.parentElement; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
     const pairs = ['.step', '.review-card', '.article-card', '.promo-card'].map((sel) => { const el = document.querySelector(sel); return [sel, getComputedStyle(el).backgroundColor, effBg(el)]; });
-    return { want, raised, cards, promo, pairs, artPad };
+    const st = probe('background-color: var(--color-step-1); border: 1px solid transparent');
+    return { want, raised, cards, promo, pairs, artPad, stepWant: { bg: st.bg, border: st.border } };
   }, F_RECIPE);
   const recipeMisses = (c, w) => {
     if (!c) return ['missing'];
@@ -722,7 +723,8 @@ async (page) => {
     const p = await ctx.newPage(); await p.goto(BASE);
     await p.evaluate(async () => { await document.fonts.ready; });
     const cs = await cardStyle(p);
-    for (const sel of F_RECIPE) { const m = recipeMisses(cs.cards[sel], sel === '.article-card' ? { ...cs.want, pad: cs.artPad } : cs.want); check(m.length === 0, `${label}: card-recipe ${sel} (${m.join(', ') || 'white, 1px card border, shadow-card, radius ' + cs.want.radius + ', padding ' + cs.want.pad})`); }
+    for (const sel of F_RECIPE) { const m = recipeMisses(cs.cards[sel], sel === '.article-card' ? { ...cs.want, pad: cs.artPad } : sel === '.step' ? { ...cs.want, ...cs.stepWant } : cs.want);   // P2-A2: a step has its own colour and no edge; radius, shadow and padding as before
+      check(m.length === 0, `${label}: card-recipe ${sel} (${m.join(', ') || 'white, 1px card border, shadow-card, radius ' + cs.want.radius + ', padding ' + cs.want.pad})`); }
     check(cs.promo === cs.raised && cs.raised !== 'none', `${label}: promo cards use --shadow-raised (${cs.promo === cs.raised ? 'yes' : cs.promo})`);
     // articles (Task 7F-3): the whole card is one link that fills it, ≥ 44px target, focus ring ≥ 3:1 on card and section,
     // titles never cut off by the 2-line clamp
@@ -2011,7 +2013,7 @@ async (page) => {
         const s = cs(e, ps);
         if (ps && (s.content === 'none' || s.content === 'normal')) continue;
         if (s.backgroundColor !== C.sun400 && s.backgroundColor !== C.sun200) continue;
-        if (allowed(e, ps)) continue;
+        if (allowed(e, ps) || (!ps && e.matches('#first-visit .step:first-child'))) continue;   // P2-A2 (brief D): the first step has the sun colour
         const q = ps ? { width: parseFloat(s.width) || 0, height: parseFloat(s.height) || 0 } : e.getBoundingClientRect();
         if (area(q) > badgeArea) yellowBg.push(`${tag(e)}${ps || ''} ${Math.round(q.width)}×${Math.round(q.height)}`);
       }
@@ -2080,7 +2082,7 @@ async (page) => {
     const len = path.getTotalLength();
     const pt = (l) => { const q = path.getPointAtLength(l); return { x: m.a * q.x + m.c * q.y + m.e, y: m.b * q.x + m.d * q.y + m.f }; };
     const pts = []; for (let l = 0; l < len; l += 2) pts.push(pt(l)); pts.push(pt(len));
-    const circles = [...sec.querySelectorAll('.step__num')].map((e) => { const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, r: q.width / 2 }; });
+    const circles = [...sec.querySelectorAll('.step__art')].map((e) => { const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, r: q.width / 2 }; });
     const edge = (q, c) => Math.hypot(q.x - c.x, q.y - c.y) - c.r;
     out.len = Math.round(len);
     out.startTo1 = +edge(pts[0], circles[0]).toFixed(1);
@@ -2118,7 +2120,8 @@ async (page) => {
     check(cBg >= 3 && cCard >= 3 && !['rgb(255, 229, 143)', 'rgb(255, 218, 92)'].includes(m.stroke) /* sun-200, sun-400 */, `${label} colour: ${m.stroke} ${cBg.toFixed(2)}:1 on the section ${m.bg}, ${cCard.toFixed(2)}:1 on the cards (≥ 3), not yellow`);
     // Task 8D-A (Pao 2026-12-01, option b; MASTER v1.16 §5.2.2): warm brown --color-path (brown-500 #9A6B47) instead of
     // the grey stone-500, and dots at least 0.5px thicker than the 8C 3px.
-    check(m.stroke === 'rgb(154, 107, 71)' && m.sw >= 3.5, `${label} 8D-A warm-bolder: stroke ${m.stroke} (want brown-500 rgb(154, 107, 71)), dots ${m.sw}px (want ≥ 3.5)`);
+    // P2-A2: brown-600 (was brown-500): the cards are coloured now, 2.9:1 would be too little on the third one.
+    check(m.stroke === 'rgb(107, 78, 58)' && m.sw >= 3.5, `${label} 8D-A warm-bolder: stroke ${m.stroke} (want brown-600 rgb(107, 78, 58)), dots ${m.sw}px (want ≥ 3.5)`);
     await ctx.close();
   }
   for (const mode of ['forced', 'print']) {
@@ -2898,7 +2901,8 @@ async (page) => {
   const NAMES_8H = ['ทันตกรรมทั่วไป', 'ทันตกรรมสำหรับเด็ก', 'จัดฟัน', 'รากฟันเทียม', 'ฟอกสีฟัน', 'ฟันปลอม', 'รักษารากฟัน'];
   for (const [w, mobile] of [[320, true], [390, true], [768, false], [1024, false], [1440, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 8H-0`;
-    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await ready8f(p);
+    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia({ reducedMotion: 'reduce' }); await p.goto(BASE);   // P2-A2: on touch a circle jumps when it comes into view, so the still version is measured
+    await ready8f(p);
     const edgeTok = await tok8f(p, '--color-border-subtle');
     const accent = await tok8f(p, '--color-text-accent', 'color');
     const spot = await tok8f(p, '--color-accent-spot');
@@ -2919,7 +2923,7 @@ async (page) => {
     const want = mobile ? [96, 96] : w < 1024 ? [120, 120] : [120, 140];
     const badSize = m.filter((c) => Math.abs(c.cw - c.ch) > 0.5 || c.cw < want[0] - 0.5 || c.cw > want[1] + 0.5);
     check(m.length === 7 && badSize.length === 0, `${label} circle-size-unchanged: ${[...new Set(m.map((c) => `${c.cw.toFixed(1)}×${c.ch.toFixed(1)}`))].join(', ')} (want ${want[0]}${want[1] !== want[0] ? `–${want[1]}` : ''}px, round)`);
-    const iw = mobile ? 40 : 48;
+    const iw = mobile ? 60 : 76;   // P2-A2: the new drawings (was 40 / 48)
     check(m.every((c) => c.icon && Math.abs(c.icon[0] - iw) <= 0.5 && c.icon[1] === accent) && m.map((c) => c.name).join() === NAMES_8H.map((n) => n.replace(/\s+/g, '')).join(), `${label} icons-and-names-unchanged: icons ${[...new Set(m.map((c) => c.icon && `${c.icon[0]}px ${c.icon[1]}`))].join(', ')} (want ${iw}px ${accent}); names ${m.map((c) => c.name).join(', ')}`);
     // rendered: a 1px column from 2px above each circle's top to 6px inside it (CSS pixels)
     const vis = [];
@@ -4100,6 +4104,7 @@ async (page) => {
       if (prep.now) await p.clock.setFixedTime(new Date(prep.now));
       await p.goto(`${BASE}${url}`);
       if (prep.css) await p.addStyleTag({ content: prep.css });
+      if (prep.bare) await p.evaluate(() => document.querySelectorAll('.promo-card__img').forEach((e) => e.remove()));
       await ready9d(p);
       await p.evaluate(async () => { for (const i of document.querySelectorAll('.photo img')) { i.loading = 'eager'; await i.decode().catch(() => {}); } });
       const base = await m9d(p);
@@ -4109,7 +4114,7 @@ async (page) => {
         const sec = $('#promotions'), cont = sec && R($('.container', sec)), hero = $('.hero');
         const pic = (im, bd) => { if (!im) return null; const a = R(im), b = R(bd), i = $('img', im); return { loaded: i.complete && i.naturalWidth > 0, ratio: a.width / a.height, beside: b.left >= a.right - 0.5, under: b.top >= a.bottom - 0.5, w: a.width }; };
         return {
-          blocks: $$('.promo-block').map((b) => ({ id: b.id, pic: pic($('.promo-block__img', b), $('.promo-block__body', b)), order: R($('.btn-primary', b)).top >= R($('.promo-facts', b)).bottom, text: $('.promo-facts', b).textContent.replace(/\s+/g, ' '), minFs: Math.min(...$$('dt, dd, dd *', b).map((e) => parseFloat(getComputedStyle(e).fontSize))) })),
+          blocks: $$('.promo-block').map((b) => ({ id: b.id, share: $('.promo-block__img', b) ? R($('.promo-block__img', b)).width / R(b).width : 0, badge: !!$('.photo__badge', b), pic: pic($('.promo-block__img', b), $('.promo-block__body', b)), order: R($('.btn-primary', b)).top >= R($('.promo-facts', b)).bottom, text: $('.promo-facts', b).textContent.replace(/\s+/g, ' '), minFs: Math.min(...$$('dt, dd, dd *', b).map((e) => parseFloat(getComputedStyle(e).fontSize))) })),
           empty: shown($('[data-promo-empty]')),
           home: !!hero,
           sec: sec && { carousel: !!$('[data-carousel]', sec), solo: !!$('.promo-solo', sec), arrows: $$('.carousel__controls button', sec).filter((b) => !b.hidden).length, contW: cont.width,
@@ -4131,26 +4136,26 @@ async (page) => {
         check(base.targets.length === 0, `${label} targets: under 44 × 44: ${base.targets.join(', ') || 'none'}`);
         check(base.h1s === 1 && base.h1First && base.skips === 0 && base.h1 === 'โปรโมชัน', `${label} headings: ${base.h1s} h1 "${base.h1}", first in main ${base.h1First}, ${base.skips} level skips`);
         check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, below the limit: ${base.lowC.join('; ') || 'none'}`);
-        // P1-A14 (Task 7b): the site data has no photo (the AI pictures are gone); the four fixtures keep theirs
-        if (name === 'site data') check(m.blocks.length === 1 && !m.empty && m.blocks[0].pic === null && m.blocks[0].order && m.blocks[0].minFs >= 15 && /X,XXX บาท ตัวอย่าง/.test(m.blocks[0].text), `${label} blocks: ${m.blocks.length} without a photo (${m.blocks[0].pic === null}), LINE after the terms, text ≥ 15px, "X,XXX บาท ตัวอย่าง" in "${m.blocks[0].text.slice(0, 60)}"`);
+        // P2-A2: the site data has its (AI) picture again, with the badge; from 1024px it fills the free side: ≥ 52 % of the block
+        if (name === 'site data') check(m.blocks.length === 1 && !m.empty && picOk(m.blocks[0].pic, w >= 1024) && Math.abs(m.blocks[0].pic.ratio - 16 / 9) < 0.02 && m.blocks[0].share >= (w >= 1024 ? 0.52 : 0.99) && m.blocks[0].badge && m.blocks[0].order && m.blocks[0].minFs >= 15 && /X,XXX บาท ตัวอย่าง/.test(m.blocks[0].text), `${label} blocks: ${m.blocks.length}, picture ${w >= 1024 ? 'beside' : 'above'} its text, ${(m.blocks[0].share * 100).toFixed(0)} % of the width, badge ${m.blocks[0].badge}, LINE after the terms, text ≥ 15px, "X,XXX บาท ตัวอย่าง" in "${m.blocks[0].text.slice(0, 60)}"`);
         else check(m.blocks.length === n && m.empty === (n === 0) && m.blocks.every((b) => picOk(b.pic, w >= 1024) && Math.abs(b.pic.ratio - 16 / 9) < 0.02 && b.order && b.minFs >= 15), `${label} blocks: ${m.blocks.length} (want ${n}), empty state ${m.empty}, photo ${w >= 1024 ? 'beside' : 'above'} its text at 16:9, LINE after the terms, text ≥ 15px: ${m.blocks.every((b) => picOk(b.pic, w >= 1024) && b.order && b.minFs >= 15)}`);
       }
     }
     // the home section
-    for (const [url, name, n] of [['index.html', 'site data', 1], [`${FX}promo-1/index.html`, 'one', 1], [`${FX}promo-4/index.html`, 'four', 4], [`${FX}promo-0/index.html`, 'none', 0]]) {
+    for (const [url, name, n] of [['index.html', 'site data', 1], ['index.html', 'no picture', 1], [`${FX}promo-1/index.html`, 'one', 1], [`${FX}promo-4/index.html`, 'four', 4], [`${FX}promo-0/index.html`, 'none', 0]]) {
       for (const [w, mobile] of ALL9H) {
-        const label = `${w}${mobile ? ' mobile' : ''} 9H home ${name}`, { base, m } = await f9h(url, w, mobile), s = m.sec;
+        const label = `${w}${mobile ? ' mobile' : ''} 9H home ${name}`, { base, m } = await f9h(url, w, mobile, { bare: name === 'no picture' }), s = m.sec;   // P2-A2: the card without a picture = the site data with it taken out
         check(base.over.length === 0 && base.sw[0] <= base.sw[1], `${label} no-overflow: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}`);
         const next = m.next === 'rgba(0, 0, 0, 0)' ? m.body : m.next;
         check(m.wave === next, `${label} hero wave: ${m.wave} = the next band ${next}`);
         if (n === 0) { check(!s, `${label}: no promotions section`); continue; }
-        check(!!s && s.cards.length === n && s.cards.filter((c) => c.featured).length === 1 && s.cards[0].featured && s.cards.every((c) => (name === 'site data' ? c.pic === null : c.pic.loaded) && c.cut === 0 && !c.out), `${label} cards: ${s?.cards.length} (want ${n}), first one featured, ${name === 'site data' ? 'no photo' : 'photos loaded'}, no text cut`);
+        check(!!s && s.cards.length === n && s.cards.filter((c) => c.featured).length === 1 && s.cards[0].featured && s.cards.every((c) => (name === 'no picture' ? c.pic === null : c.pic.loaded) && c.cut === 0 && !c.out), `${label} cards: ${s?.cards.length} (want ${n}), first one featured, ${name === 'no picture' ? 'no photo' : 'photos loaded'}, no text cut`);
         // P1-A12 (Task 6, Pao 2026-12-23): "โปรเด่น" only with 2 or more promotions; one link per card, the button "ดูเงื่อนไข"
         const c0 = s.cards[0], wantName = n > 1 ? `โปรเด่น ${c0.title}` : c0.title;
         check(c0.ribbons === (n > 1 ? 1 : 0) && c0.name === wantName && s.cards.every((c) => c.links === 'ดูเงื่อนไข'), `${label} ribbon and link: ${c0.ribbons} ribbon(s) on card 1 (want ${n > 1 ? 1 : 0}), its name "${c0.name}", links per card ${s.cards.map((c) => c.links).join(' / ')}`);
         // P1-A14 (Task 7b): without a photo the one card is a low band from 768px: title | price | button in one row, ≤ 160px;
         // below that the parts stand under each other, ≤ 260px. (With a photo: as before, next branch.)
-        if (name === 'site data') {
+        if (name === 'no picture') {
           const c = s.cards[0];
           check(!s.carousel && s.solo && Math.abs(c.w - s.contW) <= 1 && c.h <= (w >= 768 ? 160 : 260) && c.band === (w >= 768) && c.text === 'โปรโมชัน ฟอกสีฟันรับปีใหม่ X,XXX บาท ตัวอย่าง ดูเงื่อนไข', `${label} band: card ${c.w.toFixed(0)} × ${c.h.toFixed(0)}px of ${s.contW.toFixed(0)}, one row ${c.band} (want ${w >= 768}), text "${c.text}"`);
         } else if (n === 1) {
@@ -4171,7 +4176,7 @@ async (page) => {
       for (const [mode, media] of [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]]) {
         for (const [w, mobile] of [[360, true], [1440, false]]) {
           const { base, m } = await f9h(url, w, mobile, { media });
-          check(base.h1Shown && base.over.length === 0 && (m.home ? m.sec.cards.every((c) => (url.startsWith(FX) ? c.pic.loaded : !c.pic) && !c.cut) : m.blocks.every((b) => (url.startsWith(FX) ? b.pic.loaded && b.pic.w > 0 : !b.pic))), `${w}${mobile ? ' mobile' : ''} 9H ${name} ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, photos shown`);
+          check(base.h1Shown && base.over.length === 0 && (m.home ? m.sec.cards.every((c) => c.pic.loaded && !c.cut) : m.blocks.every((b) => b.pic.loaded && b.pic.w > 0)), `${w}${mobile ? ' mobile' : ''} 9H ${name} ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, photos shown`);
         }
       }
     }

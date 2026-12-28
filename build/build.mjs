@@ -106,7 +106,7 @@ function blankTextsToNull(item, fields) {
 // ตัวอย่าง badge, so a release stops on them; a real picture gets a new name.
 const PROMO_WIDTHS = [320, 640, 960];
 const PROMO_SIZES = {
-  page: '(min-width: 1200px) 480px, (min-width: 1024px) 40vw, 92vw',
+  page: '(min-width: 1248px) 672px, (min-width: 1024px) 54vw, 92vw',
   solo: '(min-width: 1248px) 660px, (min-width: 768px) 52vw, 92vw',
   featured: '(min-width: 768px) 960px, calc((100vw - 56px) / 1.15)',   // cropped tall from 768px, so it asks for the 960w file
   card: '(min-width: 1296px) 286px, (min-width: 1024px) calc(25vw - 38px), (min-width: 768px) calc(50vw - 44px), calc((100vw - 56px) / 1.15)',
@@ -176,6 +176,8 @@ const photoFile = (photo, width) => `${photo}-${width}.webp`;
 // P2-A2: what the stage of the dentists page needs beside them (for-claude/scripts/dentist-outlines.py makes the last two). All or
 // none: without them the stage shows the photo, without a photo a drawn silhouette.
 const STAGE_FILES = { cutout: '-cutout.webp', face: '-face.webp', outline: '-outline.json' };
+// P2-A2: the small drawings of the first visit, in the order of the steps (templates/partials/icons/<name>.svg).
+const STEP_DRAWINGS = { home: ['step-calendar', 'step-exam', 'step-bill'], about: ['step-calendar', 'step-card', 'step-exam', 'step-decide'] };
 // "ทพญ.ก ข" → title, first name, family name; a name written in another way stands whole on the first strip.
 function nameParts(name) {
   const m = /^((?:ทพญ|ทพ)\.)?\s*(\S+)(?:\s+(.+))?$/.exec(String(name).trim());
@@ -366,7 +368,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     intro_html: aboutHtml(aboutText.intro),
     kids_text_html: aboutHtml(aboutText.kids_text),
     steps_note_html: aboutHtml(aboutText.steps_note),
-    steps: aboutText.steps.map((step, i) => ({ n: i + 1, title: step.title, text_html: aboutHtml(step.text) })),
+    steps: aboutText.steps.map((step, i) => ({ n: i + 1, art_html: icons?.get(STEP_DRAWINGS.about[i]) ?? '', title: step.title, text_html: aboutHtml(step.text) })),
     dentists_title: dentistsUrl ? aboutText.dentists_title.replace('{count}', dentists.length) : null,
     preview: aboutText._preview === true,
     photo_badge: kids_photo.unsigned && aboutText._preview !== true,   // one badge on the page: the title's stands for both
@@ -574,7 +576,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     reviews,
     reviews_many: reviews.length > 2,
     reviews_whole: lang !== 'th',
-    first_visit_steps: ui.home?.first_visit.steps.map((step, i) => ({ n: i + 1, ...step })) ?? [],
+    first_visit_steps: ui.home?.first_visit.steps.map((step, i) => ({ n: i + 1, art_html: icons?.get(STEP_DRAWINGS.home[i]) ?? '', ...step })) ?? [],
     articles,
     articles_preview: articles.some((a) => a.preview),
     article,

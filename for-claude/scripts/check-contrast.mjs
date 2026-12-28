@@ -103,8 +103,10 @@ for (const fg of ['--color-border-strong', '--color-focus', '--color-rating']) {
 }
 // Task 8D-A (MASTER v1.16 §5.2.2): the warm brown journey path on the First visit band (cream-50) and the white cards
 // (non-text ≥ 3:1), pinned to brown-500.
-for (const bg of ['--color-bg', '--color-surface']) pairs.push({ fg: '--color-path', bg, min: 3.0, option: 'B' });
-{ const got = resolveHex(rootMap, '--color-path'); if (!got || got.toUpperCase() !== '#9A6B47') r.fail(`8D value: --color-path = ${got ?? 'unresolved'} (want #9A6B47)`); }
+// P2-A2: brown-600 (was brown-500), and the coloured cards of the steps with their text.
+for (const bg of ['--color-bg', '--color-surface', '--color-surface-tint', '--color-step-1', '--color-step-2', '--color-step-3']) pairs.push({ fg: '--color-path', bg, min: 3.0, option: 'B' });
+for (const bg of ['--color-step-1', '--color-step-2', '--color-step-3']) pairs.push({ fg: '--color-text', bg, min: 4.5, option: 'B' });
+{ const got = resolveHex(rootMap, '--color-path'); if (!got || got.toUpperCase() !== '#6B4E3A') r.fail(`8D value: --color-path = ${got ?? 'unresolved'} (want #6B4E3A)`); }
 // P2-A2: the dentists stage. White sign on the orange round buttons (non-text), line icons in the same orange on white strips,
 // focus ring on the pink sheet. (White on the name strips = flame-750 and brown-900: covered above.)
 pairs.push({ fg: '--color-surface', bg: '--color-stage-accent', min: 3.0, option: 'B' });

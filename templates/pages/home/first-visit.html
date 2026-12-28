@@ -12,7 +12,7 @@
 {{#if confirmed.first_visit.sample}}          <span class="sample-badge"{{{thai_lang}}}>ตัวอย่าง</span>
 {{/if}}          <ol class="steps" role="list">
 {{#each first_visit_steps}}            <li class="step">
-              <span class="step__num" aria-hidden="true">{{this.n}}</span>
+              <span class="step__art" aria-hidden="true">{{{this.art_html}}}<span class="step__num">{{this.n}}</span></span>
               <h3 class="step__title">{{{this.title_html}}}</h3>
               <p class="step__text">{{{this.text_html}}}</p>
             </li>

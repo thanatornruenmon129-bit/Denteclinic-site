@@ -1130,17 +1130,17 @@
 .about-visit { background-color: var(--color-surface-tint); }
 .about-visit .first-visit__body { margin-block-start: var(--space-6); }
 .about-step {
+  --mark: var(--color-step-mark-1);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--space-4);
   row-gap: var(--space-1);
   align-content: start;
 }
-.about-step > .step__num {
-  grid-row: span 2;                              /* said again: from 1024px the home's .step__num drops it, also at large text */
-  background-color: var(--color-surface);        /* on the peach band */
-}
-.about-step > h3 { padding-block-start: calc((2.75rem - 1lh) / 2); }   /* first line centred on the circle */
+.about-step:nth-child(2) { --mark: var(--color-step-mark-2); }
+.about-step:nth-child(3) { --mark: var(--color-step-mark-3); }
+.about-step:nth-child(4) { --mark: var(--color-step-mark-4); }
+.about-step > .step__art { grid-row: span 2; }   /* said again: from 1024px the home's .step__art drops it, also at large text */
 .about-visit__note { margin-block-start: var(--space-6); }
 /* One column with the path down the circles; four across once each step has room for its text (container width in em, so
    large text stays in one column: 41em at 768px, 54em at 1024px). */
@@ -1151,11 +1151,11 @@
 @container first-visit (width >= 44em) {
   .steps.about-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .about-step { grid-template-columns: minmax(0, 1fr); }
-  .about-step > .step__num { grid-row: auto; }
+  .about-step > .step__art { grid-row: auto; }
 }
 @container first-visit (width < 13em) {
   .about-step { grid-template-columns: minmax(0, 1fr); }
-  .about-step > .step__num { grid-row: auto; }
+  .about-step > .step__art { grid-row: auto; }
 }
 .about-place {
   display: grid;
@@ -1404,7 +1404,42 @@ html:lang(en) .fact__text { overflow-wrap: normal; }   /* P1-A17: beside the flo
   align-items: start;
   align-content: start;                          /* equal-height cards: keep content at the top */
 }                                                /* surface, edge, shadow, radius, padding: "Card recipe (Task 7F)" */
-.step__num {
+/* P2-A2: each step has its own colour and a drawing on a white disc, a paper shape in that colour a little to one side behind it
+   (like the cut edge of the dentists page), the number as a badge on the disc. The path runs from disc to disc. */
+.step { --mark: var(--color-step-mark-1); }
+.step:nth-child(2) { --mark: var(--color-step-mark-2); }
+.step:nth-child(3) { --mark: var(--color-step-mark-3); }
+.step:nth-child(4) { --mark: var(--color-step-mark-4); }
+.step__art {
+  position: relative;
+  z-index: 0;
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;                           /* 72px; 104px from 1024px */
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  color: var(--color-text-accent);
+}
+.step__art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.375rem -0.1rem -0.1rem -0.5rem;
+  border-radius: 46% 54% 51% 49% / 53% 47% 55% 45%;
+  background-color: var(--mark);
+}
+.step__art::after {                              /* the white disc again, over the shape */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 50%;
+  background-color: var(--color-surface);
+}
+.step__art .drawing { inline-size: 66%; block-size: 66%; translate: 5% 4%; }   /* a little away from the number */
+.step__num {                                    /* on its own: the care steps of the service pages */
   grid-row: span 2;
   display: grid;
   place-items: center;
@@ -1418,12 +1453,22 @@ html:lang(en) .fact__text { overflow-wrap: normal; }   /* P1-A17: beside the flo
   font-weight: 600;
   line-height: var(--leading-h3);
 }
-.step__text { color: var(--color-text-muted); }
+.step__art > .step__num {
+  position: absolute;
+  inset: -0.375rem auto auto -0.5rem;
+  inline-size: 1.75rem;                          /* 28px */
+  background-color: var(--color-action);
+  color: var(--color-on-action);
+  font-size: var(--text-label);
+  line-height: 1;
+}
 
 @media (min-width: 1024px) {                     /* 3 across only when titles fit on one line */
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .step { grid-template-columns: minmax(0, 1fr); }
   .step__num { grid-row: auto; }
+  .step__art { grid-row: auto; inline-size: 6.5rem; margin-block-end: var(--space-2); }
+  .step__art > .step__num { inline-size: 2.125rem; font-size: 1.125rem; }
 }
 
 /* Journey path (Task 8C, MASTER v1.15 §5.2.2): one hand-drawn dotted path 1 → 2 → 3 with an open arrow head next to
@@ -1657,7 +1702,8 @@ html:lang(en) .fact__text { overflow-wrap: normal; }   /* P1-A17: beside the flo
   padding-block-start: var(--space-8);
   border-block-start: 1px solid var(--color-border-subtle);
 }
-.promo-block__img { max-inline-size: 40rem; }    /* 640px */
+/* P2-A2: the picture fills the free side of the page and lies on a paper shape of its own, a little to one side. */
+.promo-block__img { margin-block-end: var(--space-2); box-shadow: -0.625rem 0.625rem 0 var(--color-accent-spot); }
 .promo-block__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1692,7 +1738,13 @@ html:lang(en) .fact__text { overflow-wrap: normal; }   /* P1-A17: beside the flo
   }
 }
 @media (min-width: 1024px) {
-  .promo-block:has(> .promo-block__img) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .promo-block:has(> .promo-block__img) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+  .promo-block:has(> .promo-block__img) .promo-facts__row { grid-template-columns: 8.5rem minmax(0, 1fr); }   /* 136px */
+  .promo-block__img + .promo-block__body { container: promo-body / inline-size; }
+  @container promo-body (width < 20em) {         /* large text: the label above its value */
+    .promo-block:has(> .promo-block__img) .promo-facts__row { grid-template-columns: minmax(0, 1fr); }
+  }
+  .promo-block__img { box-shadow: -1rem 1rem 0 var(--color-accent-spot); }
 }
 /* Task 7b: no photo: the title left of its terms from 1024px (51em), as the rows of the service pages (.info-row). */
 @container promo-block (width >= 48em) {
@@ -2839,6 +2891,9 @@ main:has(> .info:last-child) ~ .site-footer::before { background-color: var(--co
   background-color: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
+.step { background-color: var(--color-step-1); border-color: transparent; }   /* P2-A2: one colour per step */
+.step:nth-child(2) { background-color: var(--color-step-2); }
+.step:nth-child(3) { background-color: var(--color-step-3); }
 .promo-card { box-shadow: var(--shadow-raised); }
 .article-card { flex: 1; inline-size: 100%; }
 @media (forced-colors: active) {
@@ -3241,7 +3296,7 @@ main:has(> .info:last-child) ~ .site-footer::before { background-color: var(--co
 }
 @container first-visit (width < 13em) {
   .step { grid-template-columns: minmax(0, 1fr); }
-  .step__num { grid-row: auto; }
+  .step__art { grid-row: auto; }
   .steps__path { display: none; }                /* the journey path would cross the text under each number */
 }
 

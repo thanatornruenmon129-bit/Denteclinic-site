@@ -35,7 +35,7 @@ function finished() {
   for (const x of [...c.reviews, ...c.faq.questions]) x.approved = { ...OK };
   c.faq.reviewed = TODAY;
   for (const a of c.articles) Object.assign(a, { approved: { th: true, en: false }, reviewer: 'dentist-1', reviewed: TODAY, image: `real-${a.id}` });
-  Object.assign(c.promotions[1], { end: '2027-01-31', condition: { th: 'x', en: null }, approval_ref: 'x', approved: { th: true, en: false } });
+  Object.assign(c.promotions[1], { image: 'promo-real', end: '2027-01-31', condition: { th: 'x', en: null }, approval_ref: 'x', approved: { th: true, en: false } });
   for (const d of c.dentists) Object.assign(d, { placeholder: false, approved: { th: true, en: false } });
   return c;
 }
@@ -48,6 +48,7 @@ test('everything answered and approved: nothing is open', () => {
 // [what is undone, its value, the file, the field, the group, whether a release stops on it]
 const ONE_BY_ONE = [
   ['privacy.controller', null, 'content/privacy.json', 'controller', 'client', true],
+  ['promotions.1.image', 'promo-whitening', 'content/promotions.json', 'image', 'pao', true],   // P2-A2: the AI picture is back, so it is open again
   ['privacy.retention', null, 'content/privacy.json', 'retention', 'client', true],
   ['privacy.recipients', null, 'content/privacy.json', 'recipients', 'client', true],
   ['privacy.approved.th', false, 'content/privacy.json', 'approved.th', 'client', true],
