@@ -36,6 +36,11 @@ test('keepWords: a piece that is already whole is not wrapped again', () => {
   assert.equal(keepWords('คลินิก<span class="nobreak">ทันตกรรม</span>'), 'คลินิก<span class="nobreak">ทันตกรรม</span>');
 });
 
+test('keepWords: a page title may break a word: at 200 % text on a small phone "ทันตกรรม" alone is wider than the screen', () => {
+  const h1 = '<h1 class="page-header__title"><span class="nowrap">ทันตกรรมทั่วไป</span></h1>';
+  assert.equal(keepWords(h1), h1);
+});
+
 test('keepWords: never touches tags, comments, scripts, drawings, links, buttons or the head', () => {
   const head = '<head><title>ทันตกรรม</title><script type="application/ld+json">{"name":"ทันตกรรม"}</script></head>';
   for (const s of [head, '<img alt="ทันตกรรม">', '<!-- ทันตกรรม > ทันตกรรม -->', '<script>"ทันตกรรม"</script>', '<svg><title>ทันตกรรม</title></svg>', '<a aria-label="ทันตกรรม" href="#x">x</a>',
@@ -44,7 +49,7 @@ test('keepWords: never touches tags, comments, scripts, drawings, links, buttons
 
 test('every page: a listed word in the text always stands in one unbroken piece', () => {
   for (const [path, html] of Object.entries(release().html)) {
-    const text = html.slice(html.indexOf('<body')).replace(/<!--[\s\S]*?-->|<(script|svg|a|button)\b[\s\S]*?<\/\1>/g, '').replace(/<span class="nobreak">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '\n');
+    const text = html.slice(html.indexOf('<body')).replace(/<!--[\s\S]*?-->|<(script|svg|a|button|h1)\b[\s\S]*?<\/\1>/g, '').replace(/<span class="nobreak">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '\n');
     for (const word of KEEP_WORDS) assert.ok(!text.includes(word), `${path}: ${word}`);
   }
 });

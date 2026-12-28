@@ -2925,7 +2925,10 @@ async (page) => {
     const vis = [];
     for (const [i, c] of m.entries()) {
       // phones: the list is a swipe row, so bring each circle into view on both axes (viewport coordinates)
-      const v = await p.evaluate(async (k) => { const el = document.querySelectorAll('.service-list > li .service-item__circle')[k]; el.scrollIntoView({ block: 'center', inline: 'center' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const q = el.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top }; }, i);
+      const v = await p.evaluate(async (k) => { const el = document.querySelectorAll('.service-list > li .service-item__circle')[k]; el.scrollIntoView({ block: 'center', inline: 'center' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        // P1-A19: the circle is first moved onto a whole pixel row (< 1px): split exactly in half, the ring is 7 from the tint in both rows (limit unchanged: 8)
+        const f = el.getBoundingClientRect().top % 1; el.style.position = 'relative'; el.style.top = `${-f}px`; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        const q = el.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top }; }, i);
       const shot = (await p.screenshot({ scale: 'css', clip: { x: Math.floor(v.x), y: Math.round(v.y) - 2, width: 1, height: 8 } })).toString('base64');
       const col = await p.evaluate(async (src) => { const im = new Image(); im.src = 'data:image/png;base64,' + src; await im.decode(); const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, 1, cv.height).data; const o = []; for (let k = 0; k < cv.height; k++) o.push([d[k * 4], d[k * 4 + 1], d[k * 4 + 2]]); return o; }, shot);
       // peach-200 is darker than every tint and the band; at a fractional circle top the 1px ring is split over two pixel

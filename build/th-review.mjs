@@ -56,6 +56,7 @@ const STYLE = `
   @page { size: A4; margin: 14mm 12mm; }
   * { box-sizing: border-box; }
   body { margin: 0 auto; max-width: 186mm; padding: 4mm 0; font: 10.5pt/1.5 "Noto Sans Thai Looped", "Leelawadee UI", Tahoma, sans-serif; color: black; background: white; }
+  @media screen { body { max-width: 194mm; padding-inline: 4mm; } }
   h1 { font-size: 17pt; line-height: 1.3; margin: 0 0 2mm; }
   h2 { font-size: 13pt; line-height: 1.3; margin: 0 0 1.5mm; break-after: avoid; }
   h2 small { font-size: 9pt; font-weight: normal; }
