@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-29 — P2-A3: kids corner in 3D on /about/
+- **Pao, braces model:** the labels "ลากเพื่อหมุน", "สบฟัน", "ฟันบน", "ฟันล่าง" and the screen reader texts are confirmed; they are no drafts any more.
+- **Pao, English braces page:** it keeps its icon for now.
+- **Pao (brief):** the clinic's play corner as a doll's house with 3 to 4 own chibi children; the words of the section stay; the real photo stays, smaller, with its own sign-off.
+- **Claude (build), children and room by code:** no bought or downloaded figures and no picture files; four children drawn after no existing character and no patient. The sign shows the clinic's own tooth and name.
+- **Claude (build), flat shading and outlines** are a part of their own (`toon.js`), so that the games can use them.
+- **Claude (build), touch:** a quick stroke up or down scrolls the page even when it starts on a child; a short hold or any other stroke lifts the child. What is held comes in front of everything.
+- **Claude (build), still picture:** on phones it is in the first view, so it is not lazy there and every phone takes the small file (35 KB).
+
 ## 2026-12-29 — P2-A1: braces model
 - **Pao (brief):** the model takes the place of the circle on /services/braces/; label "เลื่อนดูฟันค่อยๆ เรียงตัว" and note "ภาพจำลอง ไม่ใช่ผลการรักษาจริง" are fixed; no duration, no promise.
 - **Pao, /dentists/:** the sun must really turn; a browser check guards it.
