@@ -2,7 +2,7 @@
 // outside semantic.css, never `transition: all`. (Plan Task 1 Step 3; MASTER §7.3 rule 1.)
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CSS_DIR, ROOT, cssFiles, motionOutside, read, reporter } from './lib.mjs';
+import { CSS_DIR, ROOT, cssFiles, motionOutside, nestedKeyframes, read, reporter } from './lib.mjs';
 
 const r = reporter('check-tokens');
 const files = cssFiles();
@@ -38,6 +38,7 @@ for (const file of files) {
   });
   // Phase 2 (P2-A2): motion is wanted, inside prefers-reduced-motion: no-preference only (before: no motion at all)
   for (const m of motionOutside(read(join(CSS_DIR, file)))) r.fail(`${file}:${m.line} ${m.what} outside @media (prefers-reduced-motion: no-preference): ${m.text.slice(0, 90)}`);
+  for (const k of nestedKeyframes(read(join(CSS_DIR, file)))) r.fail(`${file}:${k.line} ${k.text} stands inside the rule "${k.rule.slice(0, 60)}": the browser drops it, nothing moves`);
 }
 
 // Task 7E: apricot primitives with exact values (hex only in primitives.css) and their semantic roles

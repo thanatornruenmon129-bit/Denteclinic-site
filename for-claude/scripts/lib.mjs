@@ -62,5 +62,24 @@ export function motionOutside(css) {
   }
   return found;
 }
+// 2026-12-29: @keyframes inside a style rule are dropped by the browser without a word (the sun of /dentists/ stood still). They may
+// stand only at the top or inside @layer, @media, @supports and @container.
+export function nestedKeyframes(css) {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).replace(/"[^"\n]*"/g, (t) => `"${' '.repeat(t.length - 2)}"`);
+  const found = [], open = [];
+  let from = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (!'{};'.includes(text[i])) continue;
+    const head = text.slice(from, i).trim();
+    if (text[i] === '{') {
+      const rule = open.find((h) => !/^@(layer|media|supports|container)\b/.test(h));
+      if (/^@(-webkit-)?keyframes\b/.test(head) && rule) found.push({ line: text.slice(0, i).split('\n').length, text: head, rule });
+      open.push(head);
+    }
+    if (text[i] === '}') open.pop();
+    from = i + 1;
+  }
+  return found;
+}
 // The same for a script: one that animates or scrolls smoothly must ask for prefers-reduced-motion.
 export const scriptMoves = (js) => /requestAnimationFrame|\.animate\(|behavior\s*:\s*['"]smooth['"]/.test(js) && !/prefers-reduced-motion/.test(js);

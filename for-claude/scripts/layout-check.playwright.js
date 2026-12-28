@@ -3955,6 +3955,23 @@ async (page) => {
       const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }), r = await rctx.newPage(); await r.goto(URL9F); await r.waitForSelector('.dentists.is-ready'); await r.click('[data-step="1"]');
       const calm = [await nameAt(r), await r.evaluate(() => document.getAnimations().length)]; check(calm.join() === '2,0', `9F stage reduced motion: the next dentist at once (${calm[0]}), running animations ${calm[1]}`);
       await rctx.close();
+      // 2026-12-29: animations really run. A browser drops @keyframes that stand inside a style rule and says nothing: the name stays, nothing moves.
+      const actx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' }), a = await actx.newPage();
+      for (const path of ['', 'services/', 'services/braces/', 'about/', 'dentists/']) {
+        await a.goto(`${BASE}${path}index.html`); await a.waitForTimeout(600);
+        const names = await a.evaluate(() => {
+          const known = new Set(), walk = (rules) => { for (const r of rules) { if (r instanceof CSSKeyframesRule) known.add(r.name); else if (r.cssRules) walk(r.cssRules); } };
+          for (const s of document.styleSheets) walk(s.cssRules);
+          const used = new Set([...document.querySelectorAll('*')].flatMap((e) => getComputedStyle(e).animationName.split(', ')).filter((x) => x !== 'none'));
+          return { used: [...used], lost: [...used].filter((x) => !known.has(x)) };
+        });
+        check(!names.lost.length, `9F animations of /${path}: ${names.used.join(', ') || 'none in use'}; without keyframes in the browser: ${names.lost.join(', ') || 'none'}`);
+      }
+      await a.waitForSelector('.dentists.is-ready');
+      const place = () => a.evaluate(() => ['.stage-sun__rays', '.stage-star'].map((q) => getComputedStyle(document.querySelector(q)).transform));
+      const p1 = await place(); await a.waitForTimeout(700); const p2 = await place(); await actx.close();
+      const angle = (m) => { const v = m.match(/-?[\d.e-]+/g); return v ? Math.atan2(v[1], v[0]) * 180 / Math.PI : NaN; }, turned = (angle(p2[0]) - angle(p1[0]) + 360) % 360;
+      check(turned > 5 && turned < 40 && p1[1] !== p2[1], `9F stage moves: the sun turned ${turned.toFixed(1)}° in 0.7 s (24 s a round, about 10.5), stars twinkle ${p1[1] !== p2[1]}`);
       const bctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), b = await bctx.newPage(); await b.route('**/js/dentists.js', (q) => q.abort()); await b.goto(URL9F); await b.waitForTimeout(4600);
       const fallback = await b.evaluate(() => [getComputedStyle(document.querySelector('.dentist-list')).display !== 'none', getComputedStyle(document.querySelector('.dentist-stage')).display === 'none']); await bctx.close();
       const nctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }), n = await nctx.newPage(); await n.goto(URL9F);

@@ -3,6 +3,12 @@
    also when the script did not start (.is-plain, set by main.js).
    "Upright" = phones and every screen higher than wide: portrait on top, information below. dentists.js asks the same question. */
 @layer components {
+  /* Outside every style rule: a browser drops @keyframes that stand inside one. */
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes stage-twinkle { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.72) rotate(18deg); } }
+    @keyframes stage-turn { to { transform: rotate(360deg); } }
+  }
+
   .dentist-stage { display: none; }
   .dentists .dentist-list + .dentist-cta { margin-block-start: var(--space-7); }
 
@@ -237,8 +243,6 @@
 
       /* ---------- motion ---------- */
       @media (prefers-reduced-motion: no-preference) {
-        @keyframes stage-twinkle { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.72) rotate(18deg); } }
-        @keyframes stage-turn { to { transform: rotate(360deg); } }
         .stage-star { animation: stage-twinkle 3.2s ease-in-out infinite; }
         .stage-sun__rays { animation: stage-turn 24s linear infinite; }
 
