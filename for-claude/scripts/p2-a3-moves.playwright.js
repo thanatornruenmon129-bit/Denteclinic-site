@@ -16,7 +16,7 @@ async (page) => {
   const other = async (p, one, two) => p.evaluate(async ([a, b]) => { const read = async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; }; const [x, y] = [await read(a), await read(b)]; let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 40) n += 1; return n / (x.length / 4) * 100; }, [one.toString('base64'), two.toString('base64')]);
 
   // ---------- mouse and keyboard, 1440 ----------
-  {
+  const mouse = async () => {
     const { c, p, asked } = await open();
     await p.waitForTimeout(1500);
     const early = asked.filter((u) => /three|toon|kids-(model|room|play)/.test(u)).length, box = await p.evaluate(() => Math.round(document.querySelector('.kids__view').getBoundingClientRect().top - innerHeight));
@@ -67,9 +67,9 @@ async (page) => {
     await show(p); const back = await p.evaluate(async () => { const k = document.querySelector('[data-kids]').kids, a = k.frames(); await new Promise((r) => setTimeout(r, 1000)); const n = k.frames() - a; Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); await new Promise((r) => setTimeout(r, 200)); const c = k.frames(); await new Promise((r) => setTimeout(r, 600)); const h = k.frames() - c; delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); await new Promise((r) => setTimeout(r, 400)); return [n, h, k.frames() - c - h]; });
     say(back[0] > 10 && back[1] === 0 && back[2] > 3, `back on the screen: ${back[0]} in 1 s; in a hidden tab ${back[1]}; in front again it goes on (${back[2]})`);
     await c.close();
-  }
+  };
   // ---------- phone ----------
-  {
+  const phone = async () => {
     const { c, p } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }), cdp = await c.newCDPSession(p);
     await show(p);
     const swipe = async (x0, y0, x1, y1, o = {}) => { const n = o.steps || 8, t = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); await t('touchStart', x0, y0); if (o.wait) await p.waitForTimeout(o.wait); for (let i = 1; i <= n; i += 1) { await t('touchMove', x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n); await p.waitForTimeout(16); } if (o.then) await o.then(); await t('touchEnd'); await p.waitForTimeout(700); };
@@ -85,13 +85,14 @@ async (page) => {
     await swipe(a[0], a[1], g[0], g[1], { wait: 200, steps: 16, then: async () => { await p.waitForTimeout(400); mode = (await at(p, 'bow'))[3]; await p.screenshot({ path: dir + 'phone-held.png' }); } }); const m = (await at(p, 'bow'))[3]; s1 = await y();
     say(mode === 'held' && ['slide', 'hop', 'off'].includes(m) && Math.abs(s1 - s0) < 3, `phone, child held and carried to the slide: ${mode} > ${m}, page moves ${s1 - s0}px`);
     await c.close();
-  }
+  };
   // ---------- without motion ----------
-  {
+  const calm = async () => {
     const { c, p, asked } = await open({ reducedMotion: 'reduce' }); await p.evaluate(() => document.querySelector('.kids__view').scrollIntoView({ block: 'center' })); await p.waitForTimeout(1500); await p.locator('.kids__view').click();
     const m = await p.evaluate(() => [document.querySelector('.kids__still').naturalWidth, !!document.querySelector('.kids__canvas'), getComputedStyle(document.querySelector('.kids__go')).display, document.getAnimations().length]);
     say(m[0] > 0 && !m[1] && m[2] === 'none' && !asked.some((u) => /three|toon/.test(u)), `reduced motion: picture ${m[0]}px, canvas ${m[1]}, button ${m[2]}, running animations ${m[3]}, library asked for ${asked.some((u) => /three/.test(u))}`);
     await c.close();
-  }
+  };
+  await Promise.all([mouse(), phone(), calm()]);        // P2-A3b: they do not depend on each other
   return out.join('\n');
 }

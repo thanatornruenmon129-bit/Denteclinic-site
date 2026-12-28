@@ -1,54 +1,79 @@
-/* Page "เกี่ยวกับเรา" (Phase 2, P2-A3): the kids corner as a doll's house. Asked for by /about/ only.
-   Back to front: apricot sheet with dots | sun | round room (picture, then canvas) | hint. The same paper and sun as on the dentists and
-   braces pages. */
+/* Page "เกี่ยวกับเรา" (Phase 2, P2-A3, P2-A3b): the kids corner as a doll's house between toy blocks. Asked for by /about/ only.
+   Back to front: peach wall | floor | blocks | round room (picture, then canvas), words, photo, button | hint. */
 @layer components {
   .about-corner {
+    --u: min(11.25vw, 3.5rem);                     /* one letter cube of the tower; vw: the same share of every phone */
+    --c: min(10vw, 3.25rem);                       /* one unit of the castle */
+    --floor: 4.5rem;
+    --stand: 1.125rem;                             /* the blocks stand this far above the end of the section */
     position: relative;
     isolation: isolate;
     overflow: clip;
-    background-color: var(--color-stage-sheet);
+    padding-block-end: 2.25rem;
+    background: linear-gradient(var(--color-stage-line), var(--color-stage-line)) 0 100% / 100% calc(var(--floor) + 2px) no-repeat, var(--color-stage-sheet);
   }
-  .about-corner::before {                          /* printed dots, stronger to the lower right */
+  .about-corner::before {                          /* the floor */
     content: "";
     position: absolute;
-    z-index: -1;
-    inset: 0;
-    background-image: radial-gradient(circle at center, var(--color-chip-apricot) 0 28%, transparent 31%);
-    background-size: 1rem 1rem;
-    mask-image: linear-gradient(to bottom right, transparent 42%, black 92%);
-    rotate: 0.001deg;
+    z-index: -2;
+    inset: auto 0 0;
+    block-size: var(--floor);
+    background-color: var(--color-stage-water);
   }
-  .about-corner .about-kids__text { position: relative; z-index: 1; }
-  .about-corner .about-kids { grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); }
-  .about-corner .about-kids__photo {               /* the real corner, a small print beside the text */
+  .about-corner .about-kids { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4) var(--space-5); align-items: center; pointer-events: none; }
+  .about-kids > * { pointer-events: auto; }
+  .about-kids__text { position: relative; z-index: 2; }
+  .about-kids__text > * + * { margin-block-start: var(--space-3); }
+  .about-corner .about-kids__photo {               /* the real corner, a small print */
     position: relative;
     z-index: 1;
-    inline-size: min(11.25rem, 60%);               /* 180px */
+    inline-size: 11.25rem;                         /* 180px */
+    max-inline-size: 52vw;
     margin-inline: auto;
     border: 0.375rem solid var(--color-surface);
+    border-block-end-width: 1.25rem;
     border-radius: 0.25rem;
     background-color: var(--color-surface);
-    rotate: -2.5deg;
+    aspect-ratio: auto;
+    rotate: 2.5deg;
     box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 22%, transparent), 0 6px 14px color-mix(in srgb, var(--color-text) 14%, transparent);
   }
 
+  .about-corner .about-kids__photo img { block-size: auto; aspect-ratio: 3 / 4; }   /* the whole picture inside the white edge */
+
+  /* title: one small line, two very large ones with a thick white edge, all from the same left edge */
+  .kids-title__lead,
+  .kids-title__big,
+  .kids-title__big > span { display: block; }
+  .kids-title__big {
+    inline-size: max-content;
+    margin-block-start: 0.12em;
+    color: var(--color-action);
+    font-size: min(3.5rem, 21vw);
+    line-height: 1.12;
+    -webkit-text-stroke: 0.19em var(--color-surface);
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+    filter: drop-shadow(0.05em 0.065em 0 color-mix(in srgb, var(--color-action) 26%, transparent));
+  }
+  .kids-title__big > span { position: relative; }
+  .kids-title__big > span + span { z-index: -1; margin-block-start: 0.16em; }   /* no white edge over ุ of the line above or ็ of its own */
+
+  /* ---------- toy blocks: pictures from for-claude/scripts/p2-a3b-bake.playwright.js, places in the partial ---------- */
+  .toys { position: absolute; z-index: -1; inset-block-end: calc(var(--stand) + 0.2 * var(--k)); inline-size: 0; block-size: 0; pointer-events: none; }
+  .toys--tower { --k: var(--u); inset-inline-start: calc(0.78 * var(--k)); }
+  .toys--loose { --k: var(--u); display: none; }
+  .toys--castle { --k: var(--c); inset-inline-end: calc(1.12 * var(--k)); }
+  .toy,
+  .toy-floor { position: absolute; inset-inline-start: calc(var(--x) * var(--k)); inset-block-end: calc(var(--y) * var(--k)); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .toy { pointer-events: auto; cursor: pointer; }
+  .toy__cut { display: block; position: relative; inline-size: calc(var(--w) * var(--k)); block-size: calc(var(--h) * var(--k)); overflow: hidden; }
+  .toy__dark { position: absolute; inset: 0; pointer-events: none; }
+  .toy__cut img { position: absolute; inset: calc(var(--b) * -1 * var(--k)) auto auto calc(var(--a) * -1 * var(--k)); inline-size: calc(8 * var(--s, 1) * var(--k)); max-inline-size: none; block-size: auto; pointer-events: none; }
+  .toys__spot { position: absolute; z-index: -1; inline-size: calc(1.5 * var(--k)); block-size: calc(0.34 * var(--k)); translate: -50% 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-text) 34%, transparent), transparent); opacity: 0; }
+
   .kids { min-inline-size: 0; text-align: center; }
   .kids__scene { position: relative; isolation: isolate; margin-inline: -1rem; }   /* phones: to the edges of the screen */
-  .kids .stage-sun {
-    position: absolute;
-    z-index: 0;
-    inset: 55% auto auto 50%;
-    inline-size: 104%;
-    max-inline-size: none;
-    aspect-ratio: 1;
-    overflow: visible;
-    translate: -50% -50%;
-    mask-image: linear-gradient(to bottom, black 70%, transparent 80%);   /* no rays round the button */
-  }
-  .kids .stage-sun__rays,
-  .kids .stage-sun__rim { fill: var(--color-surface); }
-  .kids .stage-sun__disc { fill: var(--color-stage-sun); }
-  .kids .stage-sun__dot { fill: var(--color-stage-sun-dot); }
   .kids__view {
     position: relative;
     z-index: 1;
@@ -81,7 +106,7 @@
     translate: -50% 0;
     padding: 0.125rem 0.875rem 0.1875rem;
     border-radius: var(--radius-pill);
-    background-color: var(--color-stage-sun);
+    background-color: var(--color-surface);
     color: var(--color-text);
     font-family: var(--font-heading);
     font-size: var(--text-sm);
@@ -91,32 +116,52 @@
   .kids__hint svg { flex: none; inline-size: 2.25rem; block-size: 0.75rem; fill: none; stroke: var(--color-stage-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .kids__go { position: relative; z-index: 1; display: none; }
 
+  @media (max-width: 1023.98px) {
+    .about-corner:not(:has(.about-kids__photo)) { --u: min(9vw, 2.75rem); --c: min(8.5vw, 2.5rem); --go: 0rem; padding-block-end: calc(6.2 * var(--u) + var(--stand) - var(--go)); }   /* without the photo: the towers stand under the room, beside the button (--go) */
+  }
   @media (min-width: 768px) {
-    .about-corner .about-kids:has(> .photo) { grid-template-columns: minmax(0, 1fr) min(13.75rem, 32%); }   /* text, small photo beside it; %: large text keeps its room */
-    .about-corner .about-kids__photo { inline-size: 100%; }
+    .about-corner { --u: min(2.75rem, 5.75vw); --c: min(2.5rem, 5.25vw); --floor: 7rem; padding-block-end: 8.5rem; }
+    .about-corner .about-kids:has(> .photo) { grid-template-columns: minmax(0, 1fr) min(12rem, 32%); }   /* text, small photo beside it; %: large text keeps its room */
+    .kids-title__big { font-size: 4rem; }
+    .about-corner .about-kids__photo { inline-size: 100%; max-inline-size: none; }
     .about-corner .kids { order: 1; grid-column: 1 / -1; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; }
     .kids__scene { margin-inline: 0; }
-    .kids .stage-sun { inset-block-start: 47%; inline-size: 112%; }
+    .toys--loose { display: block; inset-inline-start: calc(2.34 * var(--k)); }
   }
-  @media (min-width: 1024px) {                     /* text over the small photo, the corner large on the right */
+  @media (min-width: 1024px) {                     /* tower | text over the small photo | room | castle */
+    .about-corner { --u: 5.4vw; --c: 4.4vw; --floor: 5.75rem; --stand: 1.5rem; --words: min(19rem, 32vw); --room: 49rem; padding-block: var(--space-6) 2.5rem; }
     .about-corner .about-kids,
-    .about-corner .about-kids:has(> .photo) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--space-5); }
+    .about-corner .about-kids:has(> .photo) {
+      grid-template-columns: minmax(0, var(--words)) minmax(0, var(--room));
+      grid-template-rows: 1fr auto auto 1.3fr;
+      justify-content: center;
+      inline-size: 100%;
+      max-inline-size: none;
+      min-block-size: calc(6.35 * var(--u) + var(--stand) - var(--space-6) - 2.5rem);   /* the whole tower */
+      padding-inline: calc(1.8 * var(--u)) calc(2.1 * var(--c));
+      column-gap: var(--space-4);
+    }
+    .kids-title__big { font-size: clamp(2.875rem, 4.9vw, 4.875rem); }
     .about-corner .about-kids__text { grid-area: 2 / 1; }
-    .about-corner .about-kids__photo { grid-area: 3 / 1; inline-size: min(13.75rem, 80%); margin-inline: 0.5rem auto; margin-block-start: var(--space-3); }
+    .about-corner .about-kids__photo { grid-area: 3 / 1; inline-size: min(10.25rem, 16.1vw); margin-inline: auto 0; margin-block-start: var(--space-3); }
     .about-corner .kids { grid-area: 1 / 2 / -1 / 3; max-inline-size: none; }
   }
+  @media (min-width: 1400px) {                     /* full height at the edges */
+    .about-corner { --u: min(7.2vw, 8rem); --c: clamp(min(5.25rem, 6vw), 5.8vw, 7.5rem); --words: clamp(min(21rem, 30vw), 21vw, 24rem);   /* vw: with large text the blocks leave the room its place */
+      --room: min(49rem, 49vw); }
+    .about-corner .about-kids:nth-child(n) { padding-inline-end: calc(2.25 * var(--c)); }   /* the castle stands beside the room, not behind it */
+  }
 
-  @media (forced-colors: active) { .kids .stage-sun, .about-corner::before { display: none; } }
-  @media print { .kids__go, .kids__hint { display: none !important; } .kids__canvas { display: none; } .kids__still { visibility: visible !important; } }
+  @media (forced-colors: active) { .toys, .about-corner::before { display: none; } }
+  @media print { .kids__go, .kids__hint, .toys { display: none !important; } .kids__canvas { display: none; } .kids__still { visibility: visible !important; } }
 
   @media (prefers-reduced-motion: no-preference) {
     .js .kids:not(.is-failed) .kids__go { display: inline-flex; margin-block-start: var(--space-2); }   /* everything here moves: without motion there is nothing to press */
-    @keyframes kids-turn { to { transform: rotate(360deg); } }
+    .js .about-corner:has(.kids:not(.is-failed)) { --go: 3.5rem; }
     @keyframes kids-hint { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-    .kids .stage-sun__rays { animation: kids-turn 40s linear infinite; }
-    .kids.is-away .stage-sun__rays { animation-play-state: paused; }
     .kids__hint svg { animation: kids-hint 1.8s ease-in-out infinite; }
     .kids__canvas { transition: opacity 0.4s ease-out; }
     .kids__go:active { transform: scale(0.96); }
+    .toys.is-waiting .toy, .toys.is-waiting .toy-floor { visibility: hidden; }   /* set by about.js until they drop in */
   }
 }

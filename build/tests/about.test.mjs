@@ -35,7 +35,7 @@ const preview = () => (cached ??= run());
 const mainOf = (html) => /<main id="main">([\s\S]*?)<\/main>/.exec(html)[1];
 const page = () => mainOf(preview().read('about/index.html'));
 const strip = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<span class="nobreak">([^<]*)<\/span>/g, '$1').replace(/<(?:caption|svg)[\s\S]*?<\/(?:caption|svg)>/g, '').replace(/<\/(?:p|h\d|li|div|span|dt|dd|th|td)>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-const h2s = (html) => [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => strip(m[1]));
+const h2s = (html) => [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => strip(m[1].replace(/<\/span><span>/g, '')));   // P2-A3b: the lines of a title are spans side by side
 const links = (html, re) => [...re.exec(html)[1].matchAll(/<a ([^>]*)>([^<]+)<\/a>/g)].map((m) => ({ attrs: m[1], text: m[2], href: /href="([^"]*)"/.exec(m[1])[1] }));
 const HEADER = /<nav id="site-nav"[^>]*>([\s\S]*?)<\/nav>/;
 const FOOTER = /<nav class="site-footer__nav"[^>]*>([\s\S]*?)<\/nav>/;

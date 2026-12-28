@@ -1112,19 +1112,8 @@
 }
 
 /* ---------- About page /about/ (Task 4b, MASTER §1.1) ---------- */
-/* Rhythm: header band, photo beside text, open steps on a band, open rows (.info-row). No cards. */
+/* Rhythm: header band, play corner (about.css), open steps on a band, open rows (.info-row). No cards. */
 .about-head .page-header__sub { padding-inline-end: max(0px, 100% - 68ch); }   /* a full row, so the badge stays with the h1; lines ≤ 68ch */
-.about-kids {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5) var(--space-7);
-  align-items: center;
-}
-.about-kids__text > * + * { margin-block-start: var(--space-3); }
-@media (min-width: 768px) {
-  .about-kids:has(> .photo) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }   /* Task 11: one column without the photo */
-  .about-kids__photo { max-inline-size: 27.5rem; }   /* 440px: the file is 669px wide */
-}
 .about-visit { background-color: var(--color-surface-tint); }
 .about-visit .first-visit__body { margin-block-start: var(--space-6); }
 .about-step {

@@ -140,6 +140,15 @@ const faqReviewer = (faq, dentists) => {
   return d ? { name_html: phrasesHtml(d.name), licence_no: d.licence_no } : null;
 };
 
+// P2-A3b: the title of the play corner in three lines, the first small, the others large: ระหว่างรอ / มีมุมให้ / เด็กเล่น. The words stay as in
+// the file; another wording stands in two lines, broken at its first space.
+const kidsTitleHtml = (title) => {
+  const [lead, ...rest] = title.split(' '), big = rest.join(' ');
+  if (!big) return esc(title);
+  const [, first, last] = /^(.+)(เด็กเล่น)$/.exec(big) ?? [null, big, ''];
+  return `<span class="kids-title__lead">${esc(lead)}</span> <span class="kids-title__big">${[first, last].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}</span>`;
+};
+
 // The items of one content file: a list, one object (about) or, in faq.json (Task 8b), its "questions".
 const itemsOf = (content, name) => (name === 'faq' ? content.faq.questions : [].concat(content[name]));
 
@@ -367,7 +376,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     ...aboutText,
     kids_photo,
     intro_html: aboutHtml(aboutText.intro),
-    kids_title_html: phrasesHtml(aboutText.kids_title),   // P2-A3: never "ระหว่างรอ มี|มุมให้เด็กเล่น"
+    kids_title_html: kidsTitleHtml(aboutText.kids_title),
     kids_text_html: aboutHtml(aboutText.kids_text),
     steps_note_html: aboutHtml(aboutText.steps_note),
     steps: aboutText.steps.map((step, i) => ({ n: i + 1, art_html: icons?.get(STEP_DRAWINGS.about[i]) ?? '', title: step.title, text_html: aboutHtml(step.text) })),

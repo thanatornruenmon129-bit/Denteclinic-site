@@ -4005,6 +4005,8 @@ async (page) => {
   //   order: h2s as in the brief, one badge, "เกี่ยวกับเรา" current in both menus, LINE button and phone last;
   //   photo (P2-A3: small, the kids corner is the picture of the section): loaded, 3:4, 160–232px wide; below 768 under the corner, from 768
   //     beside the text, from 1024 under it; kids corner: picture loaded, button there and clear of it (the hint is a 15px label, not body text);
+  //     P2-A3b: 3:4 is the picture itself (the print has a broader lower edge); toy blocks: tower and castle inside the section, clear of the words,
+  //     the photo and the button (their standing places; the moving ones: p2-a3b-moves.playwright.js), title in three lines from one left edge;
   //   steps: 4 circles; one column below 1024, 4 across from 1024; the dotted path is drawn, clear of every step text;
   //     body text ≥ 17px;
   //   place: address and hours side by side from 768, stacked below; no Thai compound of keep_together split.
@@ -4016,8 +4018,9 @@ async (page) => {
       if (prep && prep.media) await p.emulateMedia(prep.media);
       await p.goto(`${BASE}about/index.html`);
       if (prep && prep.css) await p.addStyleTag({ content: prep.css });
+      await p.addStyleTag({ content: '.toys .toy, .toys .toy-floor { transform: none !important; visibility: visible !important; opacity: 1 !important }' });   // the blocks where they stand, not in the air
       await ready9d(p);
-      await p.evaluate(async () => { for (const i of document.querySelectorAll('main img')) await i.decode().catch(() => {}); await new Promise((r) => setTimeout(r, 200)); });
+      await p.evaluate(async () => { for (const i of document.querySelectorAll('main img')) { if (!i.offsetParent) continue; i.loading = 'eager'; await i.decode().catch(() => {}); } await new Promise((r) => setTimeout(r, 200)); });
       const base = await m9d(p);
       const m = await p.evaluate(() => {
         const R = (e) => e.getBoundingClientRect(), $ = (s) => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -4033,9 +4036,15 @@ async (page) => {
         const cur = (s) => $$(`${s} a[aria-current="page"]`).map((a) => a.textContent.trim()).join();
         return {
           h2: $$('main h2').map((h) => h.textContent.trim()), badges: $$('main .sample-badge').length, head: cur('.site-header nav'), foot: cur('.site-footer nav'),
-          photo: { loaded: img.complete && img.naturalWidth > 0, ratio: $('.about-kids__photo').offsetWidth / $('.about-kids__photo').offsetHeight, w: $('.about-kids__photo').offsetWidth,   // the frame is tilted: its own size, not the box round it
+          photo: { loaded: img.complete && img.naturalWidth > 0, ratio: img.offsetWidth / img.offsetHeight, w: $('.about-kids__photo').offsetWidth,   // the frame is tilted: its own size, not the box round it
             beside: ph.left >= tx.right - 0.5, under: ph.top >= tx.bottom - 0.5, last: ph.top >= Math.max(kv.bottom, gr.bottom) - 0.5 },
           kids: { loaded: still.complete && still.naturalWidth > 0, w: Math.round(kv.width), under: kv.top >= tx.bottom - 0.5, beside: kv.left >= tx.right - 0.5, clear: go.offsetParent === null || gr.top >= kv.bottom - 0.5, live: $('.kids').classList.contains('is-live'), go: go.offsetParent !== null },
+          toys: (() => {
+            const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; }, words = [...$$('.about-corner h2'), $('.about-kids__text p')].flatMap(lines).concat([ph, go.offsetParent ? gr : ph]), sec = R($('.about-corner'));
+            // the front of a block stands 0.09 of its size inside its picture
+            const boxes = $$('.toys .toy').filter((e) => e.offsetParent && getComputedStyle(e).visibility === 'visible').map((e) => { const r = R(e.firstElementChild), d = r.width * 0.07; return { n: e.dataset.toy, l: r.left + d, r: r.right - d, t: r.top + d, b: r.bottom - d }; });
+            return { n: boxes.length, on: boxes.filter((q) => words.some((x) => q.l < x.right && q.r > x.left && q.t < x.bottom && q.b > x.top)).map((q) => q.n), out: boxes.filter((q) => q.t < sec.top - 1 || q.b > sec.bottom + 1).map((q) => q.n), title: $$('.kids-title__lead, .kids-title__big > span').map((e) => { const [q] = lines(e); return [Math.round(q.left), Math.round(q.top)]; }) };
+          })(),
           steps: steps.length, tops: new Set(steps.map((e) => Math.round(R(e).top))).size, pathShown, hits,
           minBody: Math.min(...$$('main p, main address, main td').filter((e) => !e.closest('.sample-badge, .kids__hint')).map((e) => parseFloat(getComputedStyle(e).fontSize))),
           place: { beside: Math.abs(rows[0].top - rows[1].top) < 1, stacked: rows[1].top >= rows[0].bottom },
@@ -4046,10 +4055,15 @@ async (page) => {
       await ctx.close();
       return { base, m };
     };
+    // P2-A3b: the pages of this group do not depend on each other: four side by side, the lines in the same order as before
+    const W9G = [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]], MEDIA9G = [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]], got9g = new Map();
+    const todo9g = [...W9G.map(([w, mobile]) => [`${w}`, w, mobile]), ...W9G.filter(([w]) => w < 1920).map(([w, mobile]) => [`${w} 200`, w, mobile, { css: 'html{font-size:200% !important}' }]),
+      ...MEDIA9G.flatMap(([mode, media]) => [[360, true], [1440, false]].map(([w, mobile]) => [`${w} ${mode}`, w, mobile, { media }]))];
+    await Promise.all(Array.from({ length: 4 }, async () => { for (let t = todo9g.shift(); t; t = todo9g.shift()) got9g.set(t[0], await f9g(t[1], t[2], t[3])); }));
     const H2_9G = ['ระหว่างรอ มีมุมให้เด็กเล่น', 'มาครั้งแรก ทำอะไรบ้าง', 'ทันตแพทย์ 7 ท่าน', 'เวลาเปิดและที่ตั้ง'];
-    for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]]) {
+    for (const [w, mobile] of W9G) {
       const label = `${w}${mobile ? ' mobile' : ''} 9G about`, wide = w >= 768;
-      const { base, m } = await f9g(w, mobile);
+      const { base, m } = got9g.get(`${w}`);
       check(base.over.length === 0 && base.sw[0] <= base.sw[1], `${label} no-overflow: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}`);
       check(base.targets.length === 0, `${label} targets: under 44 × 44: ${base.targets.join(', ') || 'none'}`);
       check(base.h1s === 1 && base.h1First && base.skips === 0, `${label} headings: ${base.h1s} h1, first in main ${base.h1First}, ${base.skips} level skips`);
@@ -4057,17 +4071,18 @@ async (page) => {
       check(JSON.stringify(m.h2) === JSON.stringify(H2_9G) && m.badges === 1 && m.head === 'เกี่ยวกับเรา' && m.foot === 'เกี่ยวกับเรา' && m.last, `${label} order: ${m.h2.join(' > ')}; ${m.badges} badge; current "${m.head}" / "${m.foot}"; LINE then phone last ${m.last}`);
       check(m.photo.loaded && Math.abs(m.photo.ratio - 0.75) <= 0.01 && m.photo.w >= 160 && m.photo.w <= 232 && (w >= 1024 ? m.photo.under : wide ? m.photo.beside : m.photo.last), `${label} photo: loaded ${m.photo.loaded}, ${m.photo.w}px wide, ratio ${m.photo.ratio.toFixed(3)}, ${w >= 1024 ? `under the text ${m.photo.under}` : wide ? `beside the text ${m.photo.beside}` : `after the corner ${m.photo.last}`}`);
       check(m.kids.loaded && m.kids.clear && m.kids.go && m.kids.w >= (w >= 1024 ? w * 0.45 > 740 ? 700 : w * 0.45 : Math.min(w, 760) * 0.9) && (w >= 1024 ? m.kids.beside : m.kids.under), `${label} kids corner: picture loaded ${m.kids.loaded}, ${m.kids.w}px wide, ${w >= 1024 ? `beside the text ${m.kids.beside}` : `under the text ${m.kids.under}`}, button clear of it ${m.kids.clear}, button shown ${m.kids.go}, live ${m.kids.live}`);
+      check(m.toys.n === (wide ? 17 : 14) && !m.toys.on.length && !m.toys.out.length && m.toys.title.length === 3 && m.toys.title.every((q, i, a) => Math.abs(q[0] - a[0][0]) <= 1 && (!i || q[1] > a[i - 1][1])), `${label} toy blocks: ${m.toys.n} stand, on words, photo or button: ${m.toys.on.join(', ') || 'none'}, outside the section: ${m.toys.out.join(', ') || 'none'}; title lines at ${m.toys.title.map((q) => q.join('/')).join(', ')}`);
       check(m.steps === 4 && m.tops === (w >= 1024 ? 1 : 4) && m.pathShown && m.hits === 0 && m.minBody >= 17, `${label} steps: ${m.steps} in ${m.tops} row(s), path drawn ${m.pathShown}, path points on text ${m.hits}, smallest body text ${m.minBody}px`);
       check((wide ? m.place.beside : m.place.stacked) && m.split.length === 0, `${label} place: address and hours ${wide ? `side by side ${m.place.beside}` : `stacked ${m.place.stacked}`}; words split over two lines: ${m.split.join(', ') || 'none'}`);
     }
-    for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false]]) {
-      const { base, m } = await f9g(w, mobile, { css: 'html{font-size:200% !important}' });
+    for (const [w, mobile] of W9G.filter(([w]) => w < 1920)) {
+      const { base, m } = got9g.get(`${w} 200`);
       base.outBox = base.outBox.filter((t) => !t.startsWith('caption.visually-hidden'));   // a 1px box on purpose, never seen
       check(base.over.length === 0 && base.sw[0] <= base.sw[1] && base.outBox.length === 0 && m.hits === 0, `${w}${mobile ? ' mobile' : ''} text 200% 9G about: scroll ${base.sw.join('/')}, past the screen: ${base.over.slice(0, 4).join('; ') || 'none'}; text past its box: ${base.outBox.slice(0, 4).join('; ') || 'none'}; path points on text ${m.hits}`);
     }
-    for (const [mode, media] of [['forced', { forcedColors: 'active' }], ['print', { media: 'print' }]]) {
+    for (const [mode] of MEDIA9G) {
       for (const [w, mobile] of [[360, true], [1440, false]]) {
-        const { base, m } = await f9g(w, mobile, { media });
+        const { base, m } = got9g.get(`${w} ${mode}`);
         check(base.h1Shown && base.over.length === 0 && m.photo.loaded && m.photo.w > 0 && !m.pathShown && (mode === 'print' || base.targets.length === 0), `${w}${mobile ? ' mobile' : ''} 9G about ${mode}: h1 shown ${base.h1Shown}, ${base.over.length} past the screen, photo ${m.photo.w}px, path hidden ${!m.pathShown}`);
       }
     }
