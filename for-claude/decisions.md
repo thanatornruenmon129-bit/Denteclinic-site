@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-29 — P2-A3b: toy blocks round the kids corner
+- **Pao, for all later pieces:** no sun and no screentone unless Pao asks; each piece gets its own idea.
+- **Pao, texts of the kids corner:** the hint "ลากเพื่อหมุน อุ้มเด็กๆ ได้ด้วย" and the two texts for screen readers are confirmed.
+- **Pao (brief):** title straight, not tilted; the blocks of the prototype are only a sketch.
+- **Claude (build), blocks as pictures of 3D models:** modelled with the room's own tools and light, then rendered once into one picture file; so they look like the room and cost no second 3D scene.
+- **Claude (build), castle beside the room,** not behind it, so that nothing is hidden and nothing takes the room's drag area; two turrets, a plank and a half round added.
+- **Claude (build), hint on white** instead of sun yellow, as the sun is gone.
+
 ## 2026-12-29 — P2-A3: kids corner in 3D on /about/
 - **Pao, braces model:** the labels "ลากเพื่อหมุน", "สบฟัน", "ฟันบน", "ฟันล่าง" and the screen reader texts are confirmed; they are no drafts any more.
 - **Pao, English braces page:** it keeps its icon for now.

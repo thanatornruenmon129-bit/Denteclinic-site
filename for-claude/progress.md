@@ -1780,3 +1780,21 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Next: Pao decides (the games can use `toon.js` and the children).
 - Decisions made: see decisions.md 2026-12-29 (P2-A3).
 - Skill conflicts: none.
+
+## Task P2-A3b — Phase 2: toy blocks round the kids corner (2026-12-29)
+
+- Done: sun and dots are gone from the section; plain peach wall and a deeper floor. Left a slightly crooked D-E-N-T-E tower on an arch with star block, half round and ball; right a castle. The blocks drop in one after another when the section comes into view, wobble under the mouse or a finger with everything that stands on them, and the tower or castle topples and builds itself up again when its lowest block is pressed. Title straight, in three lines, still one `<h2>` with the same words. Room, children and their behaviour unchanged.
+- Files: `assets/img/kids-blocks-{864,1728}.webp`, `templates/partials/kids-blocks.html` (generated), second part of `about.js`, `about.css`; tools `scripts/p2-a3b-{blocks,scene}.js`, `p2-a3b-look.html`, `p2-a3b-bake.playwright.js`, `make-kids-blocks.py`.
+- Rounds, blocks alone: (1) letters like bare wood, broken star, view too oblique → deep carved colour, painted fields, more light from the left; (2) uneven outlines, pictures too large, empty arches and roof, all sides alike → drawn outlines, bows, dots, tiles, window, a painted side on T; (3) no outline at the back of the tops, nothing stood on the ground → outlines, contact shadows, floor shadows.
+- Rounds, on the page: (4) room too small, castle behind it, tower cut, crowded tablet → places and sizes for each width; (5) wobble into the title, blocks falling behind the words → swings outward first, starts just under the words; (6) N arrived before the T below it → starts are planned from the landings; (7) phone without the photo: towers behind the room; 200 % text: blocks took the room's place → both solved.
+- Measured on the built page opened as a file (`p2-a3b-moves.playwright.js`, all PASS): each block lands on one that already lies there (tower 0.24 to 1.1 s, castle to 1.5 s); mouse on N: N 2.8°, E 2.5°, D 5.1°, below 0°; arch and plank pressed: all fall and come back to their places exactly, about 135 pictures a second here; at rest nothing is drawn; at eight widths from 320 to 1920 about 18,000 places of moving blocks, none on words or button, none in the area of the room; phone: tap works, a stroke on a block scrolls 307px; reduced motion and no JavaScript: the blocks stand; 0 points of the title's letters under a white edge. `p2-a3-moves.playwright.js` again, 15 of 15: room, dragging a child, phone scrolling.
+- Checks on the final code: unit tests 564/564; check.mjs 6/6; layout groups 20, 21 (9F, 9G): 186 PASS, 0 FAIL.
+- Load, gzip, before → after: page 7.6 → 8.2 KB, own CSS 1.5 → 2.2 KB, own script 3.6 → 6.9 KB, main.css the same; block picture 53 KB on phones, 119 KB on wide or sharp screens, lazy and with low priority. Phone, 1.6 Mbit/s, 4× slower processor, compressing server, median of 9: first paint 1316 → 1348 ms, largest paint 1424 → 1480 ms, load event 1724 → 2047 ms, shift 0 both. `serve.mjs` does not compress: there the same comparison reads 2056 → 2136 ms.
+- Check rules, old → new: 9G photo 3:4 measured on the frame → on the picture inside it (the print has a broader lower edge; this found the frame cutting 5 % off the photo, repaired); 9G toy blocks, new row; 9G waited for ever on a picture that is not shown → only shown pictures, four pages side by side; `about.test.mjs` reads the title without its line spans. New: `kids-blocks.test.mjs`. Picture limit of 120 KB unchanged (the first sheet had 168 KB).
+- Confirmed by Pao, no drafts any more: the hint "ลากเพื่อหมุน อุ้มเด็กๆ ได้ด้วย" and the two texts for screen readers. New labels: none.
+- Mistake on the way: the old build for the cost comparison was first written over `dist/`; two movement runs then tested the old page. Both were thrown away, `dist/` was built again and everything measured again.
+- Screenshots: `screenshots/p2-a3b-{390,820,1024,1280,1440,1520,1920}.png`.
+- Open: a look on a real iPhone and a slow Android phone; sign-off of the real photo.
+- Next: Pao decides.
+- Decisions made: see decisions.md 2026-12-29 (P2-A3b).
+- Skill conflicts: none.
