@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-28 — P2-A2: Phase 2 rules, dentists page, service drawings, promotion picture, first visit
+- **Pao (rules file):** look, movement and materials are Claude's to decide; limits of Phase 1 on motion, 3D and decoration are lifted (MASTER v1.34).
+- **Pao (brief):** the whitening promotion shows its AI picture again, with the badge. This replaces "no AI picture on a promotion" (P1-A14).
+- **Claude (build), dentists page:** the approved prototype under the site's own header; buttons on the tear; a change takes under a second; the plain list is the page without JavaScript.
+- **Claude (build), service drawings:** one family, drawn by hand, larger than before; each has a movement of its own on hover, focus or, by touch, once when it comes into view.
+- **Claude (build), first visit:** the number is a small badge and the drawing takes its place on the disc. The paper shape behind each disc has the darker neighbour of the card's colour, so that it shows. The path colour is one step darker because it crosses coloured cards.
+
 ## 2026-12-28 — P1-A19: Task 11, final check and release readiness
 - **Pao (brief), what a release needs:** the site can go online with what is confirmed; the rest is left out whole and follows later. Own flags for the hero note, the sterilise label, "no advance payment" and First visit, all off (MASTER v1.33 §8.5).
 - **Pao (answers this session):** the LINE bubble we drew may go into a release; the official icon stays on the open list. The play corner photo and the reception photo have a flag each and are left out while it is off; neither stops a release.

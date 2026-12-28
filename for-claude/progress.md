@@ -1713,3 +1713,18 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open questions for Pao: (1) the home says "ทันตแพทย์ 7 ท่าน" while /about/ counts the dentists shown: until all seven have agreed the two differ; (2) domain and host.
 - Decisions made: see decisions.md 2026-12-28 (P1-A19).
 - Skill conflicts: none. test-driven-development, systematic-debugging, verification-before-completion used; no taste-skill, hallmark or subagents.
+
+## Task P2-A2 — Phase 2: new rules, dentists page, service icons, promotion picture, first visit (2026-12-28)
+
+- Done, one commit per section: rules (CLAUDE.md, MASTER v1.34, checks); A dentists page as a stage; B 11 service drawings with their movements; C whitening picture; D first visit (home and /about/).
+- A: own `dentists.css` / `dentists.js`, only on that page: WebGL water, wave change, torn paper; plain list without JavaScript or when the stage does not start; still version for reduced motion. `content-private/dentists.json` got `qualification_parts` (private, not in git); cut-outs, faces and outlines from `scripts/dentist-outlines.py`.
+- C: `promo-whitening` on the home card and /promotions/ with the badge; from 1024px 7/12 of the width. The AI picture is on the open list again and stops a release.
+- D: three coloured cards, five new drawings (`templates/partials/icons/step-*.svg`), number as a badge, path from disc to disc that draws itself while scrolling, forward only. Texts unchanged.
+- Checks on the final code: unit tests 543/543; check.mjs 6/6; check-private PASS (1051 tracked files); layout groups 2, 4, 5, 6, 11, 13, 15, 18, 19, 20, 21, 22, 27: 0 FAIL in the last run of each. Groups 18, 19, 20 and 22 ran before the last small change (colours of the four shapes, position of the drawings, short path of the steps), which their pages do not show.
+- Check rules, old → new: path colour brown-500 → brown-600; service icons 40 / 48 → 60 / 76px; step cards white with an edge → own colour, no edge (radius, shadow, padding as before); large yellow surfaces: first step card allowed; promotion on the site without a picture → with picture and badge, ≥ 52 % of the width from 1024px (the card without a picture is still checked, with the picture taken out); circle edge measured in the still version, limit unchanged; 9F rewritten for the stage.
+- Load, gzip, before → after: main.css 15.9 → 17.3 KB, main.js 2.1 → 2.8 KB, home 14.4 → 16.8 KB, services 4.5 → 7.0 KB, dentists page 4.3 → 9.3 KB plus its own 2.6 KB CSS and 9.1 KB script. Portraits there: 7 cut-outs 356 KB (the first at once, the others after load) and 7 small ones 42 KB. No speed run (paint times) was done.
+- Screenshots: `screenshots/p2-a2-{home,promotions,first-visit,about-steps}-{390,1440}.png`, `p2-a2-icons-side-by-side.png`, `p2-a2-icons-movement.png`. The dentists page only in `scratch/p2a2/`.
+- New labels, drafts for Pao: "ท่านก่อนหน้า", "ท่านถัดไป", "เลือกทันตแพทย์".
+- Open: water and path on a real iPhone and a slow Android phone; the clinic's own promotion picture.
+- Next: the braces model, `specs/2026-12-28-phase2-a1-braces-model.md`.
+- Skill conflicts: `svg-creation` (dvy1987) read and refused: it writes into folders of its own, points to outside tools and limits an icon to two paths. Everything drawn by hand.
