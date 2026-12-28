@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>P2-A3 room</title>
+<style>body{margin:0;background:#FFEBD6}canvas{display:block}</style><canvas id="c"></canvas>
+<script src="../../assets/vendor/three.min.js"></script><script src="../../assets/js/toon.js"></script><script src="../../assets/js/kids-model.js"></script><script src="../../assets/js/kids-room.js"></script><script src="../../assets/js/kids-play.js"></script>
+<script>
+// P2-A3: the room with the children, without the page. window.look({ run: seconds to play first, w, h, yaw, pitch, wide, at, act: code })
+const canvas = document.getElementById('c'), r = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.setPixelRatio(1); r.setClearColor('#FFEBD6', 1);
+const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 80), t0 = performance.now(); let play, ms; DenteKidsPlay.create(THREE, { detail: Number(new URLSearchParams(location.search).get('detail') || 1) }).then((p) => { play = p; ms = performance.now() - t0; window.ready = true; });
+window.look = (o) => {
+  const v = Object.assign({ w: 1200, h: 1000, yaw: 45, pitch: 21, wide: 5.5, at: [0, 0.82, 0], run: 0 }, o); r.setSize(v.w, v.h);
+  const R = Math.PI / 180, d = v.wide / 2 / Math.tan(10 * R) / (v.w / v.h); cam.aspect = v.w / v.h;
+  cam.position.set(v.at[0] + d * Math.sin(v.yaw * R) * Math.cos(v.pitch * R), v.at[1] + d * Math.sin(v.pitch * R), v.at[2] + d * Math.cos(v.yaw * R) * Math.cos(v.pitch * R)); cam.lookAt(...v.at); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); play.pen.fit(cam, v.h);
+  if (v.act) new Function('play', 'cam', v.act)(play, cam);
+  for (let t = 0; t < v.run; t += 1 / 60) play.step(1 / 60, cam);
+  if (v.then) new Function('play', 'cam', v.then)(play, cam);
+  const t = performance.now(); r.render(play.scene, cam);
+  return 'built ' + Math.round(ms) + ' ms, drawn in ' + Math.round(performance.now() - t) + ' ms, calls ' + r.info.render.calls + ', triangles ' + r.info.render.triangles + ', ' + play.kids.map((k) => k.name + ' ' + k.mode).join(', ');
+};
+</script>

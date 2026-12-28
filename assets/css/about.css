@@ -1,0 +1,122 @@
+/* Page "เกี่ยวกับเรา" (Phase 2, P2-A3): the kids corner as a doll's house. Asked for by /about/ only.
+   Back to front: apricot sheet with dots | sun | round room (picture, then canvas) | hint. The same paper and sun as on the dentists and
+   braces pages. */
+@layer components {
+  .about-corner {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background-color: var(--color-stage-sheet);
+  }
+  .about-corner::before {                          /* printed dots, stronger to the lower right */
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image: radial-gradient(circle at center, var(--color-chip-apricot) 0 28%, transparent 31%);
+    background-size: 1rem 1rem;
+    mask-image: linear-gradient(to bottom right, transparent 42%, black 92%);
+    rotate: 0.001deg;
+  }
+  .about-corner .about-kids__text { position: relative; z-index: 1; }
+  .about-corner .about-kids { grid-template-columns: minmax(0, 1fr); gap: var(--space-5) var(--space-6); }
+  .about-corner .about-kids__photo {               /* the real corner, a small print beside the text */
+    position: relative;
+    z-index: 1;
+    inline-size: min(11.25rem, 60%);               /* 180px */
+    margin-inline: auto;
+    border: 0.375rem solid var(--color-surface);
+    border-radius: 0.25rem;
+    background-color: var(--color-surface);
+    rotate: -2.5deg;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 22%, transparent), 0 6px 14px color-mix(in srgb, var(--color-text) 14%, transparent);
+  }
+
+  .kids { min-inline-size: 0; text-align: center; }
+  .kids__scene { position: relative; isolation: isolate; margin-inline: -1rem; }   /* phones: to the edges of the screen */
+  .kids .stage-sun {
+    position: absolute;
+    z-index: 0;
+    inset: 55% auto auto 50%;
+    inline-size: 104%;
+    max-inline-size: none;
+    aspect-ratio: 1;
+    overflow: visible;
+    translate: -50% -50%;
+    mask-image: linear-gradient(to bottom, black 70%, transparent 80%);   /* no rays round the button */
+  }
+  .kids .stage-sun__rays,
+  .kids .stage-sun__rim { fill: var(--color-surface); }
+  .kids .stage-sun__disc { fill: var(--color-stage-sun); }
+  .kids .stage-sun__dot { fill: var(--color-stage-sun-dot); }
+  .kids__view {
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 1360 / 1156;
+    touch-action: pan-y;                           /* a finger moving up or down scrolls the page */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    border-radius: var(--radius-lg);
+  }
+  .kids__view:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -6px; }
+  .is-live .kids__view { cursor: ew-resize; }
+  .is-live .kids__view.is-over { cursor: grab; }
+  .is-live .kids__view.is-held { cursor: grabbing; }
+  .kids__still,
+  .kids__canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+  .kids__still { pointer-events: none; }
+  .kids__canvas { opacity: 0; }
+  .is-live .kids__canvas { opacity: 1; }
+  .kids__hint { display: none; }
+  .is-live:not(.is-touched) .kids__hint {
+    position: absolute;
+    z-index: 2;
+    inset: auto auto 0.5rem 50%;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    inline-size: max-content;
+    max-inline-size: calc(100% - 2rem);
+    translate: -50% 0;
+    padding: 0.125rem 0.875rem 0.1875rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-stage-sun);
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    pointer-events: none;
+  }
+  .kids__hint svg { flex: none; inline-size: 2.25rem; block-size: 0.75rem; fill: none; stroke: var(--color-stage-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .kids__go { position: relative; z-index: 1; display: none; }
+
+  @media (min-width: 768px) {
+    .about-corner .about-kids:has(> .photo) { grid-template-columns: minmax(0, 1fr) min(13.75rem, 32%); }   /* text, small photo beside it; %: large text keeps its room */
+    .about-corner .about-kids__photo { inline-size: 100%; }
+    .about-corner .kids { order: 1; grid-column: 1 / -1; inline-size: 100%; max-inline-size: 46rem; margin-inline: auto; }
+    .kids__scene { margin-inline: 0; }
+    .kids .stage-sun { inset-block-start: 47%; inline-size: 112%; }
+  }
+  @media (min-width: 1024px) {                     /* text over the small photo, the corner large on the right */
+    .about-corner .about-kids,
+    .about-corner .about-kids:has(> .photo) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--space-5); }
+    .about-corner .about-kids__text { grid-area: 2 / 1; }
+    .about-corner .about-kids__photo { grid-area: 3 / 1; inline-size: min(13.75rem, 80%); margin-inline: 0.5rem auto; margin-block-start: var(--space-3); }
+    .about-corner .kids { grid-area: 1 / 2 / -1 / 3; max-inline-size: none; }
+  }
+
+  @media (forced-colors: active) { .kids .stage-sun, .about-corner::before { display: none; } }
+  @media print { .kids__go, .kids__hint { display: none !important; } .kids__canvas { display: none; } .kids__still { visibility: visible !important; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .js .kids:not(.is-failed) .kids__go { display: inline-flex; margin-block-start: var(--space-2); }   /* everything here moves: without motion there is nothing to press */
+    @keyframes kids-turn { to { transform: rotate(360deg); } }
+    @keyframes kids-hint { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    .kids .stage-sun__rays { animation: kids-turn 40s linear infinite; }
+    .kids.is-away .stage-sun__rays { animation-play-state: paused; }
+    .kids__hint svg { animation: kids-hint 1.8s ease-in-out infinite; }
+    .kids__canvas { transition: opacity 0.4s ease-out; }
+    .kids__go:active { transform: scale(0.96); }
+  }
+}

@@ -215,5 +215,8 @@ test('claims: each thing that would make the text untrue is found', () => {
   assert.equal(at('assets/vendor/three.min.js', lib), 0);
   assert.ok(at('assets/vendor/three.min.js', `${lib} `) > 0 && at('assets/js/other.js', lib) > 0);
   assert.equal(at('assets/js/braces.js', piece), 0);
+  const corner = seed().read('assets/js/about.js');   // P2-A3
+  assert.equal(at('assets/js/about.js', corner), 0);
+  assert.ok(at('assets/js/about.js', corner.replace("'toon.js'", "'https://example.org/a.js'")) > 0 && at('assets/js/braces.js', corner) > 0);
   assert.ok(at('assets/js/braces.js', piece.replace("'teeth.js'", "'https://example.org/a.js'")) > 0 && at('assets/js/other.js', piece) > 0);
 });

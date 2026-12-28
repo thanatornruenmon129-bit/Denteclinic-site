@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>P2-A3 look</title>
+<style>body{margin:0;background:#FFEBD6}canvas{display:block}</style><canvas id="c"></canvas>
+<script src="../../assets/vendor/three.min.js"></script><script src="../../assets/js/toon.js"></script><script src="../../assets/js/kids-model.js"></script>
+<script>
+// P2-A3: the children alone, for looking at them large. window.look({ who, views:[yaw...], w, h, high, pose, face, at, tall })
+const canvas = document.getElementById('c'), r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.setPixelRatio(1); r.autoClear = false; r.setClearColor('#FFEBD6', 1);
+const scene = new THREE.Scene(), pen = DenteToon.pen(THREE, {}), sun = DenteToon.sun(THREE, 1.2, 2048), cam = new THREE.PerspectiveCamera(16, 1, 0.1, 50), kids = {};
+sun.position.set(-1.2, 2.6, 2.6); scene.add(sun, sun.target);
+function kid(n) { if (!kids[n]) { const t = performance.now(); kids[n] = DenteKids.child(THREE, pen, n); kids[n].ms = performance.now() - t; scene.add(kids[n].root); } return kids[n]; }
+window.look = (o) => {
+  const v = Object.assign({ who: ['bow'], views: [0], w: 480, h: 600, pose: {}, face: {}, at: 0.5, tall: 1.12, pitch: 6 }, o), n = v.who.length * v.views.length;
+  r.setSize(v.w * n, v.h); r.setScissorTest(false); r.clear(); r.setScissorTest(true);
+  let i = 0;
+  for (const who of v.who) for (const yaw of v.views) {
+    const k = kid(who); Object.values(kids).forEach((x) => { x.root.visible = x === k; });
+    k.pose(v.pose); k.express(Object.assign({ eyes: 1, mouth: 'smile', x: 0, y: 0 }, v.face)); k.root.rotation.y = yaw * Math.PI / 180;
+    cam.aspect = v.w / v.h; const d = v.tall / 2 / Math.tan(8 * Math.PI / 180); cam.position.set(0, v.at + d * Math.sin(v.pitch * Math.PI / 180), d * Math.cos(v.pitch * Math.PI / 180)); cam.lookAt(0, v.at, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    pen.fit(cam, v.h); r.setViewport(v.w * i, 0, v.w, v.h); r.setScissor(v.w * i, 0, v.w, v.h); r.render(scene, cam); i += 1;
+  }
+  return Object.values(kids).map((k) => k.name + ' ' + Math.round(k.ms) + 'ms').join(', ') + ', calls ' + r.info.render.calls + ', triangles ' + r.info.render.triangles;
+};
+window.ready = true;
+</script>

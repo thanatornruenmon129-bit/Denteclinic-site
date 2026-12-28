@@ -4003,7 +4003,8 @@ async (page) => {
   // Needs a build with content-private/ (the dentists section links to /dentists/). At 320 / 360 / 390 (mobile), 768 / 1024 /
   // 1440 / 1920: no-overflow, targets, headings, contrast (the 9D measures), and
   //   order: h2s as in the brief, one badge, "เกี่ยวกับเรา" current in both menus, LINE button and phone last;
-  //   photo: loaded, 3:4; above its text below 768, beside it from 768;
+  //   photo (P2-A3: small, the kids corner is the picture of the section): loaded, 3:4, 160–232px wide; below 768 under the corner, from 768
+  //     beside the text, from 1024 under it; kids corner: picture loaded, button there and clear of it (the hint is a 15px label, not body text);
   //   steps: 4 circles; one column below 1024, 4 across from 1024; the dotted path is drawn, clear of every step text;
   //     body text ≥ 17px;
   //   place: address and hours side by side from 768, stacked below; no Thai compound of keep_together split.
@@ -4020,7 +4021,7 @@ async (page) => {
       const base = await m9d(p);
       const m = await p.evaluate(() => {
         const R = (e) => e.getBoundingClientRect(), $ = (s) => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-        const img = $('.about-kids img'), ph = R($('.about-kids__photo')), tx = R($('.about-kids__text')), steps = $$('.about-step'), svg = $('.steps__path'), line = $('.steps__path-line');
+        const img = $('.about-kids__photo img'), still = $('.kids__still'), kv = R($('.kids__view')), go = $('.kids__go'), gr = R(go), ph = R($('.about-kids__photo')), tx = R($('.about-kids__text')), steps = $$('.about-step'), svg = $('.steps__path'), line = $('.steps__path-line');
         const pathShown = getComputedStyle(svg).display !== 'none' && (line.getAttribute('d') || '').length > 0;
         // the path's own points (3px dots) against every line of step text
         let hits = 0;
@@ -4032,9 +4033,11 @@ async (page) => {
         const cur = (s) => $$(`${s} a[aria-current="page"]`).map((a) => a.textContent.trim()).join();
         return {
           h2: $$('main h2').map((h) => h.textContent.trim()), badges: $$('main .sample-badge').length, head: cur('.site-header nav'), foot: cur('.site-footer nav'),
-          photo: { loaded: img.complete && img.naturalWidth > 0, ratio: ph.width / ph.height, w: Math.round(ph.width), beside: tx.left >= ph.right, under: tx.top >= ph.bottom },
+          photo: { loaded: img.complete && img.naturalWidth > 0, ratio: $('.about-kids__photo').offsetWidth / $('.about-kids__photo').offsetHeight, w: $('.about-kids__photo').offsetWidth,   // the frame is tilted: its own size, not the box round it
+            beside: ph.left >= tx.right - 0.5, under: ph.top >= tx.bottom - 0.5, last: ph.top >= Math.max(kv.bottom, gr.bottom) - 0.5 },
+          kids: { loaded: still.complete && still.naturalWidth > 0, w: Math.round(kv.width), under: kv.top >= tx.bottom - 0.5, beside: kv.left >= tx.right - 0.5, clear: go.offsetParent === null || gr.top >= kv.bottom - 0.5, live: $('.kids').classList.contains('is-live'), go: go.offsetParent !== null },
           steps: steps.length, tops: new Set(steps.map((e) => Math.round(R(e).top))).size, pathShown, hits,
-          minBody: Math.min(...$$('main p, main address, main td').filter((e) => !e.closest('.sample-badge')).map((e) => parseFloat(getComputedStyle(e).fontSize))),
+          minBody: Math.min(...$$('main p, main address, main td').filter((e) => !e.closest('.sample-badge, .kids__hint')).map((e) => parseFloat(getComputedStyle(e).fontSize))),
           place: { beside: Math.abs(rows[0].top - rows[1].top) < 1, stacked: rows[1].top >= rows[0].bottom },
           last: cta.top >= rows[1].bottom && call.top >= cta.bottom - 0.5,
           split: $$('main .nobreak').filter((e) => e.getClientRects().length > 1).map((e) => e.textContent),
@@ -4052,7 +4055,8 @@ async (page) => {
       check(base.h1s === 1 && base.h1First && base.skips === 0, `${label} headings: ${base.h1s} h1, first in main ${base.h1First}, ${base.skips} level skips`);
       check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, below the limit: ${base.lowC.join('; ') || 'none'}`);
       check(JSON.stringify(m.h2) === JSON.stringify(H2_9G) && m.badges === 1 && m.head === 'เกี่ยวกับเรา' && m.foot === 'เกี่ยวกับเรา' && m.last, `${label} order: ${m.h2.join(' > ')}; ${m.badges} badge; current "${m.head}" / "${m.foot}"; LINE then phone last ${m.last}`);
-      check(m.photo.loaded && Math.abs(m.photo.ratio - 0.75) <= 0.01 && (wide ? m.photo.beside : m.photo.under), `${label} photo: loaded ${m.photo.loaded}, ${m.photo.w}px wide, ratio ${m.photo.ratio.toFixed(3)}, text ${wide ? `beside ${m.photo.beside}` : `under ${m.photo.under}`}`);
+      check(m.photo.loaded && Math.abs(m.photo.ratio - 0.75) <= 0.01 && m.photo.w >= 160 && m.photo.w <= 232 && (w >= 1024 ? m.photo.under : wide ? m.photo.beside : m.photo.last), `${label} photo: loaded ${m.photo.loaded}, ${m.photo.w}px wide, ratio ${m.photo.ratio.toFixed(3)}, ${w >= 1024 ? `under the text ${m.photo.under}` : wide ? `beside the text ${m.photo.beside}` : `after the corner ${m.photo.last}`}`);
+      check(m.kids.loaded && m.kids.clear && m.kids.go && m.kids.w >= (w >= 1024 ? w * 0.45 > 740 ? 700 : w * 0.45 : Math.min(w, 760) * 0.9) && (w >= 1024 ? m.kids.beside : m.kids.under), `${label} kids corner: picture loaded ${m.kids.loaded}, ${m.kids.w}px wide, ${w >= 1024 ? `beside the text ${m.kids.beside}` : `under the text ${m.kids.under}`}, button clear of it ${m.kids.clear}, button shown ${m.kids.go}, live ${m.kids.live}`);
       check(m.steps === 4 && m.tops === (w >= 1024 ? 1 : 4) && m.pathShown && m.hits === 0 && m.minBody >= 17, `${label} steps: ${m.steps} in ${m.tops} row(s), path drawn ${m.pathShown}, path points on text ${m.hits}, smallest body text ${m.minBody}px`);
       check((wide ? m.place.beside : m.place.stacked) && m.split.length === 0, `${label} place: address and hours ${wide ? `side by side ${m.place.beside}` : `stacked ${m.place.stacked}`}; words split over two lines: ${m.split.join(', ') || 'none'}`);
     }

@@ -367,6 +367,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     ...aboutText,
     kids_photo,
     intro_html: aboutHtml(aboutText.intro),
+    kids_title_html: phrasesHtml(aboutText.kids_title),   // P2-A3: never "ระหว่างรอ มี|มุมให้เด็กเล่น"
     kids_text_html: aboutHtml(aboutText.kids_text),
     steps_note_html: aboutHtml(aboutText.steps_note),
     steps: aboutText.steps.map((step, i) => ({ n: i + 1, art_html: icons?.get(STEP_DRAWINGS.about[i]) ?? '', title: step.title, text_html: aboutHtml(step.text) })),
@@ -710,6 +711,8 @@ const servicesProblem = (services) => (services.some((s) => s.approved.th === tr
 // that page alone, and the scripts <id>.js asks for later (with the library in assets/vendor/).
 // Its labels and its note are Thai: an English page keeps the circle until the clinic gives the English words (MASTER §1.2.1 rule 6).
 const SERVICE_PIECES = { braces: ['teeth', 'teeth-fit', 'teeth-scene'] };
+// P2-A3: the same for a page of its own (its css and js go by the name of its template).
+const PAGE_PIECES = { about: ['toon', 'kids-model', 'kids-room', 'kids-play'] };
 const hasPiece = (service, lang) => lang === 'th' && Object.hasOwn(SERVICE_PIECES, service.id);
 
 // Writes into a temp folder next to outDir, then swaps it in. files: the pages and, in a release, sitemap.xml and robots.txt.
@@ -878,6 +881,7 @@ export function build(opts) {
   const pageFiles = {};
   for (const name of Object.keys(templates.pageTemplates)) {
     const own = { css: existsSync(join(assetsDir, 'css', `${name}.css`)), js: existsSync(join(assetsDir, 'js', `${name}.js`)) };
+    if (own.js && PAGE_PIECES[name]) own.later = PAGE_PIECES[name];
     if (own.css || own.js) pageFiles[name] = own;
   }
   for (const [id, later] of Object.entries(SERVICE_PIECES)) {
