@@ -2,7 +2,7 @@
 // outside semantic.css, never `transition: all`. (Plan Task 1 Step 3; MASTER §7.3 rule 1.)
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CSS_DIR, ROOT, cssFiles, read, reporter } from './lib.mjs';
+import { CSS_DIR, ROOT, cssFiles, motionOutside, read, reporter } from './lib.mjs';
 
 const r = reporter('check-tokens');
 const files = cssFiles();
@@ -16,7 +16,6 @@ const HEX = /#[0-9a-fA-F]{3,8}\b/;
 const FUNC_COLOR = /\b(rgba?|hsla?)\(/i;
 const FONT_FAMILY = /font-family\s*:\s*([^;}]*)/gi;
 const TRANSITION_ALL = /transition(-property)?\s*:\s*[^;}]*\ball\b/i;
-const COLOR_ONLY = new Set(['color', 'background-color', 'border-color', 'outline-color', 'outline', 'text-decoration-color']);
 
 for (const file of files) {
   const lines = read(join(CSS_DIR, file)).split(/\r?\n/);
@@ -36,17 +35,9 @@ for (const file of files) {
       }
     }
     if (TRANSITION_ALL.test(line)) r.fail(`${where} transition: all`);
-    // Zero motion (plan Global Constraints): no animation, no smooth scrolling, and a transition
-    // may only name plain color/outline properties.
-    if (/(^|[\s{;])(animation(-name)?\s*:|@keyframes)/.test(line)) r.fail(`${where} animation: ${line.trim()}`);
-    if (/scroll-behavior\s*:\s*smooth/.test(line)) r.fail(`${where} smooth scrolling: ${line.trim()}`);
-    const t = line.match(/(?:^|[\s{;])transition(?:-property)?\s*:\s*([^;}]*)/);
-    if (t && !/^(none|0s?)$/.test(t[1].trim())) {
-      const props = t[1].split(',').map((part) => part.trim().split(/\s+/)[0]);
-      const bad = props.filter((p) => !COLOR_ONLY.has(p));
-      if (bad.length) r.fail(`${where} transition on non-color property: ${bad.join(', ')}`);
-    }
   });
+  // Phase 2 (P2-A2): motion is wanted, inside prefers-reduced-motion: no-preference only (before: no motion at all)
+  for (const m of motionOutside(read(join(CSS_DIR, file)))) r.fail(`${file}:${m.line} ${m.what} outside @media (prefers-reduced-motion: no-preference): ${m.text.slice(0, 90)}`);
 }
 
 // Task 7E: apricot primitives with exact values (hex only in primitives.css) and their semantic roles
@@ -127,9 +118,6 @@ const iSec = mainCss.indexOf('section-edge-data.css');
 if (iSec < 0 || iSec > iComp) r.fail('main.css must import section-edge-data.css before components.css');
 const compCss = (read(join(CSS_DIR, 'components.css')) ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
 if (/\.hero::after\s*\{[^}]*mask\s*:\s*url\(/.test(compCss)) r.fail('section-edge-data: .hero::after still writes its wave inline; use var(--edge-wave)');
-
-const motion = read(join(CSS_DIR, 'motion.css'));
-if (motion !== null && motion.trim() !== '') r.fail('motion.css must stay empty in Phase 0');
 
 r.note(`${files.length} CSS file(s) scanned`);
 r.done();

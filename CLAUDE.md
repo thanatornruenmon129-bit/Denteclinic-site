@@ -9,6 +9,7 @@ Before any work, read in this order:
 4. Current spec: `for-claude/specs/2026-11-24-phase0-homepage-design.md`
 5. Current plan: `for-claude/plans/2026-11-24-phase0-homepage-plan.md`
 6. `for-claude/progress.md` — what is done, what is next, open questions.
+7. **Phase 2 (now):** `for-claude/specs/2026-12-28-phase2-rules.md`. It wins over this file, MASTER and older briefs. Short form: "Phase 2 rules" in §3.
 
 If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. Do not guess.
 
@@ -22,7 +23,7 @@ If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. D
 - Type: Thai body ≥ 17px, nothing readable < 15px, body line-height 1.7, `rem` units, `max-inline-size: 68ch` on text blocks (MASTER §4.2.2). Fonts: `--font-heading` Kanit 500/600, `--font-body` Noto Sans Thai Looped 400/500, `--font-accent` Mali 400; `font-display: swap`.
 - Accent script phrases: max one per viewport, ≥ 20px, never overlapping text or faces (MASTER §4.2.1).
 - Targets: 44×44px minimum; primary button min-height 48px (MASTER §6.2).
-- Motion: none. `--motion-*` tokens = 0ms/linear. `assets/css/motion.css` exists, is linked last, and is empty. Never `transition: all`. No autoplay.
+- Motion (Phase 2, replaces "none"): wanted. In CSS only inside `@media (prefers-reduced-motion: no-preference)`; in a script only after asking the same question. `assets/css/motion.css` holds the motion of shared parts and is joined in last; a page's own piece keeps its motion in its own file. Never `transition: all`.
 - Spelling: "โปรโมชัน" (never "โปรโมชั่น"). Banned copy from MASTER §8.1 rule 4 must not appear.
 - Placeholders: every invented price, review, promotion, article, hour, LINE ID shows a visible badge `ตัวอย่าง` (class `sample-badge`) and carries `data-ph` in markup. Images are placeholder panels (`.ph-img`) with correct aspect ratio and a short label; no images cropped from the mockup.
 - Services (Pao's decision): ทันตกรรมทั่วไป, ทันตกรรมเด็ก, จัดฟัน, รากฟันเทียม, จัดฟันใส, ฟอกสีฟัน, ทันตกรรมความงาม — section marked `[PH - confirm list]`.
@@ -59,9 +60,21 @@ If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. D
 - Build code: Node 22+ built-ins only (Pao's machine runs Node 24.16.0; use no feature missing from Node 22), zero dependencies, no npm install, no package.json dependencies. Tests: `node --test "build/tests/*.test.mjs"`.
 - Design: `for-claude/specs/2026-11-28-phase1-design.md`; plan: `for-claude/plans/2026-11-28-phase1-task1-engine.md` (read its amendments first).
 
+### Phase 2 rules
+
+- Source: `for-claude/specs/2026-12-28-phase2-rules.md` ("Lifted", "Still fixed"). Look, movement, materials and timing are Claude's to decide; ask only about facts, privacy or what cannot be undone.
+- Every visual piece: build it, look at it large and close, write down what looks cheap, improve it; at least three rounds.
+- A piece works by touch, mouse and keyboard, has a still version (reduced motion) and works without JavaScript, never traps page scrolling, never covers the booking button, stops drawing off screen and in a hidden tab, and does not slow the first view.
+- A piece used on one page has its own `assets/css/<page>.css` and `assets/js/<page>.js`, asked for by that page only. A library goes to `assets/vendor/` with its licence. The build itself keeps zero dependencies.
+- Hex colours: `primitives.css` for normal CSS; shaders, 3D materials and drawings keep theirs in their own file.
+- New interface labels are drafts and are listed in the report. Medical statements only from `content/`.
+- Checks while working: only the affected layout groups, once, on the final code.
+- Dentists: cut-outs, small portraits and outlines are `content-private/dentists/<photo>-cutout.webp`, `-face.webp`, `-outline.json`, made by `python for-claude/scripts/dentist-outlines.py`. Screenshots of that page only in `for-claude/scratch/`.
+
 ## 4. Skill rules
 
 - MASTER and the mockup override every skill's design opinion.
+- Phase 2: any installed design, SVG, motion or media skill may be used; the three rules below were for Phases 0 and 1.
 - `ui-ux-pro-max`: lookups and review only.
 - `hallmark`: run `sloplint` only. Its design rules are overridden where they conflict with MASTER (e.g. the "DENTE CLINIC" eyebrow and multi-section density are intentional).
 - `taste-skill`: disabled. Do not use it.

@@ -33,3 +33,34 @@ export function reporter(name) {
     },
   };
 }
+
+// Phase 2 (P2-A2, MASTER v1.34 §7.7): what moves in a stylesheet stands inside @media (prefers-reduced-motion: no-preference).
+// → the lines that move something outside of it: @keyframes, animation, smooth scrolling, a transition of more than colours.
+const COLOR_ONLY = new Set(['color', 'background-color', 'border-color', 'outline-color', 'outline', 'text-decoration-color']);
+export function motionOutside(css) {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).replace(/"[^"\n]*"/g, (t) => `"${' '.repeat(t.length - 2)}"`);
+  const found = [], open = [];
+  let from = 0;
+  const judge = (part, at) => {
+    if (open.some((h) => /@media[^{]*\(prefers-reduced-motion\s*:\s*no-preference\)/.test(h))) return;
+    const line = text.slice(0, at + part.length - part.trimStart().length).split('\n').length, d = part.trim();
+    if (/^@keyframes\b/.test(d)) found.push({ line, what: 'animation', text: d });
+    if (/^animation(-name)?\s*:/.test(d) && !/:\s*none\b/.test(d)) found.push({ line, what: 'animation', text: d });
+    if (/^scroll-behavior\s*:\s*smooth/.test(d)) found.push({ line, what: 'smooth scrolling', text: d });
+    const t = /^transition(?:-property)?\s*:\s*([\s\S]*)/.exec(d);
+    if (t && !/^(none|0s?)$/.test(t[1].trim())) {
+      const bad = t[1].replace(/\([^()]*\)/g, '').split(',').map((p) => p.trim().split(/\s+/)[0]).filter((p) => !COLOR_ONLY.has(p));
+      if (bad.length) found.push({ line, what: `transition of ${bad.join(', ')}`, text: d });
+    }
+  };
+  for (let i = 0; i < text.length; i++) {
+    if (!'{};'.includes(text[i])) continue;
+    judge(text.slice(from, i), from);
+    if (text[i] === '{') open.push(text.slice(from, i));
+    if (text[i] === '}') open.pop();
+    from = i + 1;
+  }
+  return found;
+}
+// The same for a script: one that animates or scrolls smoothly must ask for prefers-reduced-motion.
+export const scriptMoves = (js) => /requestAnimationFrame|\.animate\(|behavior\s*:\s*['"]smooth['"]/.test(js) && !/prefers-reduced-motion/.test(js);

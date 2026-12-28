@@ -6,7 +6,7 @@
 // copy's own index.html + assets/ are checked as before.
 import { join } from 'node:path';
 import { readFileSync, readdirSync, statSync, existsSync, rmSync } from 'node:fs';
-import { ROOT, read, reporter } from './lib.mjs';
+import { ROOT, read, reporter, scriptMoves } from './lib.mjs';
 import { build } from '../../build/build.mjs';
 
 const r = reporter('check-html');
@@ -520,8 +520,8 @@ for (const [id, label] of [['promotions', 'ดูโปรโมชันทั�
   }
 }
 
-// Zero motion in JS too: no smooth scrolling (MASTER §7.7 defers it to Phase 2).
-if (js !== null && /behavior\s*:\s*['"]smooth['"]/.test(js)) r.fail('main.js uses smooth scrolling (motion is Phase 2)');
+// Phase 2 (P2-A2, MASTER v1.34 §7.7): a script that moves something asks for prefers-reduced-motion (before: no smooth scrolling).
+for (const f of readdirSync(join(SITE, 'assets', 'js'))) if (scriptMoves(read(join(SITE, 'assets', 'js', f)))) r.fail(`${f} moves something and never asks for prefers-reduced-motion`);
 
 // ---------- Task 5 checks (articles, contact, footer) ----------
 const DISCLAIMER_TH = 'ข้อมูลในเว็บไซต์นี้เป็นความรู้ทั่วไป ไม่ใช่การวินิจฉัยหรือการรักษา ผลการรักษาขึ้นอยู่กับแต่ละบุคคล กรุณาปรึกษาทันตแพทย์เพื่อรับการตรวจและคำแนะนำที่เหมาะสม';

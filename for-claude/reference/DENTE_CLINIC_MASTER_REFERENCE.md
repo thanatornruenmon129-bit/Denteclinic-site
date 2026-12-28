@@ -9,9 +9,9 @@
 | Field | Value |
 |---|---|
 | Document | `DENTE_CLINIC_MASTER_REFERENCE.md` |
-| Version | **1.33** (P1-A19 release with what is confirmed, hero photo from the data, whole Thai words; P1-A18 search, sharing, own fonts, one stylesheet; P1-A17 English home, services and contact pages; P1-A16 the page /faq/ with the clinic's 52 questions, questions on the service pages; P1-A15 contact, privacy and 404 pages, no empty map or QR box, promotion condition back on the card, larger kids photo from 1024px; P1-A14 three facts instead of six tiles, one decoration per heading, one hero heart, promotion band, edge overlap; P1-A13 articles from data, article page, questions section and its band, review cards sized by their text; P1-A12 real reviews: source required, date optional, promo card with one link; P1-A11 promotions from data; P1-A10 dentist portraits 3:4, licence label; Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight; 8A-2 heading highlight size and colour; 8A-4 Thai eyebrow, social-security sticker, hours line; 8A-5 social-security kraft paper frame, larger Thai eyebrow; 8B-2 yellow accent spots, stronger orange, warm service tints; 8C First visit journey path; 8D asymmetric reviews, card washi tape, featured promotion, warm brown journey path; 8E fuller featured review, thin warm desktop scrollbar, section edge shapes, footer underline; 8F warmer Services band, thin warm carousel bar from 768 with arrow spacing, article polaroid frames, paper map card; 8H service circle edge, Contact map pin, header stickers and card tape on phones, bottom-bar rule; 8G Reviews heart after its title on phones; 8Z real licence facts, audience note; P1-A1 large text: no text past its box; P1-A2 large text: header, bottom bar, review excerpts; P1-A3 print, Articles + Contact stacked below 1280, 768 footer rows, menu closes when its button hides) |
+| Version | **1.34** (P2-A2 Phase 2 rules: motion, 3D and drawn pieces in scope; P1-A19 release with what is confirmed, hero photo from the data, whole Thai words; P1-A18 search, sharing, own fonts, one stylesheet; P1-A17 English home, services and contact pages; P1-A16 the page /faq/ with the clinic's 52 questions, questions on the service pages; P1-A15 contact, privacy and 404 pages, no empty map or QR box, promotion condition back on the card, larger kids photo from 1024px; P1-A14 three facts instead of six tiles, one decoration per heading, one hero heart, promotion band, edge overlap; P1-A13 articles from data, article page, questions section and its band, review cards sized by their text; P1-A12 real reviews: source required, date optional, promo card with one link; P1-A11 promotions from data; P1-A10 dentist portraits 3:4, licence label; Foundation + Part II playbooks; Task 7E apricot; 7E-fix blob rule; 7F card recipe; 7H/7I order + Why edge; 7J file-open masks; 7K footer without operator line; 7L Why photo top edge straight again; Plan B R1 decoration cap, R2 card tilt, R3 section edge shapes; 8A-1 view-all link types and heading highlight; 8A-2 heading highlight size and colour; 8A-4 Thai eyebrow, social-security sticker, hours line; 8A-5 social-security kraft paper frame, larger Thai eyebrow; 8B-2 yellow accent spots, stronger orange, warm service tints; 8C First visit journey path; 8D asymmetric reviews, card washi tape, featured promotion, warm brown journey path; 8E fuller featured review, thin warm desktop scrollbar, section edge shapes, footer underline; 8F warmer Services band, thin warm carousel bar from 768 with arrow spacing, article polaroid frames, paper map card; 8H service circle edge, Contact map pin, header stickers and card tape on phones, bottom-bar rule; 8G Reviews heart after its title on phones; 8Z real licence facts, audience note; P1-A1 large text: no text past its box; P1-A2 large text: header, bottom bar, review excerpts; P1-A3 print, Articles + Contact stacked below 1280, 768 footer rows, menu closes when its button hides) |
 | Date | 2026-11-24 |
-| Current phase | **Phase 0 — Mockup** → then **Phase 1 — Foundation build** |
+| Current phase | **Phase 2 — Motion & character** (Phases 0 and 1 built) |
 | Visual reference | Client mockup v1 (peach/cream homepage, received 2026-11-24) — see §3.2 and §13 |
 | Owner (content facts) | `[TBD - Confirm with Owner]` |
 | Owner (this document) | `[TBD - Confirm with Owner]` |
@@ -21,7 +21,7 @@
 
 **In scope:** information architecture, page/section order, visual hierarchy, grid, breakpoints, color/type/spacing tokens, media and illustration standards, component anatomy and states (including promo cards, review cards, carousels), semantic HTML, accessibility baseline, performance and SEO baseline, compliance boundaries, booking handoff, QA.
 
-**Out of scope (for now):** animations, scroll effects, parallax, auto-playing carousels, micro-interactions beyond a plain color/outline state change, 3D, video backgrounds. These plug into the **Motion Extension Points** in §7.7. They are not designed here.
+**Phase 2 (v1.34, Pao 2026-12-28):** animation, scroll effects, micro-interactions, canvas and 3D are in scope. `for-claude/specs/2026-12-28-phase2-rules.md` lists what was lifted and what stays fixed; where it differs from this file, it wins. Still out of scope: auto-playing carousels and video backgrounds.
 
 ### 0.2 Phases
 
@@ -33,7 +33,7 @@
 
 ### 0.3 Phase Rules
 
-1. A component is "done" when it works, reads well, and meets accessibility with **zero motion**. Motion may only enhance, never carry meaning.
+1. A component is "done" when it works, reads well, and meets accessibility with **zero motion** (reduced motion, no JavaScript). Motion may only enhance, never be the only carrier of meaning.
 2. No hard-coded colors, sizes, or spacing in components. Everything references a token (§2.2.1, §3.2, §4.2, §7.3).
 3. Placeholders are allowed in Phase 0 only. Nothing marked `[PH]` or `[TBD]` ships to production.
 4. Any public text promoting services, prices, promotions, reviews, or dentist expertise is **advertising** and passes the approval gate in §8.1 before going live. Mockups may show these sections; production may not publish them until approved.
@@ -63,6 +63,7 @@
 |---|---|---|
 | 0.1 | 2026-11-24 | Initial foundation draft. |
 | 1.1 | 2026-11-24 | Added Part II: §14 Conversion, Booking & Trust Architecture; §15 Responsive Behavior, Edge Cases & Content Governance; sources 16–18. |
+| 1.34 | 2026-12-28 | Task P2-A2 (Pao, Phase 2 rules): motion, canvas and 3D in scope (§0.1, §7.7), decoration limits lifted for Phase 2 pieces (§5.2.2). |
 | 1.33 | 2026-12-28 | Task P1-A19 (Pao, Task 11 brief): **what a release publishes** (§8.5): unconfirmed statements and unsigned photos have their own flags and are left out whole; what still stops a release is listed there; our notes in the page source stay out of a release. **Hero photo** chosen in the data, cut-out or rectangle (§5.2.2). **Bands** when First visit is left out (§3.2.5). **Whole Thai words** at line ends (§4.2.4). **Large text**: stars, ribbon, pen underline (§6.2.2). `node build.mjs --status` lists everything open. |
 | 1.32 | 2026-12-27 | Task P1-A18 (Pao, Task 10 brief): **language link in the header** (§6.2.1 rule 11). **Fonts from the site itself** with fallback faces that hold the text in place, layout shift 0.00 (§4.2.1, §7.3, §7.5 rule 2). **Search** (§7.6 rules 1, 4, 6, 7): titles and descriptions from `content/seo.json`, canonical, sitemap.xml, robots.txt, `Dentist` / `BreadcrumbList` / `FAQPage` data; every release needs `site_url`; a preview is never indexed. **Sharing** (§7.6 rule 9). **Speed** (§7.5 rules 1 and 7): one small stylesheet and one small script in the built site; `motion.css` is joined in last (§7.7). English home: the review stands whole, without a link (§6.2.7 rule 10). |
 | 1.31 | 2026-12-27 | Task P1-A17 (Pao, Task 9 brief): **English pages** (§1.2.1 rule 6): /en/, /en/services/ with its service pages and /en/contact/; all other pages stay Thai only. English times are 12-hour and long English words may wrap at large text (§4.2.4). `hreflang` between the two languages once the site's address is known (§7.6 rule 6). |
@@ -642,6 +643,8 @@ Failure messages always give a fallback channel.
 
 #### 5.2.2 Illustration & Mascot Standard
 
+**v1.34:** the limits of this table (number and size of decorations, "small spots only", tilt, shadow layers) do not apply to a Phase 2 piece (dentists page, 3D models, games, service drawings). They stay for the plain sections around it.
+
 The mockup uses a tooth mascot with a crown (logo + "Why Dente" section), hearts, sparkles, and blob shapes.
 
 | Element | Rule |
@@ -1101,12 +1104,21 @@ Applied rules [G]:
 8. Health content: author/reviewer (dentist + license) and last-reviewed date on service and article pages `[TBD]`.
 9. **Sharing (v1.32):** Open Graph and Twitter card tags on every page: title, description, address, and a 1200 × 630 picture per language (`share-th.jpg`, `share-en.jpg`) with its alt text from `content/seo.json`. Icons: 48 and 96px, Apple 180px.
 
-### 7.7 Motion Extension Points (defined now, built later)
+### 7.7 Motion
+
+**v1.34 (Phase 2):**
+
+1. CSS motion (`animation`, `@keyframes`, a transition of anything but colour, smooth scrolling) stands only inside `@media (prefers-reduced-motion: no-preference)`. A script that moves something asks `matchMedia('(prefers-reduced-motion: reduce)')` first and then shows a still picture. `check-tokens.mjs` and `check-html.mjs` check this.
+2. Shared parts: `motion.css`, joined in last. A piece on one page: its own `<page>.css` and `<page>.js`, asked for by that page only.
+3. The final state is the one without motion: with `motion.css` removed, or without JavaScript, everything is visible and usable.
+4. A piece stops drawing when it is off screen or the tab is hidden, never traps scrolling, and never covers the booking button.
+
+The hooks below were defined in Phase 0:
 
 | Hook | Location | Later intent (not designed here) |
 |---|---|---|
-| `--motion-*` tokens | `semantic.css` (0ms/linear now) | Global timing scale |
-| `@media (prefers-reduced-motion: no-preference)` | `motion.css` (empty; the build joins it in last, after every layer, v1.32) | All motion lives only here |
+| `--motion-*` tokens | `semantic.css` | Global timing scale |
+| `@media (prefers-reduced-motion: no-preference)` | `motion.css` (the build joins it in last, after every layer, v1.32) | Motion of the shared parts |
 | `data-reveal` | Section wrappers | Entrance effects |
 | `data-state="open|closed"` | Menu, FAQ, banner | State transitions |
 | `.is-loading` | Forms, buttons, image slots | Spinner/skeleton |
