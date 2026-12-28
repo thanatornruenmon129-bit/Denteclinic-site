@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-29 — P2-A1: braces model
+- **Pao (brief):** the model takes the place of the circle on /services/braces/; label "เลื่อนดูฟันค่อยๆ เรียงตัว" and note "ภาพจำลอง ไม่ใช่ผลการรักษาจริง" are fixed; no duration, no promise.
+- **Pao, /dentists/:** the sun must really turn; a browser check guards it.
+- **Claude (build), library:** three.js 0.185.0, kept in the project as one classic script: a page opened by double-click refuses modules.
+- **Claude (build), shapes by code:** no bought or downloaded model; the places of the teeth are solved beforehand, so that nothing stands in a neighbouring tooth.
+- **Claude (build), English page:** it keeps the circle until the clinic gives the English words; Claude writes no English texts.
+- **Claude (build), privacy text stays true:** the slider sends nothing and the library is pinned by checksum; the check allows exactly these and nothing wider.
+
 ## 2026-12-28 — P2-A2b: dentists page in peach, home facts, privacy controller
 - **Pao, labels on the dentists page:** "ท่านก่อนหน้า", "ท่านถัดไป" and "เลือกทันตแพทย์" are confirmed; they are no drafts any more.
 - **Pao, no owner's name on the site:** the controller on /privacy/ is "คลินิกทันตกรรมเดนเต้"; the page already shows address and phone. The question is gone from `--status` and the Thai review sheet. The approvals of the page are as before.
