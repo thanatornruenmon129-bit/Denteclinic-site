@@ -1,0 +1,226 @@
+/* Home page, the section "ที่เดนเต้มีอะไรบ้าง" (Phase 2, P2-A2b; MASTER §6.2.5). Asked for by the home only, from inside the section:
+   the first view does not wait for it. The band's colour and its neighbours stay in components.css (.why).
+   Photo with a wavy edge | opening hours on torn paper | dentists | quote | kids corner with a taped print | torn paper seam. */
+@layer components {
+  .inside {
+    /* the still shapes of the photo's edge, written by for-claude/scripts/make-photo-edge.mjs from home.js; home.js moves them */
+    --swell-foot: polygon(0.00% 0.00%,100.00% 0.00%,100.00% 85.88%,97.92% 84.72%,95.83% 83.78%,93.75% 83.13%,91.67% 82.77%,89.58% 82.72%,87.50% 82.94%,85.42% 83.41%,83.33% 84.06%,81.25% 84.83%,79.17% 85.65%,77.08% 86.46%,75.00% 87.20%,72.92% 87.83%,70.83% 88.33%,68.75% 88.68%,66.67% 88.92%,64.58% 89.05%,62.50% 89.12%,60.42% 89.17%,58.33% 89.26%,56.25% 89.41%,54.17% 89.66%,52.08% 90.02%,50.00% 90.50%,47.92% 91.06%,45.83% 91.68%,43.75% 92.29%,41.67% 92.86%,39.58% 93.30%,37.50% 93.56%,35.42% 93.59%,33.33% 93.36%,31.25% 92.86%,29.17% 92.08%,27.08% 91.05%,25.00% 89.83%,22.92% 88.48%,20.83% 87.08%,18.75% 85.72%,16.67% 84.48%,14.58% 83.43%,12.50% 82.64%,10.42% 82.16%,8.33% 82.01%,6.25% 82.19%,4.17% 82.66%,2.08% 83.39%,0.00% 84.32%);
+    --swell-foot-back: polygon(0.00% 0.00%,100.00% 0.00%,100.00% 83.80%,97.92% 83.61%,95.83% 83.71%,93.75% 84.07%,91.67% 84.64%,89.58% 85.35%,87.50% 86.14%,85.42% 86.95%,83.33% 87.71%,81.25% 88.37%,79.17% 88.91%,77.08% 89.31%,75.00% 89.58%,72.92% 89.75%,70.83% 89.83%,68.75% 89.89%,66.67% 89.97%,64.58% 90.11%,62.50% 90.33%,60.42% 90.68%,58.33% 91.14%,56.25% 91.70%,54.17% 92.33%,52.08% 92.98%,50.00% 93.60%,47.92% 94.13%,45.83% 94.49%,43.75% 94.64%,41.67% 94.53%,39.58% 94.14%,37.50% 93.47%,35.42% 92.53%,33.33% 91.37%,31.25% 90.05%,29.17% 88.64%,27.08% 87.23%,25.00% 85.90%,22.92% 84.75%,20.83% 83.83%,18.75% 83.20%,16.67% 82.90%,14.58% 82.93%,12.50% 83.27%,10.42% 83.89%,8.33% 84.73%,6.25% 85.73%,4.17% 86.81%,2.08% 87.88%,0.00% 88.90%);
+    --swell-side: polygon(0.00% 0.00%,48.23% 0.00%,48.85% 0.15%,49.36% 0.46%,49.81% 0.89%,50.23% 1.41%,50.63% 2.01%,51.05% 2.69%,51.51% 3.44%,52.04% 4.26%,52.67% 5.15%,53.43% 6.09%,54.36% 7.09%,55.48% 8.15%,56.81% 9.27%,58.35% 10.43%,60.09% 11.65%,62.02% 12.92%,64.08% 14.24%,66.21% 15.60%,68.35% 17.01%,70.39% 18.46%,72.26% 19.96%,73.86% 21.51%,75.13% 23.09%,76.01% 24.72%,76.51% 26.39%,76.65% 28.10%,76.49% 29.84%,76.13% 31.63%,75.69% 33.46%,75.28% 35.32%,75.00% 37.23%,74.91% 39.17%,75.03% 41.14%,75.30% 43.16%,75.64% 45.21%,75.92% 47.29%,76.05% 49.41%,75.94% 51.56%,75.59% 53.75%,75.07% 55.97%,74.57% 58.23%,74.32% 60.52%,74.57% 62.84%,75.55% 65.19%,77.35% 67.58%,79.95% 70.00%,81.56% 71.54%,82.70% 73.06%,83.38% 74.55%,83.65% 76.00%,83.52% 77.41%,83.03% 78.76%,82.22% 80.04%,81.13% 81.27%,79.80% 82.42%,78.27% 83.50%,76.58% 84.50%,74.76% 85.42%,72.87% 86.26%,70.92% 87.01%,68.96% 87.68%,67.03% 88.26%,65.13% 88.76%,63.31% 89.18%,61.57% 89.51%,59.95% 89.76%,57.95% 89.89%,55.95% 89.77%,53.95% 89.40%,51.95% 88.82%,49.95% 88.09%,47.96% 87.28%,45.96% 86.47%,43.96% 85.73%,41.96% 85.13%,39.96% 84.70%,37.97% 84.47%,35.97% 84.42%,33.97% 84.52%,31.97% 84.73%,29.97% 85.00%,27.97% 85.26%,25.98% 85.47%,23.98% 85.60%,21.98% 85.65%,19.98% 85.62%,17.98% 85.55%,15.99% 85.47%,13.99% 85.45%,11.99% 85.51%,9.99% 85.70%,7.99% 86.04%,5.99% 86.52%,4.00% 87.11%,2.00% 87.77%,0.00% 88.43%);
+    --swell-side-back: polygon(0.00% 0.00%,52.26% 0.00%,52.87% 0.15%,53.35% 0.46%,53.75% 0.89%,54.06% 1.41%,54.30% 2.01%,54.47% 2.69%,54.60% 3.44%,54.69% 4.26%,54.77% 5.15%,54.87% 6.09%,55.02% 7.09%,55.27% 8.15%,55.65% 9.27%,56.23% 10.43%,57.02% 11.65%,58.08% 12.92%,59.42% 14.24%,61.04% 15.60%,62.93% 17.01%,65.02% 18.46%,67.27% 19.96%,69.56% 21.51%,71.79% 23.09%,73.83% 24.72%,75.58% 26.39%,76.95% 28.10%,77.87% 29.84%,78.34% 31.63%,78.38% 33.46%,78.09% 35.32%,77.59% 37.23%,77.02% 39.17%,76.51% 41.14%,76.19% 43.16%,76.10% 45.21%,76.25% 47.29%,76.55% 49.41%,76.90% 51.56%,77.15% 53.75%,77.20% 55.97%,77.00% 58.23%,76.60% 60.52%,76.14% 62.84%,75.86% 65.19%,76.04% 67.58%,76.92% 70.00%,77.66% 71.72%,78.11% 73.45%,78.28% 75.20%,78.19% 76.95%,77.84% 78.69%,77.27% 80.39%,76.48% 82.04%,75.51% 83.63%,74.36% 85.13%,73.07% 86.54%,71.66% 87.83%,70.15% 88.99%,68.56% 90.00%,66.91% 90.84%,65.23% 91.50%,63.53% 91.97%,61.84% 92.22%,60.16% 92.26%,58.52% 92.07%,56.92% 91.64%,55.02% 90.92%,53.13% 90.15%,51.23% 89.40%,49.33% 88.72%,47.43% 88.16%,45.54% 87.76%,43.64% 87.54%,41.74% 87.47%,39.84% 87.55%,37.95% 87.73%,36.05% 87.96%,34.15% 88.20%,32.25% 88.40%,30.36% 88.55%,28.46% 88.61%,26.56% 88.60%,24.67% 88.54%,22.77% 88.46%,20.87% 88.39%,18.97% 88.38%,17.08% 88.48%,15.18% 88.69%,13.28% 89.04%,11.38% 89.52%,9.49% 90.10%,7.59% 90.74%,5.69% 91.38%,3.79% 91.96%,1.90% 92.42%,0.00% 92.70%);
+    --seam-next: var(--color-bg);                  /* the colour of the section that follows */
+    --paper-shade: color-mix(in srgb, var(--flame-800) 18%, transparent);
+    position: relative;
+    padding-block: 0;                              /* photo and torn paper run to the edges; .inside__body holds the room */
+    overflow-x: clip;
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  .inside:has(+ .services) { --seam-next: var(--color-surface-tint); }         /* First visit left out: the colours of components.css */
+  .inside:has(+ .services + .faq) { --seam-next: var(--color-surface-warm); }
+
+  /* ---------- the clinic photo ---------- */
+  .inside__pic {
+    position: relative;
+    isolation: isolate;
+    block-size: clamp(16.875rem, 42vw, 25rem);     /* 270 to 400px */
+    margin-block-end: 0.875rem;                    /* the paper layer shows 14px below the photo */
+  }
+  .inside__photo {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    clip-path: var(--swell-foot);
+  }
+  .inside__photo img { object-position: 50% 100%; }   /* the counter stays above the wave */
+  .inside__back {
+    position: absolute;
+    inset: 0 0 -0.875rem;
+    background-color: var(--color-chip-apricot);
+    clip-path: var(--swell-foot-back);
+  }
+
+  /* ---------- the texts ---------- */
+  .inside__body {
+    container: inside / inline-size;
+    margin-inline: max(1rem, 50% - 37.5rem);
+    padding-block: 0.875rem 6.5rem;                /* below: room for the torn paper */
+  }
+  .inside__grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .fact-list { display: contents; }
+  .inside__close { order: 1; }                     /* one column: hours, dentists, quote, kids corner */
+  .fact--kids { order: 2; }
+  .inside .section-head__title { font-size: clamp(1.875rem, 3.1vw, 2.75rem); line-height: 1.25; text-wrap: balance; }   /* 30 to 44px */
+  .fact--dentists h3 { font-size: clamp(1.375rem, 1.8vw, 1.8125rem); line-height: 1.4; }             /* 22 to 29px */
+  .fact--kids h3 { font-size: clamp(1.25rem, 1.6vw, 1.4375rem); line-height: 1.5; }                  /* 20 to 23px */
+  .fact--kids p { font-size: 1.125rem; text-wrap: balance; }
+  .inside .btn-pill-link { padding-block: 0.1875rem; }   /* large text keeps clear of the border */
+  .fact--dentists,
+  .inside__close { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1.25rem; margin-block-start: 1.625rem; }
+  .why__quote {
+    color: var(--color-text-accent);
+    font-family: var(--font-accent);
+    font-weight: 400;
+    font-size: clamp(1.5rem, 2.2vw, 1.9375rem);    /* 24 to 31px */
+    line-height: var(--leading-accent);
+    &:lang(en) { max-inline-size: 10em; }          /* the line ends after the first sentence */
+  }
+
+  /* opening hours: two strips of torn paper */
+  .fact--hours { display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; margin-block-start: 1.375rem; }
+  .slip { max-inline-size: 100%; filter: drop-shadow(4px 5px 0 var(--paper-shade)); rotate: -1.4deg; }
+  .slip + .slip { max-inline-size: calc(100% - 0.5rem); margin-inline-start: 0.5rem; rotate: 0.9deg; }
+  .slip__paper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    gap: 0 0.75rem;
+    padding: 0.5625rem 1.875rem 0.625rem 0.875rem;
+    background-color: var(--color-surface);
+    clip-path: polygon(0% 2.2%, 12% 2.6%, 24% 2.8%, 36% 3.3%, 48% 2.6%, 60% 3.2%, 72% 0.1%, 84% 1.6%, 96% 3.3%, 98.8% 0%, 99.7% 9%, 96.9% 18%, 98.1% 27%, 97.4% 36%, 98.4% 45%, 98.5% 54%, 96.5% 63%, 97.3% 72%, 97.5% 81%, 99.7% 90%, 99.2% 99%, 96% 97.1%, 84% 99.3%, 72% 97%, 60% 98.7%, 48% 96.9%, 36% 96.5%, 24% 99.5%, 12% 97.2%, 0% 97.3%);
+  }
+  .slip + .slip .slip__paper {
+    clip-path: polygon(0% 3.4%, 12% 3.1%, 24% 1%, 36% 3.4%, 48% 1.9%, 60% 2.4%, 72% 0.7%, 84% 3.3%, 96% 2.4%, 99.9% 0%, 99.6% 9%, 97.5% 18%, 97.8% 27%, 97.1% 36%, 97% 45%, 96.7% 54%, 97.6% 63%, 98.6% 72%, 96.5% 81%, 98.9% 90%, 97.7% 99%, 96% 97.6%, 84% 99.4%, 72% 98.2%, 60% 97.6%, 48% 98.2%, 36% 99%, 24% 96.7%, 12% 99.9%, 0% 96.6%);
+  }
+  .slip + .slip .slip__paper { flex-direction: column; }   /* the longer one: days over time, so the paper is never half empty */
+  .slip__days { font-size: 1.125rem; }
+  .slip__days br { display: none; }                /* the English label starts with a line break of its own */
+  .slip__time { color: var(--color-paper-number); font-size: clamp(1.5rem, 2.3vw, 2.0625rem); font-weight: 600; line-height: 1.2; }   /* 24 to 33px */
+
+  @container inside (width < 15em) {               /* phone with large text: the hours still fit on one line */
+    .slip .slip__paper { gap: 0; padding-inline: 0.5rem 1rem; }
+    .slip__time { font-size: min(1.5rem, 13cqi); }
+  }
+
+  /* kids corner: heading and text, below them the photo as a print under a strip of tape */
+  .fact--kids { margin-block-start: 1.875rem; }
+  .print {
+    position: relative;
+    inline-size: 11.875rem;                        /* 190px */
+    max-inline-size: 92%;
+    margin: 1.625rem 0 0 1rem;
+    padding: 0.6875rem 0.6875rem 2.125rem;
+    background-color: var(--color-surface);
+    box-shadow: 5px 7px 0 color-mix(in srgb, var(--flame-800) 16%, transparent);
+    rotate: 4deg;
+  }
+  .print::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: -0.75rem auto auto calc(50% - 2.3125rem);
+    inline-size: 4.625rem;
+    block-size: 1.375rem;
+    background-color: color-mix(in srgb, var(--color-accent-spot) 92%, transparent);
+    rotate: -6deg;
+  }
+  .print .fact__photo { border-radius: 0; }
+  .print .photo__badge { inset: auto auto -1.875rem 0; }   /* preview only: on the white edge, not on the picture */
+
+  /* ---------- the seam: the next section's paper lies torn over this one ---------- */
+  .paper-seam {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 -1px;
+    inline-size: 100%;
+    block-size: 4rem;
+    pointer-events: none;
+  }
+  .paper-seam__shadow { fill: var(--flame-800); opacity: 0.16; }
+  .paper-seam__white { fill: var(--color-surface); }
+  .paper-seam__next { fill: var(--seam-next); }
+
+  /* two columns as soon as the column has room for them (large text: later) */
+  @container inside (width >= 26em) {
+    .inside__grid:has(.print) {
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      grid-template-rows: repeat(4, auto) 1fr;
+      column-gap: 2.125rem;
+      > *, > .fact-list > .fact { grid-column: 1; }
+      > .fact-list > .fact--kids { display: flex; flex-direction: column; align-items: center; gap: 1.875rem; grid-area: 1 / 2 / span 5; margin-block-start: 0.5rem; text-align: center; }
+      .print { inline-size: min(13rem, 92%); margin: 0; }    /* 208px */
+    }
+    .slip__paper { gap: 0 1.125rem; padding: 0.75rem 2.75rem 0.8125rem 1.375rem; }
+    .slip + .slip { max-inline-size: calc(100% - 1.625rem); margin-inline-start: 1.625rem; }
+  }
+  @container inside (26em <= width < 36em) {
+    .inside__grid:has(.print) .slip__paper { flex-direction: column; }
+  }
+  @container inside (width < 54em) {
+    .slip:lang(en) .slip__paper { flex-direction: column; }   /* "5:00 pm–8:00 pm" is longer */
+  }
+  @container inside (width >= 54em) {              /* one line has room again */
+    .slip + .slip .slip__paper { flex-direction: row; }
+  }
+
+  @media (min-width: 768px) {
+    .inside__pic { block-size: clamp(23rem, 48vw, 30rem); }   /* 368 to 480px */
+    .inside__body { margin-inline: max(2rem, 50% - 37.5rem); padding-block-start: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .inside {
+      display: grid;
+      grid-template-columns: min(40.4%, 47rem) minmax(0, 1fr);
+      column-gap: min(4%, 3.5rem);
+      min-block-size: 37.5rem;                     /* 600px */
+    }
+    .inside__pic { block-size: auto; margin: 0; }
+    .inside__photo { clip-path: var(--swell-side); }
+    .inside__photo img { object-position: 80% 80%; }   /* counter and sign inside the opaque part */
+    .inside__back { inset: 0 -11% 0 0; clip-path: var(--swell-side-back); }
+    .inside__body { grid-column: 2; margin-inline: 0 max(3rem, 50vw - 37.5rem); padding-block: 3.5rem 8rem; }
+    .inside__grid:has(.print) .print { inline-size: min(14.75rem, 92%); }   /* 236px */
+    .paper-seam { block-size: 5.25rem; }           /* 84px */
+  }
+
+  /* Without the clinic photo (not signed off: a release leaves it out) the texts take the width of the page. Without both photos
+     the heading and the hours stand left, the other facts right. */
+  .inside:not(:has(> .inside__pic)) > .inside__body { padding-block-start: 3rem; }
+  @media (min-width: 1024px) {
+    .inside:not(:has(> .inside__pic)) {
+      display: block;
+      min-block-size: 0;
+      > .inside__body { margin-inline: max(3rem, 50% - 37.5rem); padding-block: 4.5rem 8.5rem; }
+      .inside__grid:not(:has(.print)) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: repeat(3, auto) 1fr;
+        column-gap: 3rem;
+        > * { grid-column: 1; }
+        > .fact-list > .fact--hours { grid-area: 2 / 1 / span 3; }
+        > .fact-list > .fact--dentists { grid-area: 1 / 2; align-self: center; margin-block-start: 0; }
+        > .inside__close { grid-area: 2 / 2; }
+        > .fact-list > .fact--kids { grid-area: 3 / 2; }
+      }
+    }
+  }
+
+  /* ---------- motion ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .print { transition: transform 0.35s cubic-bezier(0.2, 1.5, 0.35, 1); }
+    .inside .btn-pill-link { transition: transform 0.25s cubic-bezier(0.2, 1.5, 0.35, 1); }
+    @media (hover: hover) {
+      .print:hover { transform: rotate(-5deg) scale(1.05); }
+      .inside .btn-pill-link:hover { transform: scale(1.05); }
+    }
+  }
+
+  /* ---------- forced colours and print: plain boxes ---------- */
+  @media (forced-colors: active), print {
+    .inside__back,
+    .paper-seam,
+    .print::before { display: none; }
+    .inside__photo,
+    .slip__paper { clip-path: none !important; }   /* over the shape home.js writes */
+    .slip,
+    .slip + .slip,
+    .print { rotate: none; filter: none; box-shadow: none; }
+    .slip__paper,
+    .print { border: 1px solid; }
+  }
+}

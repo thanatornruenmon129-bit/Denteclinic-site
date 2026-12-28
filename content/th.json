@@ -44,7 +44,7 @@
       "dentists_title_html": "<span class=\"nobreak\">ทันตแพทย์</span> 7 ท่าน",
       "dentists_link_html": "ดูรายชื่อ<span class=\"nobreak\">ทันตแพทย์</span>",
       "kids_title": "มีมุมให้เด็กเล่น",
-      "kids_text_html": "มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้าง<span class=\"nobreak\">ที่นั่งรอ</span>",
+      "kids_text_html": "<span class=\"nowrap\">มีสไลเดอร์กับ<span class=\"nobreak\">พื้นที่เล่นเล็กๆ</span></span> <span class=\"nowrap\">อยู่ข้าง<span class=\"nobreak\">ที่นั่งรอ</span></span>",
       "quote_html": "<span class=\"nowrap\">ไม่ต้องกล้า</span> <span class=\"nowrap\">แค่มาก่อนก็พอ</span>"
     },
     "first_visit": {

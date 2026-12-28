@@ -5,8 +5,9 @@
 @import url("fonts.css") layer(tokens);   /* Task 10: the site's own fonts and their fallback faces */
 @import url("primitives.css") layer(tokens);
 @import url("semantic.css") layer(tokens);
-@import url("why-edge-data.css") layer(tokens);   /* generated: Why photo edge masks as data: URIs (Task 7J) */
+@import url("why-edge-data.css") layer(tokens);   /* generated: Why photo edge masks as data: URIs (Task 7J); Phase 0 page only, not in the built site */
 @import url("section-edge-data.css") layer(tokens);   /* generated: section edge shapes, wave + scallop (Task 8E, R3) */
 @import url("base.css");            /* declares its own reset / base / utilities layers */
 @import url("layout.css") layer(layout);
 @import url("components.css") layer(components);
+@import url("phase0.css") layer(components);   /* the old Why section; Phase 0 page only, not in the built site */

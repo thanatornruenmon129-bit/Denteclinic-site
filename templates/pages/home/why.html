@@ -1,47 +1,52 @@
-    <section id="why" class="section why" aria-labelledby="why-title">
-      <div class="container why__inner">
-{{#if interior_photo.show}}        <div class="why__media">
-          <!-- Task 7I: soft water edge = mask assets/img/shape-why-edge.svg (replaceable); back layer and droplets are separate
-               decorative elements so Phase 2 can move them at different speeds -->
-          <span class="why__edge-back" aria-hidden="true"></span>
-          <!-- [REAL] owner's phone photo; pending client sign-off on visible third-party brand displays (Colgate, Oral-B), CCTV cameras and a person-shaped standee in the window
-               (Task 11: content/clinic.json "interior_photo_approved"; until then a release leaves it out) -->
-          <div class="photo" style="--ph-ratio: 4 / 3" data-real="photo"{{#if interior_photo.sample}} data-ph="photo-signoff"{{/if}}>
-            <img src="{{interior_photo.src}}" srcset="{{interior_photo.srcset}}" sizes="(min-width: 1024px) 50vw, 100vw" width="1024" height="768" alt="{{ui.contact.photo_alt}}" loading="lazy" decoding="async">
-{{#if interior_photo.sample}}            <span class="sample-badge photo__badge"{{{thai_lang}}}>ตัวอย่าง</span>
-{{/if}}          </div>
-          <span class="why__drops" aria-hidden="true"><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span><span class="why__drop"></span></span>
-        </div>
-{{/if}}        <div class="why__body">
+    <section id="why" class="section why inside" aria-labelledby="why-title">
+      <!-- P2-A2b (MASTER §6.2.5). Its own stylesheet stands here, not in the head: the first view does not wait for it. -->
+{{#if section_css}}      <link rel="stylesheet" href="{{section_css}}">
+{{/if}}{{#if interior_photo.show}}      <div class="inside__pic">
+        <!-- the wavy edge: a still shape in home.css, moved by home.js; the paper layer behind has its own rhythm -->
+        <span class="inside__back" aria-hidden="true"></span>
+        <!-- [REAL] owner's phone photo; pending client sign-off on visible third-party brand displays (Colgate, Oral-B), CCTV cameras and a person-shaped standee in the window
+             (Task 11: content/clinic.json "interior_photo_approved"; until then a release leaves it out) -->
+        <div class="photo inside__photo" style="--ph-ratio: 4 / 3" data-real="photo"{{#if interior_photo.sample}} data-ph="photo-signoff"{{/if}}>
+          <img src="{{interior_photo.src}}" srcset="{{interior_photo.srcset}}" sizes="(min-width: 1024px) 50vw, 100vw" width="1024" height="768" alt="{{ui.contact.photo_alt}}" loading="lazy" decoding="async">
+{{#if interior_photo.sample}}          <span class="sample-badge photo__badge"{{{thai_lang}}}>ตัวอย่าง</span>
+{{/if}}        </div>
+      </div>
+{{/if}}      <div class="inside__body">
+        <div class="inside__grid">
           <h2 id="why-title" class="section-head__title">{{ui.home.facts.title}}</h2>
-          <!-- Task 7b (Pao 2026-12-24): three checkable facts (confirmed-facts.md) instead of six icon tiles. Days and times come from
-               content/clinic.json. Social security is not repeated here: the hero says it. -->
+          <!-- Task 7b (Pao 2026-12-24): three checkable facts (confirmed-facts.md). Days and times come from content/clinic.json. Social
+               security is not repeated here: the hero says it. P2-A2b: the hours on torn paper; their heading is for screen readers. -->
           <ul class="fact-list" role="list">
-            <li class="fact">
-              <h3>{{{ui.home.facts.evening_title_html}}}</h3>
-              <p>{{{weekdays.days_html}}} {{{weekdays.time_html}}} {{{ui.home.facts.weekend_label_html}}} {{{weekend.time_html}}}</p>
+            <li class="fact fact--hours">
+              <h3 class="visually-hidden">{{{ui.home.facts.evening_title_html}}}</h3>
+              <p class="slip"><span class="slip__paper"><span class="slip__days">{{{weekdays.days_html}}}</span> <span class="slip__time">{{{weekdays.time_html}}}</span></span></p>
+              <p class="slip"><span class="slip__paper"><span class="slip__days">{{{ui.home.facts.weekend_label_html}}}</span> <span class="slip__time">{{{weekend.time_html}}}</span></span></p>
             </li>
-            <li class="fact">
+            <li class="fact fact--dentists">
               <h3>{{{ui.home.facts.dentists_title_html}}}</h3>
-{{#if u.dentists}}              <a class="fact__link" href="{{u.dentists}}"{{{thai_hreflang}}}>{{{ui.home.facts.dentists_link_html}}}</a>
+{{#if u.dentists}}              <a class="btn btn-pill-link" href="{{u.dentists}}"{{{thai_hreflang}}}><span>{{{ui.home.facts.dentists_link_html}}}</span></a>
 {{/if}}            </li>
-            <li class="fact{{#if kids_photo.show}} fact--photo{{/if}}">
-{{#if kids_photo.show}}              <!-- [REAL] owner's photo, not retouched, never cropped (the crowned tooth and the slide stay in view); owner's sign-off pending
-                   on the small framed photos and licence cards on the wall: the badge goes when content/about.json "kids_photo_approved" is true;
-                   until then a release leaves the photo out (Task 11) -->
-              <div class="photo fact__photo" style="--ph-ratio: 3 / 4" data-real="photo"{{#if kids_photo.unsigned}} data-ph="photo-signoff"{{/if}}>
-                <img src="{{kids_photo.src}}" srcset="{{kids_photo.srcset}}" sizes="(min-width: 1024px) 200px, 128px" width="669" height="892" alt="{{kids_photo.alt}}" loading="lazy" decoding="async">
-{{#if kids_photo.unsigned}}                <span class="sample-badge photo__badge"{{{thai_lang}}}>ตัวอย่าง</span>
-{{/if}}              </div>
-{{/if}}              <div class="fact__text">
+            <li class="fact fact--kids">
+              <div class="fact__text">
                 <h3>{{ui.home.facts.kids_title}}</h3>
                 <p>{{{ui.home.facts.kids_text_html}}}</p>
               </div>
-            </li>
+{{#if kids_photo.show}}              <!-- [REAL] owner's photo, not retouched, never cropped (the crowned tooth and the slide stay in view); owner's sign-off pending
+                   on the small framed photos and licence cards on the wall: the badge goes when content/about.json "kids_photo_approved" is true;
+                   until then a release leaves the photo out (Task 11) -->
+              <div class="print">
+                <div class="photo fact__photo" style="--ph-ratio: 3 / 4" data-real="photo"{{#if kids_photo.unsigned}} data-ph="photo-signoff"{{/if}}>
+                  <img src="{{kids_photo.src}}" srcset="{{kids_photo.srcset}}" sizes="(min-width: 1024px) 214px, 168px" width="669" height="892" alt="{{kids_photo.alt}}" loading="lazy" decoding="async">
+{{#if kids_photo.unsigned}}                  <span class="sample-badge photo__badge"{{{thai_lang}}}>ตัวอย่าง</span>
+{{/if}}                </div>
+              </div>
+{{/if}}            </li>
           </ul>
-          <p class="why__quote">{{{ui.home.facts.quote_html}}}</p>
-          <!-- the tooth + crown mascot goes here once supplied as SVG (MASTER §5.2.2); the layout is finished without it -->
-{{#if u.about}}          <a class="btn btn-pill-link" href="{{u.about}}">{{about.home_link}}</a>
-{{/if}}        </div>
+          <div class="inside__close">
+            <p class="why__quote">{{{ui.home.facts.quote_html}}}</p>
+            <!-- the tooth + crown mascot goes here once supplied as SVG (MASTER §5.2.2); the layout is finished without it -->
+{{#if u.about}}            <a class="btn btn-pill-link" href="{{u.about}}">{{about.home_link}}</a>
+{{/if}}          </div>
+        </div>
       </div>
-    </section>
+{{> paper-seam}}    </section>

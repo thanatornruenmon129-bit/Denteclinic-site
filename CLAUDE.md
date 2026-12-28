@@ -66,6 +66,7 @@ If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. D
 - Every visual piece: build it, look at it large and close, write down what looks cheap, improve it; at least three rounds.
 - A piece works by touch, mouse and keyboard, has a still version (reduced motion) and works without JavaScript, never traps page scrolling, never covers the booking button, stops drawing off screen and in a hidden tab, and does not slow the first view.
 - A piece used on one page has its own `assets/css/<page>.css` and `assets/js/<page>.js`, asked for by that page only. A library goes to `assets/vendor/` with its licence. The build itself keeps zero dependencies.
+- Home facts section: `assets/css/home.css`, `assets/js/home.js`; after a change of the photo's edge run `node for-claude/scripts/make-photo-edge.mjs`. `phase0.css` and `why-edge-data.css` serve only the frozen root `index.html`; the build leaves them out.
 - Hex colours: `primitives.css` for normal CSS; shaders, 3D materials and drawings keep theirs in their own file.
 - New interface labels are drafts and are listed in the report. Medical statements only from `content/`.
 - Checks while working: only the affected layout groups, once, on the final code.

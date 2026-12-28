@@ -42,6 +42,7 @@
   --color-stage-sheet: var(--apricot-100);     /* its information side */
   --color-stage-sun: var(--sun-pale); --color-stage-sun-dot: var(--sun-dot);   /* the sun behind the portrait */
   --color-stage-accent: var(--tangerine-600);  /* cut-paper edge, round buttons, chosen portrait; never text */
+  --color-paper-number: var(--flame-750);      /* P2-A2b: the large opening times on white paper (5.06:1), whatever the CTA option */
   --color-focus: var(--brown-900);
   --color-rating: var(--gold-700);
   --color-line-brand: var(--line-green);       /* LINE brand only, never text (MASTER §3.2.6) */

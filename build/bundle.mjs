@@ -52,6 +52,9 @@ export function minifyCss(src) {
     .replace(/\u0001(\d+)\u0001/g, (_, i) => held[Number(i)]);
 }
 
+// P2-A2b: only the frozen Phase 0 page (index.html in the project root) uses these; it loads the sources, the site leaves them out.
+const PHASE0_ONLY = new Set(['phase0.css', 'why-edge-data.css']);
+
 // main.css holds the layer order and the imports, nothing else.
 export function bundleCss(dir) {
   const read = (f) => readFileSync(join(dir, f), 'utf8');
@@ -66,6 +69,7 @@ export function bundleCss(dir) {
     const load = /^@import url\("([\w-]+\.css)"\)(?: layer\(([\w-]+)\))?(?:;|$)/.exec(rest);
     if (!layers && !load) throw new Error(`bundle: main.css may hold only the layer order and imports, found: ${rest.slice(0, 60)}`);
     if (layers) out += layers[0];
+    else if (PHASE0_ONLY.has(load[1])) out += '';
     else out += load[2] ? `@layer ${load[2]}{${source(load[1])}}` : source(load[1]);
     rest = rest.slice((layers ?? load)[0].length);
   }

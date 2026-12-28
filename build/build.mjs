@@ -589,8 +589,11 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     // ids in this page's body (pass 2); in pass 1 nothing is known yet, so everything counts as present.
     section_ids: { services: ids ? ids.has('services') : true },
     // Task 10: the fonts of the first screen of every page (menu and buttons, page title, text), asked for before the CSS is read.
-    // P2-A2: a page's own stylesheet and script (assets/css/<template>.css, assets/js/<template>.js), after the shared ones
-    page_css: pageFiles[page.template]?.css ? asset(`css/${page.template}.css`) : null,
+    // P2-A2: a page's own stylesheet and script (assets/css/<template>.css, assets/js/<template>.js), after the shared ones.
+    // P2-A2b: the home's own stylesheet belongs to a section below the first view. It stands in that section, not in the head, so
+    // the browser shows the first view without waiting for it.
+    page_css: pageFiles[page.template]?.css && page.template !== 'home' ? asset(`css/${page.template}.css`) : null,
+    section_css: pageFiles[page.template]?.css && page.template === 'home' ? asset('css/home.css') : null,
     page_js: pageFiles[page.template]?.js ? asset(`js/${page.template}.js`) : null,
     preload_image: page.id === 'dentists' ? dentists[0]?.stage?.cutout ?? null : null,
     preload_fonts: PRELOAD_FONTS[lang].map((f) => asset(`fonts/${f}.woff2`)),

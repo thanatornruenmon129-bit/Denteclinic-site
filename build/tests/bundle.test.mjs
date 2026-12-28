@@ -45,6 +45,13 @@ test('bundleCss: every import in its layer, in order; motion.css last, only when
   assert.throws(() => bundleCss(cssDir({ ...files, 'main.css': '@import url("a.css") print;' })), /main\.css/);
 });
 
+test('bundleCss: what only the frozen Phase 0 page uses is not in the site', () => {
+  const files = { 'main.css': '@layer x;\n@import url("a.css") layer(x);\n@import url("why-edge-data.css") layer(x);\n@import url("phase0.css") layer(x);\n', 'a.css': 'a { b: c; }', 'why-edge-data.css': 'e { f: g; }', 'phase0.css': 'h { i: j; }' };
+  assert.equal(bundleCss(cssDir(files)), '@layer x;@layer x{a{b:c}}\n');
+  const real = bundleCss(join(ROOT, 'assets/css'));
+  assert.doesNotMatch(real, /why__|feature-tile|--why-edge/);
+});
+
 test('minifyJs: comments and indents go, strings stay, what it cannot read safely stops the build', () => {
   assert.equal(minifyJs("// a\n(function () {\n  var a = 'x // y'; /* z */\n  if (a)\n    b()\n  c();\n})();\n"), "(function () {var a = 'x // y';if (a)\nb()\nc();})();\n");
   assert.equal(minifyJs('var a = b / c / d;\n'), 'var a = b / c / d;\n');
@@ -63,8 +70,9 @@ test('the real script stays the same program, and gets smaller', () => {
 test('the real styles: no comment, no import, all sources in it, fonts found, clearly smaller', () => {
   const out = bundleCss(CSS), bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/[\s;]+/g, '');
   assert.doesNotMatch(out, /\/\*|@import/);
-  // P2-A2: a page's own file (dentists.css) stays out of the shared one
-  const shared = readdirSync(CSS).filter((x) => !existsSync(join(ROOT, 'templates/pages', x.replace(/\.css$/, '.html'))));
+  // P2-A2: a page's own file (dentists.css, home.css) stays out of the shared one; P2-A2b: so does what only the frozen Phase 0 page uses
+  const frozen = ['phase0.css', 'why-edge-data.css'];
+  const shared = readdirSync(CSS).filter((x) => !frozen.includes(x) && !existsSync(join(ROOT, 'templates/pages', x.replace(/\.css$/, '.html'))));
   for (const f of shared.filter((x) => x !== 'main.css')) assert.ok(bare(out).includes(bare(readFileSync(join(CSS, f), 'utf8'))), f);
   const count = (s, c) => s.split(c).length;
   assert.equal(count(out, '{'), count(out, '}'));
@@ -82,7 +90,7 @@ test('built site: one shared stylesheet and script, linked once, no sources besi
     assert.equal(s.read('assets/css/main.css'), bundleCss(CSS));
     assert.equal(s.read('assets/js/main.js'), minifyJs(readFileSync(join(ROOT, 'assets/js/main.js'), 'utf8')));
     for (const p of s.result.written) {
-      const page = p.split('/').at(-2) ?? 'home', files = (re) => [...s.read(p).matchAll(re)].map((m) => m[1]);
+      const page = p.replace(/^en\//, '').split('/').at(-2) ?? 'home', files = (re) => [...s.read(p).matchAll(re)].map((m) => m[1]);
       const css = files(/<link rel="stylesheet" href="[^"]*?([\w-]+)\.css"/g), js = files(/<script[^>]* src="[^"]*?([\w-]+)\.js"/g);
       assert.deepEqual([css[0], js[0]], ['main', 'main'], p);
       for (const x of [...css.slice(1), ...js.slice(1)]) assert.equal(x, page, p);

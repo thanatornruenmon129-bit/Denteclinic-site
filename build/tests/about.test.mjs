@@ -133,7 +133,7 @@ test('menu: "เกี่ยวกับเรา" opens /about/ from every Thai
 
 test('home: the Why section stays and ends with the link "รู้จักเดนเต้เพิ่ม"; the hero dentists chip stays plain text', () => {
   const html = preview().read('index.html');
-  assert.match(why(html), /<a class="btn btn-pill-link" href="about\/index\.html">รู้จักเดนเต้เพิ่ม<\/a>\s*<\/div>\s*<\/div>\s*<\/section>$/);
+  assert.match(why(html), /<a class="btn btn-pill-link" href="about\/index\.html">รู้จักเดนเต้เพิ่ม<\/a>\s*<\/div>\s*<\/div>\s*<\/div>\s*(?:<!--[^>]*-->\s*)?<svg class="paper-seam"[\s\S]*?<\/svg>\s*<\/section>$/);
   assert.doesNotMatch(html, /<a [^>]*>(?:(?!<\/a>)[\s\S])*ทันตแพทย์ 7 ท่าน/);
 });
 

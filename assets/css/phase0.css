@@ -1,0 +1,217 @@
+/* The section "ทำไมต้อง Dente Clinic?" of the frozen Phase 0 page (index.html in the project root) only. main.css imports it for that
+   page; the build leaves this file and why-edge-data.css out of the site (build/bundle.mjs). Moved here unchanged by P2-A2b, when the
+   section got its own files (home.css, home.js). Do not style the site here. */
+.why__media {
+  position: relative;
+  isolation: isolate;
+}
+.why .photo img { object-position: 50% 55%; }    /* real reception photo: keep the counter in view when cropped to 16:9 (tablet) */
+
+.why__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);         /* P1-A1: no implicit auto track (it grew to min-content at large text) */
+  gap: var(--space-6);
+  align-items: start;
+}
+.why__body > * + * { margin-block-start: var(--space-5); }
+.why__tiles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.feature-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));  /* mobile 2 × 3 */
+  gap: var(--space-3);
+  inline-size: 100%;
+}
+/* Not clickable: no hover state, no pointer (MASTER §6.2.5, §13 #12) */
+.feature-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-sm);
+}
+.feature-tile__icon {
+  inline-size: 2rem;                             /* 32px (MASTER §5.2.2: 24–32px) */
+  block-size: 2rem;
+  flex: none;
+  fill: none;
+  stroke: var(--color-text-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.why__quote {
+  color: var(--color-text-accent);
+  font-family: var(--font-accent);
+  font-size: var(--text-accent);
+  line-height: var(--leading-accent);
+}
+
+@media (min-width: 768px) {
+  .feature-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }  /* 3 × 2 */
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .why__media .photo { aspect-ratio: 16 / 9; }   /* tablet: photo on top, capped (Pao, Task 4 A3) */
+}
+@media (min-width: 1024px) {
+  .why__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);              /* photo 5/12 + content 7/12 */
+    gap: var(--space-7);
+    align-items: center;
+  }
+  /* Task 4b: the about link stands on the quote's line, so the section keeps its height (and the photo its crop). At
+     large text it drops to its own line. */
+  .why__quote:has(+ .btn) { display: inline-block; margin-inline-end: var(--space-5); }
+  .why__quote,
+  .why__quote + .btn { vertical-align: middle; }
+  .feature-list { grid-auto-rows: 1fr; }        /* F6 option B (Pao, 8-0c): both tile rows as tall as the tallest tile */
+  .feature-tile {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* ---------- Why photo edge (Task 7I; spec 2026-11-29 task7h-7i, MASTER §5.2.2) ----------
+   THE ONLY PLACE these shapes are positioned, sized or coloured. Three separate pieces (Phase 2 moves them at
+   different speeds; no motion now):
+   piece          | element            | look
+   photo edge     | .why__media .photo | CSS mask: var(--why-edge-side) ≥ 1024, var(--why-edge-bottom) below = the #side/#bottom views of
+                  |                    | assets/img/shape-why-edge.svg (ONE replaceable file), embedded as data: URIs in why-edge-data.css
+                  |                    | (Task 7J: file:// safe). After editing the SVG: node for-claude/scripts/make-why-edge.mjs --from-svg
+   paper layer    | .why__edge-back    | --color-decor-apricot, the same mask shifted and stretched a little (a different rhythm)
+   droplets       | .why__drop × 4     | --color-chip-apricot, round, in the empty band beside the edge (3 under the wave < 1024)
+   Decorative only: aria-hidden, pointer-events: none, never under text (text ≥ 24px away, layout-check 7I). */
+.why__edge-back,
+.why__drops { display: none; }
+@media (min-width: 1024px) {
+  /* full bleed: the media box runs from the viewport's left edge to 24px before the text column, full section height.
+     The text column's start = side margin + 5/12 of (container − gap) + gap (the 5fr 7fr grid in "Why Dente"). */
+  .why { position: relative; }
+  .why__media {
+    --why-c: min(100% - 2 * var(--space-7), var(--container-max));   /* the container width (100% = the section) */
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: calc((100% - var(--why-c)) / 2 + (var(--why-c) - var(--space-7)) * 5 / 12 + var(--space-7) - var(--space-5));
+  }
+  .why__body { grid-column: 2; }
+  .why__media .photo {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1;
+    inline-size: calc(100% - var(--space-5));     /* the paper layer may show up to 24px further right */
+    aspect-ratio: auto;
+    border-radius: 0;
+    -webkit-mask: var(--why-edge-side) 0 0 / 100% 100% no-repeat;
+    mask: var(--why-edge-side) 0 0 / 100% 100% no-repeat;
+  }
+  .why__media .photo img { object-position: 80% 80%; }   /* counter + sign inside the opaque part: tall boxes crop the sides, wide ones the ceiling */
+  .why__edge-back {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+    background-color: var(--color-decor-apricot);
+    -webkit-mask: var(--why-edge-side) 1.125rem 40% / calc(100% - var(--space-5)) 104% no-repeat;
+    mask: var(--why-edge-side) 1.125rem 40% / calc(100% - var(--space-5)) 104% no-repeat;
+    pointer-events: none;
+  }
+  .why__drops {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .why__drop {
+    position: absolute;
+    border-radius: 50%;
+    background-color: var(--color-chip-apricot);
+  }
+  .why__drop:nth-child(1) { inset-block-start: 8%;  inset-inline-start: 76%; inline-size: 1.375rem; block-size: 1.25rem; }   /* 22×20 */
+  .why__drop:nth-child(2) { inset-block-start: 17%; inset-inline-start: 88%; inline-size: 0.75rem;  block-size: 0.75rem; }   /* 12 */
+  .why__drop:nth-child(3) { inset-block-start: 26%; inset-inline-start: 80%; inline-size: 1rem;     block-size: 0.9375rem; } /* 16×15 */
+  .why__drop:nth-child(4) { inset-block-start: 4%;  inset-inline-start: 91%; inline-size: 0.5625rem; block-size: 0.5625rem; } /* 9 */
+}
+@media (max-width: 1023.98px) {
+  /* photo on top, full bleed: out to the screen edges (the container's side margin) and up to the section's top edge
+     (its padding: 48px, 64px from 768), so no straight photo edge shows against the apricot band */
+  .why__media {
+    margin-inline: calc(-1 * var(--container-pad));
+    margin-block-start: calc(-1 * var(--space-7));
+    padding-block-end: 3rem;                      /* 48px under the photo: the paper layer (20px) + the droplets */
+  }
+  .why__media .photo {
+    z-index: 1;
+    border-radius: 0;
+    -webkit-mask: var(--why-edge-bottom) 0 0 / 100% 100% no-repeat;
+    mask: var(--why-edge-bottom) 0 0 / 100% 100% no-repeat;
+  }
+  .why__edge-back {
+    display: block;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: calc(100% - 1.75rem);             /* the photo + 20px */
+    background-color: var(--color-decor-apricot);
+    -webkit-mask: var(--why-edge-bottom) 40% 0 / 112% 100% no-repeat;
+    mask: var(--why-edge-bottom) 40% 0 / 112% 100% no-repeat;
+    pointer-events: none;
+  }
+  .why__drops {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .why__drop {
+    position: absolute;
+    border-radius: 50%;
+    background-color: var(--color-chip-apricot);
+  }
+  .why__drop:nth-child(1) { inset-block-end: 0.75rem; inset-inline-start: 22%; inline-size: 0.875rem; block-size: 0.8125rem; } /* 14×13 */
+  .why__drop:nth-child(2) { inset-block-end: 0.5rem;  inset-inline-start: 57%; inline-size: 0.5625rem; block-size: 0.5625rem; } /* 9 */
+  .why__drop:nth-child(3) { inset-block-end: 0.875rem; inset-inline-start: 83%; inline-size: 0.6875rem; block-size: 0.625rem; } /* 11×10 */
+  .why__drop:nth-child(4) { display: none; }     /* phones and tablet: 3 droplets */
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .why__media { margin-block-start: calc(-1 * var(--space-8)); }   /* section padding 64px here */
+  .why__media .photo img { object-position: 50% 75%; }              /* 16:9 crop: keep the counter's base above the wave */
+}
+@media (forced-colors: active), print {
+  .why__edge-back,
+  .why__drops { display: none; }
+  .why__media .photo {
+    -webkit-mask: none;
+    mask: none;
+    border-radius: var(--radius-lg);
+  }
+  .why__media .photo img { border-radius: inherit; }
+}
+
+.why__tiles { container: why-tiles / inline-size; }
+
+@container why-tiles (width < 24em) {
+  .feature-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feature-tile {
+    flex-direction: column;                      /* icon above the text, as on phones */
+    align-items: normal;
+  }
+}
+@container why-tiles (width < 12em) {
+  .feature-list { grid-template-columns: minmax(0, 1fr); }
+}
+.feature-tile__icon * { vector-effect: non-scaling-stroke; }

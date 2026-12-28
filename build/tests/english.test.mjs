@@ -220,7 +220,7 @@ test('menus: English pages only; the footer adds the dentists page, marked as Th
     assert.deepEqual(menu(html, FOOTER).map((l) => [l.text, l.thai]), [['Home', false], ['Our services', false], ['Contact us', false], ['Dentists (Thai)', true]], p);
   }
   assert.equal(menu(seed().read('en/services/braces/index.html'), HEADER).find((l) => l.current).text, 'Our services');
-  assert.match(seed().read('en/index.html'), /<a class="fact__link" href="\.\.\/dentists\/index\.html" hreflang="th">See our dentists \(Thai\)<\/a>/);
+  assert.match(seed().read('en/index.html'), /<a class="btn btn-pill-link" href="\.\.\/dentists\/index\.html" hreflang="th"><span>See our dentists \(Thai\)<\/span><\/a>/);
 });
 
 test('menus: without a dentists page its two links are left out', () => {

@@ -19,7 +19,7 @@ async (page) => {
     const h1 = document.querySelector('h1');
     const bar = document.querySelector('.action-bar');
     const barVisible = getComputedStyle(bar).display !== 'none';
-    const whyImg = document.querySelector('.why__media .photo, .why__media .ph-img').getBoundingClientRect();
+    const whyImg = document.querySelector('.inside__pic .photo').getBoundingClientRect();
     const containers = [...document.querySelectorAll('.container')].map((c) => c.getBoundingClientRect());
     const widest = Math.max(...containers.map((b) => b.width));
     // centre within the content width (desktop Chromium reserves a classic scrollbar inside innerWidth)
@@ -76,12 +76,12 @@ async (page) => {
     if (m.articleTitleLines.length) check(m.articleTitleLines.every((n) => n <= 2), `${label}: article titles ≤ 2 lines (${m.articleTitleLines.join(',')})`);
     const wantRatio = m.vw >= 768 && m.vw < 1024 ? 1.78 : 1.33;
     // Task 7I: from 1024px the Why photo is full-bleed and full section height (its box is checked in the 7I block)
-    if (m.vw < 1024) check(Math.abs(m.whyRatio - wantRatio) < 0.02, `${label}: Why photo ratio ${m.whyRatio} (want ${wantRatio})`);
+    if (m.vw < 1024) check(m.whyRatio >= 1.15 && m.whyRatio <= 2.15, `${label}: Why photo ratio ${m.whyRatio} (P2-A2b: a height, not a ratio: want 1.15–2.15; before 4:3 and 16:9)`);
     check(m.containerMax <= 1200 && m.containersCentred, `${label}: containers ≤ 1200px and centred (widest ${m.containerMax}px)`);
   };
 
   // ---------- Task 7A: decoration layer (MASTER §2.2.3, §5.2.2, §7.4) ----------
-  // Accents are [data-decor] SVGs; blobs are .ph-img::before in .hero__media / .why__media; the wave is .hero::after.
+  // Accents are [data-decor] SVGs; blobs are .ph-img::before in .hero__media and the paper behind the clinic photo; the wave is .hero::after.
   // Pseudo-element boxes are rebuilt from computed insets (resolved to px by the browser) and the host's padding box.
   const decorMeasure = (p) => p.evaluate(() => {
     const box = (r) => ({ left: r.left, top: r.top + scrollY, right: r.right, bottom: r.bottom + scrollY });
@@ -99,7 +99,8 @@ async (page) => {
     const blobs = [
       { kind: 'hero-blob', b: pseudo(document.querySelector('.hero__media .photo'), '::before') },
       // Task 7I: the 7A Why blob (.photo::before) is replaced by the water edge's back layer, a real element
-      { kind: 'why-back', b: (() => { const e = document.querySelector('.why__edge-back'); return e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0 ? box(e.getBoundingClientRect()) : null; })() },
+      // P2-A2b: the paper layer (.inside__back) is cut by a polygon: the box of what it shows, not of the element
+      { kind: 'why-back', b: (() => { const e = document.querySelector('.inside__back'); if (!e || !(e.getBoundingClientRect().width > 0)) return null; const q = e.getBoundingClientRect(), v = [...getComputedStyle(e).clipPath.matchAll(/([\d.]+)% ([\d.]+)%/g)]; return box({ left: q.left, top: q.top, right: q.left + q.width * Math.max(...v.map((x) => x[1])) / 100, bottom: q.top + q.height * Math.max(...v.map((x) => x[2])) / 100 }); })() },
       { kind: 'wave', b: pseudo(document.querySelector('.hero'), '::after') },
     ];
     // text boxes: headings, paragraphs, links, list items, buttons, chips, and any element with its own text.
@@ -399,7 +400,7 @@ async (page) => {
     const p = await ctx.newPage(); await p.emulateMedia({ forcedColors: 'active' }); await p.goto(BASE);
     const f = await p.evaluate(() => ({
       accents: [...document.querySelectorAll('[data-decor]')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0).length,
-      blobs: ['.hero__media .photo'].filter((s) => getComputedStyle(document.querySelector(s), '::before').display !== 'none').length + [...document.querySelectorAll('.why__edge-back, .why__drop')].filter((e) => e.getBoundingClientRect().width > 0).length,   // rendered boxes (the droplets hide through their group)   // Task 7I: Why back layer + droplets replace the 7A Why blob
+      blobs: ['.hero__media .photo'].filter((s) => getComputedStyle(document.querySelector(s), '::before').display !== 'none').length + [...document.querySelectorAll('.inside__back, .paper-seam')].filter((e) => e.getBoundingClientRect().width > 0).length,   // rendered boxes; P2-A2b: the paper behind the clinic photo and the torn paper
     }));
     check(f.accents === 0 && f.blobs === 0, `${w}×${hgt} forced colours: no accent and no blob visible (accents ${f.accents}, blobs ${f.blobs})`);
     await ctx.close();
@@ -887,7 +888,8 @@ async (page) => {
     const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(async () => { await document.fonts.ready; for (const i of document.querySelectorAll('img')) i.loading = 'eager'; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
     const r = await p.evaluate(() => {
       const secs = [...document.querySelectorAll('main > .section')];
-      const gaps = []; for (let i = 0; i + 1 < secs.length; i++) { const a = secs[i].querySelector(':scope > .container').getBoundingClientRect(), b = secs[i + 1].querySelector(':scope > .container').getBoundingClientRect(); gaps.push(+(b.top - a.bottom).toFixed(1)); }
+      // P2-A2b: #why ends in torn paper and has its own room (7b facts), so the pairs with it are not compared
+      const gaps = []; for (let i = 0; i + 1 < secs.length; i++) { if (secs[i].id === 'why' || secs[i + 1].id === 'why') continue; const a = secs[i].querySelector(':scope > .container').getBoundingClientRect(), b = secs[i + 1].querySelector(':scope > .container').getBoundingClientRect(); gaps.push(+(b.top - a.bottom).toFixed(1)); }
       const rect = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top + scrollY, right: q.right, bottom: q.bottom + scrollY }; };
       const gap = (a, b) => Math.hypot(Math.max(0, a.left - b.right, b.left - a.right), Math.max(0, a.top - b.bottom, b.top - a.bottom));
       const shown = (e) => { const q = e.getBoundingClientRect(); return q.width > 0 && q.height > 0 && getComputedStyle(e).display !== 'none'; };
@@ -1085,12 +1087,13 @@ async (page) => {
     }
   }
 
-  // ---------- Task 7I: Why photo soft water edge (spec 2026-11-29 task7h-7i) ----------
+  // ---------- Task 7I: Why photo soft water edge (spec 2026-11-29 task7h-7i); P2-A2b: a moving edge, cut by a polygon ----------
+  // The rows below read the still shape (reduced motion); 'A2b edge moves' reads the moving one.
   // Pixel method: the Why section is shot with its text transparent, its band white, the photo box painted pure black
   // (img hidden; the mask still applies), the apricot back layer pure red and the droplets pure blue. Each pixel then says
   // exactly which shape paints there, masks included. Content boxes (text lines, tiles, quote, badge) come from the DOM.
   // P1-A14 (Task 7b): the kids corner photo and the rules between the facts are content, not part of the edge: not painted.
-  const I_STYLE = '.why .fact { border-color: transparent !important; } .why .fact__photo, .why .fact__photo * { visibility: hidden !important; } .why { background: #fff !important; } .why, .why * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .why svg, .why img.decor-accent, .why .photo img { visibility: hidden !important; } .why .feature-tile, .why .sample-badge, .why .btn { background: transparent !important; border-color: transparent !important; box-shadow: none !important; } .why .photo { background: #000 !important; } .why__edge-back { background: #f00 !important; } .why__drop { background: #00f !important; } .site-header, .action-bar { visibility: hidden !important; }';
+  const I_STYLE = '.why .fact { border-color: transparent !important; } .why .print, .why .print *, .why .slip, .why .paper-seam { visibility: hidden !important; } .why { background: #fff !important; } .why, .why * { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .why svg, .why img.decor-accent, .why .photo img { visibility: hidden !important; } .why .feature-tile, .why .sample-badge, .why .btn { background: transparent !important; border-color: transparent !important; box-shadow: none !important; } .why .photo { background: #000 !important; } .inside__back { background: #f00 !important; } .site-header, .action-bar { visibility: hidden !important; }';
   const whyPaint = async (p) => {
     // P1-A19: a phone's scrollbar takes no room, but shows for a moment after the scroll and lay over the wave's right end
     await p.addStyleTag({ content: '@media (hover: none) { ::-webkit-scrollbar { display: none; } }' });
@@ -1103,25 +1106,23 @@ async (page) => {
       const R = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top, right: q.right, bottom: q.bottom, w: q.width, h: q.height }; };
       const sec = document.querySelector('.why'), photo = sec.querySelector('.photo'), img = photo.querySelector('img'), ps = getComputedStyle(photo);
       const runs = []; const wk = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? 1 : 2) });
-      for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (el.closest('.visually-hidden, [hidden], .why__media .sample-badge')) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) runs.push({ name: el.className.split(' ')[0] || el.tagName.toLowerCase(), left: q.left, top: q.top, right: q.right, bottom: q.bottom }); }
+      for (let n = wk.nextNode(); n; n = wk.nextNode()) { const el = n.parentElement; if (el.closest('.visually-hidden, [hidden], .inside__pic .sample-badge')) continue; const rg = document.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width > 1 && q.height > 1) runs.push({ name: el.className.split(' ')[0] || el.tagName.toLowerCase(), left: q.left, top: q.top, right: q.right, bottom: q.bottom }); }
       // P1-A19: the badge on the reception photo itself stands above the shapes, not beside them
-      const boxes = [...sec.querySelectorAll('.fact, .why__quote, .sample-badge, .section-head__title, .btn')].filter((e) => !e.closest('.why__media')).map((e) => ({ name: e.className.split(' ')[0], ...R(e) }));
+      const boxes = [...sec.querySelectorAll('.fact, .why__quote, .sample-badge, .section-head__title, .btn')].filter((e) => !e.closest('.inside__pic')).map((e) => ({ name: e.className.split(' ')[0], ...R(e) }));
       // counter box (image fractions x 0.34–0.89, y 0.51–0.94, as in the 7B check) through object-fit: cover + object-position
       const ir = R(img), s = Math.max(ir.w / img.naturalWidth, ir.h / img.naturalHeight), dw = img.naturalWidth * s, dh = img.naturalHeight * s;
       const [px, py] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
       const ox = ir.left + (ir.w - dw) * px, oy = ir.top + (ir.h - dh) * py;
       const counter = { left: ox + 0.34 * dw, right: ox + 0.89 * dw, top: oy + 0.51 * dh, bottom: oy + 0.94 * dh };
-      const drops = [...sec.querySelectorAll('.why__drop')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0).map((e) => ({ ...R(e), r: getComputedStyle(e).borderTopLeftRadius }));
-      const back = sec.querySelector('.why__edge-back');
+      const back = sec.querySelector('.inside__back');
       const bs = back && getComputedStyle(back);
       return {
         cw: Math.max(document.documentElement.clientWidth, document.documentElement.getBoundingClientRect().width), vw: innerWidth,
         scrollOk: document.documentElement.scrollWidth <= innerWidth,
-        sec: R(sec), photo: R(photo), media: R(sec.querySelector('.why__media')), runs, boxes, counter, drops,
-        mask: ps.maskImage || ps.webkitMaskImage || 'none',
+        sec: R(sec), photo: R(photo), media: R(sec.querySelector('.inside__pic')), runs, boxes, counter,
+        clip: ps.clipPath, img: ir,
         back: back ? { ...R(back), display: bs.display, bg: bs.backgroundColor, pe: bs.pointerEvents, aria: back.getAttribute('aria-hidden'), z: bs.zIndex } : null,
-        dropsAria: sec.querySelector('.why__drops') ? sec.querySelector('.why__drops').getAttribute('aria-hidden') : null,
-        backToken: (() => { const d = document.createElement('div'); d.style.backgroundColor = 'var(--color-decor-apricot)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })(),
+        backToken: (() => { const d = document.createElement('div'); d.style.backgroundColor = 'var(--color-chip-apricot)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })(),
       };
     });
     const style = await p.addStyleTag({ content: I_STYLE }); await p.waitForTimeout(80);
@@ -1164,110 +1165,72 @@ async (page) => {
     }
     return { n, x: fx, y: fy };
   };
-  const DESK_W = [1024, 1100, 1280, 1440, 1920];
-  for (const w of DESK_W) {
-    const label = `${w} 7I`;
-    const ctx = await hCtx(w, false); const p = await ctx.newPage(); await p.goto(BASE);
+  const bend = (pts) => { let min = Infinity; for (let i = 8; i + 8 < pts.length; i += 2) { const [A, B, C] = [pts[i - 8], pts[i], pts[i + 8]]; const ab = Math.hypot(A[0] - B[0], A[1] - B[1]), bc = Math.hypot(B[0] - C[0], B[1] - C[1]), ca = Math.hypot(C[0] - A[0], C[1] - A[1]); const area2 = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])); if (area2 > 1e-6) min = Math.min(min, (ab * bc * ca) / (2 * area2)); } return min; };
+  const chord = (v) => { const L = Math.ceil(v.length * 0.35); let least = Infinity; for (let a = 0; a + L < v.length; a += 4) { let dev = 0; for (let i = a; i <= a + L; i++) dev = Math.max(dev, Math.abs(v[i] - (v[a] + ((v[a + L] - v[a]) * (i - a)) / L))); least = Math.min(least, dev); } return least; };
+  const mean = (v) => v.reduce((a, b) => a + b, 0) / (v.length || 1);
+  const seenShare = (grid, s, c) => { let n = 0; for (let y = Math.max(0, Math.ceil(c.top - s.top)); y < Math.min(grid.H, Math.floor(c.bottom - s.top)); y += 2) for (let x = Math.max(0, Math.ceil(c.left)); x < Math.min(grid.W, Math.floor(c.right)); x += 2) if (grid.rows[y][x] === '1') n++; return n / (((c.right - c.left) * (c.bottom - c.top)) / 4); };
+  for (const [w, mobile] of [[1024], [1100], [1280], [1440], [1920], [320, true], [360, true], [768], [900]]) {
+    const wide = w >= 1024, label = `${w}${mobile ? ' mobile' : ''} 7I`;
+    const ctx = await hCtx(w, !!mobile); const p = await ctx.newPage(); await p.emulateMedia({ reducedMotion: 'reduce' }); await p.goto(BASE);
     const { geo, grid } = await whyPaint(p);
-    const s = geo.sec, ph = geo.photo;
-    check(ph.left <= 0.5 && Math.abs(ph.top - s.top) <= 1 && Math.abs(ph.bottom - s.bottom) <= 1, `${label}: photo touches the viewport's left edge and spans the section's full height (photo ${ph.left.toFixed(1)}, ${(ph.top - s.top).toFixed(1)}…${(ph.bottom - s.top).toFixed(1)} of ${s.h.toFixed(1)})`);
-    check(/^url\("data:image\/svg\+xml,.*data-view='side'/.test(geo.mask), `${label}: photo masked by the #side view of shape-why-edge.svg, embedded as a data: URI (Task 7J) (${geo.mask.slice(0, 80)})`);
-    // photo edge per row (rightmost photo pixel) and back edge (rightmost back-or-photo pixel)
-    const edge = [], backEdge = [];
-    for (let y = 0; y < grid.H; y++) { const row = grid.rows[y]; edge.push(row.lastIndexOf('1')); backEdge.push(Math.max(row.lastIndexOf('2'), row.lastIndexOf('1'))); }
-    const firstCol = grid.rows.filter((r) => r[0] === '1').length / grid.H;
-    check(firstCol >= 0.98, `${label}: photo pixels reach x = 0 on ${(firstCol * 100).toFixed(1)}% of the rows`);
-    // no straight visible stretch: in every window of 25% of the section height the edge leaves its chord by ≥ 3px
-    const L = Math.ceil(grid.H * 0.25); let straight = 0, worstDev = Infinity;
-    for (let y0 = 0; y0 + L < grid.H; y0 += 4) { const a = edge[y0], b = edge[y0 + L]; let dev = 0; for (let y = y0; y <= y0 + L; y++) dev = Math.max(dev, Math.abs(edge[y] - (a + ((b - a) * (y - y0)) / L))); worstDev = Math.min(worstDev, dev); if (dev < 3) straight++; }
-    check(straight === 0, `${label}: no straight stretch of the edge ≥ 25% of the section height (least bend in any window ${worstDev.toFixed(1)}px, need ≥ 3)`);
-    // no sharp tip: circumradius through edge points 8 rows apart stays ≥ 12px everywhere (a rounded tip is ≥ 24px across)
-    let minR = Infinity, at = -1;
-    for (let y = 8; y + 8 < grid.H; y += 2) { const A = [edge[y - 8], y - 8], B = [edge[y], y], C = [edge[y + 8], y + 8]; const ab = Math.hypot(A[0] - B[0], A[1] - B[1]), bc = Math.hypot(B[0] - C[0], B[1] - C[1]), ca = Math.hypot(C[0] - A[0], C[1] - A[1]); const area2 = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])); const rr = area2 < 1e-6 ? Infinity : (ab * bc * ca) / (2 * area2); if (rr < minR) { minR = rr; at = y; } }
-    check(minR >= 12, `${label}: no sharp tip on the edge, tightest bend radius ${minR === Infinity ? '∞' : minR.toFixed(1)}px at y ${at} (need ≥ 12px)`);
-    // back layer: separate element, existing token, peeks 14–24px beyond the photo edge on average
-    const peeks = []; for (let y = 0; y < grid.H; y++) if (edge[y] >= 0) peeks.push(Math.max(0, backEdge[y] - edge[y]));
-    const meanPeek = peeks.reduce((a, b) => a + b, 0) / (peeks.length || 1);
-    check(!!geo.back && geo.back.bg === geo.backToken && geo.back.aria === 'true' && geo.back.pe === 'none', `${label}: back layer is its own aria-hidden element, --color-decor-apricot, no pointer events (${geo.back ? geo.back.bg + ' / ' + geo.back.aria + ' / ' + geo.back.pe : 'missing'})`);
-    check(meanPeek >= 14 && meanPeek <= 24, `${label}: back layer peeks ${meanPeek.toFixed(1)}px beyond the photo edge on average (14–24)`);
-    // droplets: 3–5, round, inside the screen and the section
-    const dr = geo.drops;
-    check(dr.length >= 3 && dr.length <= 5 && geo.dropsAria === 'true', `${label}: 3–5 droplets in an aria-hidden group (${dr.length}, aria-hidden ${geo.dropsAria})`);
-    const outD = dr.filter((d) => d.left < -0.5 || d.right > geo.cw + 0.5 || d.top < s.top - 0.5 || d.bottom > s.bottom + 0.5).length;
-    check(outD === 0, `${label}: droplets inside the screen and the section (${outD} outside)`);
-    check(dr.every((d) => parseFloat(d.r) >= Math.min(d.w, d.h) / 2 - 0.5 || /%/.test(d.r)), `${label}: droplets fully rounded (${dr.map((d) => d.r).join(', ')})`);
-    // text, tiles, quote, title, badge ≥ 24px from every painted shape pixel
-    const near = nearShapes(geo, grid, 24);
-    check(near.length === 0, `${label}: text, tiles, quote and title ≥ 24px from the wave, back layer and droplets (${near.join(', ') || 'clear'})`);
-    // safe zone (mask property, not this photo): box x 0–42% fully opaque at every height, x 0–66% from 45% down
-    let safeN = 0, safeIn = 0;
-    for (let y = Math.ceil(ph.top - s.top); y < Math.floor(ph.bottom - s.top); y += 2) { const frac = (y - (ph.top - s.top)) / ph.h; const xr = ph.left + ph.w * (frac >= 0.45 ? 0.66 : 0.42); for (let x = Math.ceil(Math.max(0, ph.left)); x < xr; x += 2) { safeN++; if (grid.rows[y][x] === '1') safeIn++; } }
-    check(safeIn / safeN >= 0.99, `${label}: mask safe zone opaque (${((safeIn / safeN) * 100).toFixed(1)}% of x 0–42% everywhere + x 0–66% below 45% height)`);
-    // this photo: the reception counter (and the sign on it) shows through the mask
-    const c = geo.counter; let cN = 0, cIn = 0;
-    for (let y = Math.max(0, Math.ceil(c.top - s.top)); y < Math.min(grid.H, Math.floor(c.bottom - s.top)); y += 2) for (let x = Math.max(0, Math.ceil(c.left)); x < Math.min(grid.W, Math.floor(c.right)); x += 2) { cN++; if (grid.rows[y][x] === '1') cIn++; }
-    const cTotal = ((c.right - c.left) * (c.bottom - c.top)) / 4;
-    check(cIn / cTotal >= 0.85, `${label}: reception counter ${((cIn / cTotal) * 100).toFixed(0)}% visible through the mask (≥ 85%)`);
-    check(geo.scrollOk, `${label}: no horizontal scroll`);
-    const stray = strayPaint(grid, 0, s.top % 1 > 0.01 ? 1 : 0);
-    check(stray.n === 0, `${label}: no stray paint away from the shapes, e.g. a mask bleeding a straight line (${stray.n} px${stray.n ? ', first at x ' + stray.x + ' y ' + stray.y : ''})`);
-    if (w === 1440) lines.push(`INFO  ${label}: photo ${ph.w.toFixed(0)}×${ph.h.toFixed(0)}, edge x ${Math.min(...edge.filter((e) => e >= 0))}…${Math.max(...edge)}, mean back peek ${meanPeek.toFixed(1)}px, tightest bend ${minR.toFixed(1)}px, least bend per 25% window ${worstDev.toFixed(1)}px`);
+    const s = geo.sec, ph = geo.photo, top = Math.round(ph.top - s.top), H = Math.round(ph.h);
+    check(ph.left <= 0.5 && Math.abs(ph.top - s.top) <= 1 && (wide ? Math.abs(ph.bottom - s.bottom) <= 1 : ph.right >= geo.cw - 0.5), `${label}: photo from the screen's left edge and the section's top, ${wide ? "over the section's full height" : 'full width'} (${ph.left.toFixed(1)}…${ph.right.toFixed(1)}, ${(ph.top - s.top).toFixed(1)}…${(ph.bottom - s.top).toFixed(1)} of ${s.h.toFixed(1)})`);
+    check(/^polygon\(/.test(geo.clip), `${label}: photo cut by a polygon, no picture to load (${geo.clip.slice(0, 30)})`);
+    // the edge: from 1024 the rightmost photo pixel of each row down to where the corner turns (68 %); below it the lowest one of each column
+    const edge = [], paper = [];
+    if (wide) for (let y = 0; y < Math.floor(H * 0.68); y++) { const row = grid.rows[y + top]; edge.push(row.lastIndexOf('1')); paper.push(row.lastIndexOf('2')); }
+    else for (let x = 0; x < grid.W; x++) { let e = -1, b = -1; for (let y = grid.H - 1; y >= 0 && e < 0; y--) { const v = grid.rows[y][x]; if (b < 0 && (v === '1' || v === '2')) b = y; if (v === '1') e = y; } edge.push(e); paper.push(b); }
+    const dev = chord(edge), r = bend(edge.map((v, i) => [v, i])), peek = mean(edge.map((v, i) => Math.max(0, paper[i] - v)));
+    check(dev >= Math.min(3, edge.length * 0.007) && r >= 12, `${label}: the edge has no straight stretch (least bend in any 35 % window ${dev.toFixed(1)}px, need ≥ ${Math.min(3, edge.length * 0.007).toFixed(1)}) and no sharp tip (tightest bend ${r.toFixed(1)}px, need ≥ 12)`);
+    const want = wide ? [ph.w * 0.05, ph.w * 0.16] : [8, 30];
+    check(!!geo.back && geo.back.bg === geo.backToken && geo.back.aria === 'true' && peek >= want[0] && peek <= want[1], `${label}: paper layer behind it, --color-chip-apricot, aria-hidden, shows ${peek.toFixed(1)}px on average (${want.map((v) => v.toFixed(0)).join('–')})`);
+    const near = nearShapes(geo, grid, 16);
+    check(near.length === 0, `${label}: every text, strip and button ≥ 16px from photo and paper (${near.join(', ') || 'clear'})`);
+    const kept = seenShare(grid, s, geo.counter);
+    check(kept >= (wide ? 0.5 : 0.85), `${label}: reception counter ${(kept * 100).toFixed(0)}% visible inside the edge (≥ ${wide ? '50, a tall narrow window' : 85}%)`);
+    const stray = strayPaint(grid, mobile ? 8 : 0, s.top % 1 > 0.01 ? 1 : 0);
+    check(geo.scrollOk && stray.n === 0, `${label}: no horizontal scroll, no stray paint away from the shapes (${stray.n} px${stray.n ? ', first at x ' + stray.x + ' y ' + stray.y : ''})`);
     await ctx.close();
   }
-  // Task 7I-2: phones and tablet (< 1024): photo on top, full width, from the section's top edge; the same soft wave along
-  // its BOTTOM (#bottom view of the same file), depth 12–16% of the photo height; paper layer below it; 2–4 droplets
-  // between the wave and the title; title and tiles ≥ 24px below the lowest painted point.
-  for (const [w, mobile] of [[320, true], [360, true], [768, false], [900, false]]) {
-    const label = `${w}${mobile ? ' mobile' : ''} 7I`;
-    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
-    const { geo, grid } = await whyPaint(p);
-    const s = geo.sec, ph = geo.photo;
-    check(ph.left <= 0.5 && ph.right >= geo.cw - 0.5 && Math.abs(ph.top - s.top) <= 1, `${label}: photo full width from the section's top edge (${ph.left.toFixed(1)}…${ph.right.toFixed(1)} of ${geo.cw.toFixed(1)}, top ${(ph.top - s.top).toFixed(1)})`);
-    check(/^url\("data:image\/svg\+xml,.*data-view='bottom'/.test(geo.mask), `${label}: photo masked by the #bottom view of shape-why-edge.svg, embedded as a data: URI (Task 7J) (${geo.mask.slice(0, 80)})`);
-    // wave per column: lowest photo pixel, lowest back-or-photo pixel
-    const edge = [], backEdge = [];
-    for (let x = 0; x < grid.W; x++) { let e = -1, b = -1; for (let y = grid.H - 1; y >= 0; y--) { const v = grid.rows[y][x]; if (b < 0 && (v === '1' || v === '2')) b = y; if (v === '1') { e = y; break; } } edge.push(e); backEdge.push(b); }
-    const cols = edge.filter((e) => e >= 0), lo = Math.max(...cols), hi = Math.min(...cols), depth = (lo - hi + 1) / ph.h;
-    check(depth >= 0.12 && depth <= 0.16 && Math.abs(lo + 1 - (ph.bottom - s.top)) <= 2, `${label}: wave along the photo's bottom, depth ${(depth * 100).toFixed(1)}% of the photo height (12–16%)`);
-    const L = Math.ceil(grid.W * 0.25); let straight = 0, worstDev = Infinity;
-    for (let x0 = 0; x0 + L < grid.W; x0 += 4) { const a = edge[x0], b = edge[x0 + L]; let dev = 0; for (let x = x0; x <= x0 + L; x++) dev = Math.max(dev, Math.abs(edge[x] - (a + ((b - a) * (x - x0)) / L))); worstDev = Math.min(worstDev, dev); if (dev < 3) straight++; }
-    check(straight === 0, `${label}: no straight stretch of the wave ≥ 25% of the width (least bend in any window ${worstDev.toFixed(1)}px, need ≥ 3)`);
-    let minR = Infinity, at = -1;
-    for (let x = 8; x + 8 < grid.W; x += 2) { const A = [x - 8, edge[x - 8]], B = [x, edge[x]], C = [x + 8, edge[x + 8]]; const ab = Math.hypot(A[0] - B[0], A[1] - B[1]), bc = Math.hypot(B[0] - C[0], B[1] - C[1]), ca = Math.hypot(C[0] - A[0], C[1] - A[1]); const area2 = Math.abs((B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1])); const rr = area2 < 1e-6 ? Infinity : (ab * bc * ca) / (2 * area2); if (rr < minR) { minR = rr; at = x; } }
-    check(minR >= 12, `${label}: no sharp tip on the wave, tightest bend radius ${minR === Infinity ? '∞' : minR.toFixed(1)}px at x ${at} (need ≥ 12px)`);
-    const peeks = []; for (let x = 0; x < grid.W; x++) if (edge[x] >= 0) peeks.push(Math.max(0, backEdge[x] - edge[x]));
-    const meanPeek = peeks.reduce((a, b) => a + b, 0) / (peeks.length || 1);
-    check(!!geo.back && geo.back.bg === geo.backToken && geo.back.aria === 'true' && geo.back.pe === 'none' && meanPeek >= 14 && meanPeek <= 24, `${label}: paper layer below the wave, --color-decor-apricot, aria-hidden, peeks ${meanPeek.toFixed(1)}px on average (14–24)`);
-    const dr = geo.drops, title = geo.boxes.find((b) => b.name === 'section-head__title');
-    check(dr.length >= 2 && dr.length <= 4 && dr.every((d) => d.top >= s.top + hi && d.bottom <= title.top - 24), `${label}: 2–4 droplets between the wave and the title (${dr.length}: ${dr.map((d) => `${(d.top - s.top).toFixed(0)}…${(d.bottom - s.top).toFixed(0)}`).join(', ')}; wave top ${hi}, title ${(title.top - s.top).toFixed(0)})`);
-    const lowest = Math.max(lo, ...backEdge, ...dr.map((d) => d.bottom - s.top));
-    const firstText = Math.min(...geo.boxes.map((b) => b.top - s.top), ...geo.runs.map((r) => r.top - s.top));
-    check(firstText - lowest >= 24, `${label}: title and tiles ≥ 24px below the lowest wave/paper/droplet point (${(firstText - lowest).toFixed(1)}px)`);
-    const near = nearShapes(geo, grid, 24);
-    check(near.length === 0, `${label}: text, tiles, quote and title ≥ 24px from every shape (${near.join(', ') || 'clear'})`);
-    // safe zone: ≥ 70% of the photo's central 60% opaque; this photo's counter ≥ 85% visible
-    let cN = 0, cIn = 0;
-    for (let y = Math.ceil(ph.top - s.top + ph.h * 0.2); y < ph.top - s.top + ph.h * 0.8; y += 2) for (let x = Math.ceil(ph.left + ph.w * 0.2); x < ph.left + ph.w * 0.8; x += 2) { cN++; if (grid.rows[y][x] === '1') cIn++; }
-    check(cIn / cN >= 0.7, `${label}: mask leaves ${((cIn / cN) * 100).toFixed(0)}% of the photo's central 60% opaque (≥ 70%)`);
-    const c = geo.counter; let kIn = 0;
-    for (let y = Math.max(0, Math.ceil(c.top - s.top)); y < Math.min(grid.H, Math.floor(c.bottom - s.top)); y += 2) for (let x = Math.max(0, Math.ceil(c.left)); x < Math.min(grid.W, Math.floor(c.right)); x += 2) if (grid.rows[y][x] === '1') kIn++;
-    const kTotal = ((c.right - c.left) * (c.bottom - c.top)) / 4;
-    check(kIn / kTotal >= 0.85, `${label}: reception counter ${((kIn / kTotal) * 100).toFixed(0)}% visible through the mask (≥ 85%)`);
-    check(geo.scrollOk, `${label}: no horizontal scroll`);
-    const stray = strayPaint(grid, mobile ? 8 : 0);
-    check(stray.n === 0, `${label}: no stray paint away from the shapes${mobile ? ' (overlay scrollbar strip skipped)' : ''} (${stray.n} px${stray.n ? ', first at x ' + stray.x + ' y ' + stray.y : ''})`);
-    if (w === 360) lines.push(`INFO  ${label}: photo ${ph.w.toFixed(0)}×${ph.h.toFixed(0)}, wave depth ${(depth * 100).toFixed(1)}%, mean paper peek ${meanPeek.toFixed(1)}px, tightest bend ${minR.toFixed(1)}px, gap to text ${(firstText - lowest).toFixed(1)}px`);
+  // P2-A2b: the moving edge. The browser's frames are handed out by hand, 0.1 s each: a full minute of swells in a moment. At every
+  // step the outline of photo and paper keeps clear of the texts; it holds still off the screen and with reduced motion.
+  for (const [w, h] of [[320, 740], [390, 844], [820, 1180], [1024, 768], [1280, 720], [1440, 900], [1900, 820]]) {
+    const label = `${w} A2b edge moves`, ctx = await browser.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage();
+    await p.addInitScript(() => { const q = []; window.__q = q; const own = window.requestAnimationFrame.bind(window); window.__own = own; window.requestAnimationFrame = (f) => q.push(f); });
+    await p.goto(BASE);
+    const m = await p.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms)), photo = document.querySelector('.inside__photo'), back = document.querySelector('.inside__back');
+      let t = performance.now(); const step = () => { t += 100; for (const f of window.__q.splice(0)) f(t); };
+      await document.fonts.ready; document.documentElement.style.scrollBehavior = 'auto';
+      scrollTo(0, 0); await wait(200); for (let i = 0; i < 20; i++) step();
+      const early = photo.style.clipPath !== '';
+      photo.scrollIntoView({ block: 'center' }); await wait(300);
+      const rects = []; const wk = document.createTreeWalker(document.querySelector('.inside__body'), NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() && !n.parentElement.closest('.visually-hidden') ? 1 : 2) });
+      for (let n = wk.nextNode(); n; n = wk.nextNode()) { const g = document.createRange(); g.selectNodeContents(n); rects.push(...g.getClientRects()); }
+      for (const e of document.querySelectorAll('.slip, .print, .inside .btn')) rects.push(e.getBoundingClientRect());
+      const seen = new Set(); let gap = Infinity;
+      for (let i = 0; i < 600; i++) {
+        step(); seen.add(photo.style.clipPath);
+        for (const e of [photo, back]) { const b = e.getBoundingClientRect(); for (const v of e.style.clipPath.matchAll(/([\d.]+)% ([\d.]+)%/g)) { const x = b.left + b.width * v[1] / 100, y = b.top + b.height * v[2] / 100; for (const r of rects) gap = Math.min(gap, Math.hypot(Math.max(0, r.left - x, x - r.right), Math.max(0, r.top - y, y - r.bottom))); } }
+      }
+      scrollTo(0, document.body.scrollHeight); await wait(300); step(); const a = photo.style.clipPath; for (let i = 0; i < 10; i++) step();
+      return { early, n: seen.size, gap, stops: a === photo.style.clipPath };
+    });
+    check(m.n > 500 && m.gap >= 12, `${label}: a minute of swells, ${m.n} different shapes, never closer than ${m.gap.toFixed(1)}px to a text, strip or button (≥ 12)`);
+    check(!m.early && m.stops, `${label}: untouched before it comes on the screen (${!m.early}), stands still after it left (${m.stops})`);
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    const calm = await p.evaluate(async () => { const e = document.querySelector('.inside__photo'); e.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 200)); for (const f of window.__q.splice(0)) f(performance.now()); return e.style.clipPath === '' && window.__q.length === 0 && /^polygon/.test(getComputedStyle(e).clipPath); });
+    check(calm, `${label}: reduced motion shows the still shape and draws nothing`);
     await ctx.close();
   }
-  // forced colours and print: no back layer, no droplets, the photo shows unmasked with a normal radius
+  // forced colours and print: no paper layer, no torn paper, the photo whole
   for (const [w, mobile, mode] of [[360, true, 'forced'], [1440, false, 'forced'], [1440, false, 'print'], [360, true, 'print']]) {
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.emulateMedia(mode === 'forced' ? { forcedColors: 'active' } : { media: 'print' }); await p.goto(BASE);
     const r = await p.evaluate(() => {
-      const sec = document.querySelector('.why'), ph = sec.querySelector('.photo'), s = getComputedStyle(ph);
-      const shown = [...sec.querySelectorAll('.why__edge-back, .why__drop')].filter((e) => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0).length;
-      return { shown, mask: s.maskImage || s.webkitMaskImage, radius: s.borderTopLeftRadius, w: ph.getBoundingClientRect().width, hasBack: !!sec.querySelector('.why__edge-back') };
+      const ph = document.querySelector('.inside__photo'), hid = [...document.querySelectorAll('.inside__back, .paper-seam')];
+      return { n: hid.length, shown: hid.filter((e) => e.getBoundingClientRect().width > 0).length, clip: getComputedStyle(ph).clipPath, slips: [...document.querySelectorAll('.slip__paper')].every((e) => getComputedStyle(e).clipPath === 'none' && parseFloat(getComputedStyle(e).borderTopWidth) > 0), w: ph.getBoundingClientRect().width };
     });
-    check(r.hasBack && r.shown === 0 && (r.mask === 'none' || !r.mask) && parseFloat(r.radius) >= 24 && r.w > 0, `${w} ${mode === 'forced' ? 'forced colours' : 'print'} 7I: back layer and droplets hidden, photo unmasked with a ${r.radius} radius (shapes shown ${r.shown}, mask ${r.mask})`);
+    check(r.n === 2 && r.shown === 0 && r.clip === 'none' && r.slips && r.w > 0, `${w} ${mode === 'forced' ? 'forced colours' : 'print'} 7I: paper layer and torn paper hidden, photo whole, hours in plain boxes (shown ${r.shown}, clip ${r.clip})`);
     await ctx.close();
   }
 
@@ -1284,13 +1247,13 @@ async (page) => {
     p.on('console', (m) => { if (m.type() === 'error') (/\/assets\/fonts\/[\w-]+\.woff2/.test(`${m.location().url} ${m.text()}`) ? hints : errs).push(m.text().slice(0, 120)); });
     await p.goto(FILE_URL);
     const fonts = await p.evaluate(async () => { await document.fonts.ready; const own = [...document.fonts].filter((f) => /^"?(Kanit|Noto Sans Thai Looped|Mali)"?$/.test(f.family)); const files = [...document.querySelectorAll('link[rel="preload"][as="font"]')].length; return { files, loaded: own.filter((f) => f.status === 'loaded').length, error: own.filter((f) => f.status === 'error').length }; });
-    const masks = await p.evaluate(() => { const m = (e) => { const s = getComputedStyle(e); return (s.maskImage || s.webkitMaskImage || 'none').slice(0, 60); }; return { photo: m(document.querySelector('.why .photo')), back: m(document.querySelector('.why__edge-back')) }; });
+    const cuts = await p.evaluate(() => ['.inside__photo', '.inside__back'].map((q) => getComputedStyle(document.querySelector(q)).clipPath.slice(0, 20)));
     const { geo, grid } = await whyPaint(p);
     const s = geo.sec, ph = geo.photo;
-    check(/^url\("data:image\/svg\+xml,/.test(masks.photo) && /^url\("data:image\/svg\+xml,/.test(masks.back), `${label}: photo and paper masks are data: URIs (${masks.photo.slice(0, 40)} / ${masks.back.slice(0, 40)})`);
+    check(cuts.every((c) => /^polygon\(/.test(c)), `${label}: photo and paper cut by polygons, nothing to load (${cuts.join(' / ')})`);
     let n = 0, inn = 0, back = 0;
     for (let y = Math.max(0, Math.ceil(ph.top - s.top)); y < Math.min(grid.H, Math.floor(ph.bottom - s.top)); y += 2) {
-      for (let x = Math.ceil(Math.max(0, ph.left)); x < grid.W; x += 2) { const v = grid.rows[y][x]; if (v === '2') back++; if (x < ph.left + ph.w * 0.4 && y > (ph.top - s.top) + ph.h * 0.1 && y < (ph.top - s.top) + ph.h * 0.9) { n++; if (v === '1') inn++; } }
+      for (let x = Math.ceil(Math.max(0, ph.left)); x < grid.W; x += 2) { const v = grid.rows[y][x]; if (v === '2') back++; if (x < ph.left + ph.w * 0.4 && y > (ph.top - s.top) + ph.h * 0.1 && y < (ph.top - s.top) + ph.h * 0.8) { n++; if (v === '1') inn++; } }
     }
     check(n > 0 && inn / n >= 0.99, `${label}: photo visible over its safe zone (${n ? ((inn / n) * 100).toFixed(1) : 0}% painted)`);
     check(back >= 100, `${label}: paper layer visible (${back} sampled px)`);
@@ -1299,27 +1262,7 @@ async (page) => {
     await ctx.close();
   }
 
-  // why-top-unchanged (< 1024): Why media, photo, paper layer and droplets keep the boxes of commit a6e491c (relative to the
-  // section, px, ±0.15), and the photo's mask is the single #bottom layer (no hump below 1024)
-  const BASE_7J = {
-    320: { media: [0, 0, 320.6, 288.5], photo: [0, 0, 320.6, 240.5], back: [0, 0, 320.6, 260.5], drops: [[70.5, 263.5, 14, 13], [182.8, 271.5, 9, 9], [266.1, 264.5, 11, 10]] },
-    768: { media: [0, 0, 753.2, 471.6], photo: [0, 0, 753.2, 423.6], back: [0, 0, 753.2, 443.6], drops: [[165.7, 446.7, 14, 13], [429.3, 454.7, 9, 9], [625.1, 447.7, 11, 10]] },
-    1023: { media: [0, 0, 1007.9, 614.9], photo: [0, 0, 1007.9, 567], back: [0, 0, 1007.9, 586.9], drops: [[221.7, 590, 14, 13], [574.5, 598, 9, 9], [836.6, 591, 11, 10]] },
-  };
-  for (const [w, mobile] of [[320, true], [768, false], [1023, false]]) {
-    const label = `${w}${mobile ? ' mobile' : ''} 7J why-top-unchanged`;
-    const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
-    const r = await p.evaluate(async () => { await document.fonts.ready; const sec = document.querySelector('.why').getBoundingClientRect(); const f = (v) => Math.round(v * 10) / 10;
-      const rel = (sel) => [...document.querySelectorAll(sel)].map((e) => { const q = e.getBoundingClientRect(); return [f(q.left - sec.left), f(q.top - sec.top), f(q.width), f(q.height)]; });
-      const m = getComputedStyle(document.querySelector('.why .photo')).maskImage;
-      return { media: rel('.why__media')[0], photo: rel('.why .photo')[0], back: rel('.why__edge-back')[0], drops: rel('.why__drop').filter((d) => d[2] > 0), layers: (m.match(/url\(/g) || []).length, bottom: /data-view='bottom'/.test(m) }; });
-    const e = BASE_7J[w], same = (a, b) => !!a && !!b && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) <= 0.15);
-    const bad = ['media', 'photo', 'back'].filter((k) => !same(r[k], e[k]));
-    if (r.drops.length !== e.drops.length || r.drops.some((d, i) => !same(d, e.drops[i]))) bad.push('drops');
-    check(bad.length === 0, `${label}: media, photo, paper and droplet boxes equal commit a6e491c (${bad.map((k) => `${k} ${JSON.stringify(r[k])}`).join('; ') || 'all equal'})`);
-    check(r.layers === 1 && r.bottom, `${label}: photo mask is the single #bottom layer (${r.layers} layer(s))`);
-    await ctx.close();
-  }
+  // P2-A2b: "why-top-unchanged" (boxes of commit a6e491c) is gone with the old edge; 7I holds the photo's place below 1024px.
 
   // ---------- Task 7J-3: footer links + Thai tile phrases ----------
   // footer-links: every footer menu link goes where the header menu link with the same label goes; every "#id" exists;
@@ -1344,10 +1287,11 @@ async (page) => {
   // not clipped
   // P1-A14 (Task 7b, Pao 2026-12-24): the six tiles became three facts: same rows and widths, read on .fact
   const PHRASES = ['จันทร์–ศุกร์', '17.00–20.00 น.', 'เสาร์–อาทิตย์', 'วันธรรมดา', 'วันหยุด', '09.00–17.00 น.', 'ทันตแพทย์', 'สไลเดอร์', 'พื้นที่', 'เล็กๆ', 'ที่นั่งรอ'];
-  const TILE_TEXT = ['เปิดช่วงเย็นวันธรรมดา จันทร์–ศุกร์ 17.00–20.00 น. เสาร์–อาทิตย์และวันหยุดเปิด 09.00–17.00 น.', 'ทันตแพทย์ 7 ท่าน ดูรายชื่อทันตแพทย์' /* P1-A15: was 7 คน */, 'ตัวอย่าง มีมุมให้เด็กเล่น มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้างที่นั่งรอ'];
+  const TILE_TEXT = ['เปิดช่วงเย็นวันธรรมดา จันทร์–ศุกร์ 17.00–20.00 น. เสาร์–อาทิตย์และวันหยุดเปิด 09.00–17.00 น.', 'ทันตแพทย์ 7 ท่าน ดูรายชื่อทันตแพทย์' /* P1-A15: was 7 คน */, 'มีมุมให้เด็กเล่น มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้างที่นั่งรอ ตัวอย่าง' /* P2-A2b: the words above the photo */];
   for (const w of [320, 360, 390, 412, 1024, 1440]) {
     const mobile = w < 768, label = `${w}${mobile ? ' mobile' : ''} 7J tile-phrases`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE);
+    await p.addStyleTag({ content: '.slip, .print { rotate: none !important; }' });   // P2-A2b: tilted paper: read the lines level
     const r = await p.evaluate(async (PHRASES) => {
       await document.fonts.ready;
       return [...document.querySelectorAll('.fact')].map((tile) => {
@@ -1365,7 +1309,7 @@ async (page) => {
         const span = tile.querySelector(':scope > span'); const tb = tile.getBoundingClientRect();
         // P1-A15: from 1024px the kids photo with its badge stands beside all facts, so its badge is held against the list, not its own fact
         const lb = tile.closest('.fact-list').getBoundingClientRect();
-        const clipped = [...tile.querySelectorAll('span, h3, p, a')].some((e) => { const b = e.getBoundingClientRect(), box = innerWidth >= 1024 && e.closest('.fact__photo') ? lb : tb; return b.right > box.right + 0.5 || b.left < box.left - 0.5; });
+        const clipped = [...tile.querySelectorAll('span, h3, p, a')].filter((e) => !e.closest('.visually-hidden')).some((e) => { const b = e.getBoundingClientRect(), box = tb; return b.right > box.right + 0.5 || b.left < box.left - 0.5; });
         return { text, cut, lines: ys.length, clipped, top: Math.round(tb.top), h: +tb.height.toFixed(1) };
       });
     }, PHRASES);
@@ -1440,7 +1384,7 @@ async (page) => {
     await p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; await document.fonts.ready; window.scrollTo(0, document.querySelector('.why').getBoundingClientRect().top + scrollY - 200); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))); });
     const g = await p.evaluate(() => {
       const top = (sel) => { const e = document.querySelector(sel); if (!e) return null; const q = e.getBoundingClientRect(); return q.width && q.height ? q.top : null; };
-      return { sec: top('.why'), photo: top('.why .photo'), back: top('.why__edge-back'), media: top('.why__media'), cw: document.documentElement.clientWidth };
+      return { sec: top('.why'), photo: top('.why .photo'), back: top('.inside__back'), media: top('.inside__pic'), cw: document.documentElement.clientWidth };
     });
     const off = (v) => (v === null ? null : +(v - g.sec).toFixed(1));
     const boxes = { photo: off(g.photo), paper: off(g.back), media: off(g.media) };
@@ -1572,36 +1516,30 @@ async (page) => {
   }
 
   // ---------- P1-A14 (Task 7b, Pao 2026-12-24): the facts section "ที่เดนเต้มีอะไรบ้าง" ----------
-  // Replaces the Task 8-0c rows (six tiles in two equal rows from 1024; tile heights below it): the tiles are gone.
-  // Three rows under each other with one thin rule between them, no box (no fill, side border, radius or shadow), no icon;
-  // the kids corner photo whole (3:4, no crop), smaller than the reception photo and beside its text at 100 % text size.
-  for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1100, false], [1250, false], [1440, false], [1920, false]]) {
+  // P2-A2b (Pao's prototype): the hours on two torn strips, the dentists with a pill, the kids corner: words above, photo below as a
+  // taped print; beside the other facts as soon as the column has room, under them on a phone. Same rows: no icon, photo whole.
+  for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [820, false], [1024, false], [1100, false], [1250, false], [1440, false], [1920, false]]) {
     const label = `${w}${mobile ? ' mobile' : ''} 7b facts`;
     const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(() => document.fonts.ready);
+    await p.addStyleTag({ content: '.slip, .print { rotate: none !important; }' });
     const m = await p.evaluate(() => {
-      const R = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e);
-      const f = [...document.querySelectorAll('.why .fact')], b = f.map(R), photo = document.querySelector('.fact__photo'), img = photo.querySelector('img');
-      const text = R(photo.closest('.fact').querySelector('p')), link = document.querySelector('.fact__link');
+      const R = (e) => e.getBoundingClientRect(), q = (x) => document.querySelector('.inside ' + x), f = [...document.querySelectorAll('.inside .fact')];
+      const img = q('.fact__photo img'), print = R(q('.print')), text = R(q('.fact__text')), title = R(q('.section-head__title')), cw = document.documentElement.clientWidth;
+      const slips = [...document.querySelectorAll('.slip')].map((e) => ({ r: R(e), lines: (R(e).height / parseFloat(getComputedStyle(e.querySelector('.slip__time')).fontSize)) })), pills = [...document.querySelectorAll('.inside .btn')];
+      const texts = [...document.querySelectorAll('.inside h2, .slip, .inside__close, .fact--dentists')].map(R);
       return {
-        n: f.length, stacked: b.every((x, i) => !i || Math.abs(x.top - b[i - 1].bottom) <= 0.5), left: new Set(b.map((x) => Math.round(x.left))).size,
-        rules: f.map((e) => parseFloat(cs(e).borderTopWidth)),
-        boxed: f.filter((e) => { const s = cs(e); return s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderLeftWidth) || parseFloat(s.borderRightWidth) || parseFloat(s.borderTopLeftRadius) || s.boxShadow !== 'none'; }).length,
-        icons: f.filter((e) => e.querySelector('svg')).length,
-        ratio: R(img).width / R(img).height, file: Number(img.getAttribute('width')) / Number(img.getAttribute('height')), w: R(photo).width, big: R(document.querySelector('.why__media .photo')).width,
-        beside: (() => { const rg = document.createRange(); rg.selectNodeContents(photo.closest('.fact').querySelector('p')); return Math.max(...[...rg.getClientRects()].map((q) => q.right)) <= R(photo).left && text.top < R(photo).bottom && text.bottom > R(photo).top; })(), inCol: R(photo).right <= R(document.querySelector('.fact-list')).right + 0.5,
-        // P1-A15: from 1024px beside the whole list: every text line ends left of the photo or starts under it; the photo starts with the first fact and ends inside the list
-        listBeside: f.every((e) => [...e.querySelectorAll('h3, p, a')].every((x) => { const rg = document.createRange(); rg.selectNodeContents(x); return [...rg.getClientRects()].every((q) => q.right <= R(photo).left || q.top >= R(photo).bottom); })) && Math.abs(R(photo).top - b[0].top) <= 1 && R(photo).bottom <= R(document.querySelector('.fact-list')).bottom + 0.5,
-        link: link ? R(link).height : null,
+        n: f.length, icons: f.filter((e) => e.querySelector('svg')).length, order: title.bottom <= slips[0].r.top && slips[0].r.bottom <= slips[1].r.top && slips[1].r.bottom <= R(q('.fact--dentists')).top + 1 && R(q('.fact--dentists')).bottom <= R(q('.inside__close')).top + 1,
+        slipsIn: slips.every((x) => x.r.right <= cw - 8), time: Math.min(...[...document.querySelectorAll('.slip__time')].map((e) => parseFloat(getComputedStyle(e).fontSize))),
+        pills: pills.map((e) => [Math.round(R(e).height), getComputedStyle(e).fontSize, getComputedStyle(e).borderTopColor, getComputedStyle(e).backgroundColor, getComputedStyle(e).paddingLeft].join(' ')), tall: Math.min(...pills.map((e) => R(e).height)),
+        ratio: R(img).width / R(img).height, file: Number(img.getAttribute('width')) / Number(img.getAttribute('height')), w: print.width, big: R(q('.inside__photo')).width, below: text.bottom <= print.top,
+        beside: texts.every((x) => x.right <= print.left + 1 || x.bottom <= print.top), under: texts.every((x) => x.bottom <= text.top + 1), inside: print.right <= cw - 8 && print.bottom <= R(q('.paper-seam')).top + 24,
       };
     });
-    check(m.n === 3 && m.stacked && m.left === 1, `${label}: 3 facts under each other on one left edge (${m.n}, stacked ${m.stacked})`);
-    // a 1px border is drawn on whole device pixels, so at a fractional screen scale it measures a little less (0.79)
-    check(m.rules[0] === 0 && m.rules.slice(1).every((x) => x > 0 && x <= 1) && m.boxed === 0 && m.icons === 0, `${label}: one 1px rule between facts, no boxes, no icons (rules ${m.rules.join('/')}, boxed ${m.boxed}, icons ${m.icons})`);
-    check(Math.abs(m.ratio - m.file) <= 0.01, `${label}: kids photo not cropped (shown ${m.ratio.toFixed(3)}, file ${m.file.toFixed(3)})`);
-    // P1-A15 (Task 8, Pao): about 200px wide from 1024px and beside all three facts (before: 128px beside the third at every width)
-    const wide = w >= 1024;
-    check(m.w <= m.big / 2 && (wide ? m.listBeside && Math.abs(m.w - 200) <= 10 : m.beside) && m.inCol, `${label}: kids photo ${m.w.toFixed(0)}px${wide ? ' (want about 200)' : ''}, at most half the reception photo (${m.big.toFixed(0)}px), beside ${wide ? 'the whole list' : 'its text'}, inside the column`);
-    check(m.link === null || m.link >= 44 - 0.01 /* float rounding */, `${label}: the dentists link is ≥ 44px high (${m.link})`);
+    check(m.n === 3 && m.icons === 0 && m.order, `${label}: 3 facts, no icons, in order: heading, two strips, dentists, quote (${m.n}, ${m.icons}, ${m.order})`);
+    check(m.slipsIn && m.time >= 24 - 0.01, `${label}: strips inside the screen, hours ${m.time.toFixed(1)}px (≥ 24)`);
+    check(new Set(m.pills).size === 1 && m.pills.length === 2 && m.tall >= 44 - 0.01 /* float rounding */, `${label}: both pills of one kind, ≥ 44px high (${m.pills.join(' | ')})`);
+    check(Math.abs(m.ratio - m.file) <= 0.01 && m.below && m.w <= m.big * 0.6, `${label}: kids photo not cropped (shown ${m.ratio.toFixed(3)}, file ${m.file.toFixed(3)}), under its words, smaller than the reception photo (print ${m.w.toFixed(0)}px, ${m.big.toFixed(0)}px)`);
+    check((w < 768 ? m.under : m.beside) && m.inside, `${label}: kids corner ${w < 768 ? 'under' : 'beside'} the other facts, clear of the torn paper`);
     await ctx.close();
   }
 
@@ -3210,6 +3148,7 @@ async (page) => {
     // legal. A line index per character comes from its own box (middle y), as in the 7J/7M phrase checks.
     // hours-unit: every time range ("17.00–20.00 น.") sits on one line, hero and Contact (8Z: "น." ended up alone).
     // chip-icon: in each trust chip the icon sits on the label's first line (8Z: it ended up above the label).
+    await p.addStyleTag({ content: '.slip, .print { rotate: none !important; }' });   // P2-A2b: tilted paper: read the lines level
     const words = await p.evaluate(() => {
       const WORDS = ['ผู้ใหญ่', 'ความงาม', 'ทันตกรรม', 'ทันตแพทย์', 'วันหยุด', 'นักขัตฤกษ์', 'มือถือ', 'คลินิก', 'อุปกรณ์', 'ค่าใช้จ่าย', 'รายละเอียด', 'สถานพยาบาล', 'ใบอนุญาต', 'ประกันสังคม', 'หินปูน', 'ขั้นตอน', 'โปรโมชัน', 'บทความ', 'อาทิตย์', 'จันทร์', 'ศุกร์', 'เสาร์', 'สอบถาม', 'นัดหมาย', 'ตัวอย่าง', 'รักษา', 'เริ่ม', 'อธิบาย', 'เพื่อ', 'กล้า', 'ประเมิน', 'เดนเต้', 'บริการ', 'เส้นทาง', 'สะอาด', 'ฟันน้ำนม', 'คุ้นเคย'];
       const cut = new Map(); let n = 0;
@@ -3545,7 +3484,7 @@ async (page) => {
         const tb = t.getBoundingClientRect();
         for (const li of t.children) { const q = li.getBoundingClientRect(); if (!(q.width > 0) || q.left < tb.left - 0.5 || q.right > tb.right + 0.5 || q.left < -0.5 || q.right > cw + 0.5) cards.push(`${t.closest('.carousel').className.split(' ').pop()} card ${[...t.children].indexOf(li) + 1} ${Math.round(q.left)}–${Math.round(q.right)} (track ${Math.round(tb.left)}–${Math.round(tb.right)})`); }
       }
-      const decor = [...document.querySelectorAll('[data-decor], .card-tape, .map-card__tape, .decor-accent, .why__drop, .why__edge-back, .journey-path, .review-card__bigmark')].filter(shown).map(nm);
+      const decor = [...document.querySelectorAll('[data-decor], .card-tape, .map-card__tape, .decor-accent, .inside__back, .paper-seam, .journey-path, .review-card__bigmark')].filter(shown).map(nm);
       const edge = [...document.body.querySelectorAll('*')].filter((e) => shown(e) && !e.closest('.visually-hidden, .skip-link')).filter((e) => { const q = e.getBoundingClientRect(); return q.left < -0.5 || q.right > cw + 0.5; }).map((e) => { const q = e.getBoundingClientRect(); return `${nm(e)} ${Math.round(q.left)}–${Math.round(q.right)}`; });
       const nCards = [...document.querySelectorAll('.carousel__track > li')].length;
       return { cw, printed, bars, cards, nCards, decor, edge };

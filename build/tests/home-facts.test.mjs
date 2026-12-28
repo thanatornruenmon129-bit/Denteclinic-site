@@ -1,6 +1,7 @@
 // Task 7b (P1-A14): the home section "ที่เดนเต้มีอะไรบ้าง" (id why): three facts instead of the six icon tiles, the kids corner
 // photo with its sign-off mechanism, and at most one decoration per section heading. Dentists are invented.
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -46,10 +47,12 @@ test('facts: heading and three facts word for word, no tiles, no icons', () => {
   assert.deepEqual(facts().map(strip), [
     'เปิดช่วงเย็นวันธรรมดา จันทร์–ศุกร์ 17.00–20.00 น. เสาร์–อาทิตย์และวันหยุดเปิด 09.00–17.00 น.',
     'ทันตแพทย์ 7 ท่าน ดูรายชื่อทันตแพทย์',
-    'ตัวอย่าง มีมุมให้เด็กเล่น มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้างที่นั่งรอ',
+    'มีมุมให้เด็กเล่น มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้างที่นั่งรอ ตัวอย่าง',   // P2-A2b: the words stand above the photo
   ]);
   assert.equal(why().split('<h3').length - 1, 3);
-  assert.doesNotMatch(why(), /<svg|feature-tile|ประกันสังคม/);
+  assert.equal(why().split('<svg').length - 1, 1, 'the torn paper at the end, no icon');
+  assert.match(why(), /<svg class="paper-seam"[^>]* aria-hidden="true"/);
+  assert.doesNotMatch(why(), /feature-tile|ประกันสังคม/);
   assert.doesNotMatch(home(), /ทำไมต้อง|ยกมือขอพักได้/);
 });
 
@@ -116,4 +119,17 @@ test('kids photo: signed off (kids_photo_approved) = no badge, whatever the abou
   const textOnly = run({ 'about.json': (a) => { a.approved.th = true; } }).html();
   assert.match(facts(textOnly)[2], /data-ph="photo-signoff"[\s\S]*sample-badge/);
   assert.equal(readJson(join(ROOT, 'content/about.json')).kids_photo_approved, false, 'the owner has not signed it off');
+});
+
+// ---------- P2-A2b: the section's own files ----------
+
+test('own files: home.css stands inside the section (the first view does not wait for it), home.js in the head, deferred, on both homes', () => {
+  const html = home();
+  assert.match(why(), /^<section id="why"[\s\S]*?<link rel="stylesheet" href="assets\/css\/home\.css">/);
+  assert.doesNotMatch(/<head>[\s\S]*?<\/head>/.exec(html)[0], /home\.css/);
+  assert.match(html, /<script defer src="assets\/js\/home\.js"><\/script>|<script src="assets\/js\/home\.js" defer><\/script>/);
+});
+
+test('the wavy photo edge: the still shapes in home.css are the ones home.js draws', () => {
+  execFileSync(process.execPath, [join(ROOT, 'for-claude/scripts/make-photo-edge.mjs'), '--check'], { cwd: ROOT, stdio: 'pipe' });
 });

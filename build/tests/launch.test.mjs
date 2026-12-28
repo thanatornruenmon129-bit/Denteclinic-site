@@ -71,7 +71,7 @@ test('preview: each unconfirmed part shows, each with its own badge', () => {
     assert.match(html, /<li class="chip" data-ph="sample">[\s\S]*?<span class="sample-badge"/, p);
     assert.match(html, /<span class="sso-badge__sub" data-ph="sample">[^<]+ <span class="sample-badge"/, p);
     assert.match(html, /<div class="first-visit__body" data-ph="sample">\s*<span class="sample-badge"/, p);
-    assert.match(html, /<div class="photo" style="--ph-ratio: 4 \/ 3" data-real="photo" data-ph="photo-signoff">\s*<img src="[^"]*why-interior[\s\S]*?<span class="sample-badge photo__badge"/, p);
+    assert.match(html, /<div class="photo inside__photo" style="--ph-ratio: 4 \/ 3" data-real="photo" data-ph="photo-signoff">\s*<img src="[^"]*why-interior[\s\S]*?<span class="sample-badge photo__badge"/, p);
   }
   assert.match(preview().read('contact/index.html'), /contact-page__photo"[^>]* data-ph="photo-signoff">[\s\S]*?<span class="sample-badge photo__badge"/);
 });
@@ -107,7 +107,7 @@ test('release: a photo that is not signed off is left out with its box, its text
   const { result, report, read, outDir } = least();
   assert.equal(result.exitCode, 0, report);
   const home = read('index.html');
-  assert.doesNotMatch(home, /why__media|why-interior|about-kids|fact--photo|fact__photo/);
+  assert.doesNotMatch(home, /inside__pic|inside__photo|why-interior|about-kids|class="print"|fact__photo/);
   assert.ok(home.includes(TH.home.facts.kids_title), 'the play corner is a fact; only its photo waits');
   assert.doesNotMatch(read('contact/index.html'), /<div class="photo|why-interior/);
   assert.deepEqual(readdirSync(join(outDir, 'assets/img')).filter((f) => /^(?:why-interior|about-kids|hero-\d|promo-|article-)/.test(f)), []);
