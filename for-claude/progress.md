@@ -1728,3 +1728,20 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open: water and path on a real iPhone and a slow Android phone; the clinic's own promotion picture.
 - Next: the braces model, `specs/2026-12-28-phase2-a1-braces-model.md`.
 - Skill conflicts: `svg-creation` (dvy1987) read and refused: it writes into folders of its own, points to outside tools and limits an icon to two paths. Everything drawn by hand.
+
+## Task P2-A2b — Phase 2: dentists page in peach, home section "ที่เดนเต้มีอะไรบ้าง" (2026-12-28)
+
+- Done, one commit per section: brief (a35eb31); A dentists page (fc68329); B home section (923c5a5); C privacy controller and decisions (e55d5c9); checks, screenshots and notes in the closing commit.
+- A: peach instead of pink in water, wave, dots and small portraits; pale yellow sun, one round in 24 s; sizes follow the height of the stage, so nothing is cut from 1024×640 to 1920×1080 (before: 9px over the header at 1280×640, sun cut by up to 37px).
+- B: moving edge of the clinic photo with an orange layer in its own rhythm, hours on torn strips, dentists pill of the same kind as the about pill, kids corner with the photo below its words as a taped print, torn paper as the seam. Own `home.css` / `home.js`; `make-photo-edge.mjs` writes the still shape; `phase0.css` holds what only the frozen root page uses and is not shipped (page identical in every pixel at 1440 and 390).
+- B, rounds: (1) gap inside the pill, bad line breaks, half-empty strips, thin layer; (2) strips as wide as their words, kids sentence in whole parts, layouts without one or both photos, English breaks; (3) kink-free top of the edge, English strips, quote after its first sentence; (4) from the checks: hours ran out of the strip at 200 % text on phones, pill text touched its border at large text, the counter was cut on tablets (photo taller now), the shared class `section` was missing, so links to #why landed 24px off.
+- C: controller "คลินิกทันตกรรมเดนเต้"; the owner question is out of `--status` (33 items) and the Thai review sheet (9 questions); approvals unchanged.
+- Differences from the prototype: "…และวันหยุดเปิด" as in the data (prototype without "เปิด"); long strip in two lines (one line only where the column is ≥ 54em); kids sentence in two lines beside the photo; pills are the site's own 44px kind (prototype 50px); stacked layout up to 1023px (prototype 800); right edge on the site's 1200px column; orange layer grows less on wide screens.
+- Home load, release with everything approved, 360×740 at 2x, slow 4G, 4× slower processor, median of 3, before → after: largest paint 2940 → 2360 ms; shift 0.0000 both; first visit 317 → 322 KB, 23 → 25 requests. Two earlier pairs the same day: 2724 / 2772 → 2200 / 2216 ms. The same page with the stylesheet link in the head: 3012 against 2180 ms. Gzip: main.css 17.4 → 15.8 KB, new home.css 3.5 KB and home.js 1.1 KB, home page 14.0 → 15.7 KB.
+- Check rules, old → new: 7I still edge read with reduced motion (mask, droplets and paper 14–24px → polygon, paper 5–16 % of the photo's width, 8–30px on phones; text ≥ 24 → 16px still, ≥ 12px over a minute of motion, new row; counter ≥ 85 % → ≥ 50 % from 1024px, 85 % below; bend over 25 % → 35 % windows); 7J "why-top-unchanged" removed with the old edge, masks → polygons; photo ratio 4:3 / 16:9 → 1.15–2.15; 7b facts rewritten (rows with a rule → strips, pills, print); 7F gaps without #why (it ends in torn paper); 7J and 9A read tilted paper level; 9F clear room, new; 9K 4 → 3 open fields. check-contrast: hours on white, new.
+- Screenshots: `screenshots/p2-a2b-home-facts-{390,820,1440,1920}.png`, `p2-a2b-home-facts-no-photos-1440.png`. The dentists page only in `scratch/a2b/`.
+- New labels: none.
+- Open: look at both pieces on a real iPhone and a slow Android phone; sign-off of the two photos; the model photo for the home.
+- Next: the braces model, `specs/2026-12-28-phase2-a1-braces-model.md`.
+- Decisions made: see decisions.md 2026-12-28 (P2-A2b).
+- Skill conflicts: none.

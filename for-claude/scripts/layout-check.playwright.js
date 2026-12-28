@@ -4428,7 +4428,7 @@ async (page) => {
         }
         if (name === 'privacy') {
           check(m.col.w <= 640.5 && Math.max(...m.perLine) <= 70 && Math.abs(m.col.l - m.head.l) <= 1 && Math.abs((m.col.l + m.col.r) / 2 - base.sw[1] / 2) <= 1, `${label} reading-width: column ${m.col.w.toFixed(0)}px, centred, longest line ${Math.max(...m.perLine)} characters (≤ 70)`);
-          check(m.rows.length === 8 && m.rows.every(Boolean) && m.waiting === 4, `${label} rows: ${m.rows.length} (4 open fields + phone, LINE, Facebook, address), label beside or above its text ${m.rows.every(Boolean)}, ${m.waiting} waiting with the badge`);
+          check(m.rows.length === 8 && m.rows.every(Boolean) && m.waiting === 3 /* P2-A2b: the controller is filled in; was 4 */, `${label} rows: ${m.rows.length} (controller, 3 open fields, phone, LINE, Facebook, address), label beside or above its text ${m.rows.every(Boolean)}, ${m.waiting} waiting with the badge`);
         }
         if (name === '404') {
           const fold = m.bar && m.bar.h > 0 ? m.bar.t : m.vh;
