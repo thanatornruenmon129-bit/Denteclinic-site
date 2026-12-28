@@ -297,6 +297,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const servicePage = (s) => ({
     ...view(s),
     name_html: nameHtml(s.name),
+    model: hasPiece(s, lang),
     line_book_url: lineBookUrl(clinic, { line_prefill: ui.service ? `${ui.service.line_prefill_prefix}${s.name}` : null }),
     ...Object.fromEntries(['subtitle', 'suits', 'feel', 'hygiene', 'aftercare'].map((f) => [f, s[f] ?? null])),
     steps: s.steps?.map((text, i) => ({ n: i + 1, text })) ?? null,
@@ -552,6 +553,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   if (faqPage) head.json_ld.push(faqData(faqPage.groups.flatMap((g) => questions.filter((q) => q.category === g.id))));
   head.json_ld = head.json_ld.map(jsonLdHtml);
 
+  const ownName = service && hasPiece(service, lang) ? service.id : page.template;   // P2-A1
   return {
     lang,
     head,
@@ -592,9 +594,9 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     // P2-A2: a page's own stylesheet and script (assets/css/<template>.css, assets/js/<template>.js), after the shared ones.
     // P2-A2b: the home's own stylesheet belongs to a section below the first view. It stands in that section, not in the head, so
     // the browser shows the first view without waiting for it.
-    page_css: pageFiles[page.template]?.css && page.template !== 'home' ? asset(`css/${page.template}.css`) : null,
+    page_css: pageFiles[ownName]?.css && page.template !== 'home' ? asset(`css/${ownName}.css`) : null,
     section_css: pageFiles[page.template]?.css && page.template === 'home' ? asset('css/home.css') : null,
-    page_js: pageFiles[page.template]?.js ? asset(`js/${page.template}.js`) : null,
+    page_js: pageFiles[ownName]?.js ? asset(`js/${ownName}.js`) : null,
     preload_image: page.id === 'dentists' ? dentists[0]?.stage?.cutout ?? null : null,
     preload_fonts: PRELOAD_FONTS[lang].map((f) => asset(`fonts/${f}.woff2`)),
     u: {
@@ -704,6 +706,12 @@ const heroPhotoProblem = ({ hero_photo: p }) => (heroPhotoReady(p) ? [] : [AI_HE
 const lineProblem = (clinic) => (clinic.line_verified === true ? [] : [`LINE ${clinic.line_id} is not checked (content/clinic.json "line_verified" is false): every booking button opens it`]);
 const servicesProblem = (services) => (services.some((s) => s.approved.th === true) ? [] : ['no service is approved (content/services.json "approved.th"): the site would have nothing to offer']);
 
+// P2-A1: a service page with a 3D piece of its own: templates/partials/<id>-stage.html instead of the circle, css/<id>.css and js/<id>.js for
+// that page alone, and the scripts <id>.js asks for later (with the library in assets/vendor/).
+// Its labels and its note are Thai: an English page keeps the circle until the clinic gives the English words (MASTER §1.2.1 rule 6).
+const SERVICE_PIECES = { braces: ['teeth', 'teeth-fit', 'teeth-scene'] };
+const hasPiece = (service, lang) => lang === 'th' && Object.hasOwn(SERVICE_PIECES, service.id);
+
 // Writes into a temp folder next to outDir, then swaps it in. files: the pages and, in a release, sitemap.xml and robots.txt.
 // onlyUsed (Task 11): a release holds only the pictures its files name, so a photo that is left out is not online either.
 function writeOutput(outDir, files, assetsDir, photos, onlyUsed, pageFiles = {}) {
@@ -718,11 +726,12 @@ function writeOutput(outDir, files, assetsDir, photos, onlyUsed, pageFiles = {})
     }
     // Task 10: the sources of the styles and the script are joined into one small file each
     const cssDir = join(assetsDir, 'css'), jsFile = join(assetsDir, 'js', 'main.js');
-    cpSync(assetsDir, join(tmp, 'assets'), { recursive: true, filter: (f) => f !== cssDir && f !== dirname(jsFile) && !unused(f) });
+    const vendor = join(assetsDir, 'vendor'), needsVendor = Object.values(pageFiles).some((own) => own.later);
+    cpSync(assetsDir, join(tmp, 'assets'), { recursive: true, filter: (f) => f !== cssDir && f !== dirname(jsFile) && (f !== vendor || needsVendor) && !unused(f) });
     for (const [source, name, make] of [[join(cssDir, 'main.css'), 'css/main.css', () => bundleCss(cssDir)], [jsFile, 'js/main.js', () => minifyJs(readFileSync(jsFile, 'utf8'))],
       ...Object.entries(pageFiles).flatMap(([page, own]) => [   // P2-A2: a page's own files
         ...(own.css ? [[join(cssDir, `${page}.css`), `css/${page}.css`, () => `${minifyCss(readFileSync(join(cssDir, `${page}.css`), 'utf8'))}\n`]] : []),
-        ...(own.js ? [[join(assetsDir, 'js', `${page}.js`), `js/${page}.js`, () => minifyJs(readFileSync(join(assetsDir, 'js', `${page}.js`), 'utf8'))]] : []),
+        ...(own.js ? [page, ...(own.later ?? [])] : []).map((n) => [join(assetsDir, 'js', `${n}.js`), `js/${n}.js`, () => minifyJs(readFileSync(join(assetsDir, 'js', `${n}.js`), 'utf8'))]),
       ])]) {
       if (!existsSync(source)) continue;
       mkdirSync(dirname(join(tmp, 'assets', name)), { recursive: true });
@@ -870,6 +879,10 @@ export function build(opts) {
   for (const name of Object.keys(templates.pageTemplates)) {
     const own = { css: existsSync(join(assetsDir, 'css', `${name}.css`)), js: existsSync(join(assetsDir, 'js', `${name}.js`)) };
     if (own.css || own.js) pageFiles[name] = own;
+  }
+  for (const [id, later] of Object.entries(SERVICE_PIECES)) {
+    const built = Object.values(builtPaths).some((paths) => [...paths].some((path) => path.endsWith(`/services/${id}/`)));
+    if (built && existsSync(join(assetsDir, 'js', `${id}.js`))) pageFiles[id] = { css: true, js: true, later };
   }
 
   const files = [];

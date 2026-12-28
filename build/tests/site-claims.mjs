@@ -4,6 +4,16 @@
 // Strict on purpose: anything loaded from another host, and any inline script that is not the known one, is reported. Not loaded
 // by a browser, so allowed: the page's own address and its other languages (canonical, alternate), and JSON-LD data.
 
+import { createHash } from 'node:crypto';
+
+// P2-A1 (braces model): three things that keep the text true, each allowed exactly as it is and no wider.
+//   a slider: <input type="range"> with no name and no form, so its value cannot be sent;
+//   the one library, this very file (checksum): its fetch() stands in file loaders that no script of the site uses (teeth.test.mjs);
+//   braces.js puts in <script> tags for these four files of the site itself.
+const SLIDER = (tag) => /^<input\b/i.test(tag) && attr(tag, 'type') === 'range' && attr(tag, 'name') === null && attr(tag, 'form') === null;
+const LIBRARY = { path: 'assets/vendor/three.min.js', sha256: 'd9067616f76d24efbb872620ce6f05a621e0cdbe710e8d58dfe1c9317d768a3d' };
+const LATER = { path: 'assets/js/braces.js', list: "['../vendor/three.min.js', 'teeth.js', 'teeth-fit.js', 'teeth-scene.js'].map(script)" };
+
 const INLINE_SCRIPT = "document.documentElement.classList.add('js');";
 const OUTSIDE = /^(?:https?:)?\/\//i;
 const attr = (tag, name) => new RegExp(`\\s${name}\\s*=\\s*["']?([^"'\\s>]*)`, 'i').exec(tag)?.[1] ?? null;
@@ -11,7 +21,7 @@ const attr = (tag, name) => new RegExp(`\\s${name}\\s*=\\s*["']?([^"'\\s>]*)`, '
 function inHtml(html) {
   const out = [];
   const src = html.replace(/<!--[\s\S]*?-->/g, '');
-  for (const [tag, name] of src.matchAll(/<(form|input|select|textarea)\b[^>]*>/gi)) out.push(`form element <${name}>`);
+  for (const [tag, name] of src.matchAll(/<(form|input|select|textarea)\b[^>]*>/gi)) if (!SLIDER(tag)) out.push(`form element <${name}>`);
   for (const [tag, name] of src.matchAll(/<(iframe|object|embed)\b[^>]*>/gi)) out.push(`embedded page <${name}>`);
   for (const [, open, body] of src.matchAll(/(<script\b[^>]*>)([\s\S]*?)<\/script>/gi)) {
     const from = attr(open, 'src');
@@ -28,10 +38,12 @@ function inHtml(html) {
   return out;
 }
 
-function inJs(js) {
+function inJs(js, path) {
   const src = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
   const found = src.match(/document\.cookie|cookieStore|sendBeacon|XMLHttpRequest|\bfetch\s*\(|\bimport\s*\(|new\s+(?:Image|WebSocket|EventSource)\b|createElement\(\s*['"](?:script|img|iframe|form)['"]|\bgtag\b|\bfbq\b|dataLayer|https?:\/\/(?!www\.w3\.org\/)[^\s'"]*/g) ?? [];
-  return found.map((what) => `script uses ${what}`);
+  const own = path === LIBRARY.path && createHash('sha256').update(js).digest('hex') === LIBRARY.sha256;
+  const later = path === LATER.path && js.includes(LATER.list) && js.split('script(').length === 2 && js.split('.src =').length === 2;
+  return found.filter((what) => !(own && /^fetch/.test(what)) && !(later && what === "createElement('script'")).map((what) => `script uses ${what}`);
 }
 
 function inCss(css) {
@@ -41,5 +53,5 @@ function inCss(css) {
 
 export function untrueClaims(files) {
   const check = { html: inHtml, js: inJs, css: inCss };
-  return files.flatMap(({ path, text }) => (check[path.split('.').at(-1)]?.(text) ?? []).map((what) => `${path}: ${what}`));
+  return files.flatMap(({ path, text }) => (check[path.split('.').at(-1)]?.(text, path) ?? []).map((what) => `${path}: ${what}`));
 }

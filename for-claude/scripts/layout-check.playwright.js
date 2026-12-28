@@ -3736,7 +3736,7 @@ async (page) => {
   // headings, contrast, text 200 %, forced colours and print of these pages: 9D). Rows per page and width:
   //   order: h2s in the brief's order, each section below the one before, the disclaimer under all of them;
   //   header: badge once; subtitle under the h1 at the page's left edge, not beside the badge; the LINE button and phone
-  //     under it; the visual's place shown from 768 (right of the text, no overlap), hidden below;
+  //     under it; the visual's place shown from 768 (right of the text, no overlap), hidden below; braces (P2-A1): its model, always;
   //   h1-words: no h1 line starts or ends inside a word (checked: "ขูดหินปูน" stays on one line);
   //   rows: from 1024 heading left and text right on one left edge (1px), heading and text on the same first line
   //     (baseline ±2px); below 1024 the text under its heading;
@@ -3759,7 +3759,7 @@ async (page) => {
         const rows = $$('.info-row').map((s) => { const h = s.querySelector('h2'), c = s.children[1], first = c.matches('p') ? c : c.querySelector('summary > span') /* P1-A16: the questions row */ || c.querySelector('.care-steps__text') || c.querySelector('li, p');
           return { h: h.textContent.trim(), s: R(s), hb: R(h), cb: R(c), dy: baseline(first) - baseline(h.querySelector('span') || h) }; });
         const steps = $$('.care-steps > li').map((li) => { const n = li.querySelector('.step__num'), t = li.querySelector('.care-steps__text'), nb = R(n), l = lineRects(t)[0]; return { n: n.textContent.trim(), x: nb.l, dy: (l.t + l.b) / 2 - (nb.t + nb.b) / 2, gap: l.l - nb.r }; });
-        const vis = $('.service-head__visual'), vs = getComputedStyle(vis).display !== 'none';
+        const vis = $('.service-head__visual') || $('.braces') /* P2-A1 */, vs = getComputedStyle(vis).display !== 'none';
         const small = [], wide = [];
         for (const e of $$('p, li, h1, h2, span')) {
           if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
@@ -3777,7 +3777,9 @@ async (page) => {
       const want9e = id === 'flexible-dentures' ? H2_9E : [...H2_9E, 'คำถามที่พบบ่อย'];
       check(JSON.stringify(m.rows.map((r) => r.h)) === JSON.stringify(want9e) && below, `${label} order: ${m.rows.map((r) => r.h).join(' > ')}; one under the other, disclaimer ≥ 32px under the last: ${below}`);
       const headOk = m.badges === 1 && Math.abs(m.sub.l - m.h1.l) <= 1 && m.sub.t >= m.h1.b - 0.5 && (m.badge.b <= m.sub.t + 1) && m.cta.t >= m.sub.b && m.call.t >= m.cta.b;
-      const visOk = w < 768 ? m.vis === null : !!m.vis && m.vis.l >= m.text.r - 0.5 && m.vis.r <= w;
+      // P2-A1: the braces model shows at every width: under the phone line below 1024, right of the text from there
+      const visOk = id === 'braces' ? !!m.vis && m.vis.r <= w + 1 && (w < 1024 ? m.vis.t >= m.call.b : m.vis.l >= m.text.r - 0.5)
+        : w < 768 ? m.vis === null : !!m.vis && m.vis.l >= m.text.r - 0.5 && m.vis.r <= w;
       check(headOk && visOk, `${label} header: ${m.badges} badge; subtitle x ${m.sub.l.toFixed(1)} (h1 ${m.h1.l.toFixed(1)}), badge bottom ${m.badge.b.toFixed(1)} ≤ subtitle top ${m.sub.t.toFixed(1)}; LINE then phone under it; visual ${m.vis ? `${m.vis.l.toFixed(0)}–${m.vis.r.toFixed(0)}, text to ${m.text.r.toFixed(0)}` : 'hidden'}`);
       check(m.h1Word === 1, `${label} h1-words: "ขูดหินปูน" on ${m.h1Word} line(s)`);
       const x0 = m.rows[0].cb.l, rowOk = m.rows.every((r) => w >= 1024 ? r.cb.l >= r.hb.r && Math.abs(r.cb.l - x0) <= 1 && Math.abs(r.dy) <= 2 : r.cb.t >= r.hb.b - 0.5);
@@ -3799,6 +3801,23 @@ async (page) => {
       low = Math.max(low, f.cta); if (!(f.h1 >= 0 && f.cta <= f.bar)) bad.push(`${h.split('/')[0]} (button to ${f.cta.toFixed(0)}, bar ${f.bar.toFixed(0)})`);
     }
     await ctx.close();
+    {   // P2-A1: the braces model. Which hosts the page talks to, what it asks for before and after it has loaded, and the hands: finger, keys.
+      const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'no-preference' }), q = await c.newPage(), asked = [];
+      let loaded = false; q.on('load', () => { loaded = true; }); q.on('request', (r) => asked.push([new URL(r.url(), 'http://x').host, r.url().split('/').at(-1), loaded]));
+      await q.goto(`${BASE}services/braces/index.html`); await q.waitForSelector('.braces.is-live', { timeout: 20000 });
+      const hosts = [...new Set(asked.map((a) => a[0]).filter(Boolean))], heavy = asked.filter((a) => /^(three\.min|teeth)/.test(a[1]));
+      check(hosts.length === 1 && heavy.length === 4 && heavy.every((a) => a[2]), `9E braces model: hosts ${hosts.join(', ')}; ${heavy.length} model scripts, all asked for after the page had loaded: ${heavy.every((a) => a[2])}`);
+      const cdp = await c.newCDPSession(q), box = await q.locator('.braces__view').boundingBox(), x = box.x + box.width / 2, y = box.y + 60;
+      const swipe = async (dx, dy) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let i = 1; i <= 10; i += 1) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / 10, y: y + dy * i / 10 }] }); await q.waitForTimeout(16); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await q.waitForTimeout(1500); };
+      const now = () => q.evaluate(() => { const r = document.querySelector('.braces').braces.now; return { yaw: r.yaw, t: r.t, y: scrollY }; });
+      const a = await now(); await swipe(-110, 5); const b = await now(); await swipe(5, -120); const d = await now();
+      check(Math.abs(b.yaw - a.yaw) > 30 && b.y === a.y && d.y > b.y + 60 && Math.abs(d.yaw - b.yaw) < 5, `9E braces model by finger: sideways turns ${(b.yaw - a.yaw).toFixed(0)}° and scrolls ${b.y - a.y}px; up scrolls ${d.y - b.y}px and turns ${(d.yaw - b.yaw).toFixed(0)}°`);
+      await q.focus('.braces__view'); await q.keyboard.press('ArrowRight'); await q.waitForTimeout(1500); const e = await now(); await q.focus('#braces-range'); await q.keyboard.press('End'); await q.waitForTimeout(1800); const f = await now(); await c.close();
+      check(Math.abs(e.yaw - d.yaw) > 10 && f.t > 0.99, `9E braces model by keyboard: arrow turns ${(e.yaw - d.yaw).toFixed(0)}°, End on the slider sets the teeth to ${f.t.toFixed(2)}`);
+      const nc = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }), n = await nc.newPage(); await n.goto(`${BASE}services/braces/index.html`);
+      const still = [await n.locator('.braces__still:visible').count(), await n.locator('.braces__note:visible').count(), await n.locator('.braces button:visible, .braces input:visible').count()]; await nc.close();
+      check(still.join() === '1,1,0', `9E braces model without JavaScript: picture ${still[0]}, note ${still[1]}, dead controls ${still[2]}`);
+    }
     check(all.length === 11 && bad.length === 0, `360x640 mobile 9E first view: ${all.length} pages, lowest LINE button edge ${low.toFixed(0)}px; under the action bar on: ${bad.join('; ') || 'none'}`);
   }
 

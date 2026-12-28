@@ -12,10 +12,10 @@
           <div class="service-cta">
 {{> line-cta}}          </div>
         </div>
-        <!-- Place for the Phase 2 visual (≥ 768px); until then the service's own circle icon. -->
+{{#if service.model}}{{> braces-stage}}{{else}}        <!-- Place for the Phase 2 visual (≥ 768px); until then the service's own circle icon. -->
         <div class="service-head__visual" aria-hidden="true"><span class="service-item__circle">{{{service.icon_html}}}</span></div>
-      </div>
-    </div>
+{{/if}}      </div>
+{{#if service.model}}{{> paper-seam}}{{/if}}    </div>
     <div class="section page-body">
       <div class="container">
         <div class="service-info"{{#if service.preview}} data-ph="service-copy"{{/if}}>

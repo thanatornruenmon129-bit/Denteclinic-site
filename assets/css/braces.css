@@ -1,0 +1,211 @@
+/* Page "จัดฟัน" (Phase 2, P2-A1): the head of the page as a stage for the braces model. Asked for by /services/braces/ only.
+   Back to front: apricot sheet with dots | paper seam | sun | model (picture, then canvas) | white paper with slider and views.
+   The same hand as the dentists page: peach, orange, pale yellow, cut paper. */
+@layer components {
+  .page-header {
+    --seam-next: var(--color-bg);
+    position: relative;
+    isolation: isolate;
+    padding-block: var(--space-6) 0;
+    overflow-x: clip;
+    background-color: var(--color-stage-sheet);
+  }
+  .page-header::before {                           /* printed dots, stronger to the lower right */
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image: radial-gradient(circle at center, var(--color-chip-apricot) 0 28%, transparent 31%);
+    background-size: 1rem 1rem;
+    mask-image: linear-gradient(to bottom right, transparent 42%, black 92%);
+    rotate: 0.001deg;
+  }
+  .page-header > .service-head {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: center;
+  }
+  .paper-seam { position: absolute; z-index: 0; inset: auto 0 -1px; inline-size: 100%; block-size: 4rem; pointer-events: none; }
+  .paper-seam__shadow { fill: var(--flame-800); opacity: 0.16; }
+  .paper-seam__white { fill: var(--color-surface); }
+  .paper-seam__next { fill: var(--seam-next); }
+
+  /* ---------- the model ---------- */
+  .braces {
+    --at: 0%;
+    position: relative;
+    min-inline-size: 0;
+    max-inline-size: 42.5rem;                      /* 680px */
+    margin-inline: auto;
+    inline-size: 100%;
+    font-family: var(--font-heading);
+  }
+  .braces__scene { position: relative; margin-inline: -1rem; }   /* phones: to the edges of the screen */
+  .braces .stage-sun {
+    position: absolute;
+    z-index: 0;
+    inset: 50% auto auto 50%;
+    inline-size: min(82%, 32rem);                  /* the longest rays stay under the menu while they turn */
+    max-inline-size: none;
+    aspect-ratio: 1;
+    overflow: visible;
+    translate: -50% -50%;
+  }
+  .stage-sun__rays,
+  .stage-sun__rim { fill: var(--color-surface); }
+  .stage-sun__disc { fill: var(--color-stage-sun); }
+  .stage-sun__dot { fill: var(--color-stage-sun-dot); }
+  .braces__view {
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 5 / 4;
+    touch-action: pan-y;                           /* a finger moving up or down scrolls the page */
+    user-select: none;
+    -webkit-user-select: none;
+    border-radius: var(--radius-lg);
+  }
+  .braces__view:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -6px; }
+  .js .braces__view { cursor: grab; }
+  .js .braces__view.is-held { cursor: grabbing; }
+  .braces__still,
+  .braces__canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+  .braces__still { pointer-events: none; }
+  .braces__canvas { opacity: 0; }
+  .is-live .braces__canvas { opacity: 1; }
+  .braces__hint { display: none; }
+  .is-live:not(.is-touched) .braces__hint {
+    position: absolute;
+    z-index: 2;
+    inset: auto auto 1.75rem 50%;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    translate: -50% 0;
+    padding: 0.125rem 0.875rem 0.1875rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-stage-sun);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .braces__hint svg { inline-size: 2.25rem; block-size: 0.75rem; fill: none; stroke: var(--color-stage-accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- slider and views on a strip of white paper ---------- */
+  .braces__panel {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    margin-block-start: 0.25rem;
+    padding: 0.875rem 1.25rem 1rem;
+    color: var(--color-text);
+  }
+  .braces__panel::before,
+  .braces__panel::after {                          /* cut by hand on three sides, torn on the right */
+    --tear: polygon(0.25rem 0.5rem, 22% 0.125rem, 47% 0.4375rem, 73% 0, calc(100% - 0.4375rem) 0.25rem, calc(100% - 0.75rem) 9%, calc(100% - 0.125rem) 15%, calc(100% - 0.8125rem) 24%, calc(100% - 0.375rem) 31%, calc(100% - 0.6875rem) 40%, calc(100% - 0.0625rem) 47%, calc(100% - 0.6875rem) 56%, calc(100% - 0.3125rem) 64%, calc(100% - 0.9375rem) 73%, calc(100% - 0.1875rem) 81%, calc(100% - 0.625rem) 90%, calc(100% - 0.3125rem) calc(100% - 0.1875rem), 78% calc(100% - 0.4375rem), 51% 100%, 26% calc(100% - 0.3125rem), 0.375rem calc(100% - 0.0625rem), 0 55%);
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-color: var(--color-surface);
+    clip-path: var(--tear);
+  }
+  .braces__panel::before { z-index: -2; translate: 5px 6px; background-color: color-mix(in srgb, var(--flame-800) 20%, transparent); }
+  .braces__views,
+  .braces__slide { display: none; }
+  .js .braces:not(.is-failed) .braces__views { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .js .braces:not(.is-failed) .braces__slide { display: block; }
+  .braces__views button {
+    min-block-size: var(--target-min);
+    min-inline-size: 5rem;
+    padding: 0.25rem 1rem;
+    border: 2px solid var(--color-stage-accent);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font: 500 1rem / var(--leading-label) var(--font-heading);
+    cursor: pointer;
+  }
+  .braces__views button[aria-pressed="true"] { background-color: var(--color-highlight); font-weight: 600; }
+  .braces__views button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  @media (hover: hover) { .braces__views button:hover { background-color: var(--color-stage-sun); } }
+  .braces__slide label { display: block; font-size: 1.125rem; font-weight: 500; line-height: 1.5; }
+  .braces__track { display: flex; gap: min(var(--space-3), 12px); align-items: center; }
+  .braces__track > svg { flex: none; inline-size: min(2.75rem, 16%); block-size: 1.75rem; fill: var(--color-surface); stroke: var(--color-text-accent); stroke-width: 1.8; stroke-linejoin: round; }
+  .braces__track input {                           /* a wire with one round handle on it */
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: 2.75rem;
+    margin: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    background: none;
+    cursor: pointer;
+    --wire: linear-gradient(to right, var(--color-stage-accent) var(--at), var(--color-border-strong) var(--at));
+  }
+  .braces__track input::-webkit-slider-runnable-track { block-size: 0.3125rem; border-radius: 1rem; background: var(--wire); }
+  .braces__track input::-moz-range-track { block-size: 0.3125rem; border-radius: 1rem; background: var(--wire); }
+  .braces__track input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    inline-size: min(2.25rem, 44px);
+    block-size: min(2.25rem, 44px);
+    margin-block-start: calc(0.15625rem - min(1.125rem, 22px));
+    border: 4px solid var(--color-surface);
+    border-radius: 50%;
+    background-color: var(--color-stage-accent);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 30%, transparent), 0 3px 8px color-mix(in srgb, var(--color-text) 28%, transparent);
+  }
+  .braces__track input::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: min(2.25rem, 44px);
+    block-size: min(2.25rem, 44px);
+    border: 4px solid var(--color-surface);
+    border-radius: 50%;
+    background-color: var(--color-stage-accent);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-text) 30%, transparent), 0 3px 8px color-mix(in srgb, var(--color-text) 28%, transparent);
+  }
+  .braces__track input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -2px; border-radius: var(--radius-pill); }
+  .braces__note { max-inline-size: none; font-family: var(--font-body); font-size: var(--text-sm); line-height: var(--leading-sm); color: var(--color-text-strong-2); }
+
+  @media (min-width: 720px) {
+    .braces__panel { padding-inline: 1.75rem 2rem; }
+    .braces__scene { margin-inline: 0; }
+  }
+  @media (min-width: 1024px) {
+    .page-header { padding-block: var(--space-4) var(--space-4); }
+    .page-header > .service-head { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: var(--space-5); }
+    .braces { margin-inline: auto 0; }
+    .braces__scene { margin-block-end: -1.25rem; }   /* the base stands just over the paper */
+  }
+  @media (min-width: 1200px) {                     /* slider and views side by side */
+    .js .braces:not(.is-failed) .braces__panel { display: flex; flex-wrap: wrap; align-items: end; }
+    .braces__slide { flex: 1 1 18rem; }            /* with large text there is no room beside it: the views move under it */
+    .braces__views { order: 1; }
+    .braces__note { order: 2; flex: 1 0 100%; }
+  }
+
+  @media (forced-colors: active) {
+    .page-header::before, .paper-seam, .stage-sun { display: none; }
+    .braces__track input { appearance: auto; -webkit-appearance: auto; }
+    .braces__views button[aria-pressed="true"] { border-width: 4px; }
+  }
+  @media print { .braces__views, .braces__slide, .braces__hint { display: none !important; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes braces-turn { to { transform: rotate(360deg); } }
+    @keyframes braces-hint { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    .stage-sun__rays { animation: braces-turn 24s linear infinite; }
+    .is-away .stage-sun__rays { animation-play-state: paused; }
+    .braces__hint svg { animation: braces-hint 1.8s ease-in-out infinite; }
+    .braces__canvas { transition: opacity 0.4s ease-out; }
+    .braces__views button { transition: background-color 0.15s ease-out, transform 0.2s cubic-bezier(0.2, 1.5, 0.35, 1); }
+    .braces__views button:active { transform: scale(0.94); }
+  }
+}

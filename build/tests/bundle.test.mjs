@@ -72,7 +72,7 @@ test('the real styles: no comment, no import, all sources in it, fonts found, cl
   assert.doesNotMatch(out, /\/\*|@import/);
   // P2-A2: a page's own file (dentists.css, home.css) stays out of the shared one; P2-A2b: so does what only the frozen Phase 0 page uses
   const frozen = ['phase0.css', 'why-edge-data.css'];
-  const shared = readdirSync(CSS).filter((x) => !frozen.includes(x) && !existsSync(join(ROOT, 'templates/pages', x.replace(/\.css$/, '.html'))));
+  const shared = readdirSync(CSS).filter((x) => !frozen.includes(x) && x !== 'braces.css' /* P2-A1: one service page */ && !existsSync(join(ROOT, 'templates/pages', x.replace(/\.css$/, '.html'))));
   for (const f of shared.filter((x) => x !== 'main.css')) assert.ok(bare(out).includes(bare(readFileSync(join(CSS, f), 'utf8'))), f);
   const count = (s, c) => s.split(c).length;
   assert.equal(count(out, '{'), count(out, '}'));
@@ -86,7 +86,10 @@ test('built site: one shared stylesheet and script, linked once, no sources besi
   for (const s of [preview(), release()]) {
     const own = (dir) => readdirSync(join(s.outDir, dir)).filter((f) => !/^main\./.test(f)).map((f) => f.replace(/\.\w+$/, ''));
     assert.ok(readdirSync(join(s.outDir, 'assets/css')).includes('main.css') && readdirSync(join(s.outDir, 'assets/js')).includes('main.js'));
-    for (const name of [...own('assets/css'), ...own('assets/js')]) assert.ok(existsSync(join(ROOT, 'templates/pages', `${name}.html`)), name);
+    // P2-A1: the braces page has files of its own too, and scripts it asks for later; they come and go with that page
+    const braces = s.result.written.includes('services/braces/index.html'), piece = ['braces', 'teeth', 'teeth-fit', 'teeth-scene'];
+    for (const name of [...own('assets/css'), ...own('assets/js')]) assert.ok(existsSync(join(ROOT, 'templates/pages', `${name}.html`)) || (braces && piece.includes(name)), name);
+    assert.deepEqual([...piece.map((n) => `js/${n}.js`), 'css/braces.css', 'vendor/three.min.js', 'vendor/LICENSE-three.txt'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== braces), []);
     assert.equal(s.read('assets/css/main.css'), bundleCss(CSS));
     assert.equal(s.read('assets/js/main.js'), minifyJs(readFileSync(join(ROOT, 'assets/js/main.js'), 'utf8')));
     for (const p of s.result.written) {
@@ -94,6 +97,8 @@ test('built site: one shared stylesheet and script, linked once, no sources besi
       const css = files(/<link rel="stylesheet" href="[^"]*?([\w-]+)\.css"/g), js = files(/<script[^>]* src="[^"]*?([\w-]+)\.js"/g);
       assert.deepEqual([css[0], js[0]], ['main', 'main'], p);
       for (const x of [...css.slice(1), ...js.slice(1)]) assert.equal(x, page, p);
+      if (page === 'braces') assert.deepEqual([css.slice(1), js.slice(1)], p.startsWith('en/') ? [[], []] : [['braces'], ['braces']], p);
+      assert.doesNotMatch(s.read(p), /three\.min|teeth[\w-]*\.js/, `${p}: the model is asked for by its script, later, never by the page`);
       assert.ok(s.read(p).indexOf('<link rel="stylesheet"') < s.read(p).indexOf('<link rel="preload"'), `${p}: the styles are asked for before the fonts (measured: 0.5 s earlier first paint)`);
     }
   }

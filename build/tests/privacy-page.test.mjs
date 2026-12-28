@@ -208,4 +208,12 @@ test('claims: each thing that would make the text untrue is found', () => {
     assert.equal(untrueClaims([{ path: 'x.js', text: `${js}\n${s}` }]).length > 0, true, s);
   }
   assert.equal(untrueClaims([{ path: 'x.css', text: 'a{background:url(https://example.org/p.gif)}' }]).length, 1);
+  // P2-A1: the slider, the library and the late scripts of the braces page are allowed exactly as they are
+  assert.deepEqual(page('<input type="range" id="a">'), []);
+  for (const s of ['<input type="range" name="a">', '<input type="range" form="f">', '<input>']) assert.equal(page(s).length, 1, s);
+  const lib = seed().read('assets/vendor/three.min.js'), piece = seed().read('assets/js/braces.js'), at = (path, text) => untrueClaims([{ path, text }]).length;
+  assert.equal(at('assets/vendor/three.min.js', lib), 0);
+  assert.ok(at('assets/vendor/three.min.js', `${lib} `) > 0 && at('assets/js/other.js', lib) > 0);
+  assert.equal(at('assets/js/braces.js', piece), 0);
+  assert.ok(at('assets/js/braces.js', piece.replace("'teeth.js'", "'https://example.org/a.js'")) > 0 && at('assets/js/other.js', piece) > 0);
 });

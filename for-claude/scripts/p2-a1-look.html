@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>P2-A1 look</title>
+<style>body{margin:0;background:#FFDFC0}canvas{display:block}</style><canvas id="c"></canvas>
+<script src="../../assets/vendor/three.min.js"></script><script src="../../assets/js/teeth.js"></script><script src="../../assets/js/teeth-fit.js"></script><script src="../../assets/js/teeth-scene.js"></script>
+<script>
+// P2-A1: the model alone, for looking at it large. window.look({w,h,t,open,yaw,pitch,dist,fov,at:[x,y,z],hide})
+(async () => {
+  const canvas = document.getElementById('c'), r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1;
+  const t0 = performance.now(), m = await DenteTeethScene.build(THREE, r, {}), cam = new THREE.PerspectiveCamera(24, 1, 10, 600);
+  window.built = Math.round(performance.now() - t0); window.model = m; window.R = r;
+  window.look = (o) => {
+    const v = Object.assign({ w: 1200, h: 900, t: 1, open: 6, yaw: 0, pitch: 8, dist: 168, fov: 24, at: [0, 0, 0], hide: '' }, o);
+    r.setPixelRatio(1); r.setSize(v.w, v.h); cam.aspect = v.w / v.h; cam.fov = v.fov;
+    m.set(v.t, v.open); m.tilt.rotation.x = v.pitch * Math.PI / 180; m.spin.rotation.y = v.yaw * Math.PI / 180;
+    m.hinge.visible = v.hide !== 'upper'; m.low.visible = v.hide !== 'lower'; m.shade.visible = v.pitch > 0 && v.hide !== 'lower';
+    cam.position.set(v.at[0], v.at[1], v.at[2] + v.dist); cam.lookAt(...v.at); cam.updateProjectionMatrix();
+    const t = performance.now(); r.render(m.scene, cam); return Math.round(performance.now() - t);
+  };
+  look({});
+})();
+</script>

@@ -92,7 +92,9 @@ test('a service page: one h1 = the full Thai name inside its own page header wra
     const inner = parts.length === 1 ? s.name.th : parts.map((x) => `<span class="nowrap">${x}</span>`).join(' ');
     const h1 = /<div class="page-header">\s*<div class="container service-head">\s*<div class="service-head__text">\s*<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html);
     assert.equal(h1?.[1], inner, s.id);
-    assert.match(html, /<div class="service-head__visual" aria-hidden="true">/, s.id);
+    // P2-A1: braces has its model there instead of the circle
+    assert.equal(/<div class="service-head__visual" aria-hidden="true">/.test(html), s.id !== 'braces', s.id);
+    assert.equal(/<div class="braces" data-braces>/.test(html), s.id === 'braces', s.id);
     assert.match(html, new RegExp(`<title>${esc} \\| Dente Clinic นครศรีธรรมราช</title>`), s.id);
     assert.match(html, /<html lang="th">/);
   }

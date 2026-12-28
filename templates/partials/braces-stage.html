@@ -1,0 +1,27 @@
+        <!-- P2-A1: the braces model. This picture is the page without JavaScript, without WebGL and with reduced motion; braces.js puts the
+             model in its place, seen from the same side, once the page has loaded and the picture is near the screen. The picture is lazy on
+             purpose: otherwise it takes the line from the stylesheet, and the first view comes 0.4 s later on a slow phone (measured). -->
+        <div class="braces" data-braces>
+          <div class="braces__scene">
+{{> stage-sun}}            <div class="braces__view" data-view>
+              <img class="braces__still" loading="lazy" src="{{u.img}}/braces-model-780.webp" srcset="{{u.img}}/braces-model-780.webp 780w, {{u.img}}/braces-model-1360.webp 1360w" sizes="(min-width: 1024px) 680px, (min-width: 720px) 640px, 100vw" width="1360" height="1088" alt="แบบจำลองฟันบนและฟันล่างใส่เครื่องมือจัดฟัน" decoding="async">
+            </div>
+            <p class="braces__hint" data-hint aria-hidden="true"><svg viewBox="0 0 48 16" focusable="false"><path d="M7 3L2 8l5 5M41 3l5 5-5 5M2 8h44"/></svg>ลากเพื่อหมุน</p>
+          </div>
+          <div class="braces__panel">
+            <div class="braces__views" role="group" aria-label="มุมมอง" data-views>
+              <button type="button" data-look="bite" aria-pressed="false">สบฟัน</button>
+              <button type="button" data-look="upper" aria-pressed="false">ฟันบน</button>
+              <button type="button" data-look="lower" aria-pressed="false">ฟันล่าง</button>
+            </div>
+            <div class="braces__slide" data-slide>
+              <label for="braces-range">เลื่อนดูฟันค่อยๆ เรียงตัว</label>
+              <div class="braces__track">
+                <svg viewBox="0 0 44 28" aria-hidden="true" focusable="false"><path d="M6 6c3-3 9-2 9 3 0 6-2 13-4 13s-1-5-2-5-2 5-4 4C2 20 3 9 6 6z" transform="rotate(-16 9 13)"/><path d="M17 9c3-3 10-2 10 3 0 6-2 12-4 12s-1-5-2-5-1 5-3 4c-2 0-4-11-1-14z"/><path d="M31 5c3-3 9-2 9 3 0 6-2 13-4 13s-1-5-2-5-2 5-4 4c-2-1-2-12 1-15z" transform="rotate(18 35 12)"/></svg>
+                <input type="range" id="braces-range" min="0" max="100" step="1" value="0" autocomplete="off">
+                <svg viewBox="0 0 44 28" aria-hidden="true" focusable="false"><path d="M4 7c3-3 10-3 11 1 0 6-2 14-4 14s-1-6-2-6-1 6-3 6S1 11 4 7zM17 7c3-3 10-3 11 1 0 6-2 14-4 14s-1-6-2-6-1 6-3 6-5-11-2-15zM30 7c3-3 10-3 11 1 0 6-2 14-4 14s-1-6-2-6-1 6-3 6-5-11-2-15z"/></svg>
+              </div>
+            </div>
+            <p class="braces__note">ภาพจำลอง ไม่ใช่ผลการรักษาจริง</p>
+          </div>
+        </div>
