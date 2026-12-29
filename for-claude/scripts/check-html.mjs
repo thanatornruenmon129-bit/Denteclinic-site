@@ -344,7 +344,7 @@ for (const [i, f] of facts.entries()) {
   const name = text(f).trim().replace(/\s+/g, ' ');
   if (f.tag !== 'li' || f.parent?.tag !== 'ul') r.fail(`.fact "${name}" must be an <li> of a <ul>`);
   if (within(f, (e) => e.tag === 'h3').length !== 1) r.fail(`.fact "${name}" needs one <h3>`);
-  if (within(f, (e) => e.tag === 'svg').length) r.fail(`.fact "${name}" must not have an icon`);
+  if (within(f, (e) => e.tag === 'svg' && !hasClass(e, 'btn-run__arrow')).length) r.fail(`.fact "${name}" must not have an icon`);
   const hrefs = within(f, (e) => e.tag === 'a' || e.tag === 'button').map((a) => a.attrs.href ?? a.tag);
   const wantHrefs = i === 1 && HAS_DENTISTS ? 'dentists/index.html' : '';
   if (hrefs.join() !== wantHrefs) r.fail(`.fact "${name}": links "${hrefs.join()}", want "${wantHrefs}"`);

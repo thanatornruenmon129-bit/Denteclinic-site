@@ -90,3 +90,19 @@ test('promotions: the shapes are decoration, and one card stands in the page how
   assert.match(html, /<section id="promotions"[^>]*>\s*(?:<!--[^>]*-->\s*)?<div class="promotions__shapes" aria-hidden="true">/);
   assert.equal(html.match(/<span class="promo-card__shapes" aria-hidden="true"><\/span>/g).length, html.match(/<article class="promo-card/g).length);
 });
+
+// ---------- the paper that tears ----------
+test('the paper lies over the two sections after it, and without the script it is an ordinary page', () => {
+  const html = readFileSync(new URL('../../templates/pages/home/after.html', import.meta.url), 'utf8');
+  assert.match(html, /<div class="rip">\s*\{\{> home\/why\}\}\s*<div class="rip__under">[\s\S]*home\/first-visit[\s\S]*home\/services[\s\S]*<\/div>\s*<\/div>/);
+  const css = readFileSync(new URL('../../assets/css/home.css', import.meta.url), 'utf8');
+  assert.match(css, /\.rip__fx \{ display: none; \}/);
+  assert.doesNotMatch(css.replace(/@media screen \{\s*\.rip\.is-live \{[\s\S]*?\n {2}\}\n/, ''), /\.rip[^{]*\{[^}]*position: sticky/, 'held in place only while .is-live is on, never in print');
+  assert.match(css, /@media screen \{ \.inside \.is-waiting \{ opacity: 0; \} \}/, 'what waits for its entrance is there in print');
+});
+test('the line of the tear is the same in the script and in the shaders', () => {
+  const js = readFileSync(new URL('../../assets/js/home.js', import.meta.url), 'utf8');
+  const [, a] = /const wander = \(y\) => ([^;]+);/.exec(js), [, b] = /float wander\(float y\)\{return ([^;]+);/.exec(js);
+  const numbers = (s) => s.match(/\d*\.?\d+/g).map(Number).filter((n) => n);
+  assert.deepEqual(numbers(a), numbers(b));
+});

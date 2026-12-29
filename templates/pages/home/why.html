@@ -23,7 +23,8 @@
             </li>
             <li class="fact fact--dentists">
               <h3>{{{ui.home.facts.dentists_title_html}}}</h3>
-{{#if u.dentists}}              <a class="btn btn-pill-link" href="{{u.dentists}}"{{{thai_hreflang}}}><span>{{{ui.home.facts.dentists_link_html}}}</span></a>
+{{#if u.dentists}}              <!-- P2-A5: three stripes run through the button (version A, chosen by Pao); the classes: home.css -->
+              <a class="btn btn-pill-link btn-run" href="{{u.dentists}}"{{{thai_hreflang}}}><span class="btn-run__stripes" aria-hidden="true"><i></i><i></i><i></i></span><span>{{{ui.home.facts.dentists_link_html}}}</span><svg class="btn-run__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></a>
 {{/if}}            </li>
             <li class="fact fact--kids">
               <div class="fact__text">

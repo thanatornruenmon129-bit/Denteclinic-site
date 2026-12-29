@@ -50,7 +50,7 @@ test('facts: heading and three facts word for word, no tiles, no icons', () => {
     'มีมุมให้เด็กเล่น มีสไลเดอร์กับพื้นที่เล่นเล็กๆ อยู่ข้างที่นั่งรอ ตัวอย่าง',   // P2-A2b: the words stand above the photo
   ]);
   assert.equal(why().split('<h3').length - 1, 3);
-  assert.equal(why().split('<svg').length - 1, 1, 'the torn paper at the end, no icon');
+  assert.equal(why().split('<svg').length - 1, 2, 'the arrow of the button to the dentists (P2-A5) and the torn paper at the end, no icon');
   assert.match(why(), /<svg class="paper-seam"[^>]* aria-hidden="true"/);
   assert.doesNotMatch(why(), /feature-tile|ประกันสังคม/);
   assert.doesNotMatch(home(), /ทำไมต้อง|ยกมือขอพักได้/);
@@ -67,7 +67,7 @@ test('facts: the hours come from clinic.json, and the words around them match it
 });
 
 test('facts: the link to the dentists shows only while that page is built', () => {
-  assert.match(facts()[1].replace(/<\/?span[^>]*>/g, ''), /<a [^>]*href="dentists\/index\.html"[^>]*>ดูรายชื่อทันตแพทย์<\/a>/);
+  assert.match(facts()[1].replace(/<\/?(?:span|i|svg|path)\b[^>]*>/g, ''), /<a [^>]*href="dentists\/index\.html"[^>]*>ดูรายชื่อทันตแพทย์<\/a>/);
   const without = facts(run({}, { privateDir: null }).html());
   assert.equal(strip(without[1]), 'ทันตแพทย์ 7 ท่าน');
   assert.doesNotMatch(without[1], /<a /);

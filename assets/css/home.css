@@ -155,8 +155,40 @@
     font-weight: 500;
     line-height: 1.6;
   }
-  .inside:has(+ .services) { --seam-next: var(--color-surface-tint); }         /* First visit left out: the colours of components.css */
-  .inside:has(+ .services + .faq) { --seam-next: var(--color-surface-warm); }
+  .inside:has(+ .rip__under > .services:first-child) { --seam-next: var(--color-surface-tint); }         /* First visit left out: the colours of components.css */
+  .rip:has(+ .faq) > .inside:has(+ .rip__under > .services:first-child) { --seam-next: var(--color-surface-warm); }
+
+  /* ---------- the paper that tears (home.js, part 5) ---------- */
+  /* The sheet fills the screen between the header and the bar. It is held with its lower edge on the lower edge of the screen (lvh: without
+     the address bar) while the next section lies still under it, for exactly as long as it would have taken to scroll away. So the page has
+     the same height and every section the same place with and without .is-live, and switching at either end cannot be seen. */
+  .rip {
+    --lip: 4rem;                                   /* the torn paper at the lower edge of the sheet; two thirds of it stand below the screen when the tear begins */
+    --fold: calc(100vh - var(--head, var(--header-h)) - var(--bar, 0px) + 0.66 * var(--lip));
+    --fold: calc(100lvh - var(--head, var(--header-h)) - var(--bar, 0px) + 0.66 * var(--lip));
+  }
+  .rip > .inside { min-block-size: min(var(--fold), 90rem); }      /* a sheet that does not fill the screen (taller still) does not tear: home.js */
+  @media (max-width: 1023.98px) {
+    .rip > .inside {                                /* on tall screens the photo takes a part of the room that is left, the texts stand in the middle */
+      display: flex;
+      flex-direction: column;
+      > .inside__pic { flex: 1 0 auto; max-block-size: 38rem; }
+      > .inside__body { margin-block: auto; }
+    }
+  }
+  .rip__under > .first-visit { background-color: var(--color-bg); }  /* the hero may still stand behind it */
+  .rip__fx { display: none; }
+  @media screen {
+    .rip.is-live {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      block-size: calc(var(--sheet-h) + var(--under-h));
+      > * { grid-area: 1 / 1; align-self: start; }
+      > .inside { position: sticky; z-index: 2; inset-block-start: calc(var(--fold) + var(--head) - var(--sheet-h)); }
+      > .rip__under { position: sticky; z-index: 1; inset-block-start: var(--head); }
+      > .rip__fx { position: sticky; z-index: 3; inset-block-start: 0; display: block; inline-size: 100%; block-size: 100vh; block-size: 100lvh; pointer-events: none; }
+    }
+  }
 
   /* ---------- the clinic photo ---------- */
   .inside__pic {
@@ -198,6 +230,52 @@
   .inside .btn-pill-link { padding-block: 0.1875rem; }   /* large text keeps clear of the border */
   .fact--dentists,
   .inside__close { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1.25rem; margin-block-start: 1.625rem; }
+  /* "see our dentists": three stripes wait at its left end and run through it */
+  .inside .btn-run {
+    --lip-run: 5px;
+    position: relative;
+    isolation: isolate;
+    min-block-size: 3.25rem;                       /* 52px */
+    padding: 0.25rem 1.375rem 0.25rem 3.25rem;
+    border: 0;
+    box-shadow: 0 0 0 2.5px var(--color-action), 0 var(--lip-run) 0 2.5px var(--color-action);
+    color: var(--color-text);
+    font-size: 1.125rem;
+    font-weight: 600;
+    > span:not([class]), > svg { transform: translateX(var(--shift, 0)); }
+  }
+  .btn-run__arrow { flex: none; inline-size: 1.375rem; block-size: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-run__stripes {
+    position: absolute;
+    z-index: -1;
+    inset: -1.5px;                                 /* under the ring, so no light line shows between them */
+    overflow: clip;
+    border-radius: inherit;
+    > i {
+      position: absolute;
+      inset: -2px auto -2px -20%;
+      inline-size: 120%;
+      background-color: var(--color-accent-spot);
+      transform: translateX(calc(-83.33% + var(--rest))) skewX(-18deg);
+      --rest: 38px; --run: 20px;
+      + i { --rest: 30px; --run: -7px; background-color: var(--color-step-mark-2); }
+      + i + i { --rest: 20px; --run: -16px; background-color: var(--color-action); }
+    }
+  }
+  .btn-run:is(.is-on, :focus-visible, :active) {
+    --shift: -0.9rem;
+    color: var(--color-on-action);
+    i { transform: translateX(var(--run)) skewX(-18deg); }
+    .btn-run__arrow { transform: translateX(calc(var(--shift) + 4px)); }
+  }
+  @media (hover: hover) {
+    .btn-run:hover {
+      --shift: -0.9rem;
+      color: var(--color-on-action);
+      i { transform: translateX(var(--run)) skewX(-18deg); }
+      .btn-run__arrow { transform: translateX(calc(var(--shift) + 4px)); }
+    }
+  }
   .why__quote {
     color: var(--color-text-accent);
     font-family: var(--font-accent);
@@ -266,7 +344,7 @@
     z-index: 1;
     inset: auto 0 -1px;
     inline-size: 100%;
-    block-size: 4rem;
+    block-size: var(--lip);
     pointer-events: none;
   }
   .paper-seam__shadow { fill: var(--flame-800); opacity: 0.16; }
@@ -311,9 +389,9 @@
     .inside__photo { clip-path: var(--swell-side); }
     .inside__photo img { object-position: 80% 80%; }   /* counter and sign inside the opaque part */
     .inside__back { inset: 0 -11% 0 0; clip-path: var(--swell-side-back); }
-    .inside__body { grid-column: 2; margin-inline: 0 max(3rem, 50vw - 37.5rem); padding-block: 3.5rem 8rem; }
+    .inside__body { grid-column: 2; align-self: center; margin-inline: 0 max(3rem, 50vw - 37.5rem); padding-block: 3.5rem 8rem; }
     .inside__grid:has(.print) .print { inline-size: min(14.75rem, 92%); }   /* 236px */
-    .paper-seam { block-size: 5.25rem; }           /* 84px */
+    .rip { --lip: 5.25rem; }                       /* 84px */
   }
 
   /* Without the clinic photo (not signed off: a release leaves it out) the texts take the width of the page. Without both photos
@@ -321,9 +399,9 @@
   .inside:not(:has(> .inside__pic)) > .inside__body { padding-block-start: 3rem; }
   @media (min-width: 1024px) {
     .inside:not(:has(> .inside__pic)) {
-      display: block;
-      min-block-size: 0;
-      > .inside__body { margin-inline: max(3rem, 50% - 37.5rem); padding-block: 4.5rem 8.5rem; }
+      display: flex;
+      flex-direction: column;
+      > .inside__body { margin-block: auto; margin-inline: max(3rem, 50% - 37.5rem); padding-block: 4.5rem 8.5rem; }
       .inside__grid:not(:has(.print)) {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         grid-template-rows: repeat(3, auto) 1fr;
@@ -365,6 +443,46 @@
       }
     }
     .print { transition: transform 0.35s cubic-bezier(0.2, 1.5, 0.35, 1); }
+    .btn-run__stripes > i { transition: transform 0.5s cubic-bezier(0.22, 0.9, 0.28, 1); + i { transition-delay: 0.07s; } + i + i { transition-delay: 0.14s; } }
+    .inside .btn-run { transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.35, 1), color 0.12s 0.2s, box-shadow 0.2s; > span:not([class]), > svg { transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.35, 1); } }
+    .inside .btn-run:is(.is-on, :hover) { transform: translateY(-2px); }
+    .inside .btn-run:active { --lip-run: 2px; transform: translateY(3px); }
+
+    /* The entrance (home.js): .is-waiting until the part comes into view, .is-coming while it plays; then both are gone. The strips of paper
+       unroll, the print swings on its tape, the sentence is written. */
+    @media screen { .inside .is-waiting { opacity: 0; } }
+    .fact--hours.is-coming {
+      > .slip { position: relative; }
+      .slip__paper { mask: linear-gradient(currentColor, currentColor) no-repeat 0 0 / 100% 100%; animation: slip-unroll 1.05s cubic-bezier(0.3, 0.75, 0.3, 1) both; }
+      > .slip::after {
+        content: "";
+        position: absolute;
+        inset: -4% auto -4% 0;
+        border-radius: 0.75rem / 0.3rem;
+        background: linear-gradient(90deg, var(--paper-shade), var(--color-surface) 34%, var(--color-surface) 55%, color-mix(in srgb, var(--paper-shade) 55%, var(--color-surface)) 78%, var(--paper-shade));
+        animation: slip-roll 1.05s cubic-bezier(0.3, 0.75, 0.3, 1) both;
+      }
+      > .slip + .slip { .slip__paper { animation-delay: 0.24s; } &::after { animation-delay: 0.24s; } }
+    }
+    .print.is-coming { transform-origin: 50% 0; animation: print-swing 2.6s 0.25s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+    .fact--dentists.is-coming { animation: dentists-come 0.6s 0.35s cubic-bezier(0.25, 1.5, 0.4, 1) both; }
+    .why__quote.is-coming {
+      > span { display: inline-block; animation: quote-write 0.95s 0.35s cubic-bezier(0.4, 0.1, 0.6, 0.95) both; + span { animation-delay: 1.3s; } }
+      &:not(:has(> span)) { animation: quote-write 1.7s 0.35s cubic-bezier(0.4, 0.1, 0.6, 0.95) both; }
+    }
+    @keyframes slip-unroll { from { mask-size: 0% 100%; } to { mask-size: 100% 100%; } }
+    @keyframes slip-roll { 0% { left: 0; inline-size: 2.4rem; } 90% { opacity: 1; } 100% { left: calc(100% - 0.7rem); inline-size: 0.35rem; opacity: 0; } }
+    @keyframes print-swing {
+      0% { transform: translateY(-1.5rem) rotate(-13deg); opacity: 0; }
+      14% { opacity: 1; }
+      30% { transform: rotate(9deg); }
+      50% { transform: rotate(-5deg); }
+      70% { transform: rotate(3deg); }
+      86% { transform: rotate(-1.2deg); }
+      100% { transform: none; }
+    }
+    @keyframes dentists-come { from { transform: translateY(1.25rem) scale(0.94); opacity: 0; } }
+    @keyframes quote-write { from { clip-path: inset(-30% 100% -30% 0); } to { clip-path: inset(-30% -2% -30% 0); } }
     .inside .btn-pill-link { transition: transform 0.25s cubic-bezier(0.2, 1.5, 0.35, 1); }
     @media (hover: hover) {
       .print:hover { transform: rotate(-5deg) scale(1.05); }
@@ -377,7 +495,9 @@
     .inside__back,
     .paper-seam,
     .print::before,
+    .btn-run__stripes,
     .promotions__shapes { display: none; }
+    .inside .btn-run { border: 1px solid; box-shadow: none; }
     :is(.promo-card__shapes, .promo-card__img, .promo-card__price) { &::before, &::after { display: none; } }
     .inside__photo,
     .slip__paper { clip-path: none !important; }   /* over the shape home.js writes */

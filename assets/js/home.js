@@ -3,8 +3,9 @@
 //   2 the stages: which parts stand still while the page scrolls on, and when the page must behave like any other page
 //   3 the water that washes over the hero
 //   4 the edge of the clinic photo
+//   5 the paper that tears
 // Without this script, with reduced motion and in print the page is the same, finished and still: home.css and the still water of tide.html.
-// Colours: the water takes them from the styles.
+// Colours: the water and the paper take them from the styles; the white inside of the paper is its own.
 (function () {
   'use strict';
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)'), wide = window.matchMedia('(min-width: 1024px)');
@@ -62,9 +63,10 @@
   }
   function letGo(now) { plain = true; settle(now); }
   function takeUp() { if (plain) { plain = false; settle(); } }
-  const reads = { Tab: 1, F3: 1 }, scrolls = { ArrowDown: 1, ArrowUp: 1, PageDown: 1, PageUp: 1, Home: 1, End: 1, ' ': 1 };
+  const scrolls = { ArrowDown: 1, ArrowUp: 1, PageDown: 1, PageUp: 1, Home: 1, End: 1, ' ': 1 };
   document.addEventListener('keydown', (e) => {
-    if (reads[e.key] || ((e.ctrlKey || e.metaKey) && 'fFgG'.includes(e.key))) letGo();
+    if (e.key === 'F3' || ((e.ctrlKey || e.metaKey) && 'fFgG'.includes(e.key))) letGo(true);
+    else if (e.key === 'Tab') letGo();
     else if (scrolls[e.key]) takeUp();
   }, true);
   document.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && a.hash && a.pathname === window.location.pathname) letGo(true); }, true);
@@ -217,6 +219,29 @@
     });
   })();
 
+  // ---------- the facts: how they arrive ----------
+  // Only what still lies below the screen waits for its entrance, so nothing that is already read disappears again.
+  (function () {
+    const run = $('.inside .btn-run');
+    if (run) press(run);
+    const parts = Array.from(document.querySelectorAll('.fact--hours, .fact--dentists, .why__quote, .print'));
+    const touch = window.matchMedia('(hover: none)');
+    const seen = new IntersectionObserver((list) => list.forEach((e) => {
+      if (!e.isIntersecting) return;
+      seen.unobserve(e.target);
+      const el = e.target, waited = el.classList.contains('is-waiting');
+      el.classList.remove('is-waiting');
+      if (calm.matches) return;
+      if (waited) { el.classList.add('is-coming'); window.setTimeout(() => el.classList.remove('is-coming'), 3200); }
+      // no mouse to hover with: the stripes run once by themselves
+      if (run && touch.matches && el.contains(run)) window.setTimeout(() => { run.classList.add('is-on'); window.setTimeout(() => run.classList.remove('is-on'), 1500); }, 1100);
+    }), { threshold: 0.6 });
+    parts.forEach((el) => {
+      if (!calm.matches && el.getBoundingClientRect().top > window.innerHeight) el.classList.add('is-waiting');
+      seen.observe(el);
+    });
+  })();
+
   // ---------- the promotions: shapes and water rest while nobody sees them ----------
   (function () {
     const promos = $('.promotions');
@@ -261,6 +286,291 @@
     const j = job(photo, 30, START, draw);
     wide.addEventListener('change', () => { if (calm.matches) still(); else draw(j.time); });
     calm.addEventListener('change', () => { if (calm.matches) still(); });
+  })();
+
+  // ---------- 5 the paper that tears ----------
+  // The section "why" is a sheet. While it stands still, a crack runs up from its lower edge and the two halves curl away to the upper left
+  // and right. What still lies flat is the real section, cut along the fold (clip-path); the curled part is drawn over it with WebGL.
+  // Scrolling sets how far it is torn: nothing is drawn while nobody scrolls. Without WebGL the section scrolls like any other.
+  (function () {
+    const rip = $('.rip'), sheet = rip && $('.inside', rip), under = rip && $('.rip__under', rip);
+    if (!sheet || !under || !under.firstElementChild) return;
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' });
+    if (!gl) return;
+    canvas.className = 'rip__fx';
+    canvas.setAttribute('aria-hidden', 'true');
+
+    // the line of the tear: it wanders. The same sum of waves stands in the shaders.
+    const wander = (y) => 15 * Math.sin(y * 0.0087 + 0.6) + 7 * Math.sin(y * 0.0231 + 2.1) + 3.2 * Math.sin(y * 0.061 + 4.4) + 1.5 * Math.sin(y * 0.149 + 1.2);
+    const GLSL = [
+      'precision highp float;',
+      'float wander(float y){return 15.*sin(y*.0087+.6)+7.*sin(y*.0231+2.1)+3.2*sin(y*.061+4.4)+1.5*sin(y*.149+1.2);}',
+      'float hash(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}',
+      'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}',
+    ].join('\n');
+    // One mesh for a half: across = along the fold, down = away from the fold over the curl. The outline of the curl (place, height, angle)
+    // is worked out once below in units of its radius; the radius grows from the crack outwards, so the curl is a cone, not a pipe.
+    const MESH = GLSL + [
+      '', 'attribute vec2 aAt;attribute vec3 aCurl;',
+      'uniform vec2 uView,uFrom,uN,uT,uRange;uniform float uShade,uD,uR,uTip,uSeed;',
+      'varying vec2 vP;varying vec3 vN;varying float vZ,vAng,vU;',
+      'void main(){float t=mix(uRange.x,uRange.y,aAt.x),far=t-uTip;',
+      'float R=uR*(.3+.7*smoothstep(-20.,420.,far))*(1.+.10*sin(t*.0113+uSeed)+.045*sin(t*.031+uSeed*2.3));',
+      'float D=uD+4.+2.*sin(t*.017+uSeed)+1.5*sin(t*.043);',
+      'float s=aAt.y*R,loose=min(aAt.y*.16,1.);',
+      'float bend=.16*loose*sin(t*.0125+aAt.y*.35+uSeed*1.7),z=R*(aCurl.y+bend),d=D-R*aCurl.x;',
+      'vP=uFrom+uN*(D-s)+uT*t;',
+      'vec2 p=uFrom+uN*d+uT*t;',
+      'vN=normalize(vec3(uN*sin(aCurl.z)-uT*bend*.9,cos(aCurl.z)));vZ=z;vAng=aCurl.z;vU=aAt.y;',
+      'if(uShade>0.){p+=vec2(.34,.66)*z+vec2(1.,3.);gl_Position=vec4(p.x/uView.x*2.-1.,1.-p.y/uView.y*2.,0.,1.);return;}',
+      'p+=vec2(0.,-.20)*z;vec2 c=uView*vec2(.5,.55);p=c+(p-c)*(1.+z*.00042);',
+      'gl_Position=vec4(p.x/uView.x*2.-1.,1.-p.y/uView.y*2.,-z*.0012-aAt.y*.0004,1.);}',
+    ].join('\n');
+    const EDGE = [
+      '', 'uniform vec4 uSheet;uniform float uX,uSide;varying vec2 vP;',
+      'float rough(float t){return 4.5*noise(vec2(t*.045,3.))+3.2*noise(vec2(t*.16,7.))+2.2*noise(vec2(t*.6,1.));}',
+      'float inside(){float a=(vP.x-uX-wander(vP.y))*uSide-rough(vP.y+uSide*70.)*.7,b=uSheet.w-vP.y-rough(vP.x+500.)*.9;return min(min(a,b),vP.y-uSheet.y);}',
+    ].join('\n');
+    const PAPER = GLSL + EDGE + [
+      '', 'uniform vec3 uFront,uBack;uniform float uShade;varying vec3 vN;varying float vZ,vAng,vU;',
+      'void main(){float edge=inside();if(edge<0.)discard;',
+      'if(uShade>0.){gl_FragColor=vec4(0.,0.,0.,.9*smoothstep(2.,20.,vZ));return;}',
+      'bool back=vAng>1.5708;float turned=smoothstep(.05,.6,vAng);',
+      'vec2 crease=vec2(noise(vP*vec2(.021,.013)),noise(vP*vec2(.012,.024)+9.))-.5;',
+      'vec3 N=normalize((back?-vN:vN)+vec3(crease*.42*turned,0.)),L=normalize(vec3(-.42,-.58,.80));',
+      'float l=dot(N,L),lit=smoothstep(-.35,.92,l);',
+      'float grain=noise(vP*.9)*.45+noise(vP*2.3)*.3+noise(vP*vec2(.07,1.3))*.25-.5;',
+      'vec3 light=back?uBack:uFront,dark=back?mix(uBack*vec3(.83,.71,.60),uFront*.8,.25):uFront*vec3(.80,.64,.53);',
+      'vec3 c=mix(dark,light,lit);',
+      'float hot=pow(max(0.,dot(N,normalize(L+vec3(0.,0.,1.)))),18.);c+=back?hot*.05:0.;',
+      'c*=1.+grain*.07*(.4+.6*turned);',
+      'c*=mix(vec3(1.),mix(vec3(.86,.75,.65),vec3(1.),smoothstep(.0,.9,vZ/46.)),back?1.:turned);',
+      // the torn edge: the coloured face stops first, then the white inside of the paper, ending in single fibres
+      'float core=2.5+6.5*noise(vec2(vP.y*.05+vP.x*.03,uSide*4.))+2.*noise(vP*.7),white=1.-smoothstep(core-1.5,core+.8,edge);',
+      'c=mix(c,vec3(1.,.996,.985)*mix(.80,1.,lit)*(.95+.09*noise(vP*1.1)),white*(back?.85:1.));',
+      'float a=min(1.,edge*1.4)*(edge<2.2?.55+.45*step(.38,noise(vP*vec2(1.7,2.6))):1.);',
+      'if(!back&&turned<1.)c=mix(uFront,c,turned);',
+      'gl_FragColor=vec4(c*a,a);}',
+    ].join('\n');
+    // the shadow is drawn small, blurred across, then blurred down on its way to the screen
+    const BLUR_AT = 'attribute vec2 aAt;varying vec2 vAt;void main(){vAt=aAt;gl_Position=vec4(aAt*2.-1.,0.,1.);}';
+    const BLUR = 'precision mediump float;uniform sampler2D uFlat;uniform vec2 uStep;uniform vec4 uInk;varying vec2 vAt;void main(){float a=texture2D(uFlat,vAt).a*.18;a+=(texture2D(uFlat,vAt+uStep).a+texture2D(uFlat,vAt-uStep).a)*.16;a+=(texture2D(uFlat,vAt+uStep*2.).a+texture2D(uFlat,vAt-uStep*2.).a)*.12;a+=(texture2D(uFlat,vAt+uStep*3.).a+texture2D(uFlat,vAt-uStep*3.).a)*.08;a+=(texture2D(uFlat,vAt+uStep*4.).a+texture2D(uFlat,vAt-uStep*4.).a)*.05;a*=uInk.a;gl_FragColor=vec4(uInk.rgb*a,a);}';
+    // the crack that runs ahead of the curl: the section itself is open there; this draws its white fibres and the shade inside
+    const SLIT_AT = 'precision highp float;attribute vec2 aAt;uniform vec2 uView;uniform vec4 uBox;varying vec2 vP;void main(){vP=mix(uBox.xy,uBox.zw,aAt);gl_Position=vec4(vP.x/uView.x*2.-1.,1.-vP.y/uView.y*2.,0.,1.);}';
+    const SLIT = GLSL + [
+      '', 'uniform float uX,uTop,uRun;uniform vec3 uShadow,uFront;varying vec2 vP;',
+      'void main(){float v=clamp((vP.y-uTop)/uRun,0.,1.);if(vP.y<uTop)discard;',
+      'float x=vP.x-uX-wander(vP.y)-2.2*(noise(vec2(vP.y*.22,2.))-.5)-1.2*(noise(vec2(vP.y*.7,5.))-.5);',
+      'float gap=pow(v,1.7)*8.+.15,fib=gap+1.1+v*(2.+5.*noise(vec2(vP.y*.09,x>0.?1.:8.)))+1.6*noise(vec2(vP.y*.8,x>0.?3.:6.))*v,q=abs(x);',
+      'float hole=1.-smoothstep(gap-.6,gap+.5,q),white=1.-smoothstep(fib-.7,fib+.7,q);',
+      'float lift=(1.-smoothstep(0.,16.*v+3.,q-fib))*v;vec3 side=x<0.?vec3(1.):uShadow;float la=lift*(x<0.?.34:.20);',
+      'vec4 c=vec4(side*la,la);vec3 w=vec3(1.,.995,.98)*(.92+.1*noise(vP*1.3));',
+      'c=mix(c,vec4(w,1.),white);float dark=.26+.42*(1.-smoothstep(-gap,gap*.7,x));dark=mix(.85,dark,smoothstep(.0,.35,v));c=mix(c,vec4(uShadow*dark,dark),hole);gl_FragColor=c*smoothstep(0.,.05,v);}',
+    ].join('\n');
+
+    function program(vs, fs) {
+      const p = gl.createProgram();
+      [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach((v) => { const s = gl.createShader(v[0]); gl.shaderSource(s, v[1]); gl.compileShader(s); gl.attachShader(p, s); });
+      gl.bindAttribLocation(p, 0, 'aAt');
+      gl.bindAttribLocation(p, 1, 'aCurl');
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+      const at = {};
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i += 1) { const n = gl.getActiveUniform(p, i).name; at[n] = gl.getUniformLocation(p, n); }
+      return { p: p, at: at };
+    }
+    const ACROSS = 72, DOWN = 96, FAR = 18;          // the mesh; how long the curl may get, in radii
+    const SMALL = 7;                                 // one point of the small shadow picture = 7px
+    let paper = null, slit = null, blur = null, mesh = null, strip = null, faces = null, pads = [];
+    const pad = (w, h) => {
+      const tex = gl.createTexture(), to = gl.createFramebuffer();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach((v) => gl.texParameteri(gl.TEXTURE_2D, v[0], v[1]));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, to);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return { tex: tex, to: to, w: w, h: h };
+    };
+    const rowsAt = [];                               // the length each row of the mesh stands for
+    function make() {
+      paper = program(MESH, PAPER);
+      slit = program(SLIT_AT, SLIT);
+      blur = program(BLUR_AT, BLUR);
+      pads = [];
+      if (!paper || !slit || !blur) return false;
+      const at = [], index = [];
+      let u = 0, x = 0, z = 0;
+      rowsAt.length = 0;
+      const angle = (v) => 2.95 * (1 - Math.exp(-v / 2.3)) + 0.115 * v;      // steep at the fold, then the sheet lies back and goes on curling a little
+      for (let j = 0; j <= DOWN; j += 1) {
+        const to = FAR * Math.pow(j / DOWN, 1.45), n = 12;
+        for (let i = 0; i < n; i += 1) { const v = u + (to - u) * (i + 0.5) / n, e = (to - u) / n; x += Math.cos(angle(v)) * e; z += Math.sin(angle(v)) * e; }
+        u = to;
+        rowsAt.push(u);
+        for (let i = 0; i <= ACROSS; i += 1) at.push(i / ACROSS, u, x, Math.max(0.02, z), angle(u));
+      }
+      for (let j = 0; j < DOWN; j += 1) for (let i = 0; i < ACROSS; i += 1) { const a = j * (ACROSS + 1) + i, b = a + ACROSS + 1; index.push(a, b, a + 1, a + 1, b, b + 1); }
+      mesh = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, mesh); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(at), gl.STATIC_DRAW);
+      faces = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, faces); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(index), gl.STATIC_DRAW);
+      strip = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, strip); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.depthFunc(gl.LESS);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      return true;
+    }
+    if (!make()) return;
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; });
+    canvas.addEventListener('webglcontextrestored', () => { lost = !make(); drawn = -1; stage.show(); });
+    const rgb = (el, name) => { const v = window.getComputedStyle(el)[name].split('(')[1].split(',').map(parseFloat); return [v[0] / 255, v[1] / 255, v[2] / 255]; };
+    const front = rgb(sheet, 'backgroundColor'), back = [1, 0.982, 0.952], shadow = [0.40, 0.19, 0.07];
+
+    let W = 0, H = 0, E = 1, seam = 0, ratio = 1, lost = false, shown = 0, drawn = -1, asked = 0, before = 0;
+    // what is left of a half: the part of the polygon beyond the fold
+    function cut(points, n, from, D) {
+      const side = (p) => (p[0] - from[0]) * n[0] + (p[1] - from[1]) * n[1] - D, out = [];
+      points.forEach((a, i) => {
+        const b = points[(i + 1) % points.length], x = side(a), y = side(b);
+        if (x >= 0) out.push(a);
+        if (x * y < 0) { const t = x / (x - y); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+      });
+      return out.length > 2 ? 'M' + out.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z' : '';
+    }
+    function draw(q) {
+      if (q === drawn) return;
+      drawn = q;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      sheet.style.visibility = q >= 1 ? 'hidden' : '';      // rolled away: nothing in it can be read out or reached
+      if (q <= 0 || q >= 1) { sheet.style.clipPath = ''; return; }
+      const low = size.head + E, oy = low - H, high = Math.min(H, E) - seam;      // the lower edge of the sheet on the screen; its top; how much of it shows
+      const th = clamp(1.12 - 0.36 * W / Math.max(1, high), 0.66, 1.02), cs = Math.cos(th), sn = Math.sin(th);
+      const full = (W / 2) * cs + high * sn + 60, D = (q < 0.35 ? q * q * 1.7 : 0.20825 + (q - 0.35) * 1.21808) * full;
+      const R = clamp(13 + D * 0.12, 13, W < 700 ? 46 : 84), yb = H - seam, yT = yb - D / sn, X = W / 2, tip = X + wander(yT + oy), from = [tip, yb];
+      // the section, cut along both folds, and open where the crack is (same shape as in SLIT)
+      const run = Math.max(1, Math.min(230, 40 + D * 0.7, D * 9)), top = yT - run, line = X + wander(top + oy), left = [[-40, -40], [line + 0.7, -40]], right = [[W + 40, -40], [line - 0.7, -40]];
+      for (let i = 0; i <= 14; i += 1) { const v = i / 14, y = top + run * v, x = X + wander(y + oy), g = Math.max(-0.7, Math.pow(v, 1.7) * 8 - 1); left.push([x - g, y]); right.push([x + g, y]); }
+      left.push([tip - 7, H + 40], [-40, H + 40]);
+      right.push([tip + 7, H + 40], [W + 40, H + 40]);
+      sheet.style.clipPath = 'path("' + cut(left, [-cs, -sn], from, D) + cut(right.reverse(), [cs, -sn], from, D) + 'M0 0Z")';      // both halves run clockwise: where they overlap nothing is cut out
+
+      const VW = canvas.offsetWidth, VH = canvas.offsetHeight, w = Math.ceil(VW / SMALL), h = Math.ceil(VH / SMALL), u = paper.at, tipAt = -(D / sn) * cs;
+      const flat = () => { gl.bindBuffer(gl.ARRAY_BUFFER, strip); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.disableVertexAttribArray(1); };
+      let rows = 1;
+      while (rows < DOWN && rowsAt[rows] < (D + 30) / (R * 0.62)) rows += 1;
+      const halves = (shade) => {
+        gl.useProgram(paper.p);
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, faces);
+        gl.enableVertexAttribArray(0);
+        gl.enableVertexAttribArray(1);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 20, 0);
+        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 20, 8);
+        gl.uniform2f(u.uView, VW, VH);
+        gl.uniform1f(u.uShade, shade);
+        gl.uniform1f(u.uD, D);
+        gl.uniform1f(u.uR, R);
+        gl.uniform1f(u.uTip, tipAt);
+        gl.uniform1f(u.uX, X);
+        gl.uniform4f(u.uSheet, 0, oy, W, low - seam);
+        gl.uniform3fv(u.uFront, front);
+        gl.uniform3fv(u.uBack, back);
+        gl.uniform2f(u.uFrom, tip, yb + oy);
+        gl.uniform2f(u.uRange, tipAt - 45, D * sn / cs + 30);
+        [-1, 1].forEach((s) => {
+          gl.uniform2f(u.uN, s * cs, -sn);
+          gl.uniform2f(u.uT, s * sn, cs);
+          gl.uniform1f(u.uSide, s);
+          gl.uniform1f(u.uSeed, s > 0 ? 2.3 : 5.1);
+          gl.drawElements(gl.TRIANGLES, rows * ACROSS * 6, gl.UNSIGNED_SHORT, 0);
+        });
+      };
+      // the shadow, small, then blurred: tight while the curl is small, wide when it stands high
+      if (!pads.length || pads[0].w !== w || pads[0].h !== h) { pads.forEach((v) => { gl.deleteTexture(v.tex); gl.deleteFramebuffer(v.to); }); pads = [pad(w, h), pad(w, h)]; }
+      const soft = clamp(R / 50, 0.35, 1.25);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.viewport(0, 0, w, h);
+      pads.forEach((v) => { gl.bindFramebuffer(gl.FRAMEBUFFER, v.to); gl.clear(gl.COLOR_BUFFER_BIT); });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, pads[0].to);
+      halves(1);
+      gl.useProgram(blur.p);
+      flat();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, pads[1].to);
+      gl.bindTexture(gl.TEXTURE_2D, pads[0].tex);
+      gl.uniform2f(blur.at.uStep, soft / w, 0);
+      gl.uniform4f(blur.at.uInk, 0, 0, 0, 1);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      // the crack lies under the shadow of the curls
+      if (yT + oy > size.head - 40) {
+        gl.useProgram(slit.p);
+        gl.uniform2f(slit.at.uView, VW, VH);
+        gl.uniform4f(slit.at.uBox, X - 70, top + oy, X + 70, Math.min(yT + oy + 6, low - seam));
+        gl.uniform1f(slit.at.uX, X);
+        gl.uniform1f(slit.at.uTop, top + oy);
+        gl.uniform1f(slit.at.uRun, run);
+        gl.uniform3fv(slit.at.uShadow, shadow);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.useProgram(blur.p);
+      }
+      gl.bindTexture(gl.TEXTURE_2D, pads[1].tex);
+      gl.uniform2f(blur.at.uStep, 0, soft / h);
+      gl.uniform4f(blur.at.uInk, shadow[0], shadow[1], shadow[2], 0.42 * clamp((1 - q) / 0.14, 0, 1));
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.enable(gl.DEPTH_TEST);
+      halves(0);
+    }
+    function step(now) {
+      asked = 0;
+      const to = stage.live && !lost ? clamp(stage.at(), 0, 1) : (stage.at() < 0.5 ? 0 : 1), dt = Math.min(0.05, (now - before) / 1000);
+      before = now;
+      // the paper follows the finger with a little weight; at both ends it arrives exactly
+      shown += (to - shown) * (1 - Math.exp(-dt * 16));
+      if (Math.abs(to - shown) < 0.0006) shown = to;
+      if (!stage.live) return;
+      draw(shown);
+      if (shown !== to) ask();
+    }
+    function ask() { if (!asked) { if (window.performance.now() - before > 100) before = window.performance.now() - 16; asked = window.requestAnimationFrame(step); } }
+    const stage = {
+      el: rip, live: false, near: 0.3,
+      at: () => (size.head + E - H - rip.getBoundingClientRect().top) / E,
+      measure() {
+        W = sheet.offsetWidth; H = sheet.offsetHeight;
+        // the torn lower edge of the sheet stands just below the screen when the tear begins: --lip in home.css
+        const lip = $('.paper-seam', sheet).clientHeight;
+        E = Math.max(1, size.large - size.head - size.bar + lip * 0.66);
+        seam = lip * 0.5;
+        stage.near = H < E - 2 ? -9 : 0.3;              // a sheet lower than the screen stays an ordinary section
+        rip.style.setProperty('--sheet-h', H + 'px');
+        rip.style.setProperty('--under-h', under.offsetHeight + 'px');
+        const r = Math.min(window.devicePixelRatio || 1, W < 700 ? 2 : 1.5), w = Math.round(document.documentElement.clientWidth * r), h = Math.round(size.large * r);
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        drawn = -1;
+      },
+      show() {
+        const at = stage.at();
+        if (!stage.live) { sheet.style.clipPath = ''; sheet.style.visibility = ''; drawn = -1; }      // at once: the browser is about to look for something in it
+        if (stage.live && (at <= -0.1 || at >= 1.1)) shown = clamp(at, 0, 1);
+        ask();
+      },
+      // the keyboard reaches something while the paper is torn: back to the whole sheet, or on to the section under it
+      focus(el) {
+        const at = stage.at();
+        if (at <= 0 || at >= 1) return null;
+        const zero = window.scrollY - at * E;
+        return sheet.contains(el) ? Math.floor(zero) : under.contains(el) ? Math.ceil(zero + E) : null;
+      },
+    };
+    rip.append(canvas);
+    stages.push(stage);
+    watch.observe(sheet);
+    watch.observe(under);
   })();
 
   watch.observe(head);
