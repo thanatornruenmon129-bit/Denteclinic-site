@@ -330,7 +330,7 @@
     ['pointerup', 'pointercancel'].forEach((n) => kit.listen(kit.canvas, n, release));
 
     kit.ready();
-    return { start: kit.start, close: kit.close, kit: kit, world: world, mouth: mouth, hand: hand, squeeze: squeeze, get stage() { return stage; }, get force() { return force; } };
+    return { start: kit.start, close: kit.close, kit: kit, world: world, mouth: mouth, brush: brush, tube: tube, hand: hand, squeeze: squeeze, view: view, get stage() { return stage; }, get force() { return force; } };
   }
 
   window.DenteGames = window.DenteGames || {};

@@ -172,7 +172,7 @@
       world.frame(V(0, tall ? 1 : 1.2, -9), V(Math.sin(r), -0.02 + Math.abs(yaw) * 0.05, Math.cos(r)), tall ? 45 : 74, tall ? 46 : 42, snap);
     }
     function view() {
-      if (kit.mode === 'still') { setUp(2); yaw = turn = 0.55; }
+      if (kit.mode === 'still') { setUp(2); yaw = turn = 0.36; }
       else { mouth.set('front', true); gather(); }   // the frame has another shape: the same teeth, fewer or more of the natural ones
       look(true);
     }
@@ -264,7 +264,7 @@
 
     kit.ready();
     return {
-      start: kit.start, close: kit.close, kit: kit, world: world, mouth: mouth, marks: marks, middle: middle,
+      start: kit.start, close: kit.close, kit: kit, world: world, mouth: mouth, marks: marks, middle: middle, view: view,
       get cast() { return cast; }, get stage() { return round; },
     };
   }
