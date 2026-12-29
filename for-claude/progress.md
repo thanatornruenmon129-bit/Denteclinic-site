@@ -1798,3 +1798,11 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Next: Pao decides.
 - Decisions made: see decisions.md 2026-12-29 (P2-A3b).
 - Skill conflicts: none.
+
+## Task P2-A3b fix — the castle topples from its whole lowest row (2026-12-29)
+
+- Done: pressing the heart, the tooth or the plank topples the castle (before: only the plank, which a finger hardly hits). Hovering them still only wobbles; the blocks above still only wobble when pressed. The tower is unchanged: only the arch topples it. Which blocks topple: `TOPPLES` in `assets/js/about.js`.
+- Tests: new row in `kids-blocks.test.mjs`; new part `castle` in `p2-a3b-moves.playwright.js`: real taps at 390 and 820, mouse at 1440, nine points each. Both failed before the change. The part that follows the moving blocks past the words now also follows a fall started from the heart or tooth.
+- Known: the narrow strip of the tops of heart and tooth seen through the opening of the blue arch block counts as the arch block and wobbles.
+- Layout groups not run: no markup or CSS changed.
+- Next: Pao decides. Open questions, new labels, skill conflicts: none new.

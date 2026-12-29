@@ -208,7 +208,7 @@
 })();
 
 // The toy blocks round the corner (P2-A3b): pictures that stand on each other. They drop in once, wobble with everything that stands on them,
-// and topple when the lowest block is tapped. Without this script, and with reduced motion, they simply stand. All lengths in units (one letter
+// and topple when a block at the bottom is tapped. Without this script, and with reduced motion, they simply stand. All lengths in units (one letter
 // cube), y upwards from the floor. It draws only while something moves.
 (function () {
   'use strict';
@@ -220,9 +220,11 @@
     tower: { lean: -1, E2: [-0.36, 0.44, -92, 1], T: [0.72, 0.4, 88, 1], N: [0.14, 1.5, -14, 0], E1: [1.86, 0.42, 94, 1], D: [-0.62, 1.62, -80, 0] },
     castle: { lean: 1, heart: [-1.02, 0.42, -90, 1], tooth: [0.62, 0.38, 86, 1], bridge: [0.05, 1.02, 5, 0], towerL: [-0.2, 0.12, -84, 1], mint: [-0.42, 1.98, -13, 0], towerR: [0.6, 1.72, 82, 0], roof: [1.32, 1.28, 38, 0] },
   };
+  // Pressing one of these topples it. The castle: its whole lowest row, for the plank alone is too thin for a finger.
+  const TOPPLES = { tower: ['arch'], castle: ['plank', 'heart', 'tooth'] };
 
   Array.from(document.querySelectorAll('[data-toys]')).forEach((root) => {
-    const by = {}, heap = HEAPS[root.dataset.toys];
+    const by = {}, heap = HEAPS[root.dataset.toys], topples = TOPPLES[root.dataset.toys] || [];
     const toys = Array.from(root.querySelectorAll('.toy')).map((el) => {
       const cut = el.firstElementChild, w = num(cut, '--w'), h = num(cut, '--h'), x = num(el, '--x') + w / 2, y = num(el, '--y');
       const t = { el: el, cut: cut, dark: el.querySelector('.toy__dark'), w: w, h: h, x0: x, y0: y + h / 2, foot: y + 0.05, wide: w / 2 - 0.12, on: (el.dataset.on || '').split(' ').filter(Boolean).map((id) => by[id]),
@@ -345,7 +347,7 @@
       }
       const play = (strong, side) => {
         if (calm.matches || busy || !come || (t.mode !== 'up' && !(t.round && strong && t.gap < 0.6))) return;
-        if (t.round) { t.mode = 'drop'; t.vy = strong ? 9 : 5; t.va += side * 1.5; } else if (strong && !i && heap) { busy = 'lean'; since = 0; } else push(t, (heap ? -heap.lean : side) * (strong ? 2 : 1.3));   // a tower swings away from the words and the room first
+        if (t.round) { t.mode = 'drop'; t.vy = strong ? 9 : 5; t.va += side * 1.5; } else if (strong && topples.includes(t.el.dataset.toy)) { busy = 'lean'; since = 0; } else push(t, (heap ? -heap.lean : side) * (strong ? 2 : 1.3));   // a tower swings away from the words and the room first
         wake();
       };
       const side = (e) => { const b = t.el.getBoundingClientRect(); return e.clientX > b.left + b.width / 2 ? 1 : -1; };

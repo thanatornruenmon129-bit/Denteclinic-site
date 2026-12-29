@@ -37,6 +37,13 @@ test('blocks: every block above the lowest has a place in the heap of its tower'
   }
 });
 
+test('blocks: the whole lowest row of the castle topples it when pressed, for the plank alone is too thin for a finger; of the tower only the arch does', () => {
+  const list = Object.fromEntries([...(/const TOPPLES = \{(.*)\};/.exec(js)?.[1] ?? '').matchAll(/(\w+): \[([^\]]*)\]/g)].map(([, g, ids]) => [g, ids.match(/\w+/g).sort()]));
+  const row = (g) => { const [low, ...above] = toys(g); return [low.id, ...above.filter((t) => t.on.join() === low.id).map((t) => t.id)].sort(); };
+  assert.deepEqual(list, { tower: ['arch'], castle: row('castle') });
+  assert.deepEqual(list.castle, ['heart', 'plank', 'tooth']);
+});
+
 test('the section has no sun and no dots any more (Pao: used too often)', () => {
   assert.doesNotMatch(read('templates/partials/kids-stage.html') + read('templates/pages/about.html') + css, /stage-sun|radial-gradient\(circle/);
 });

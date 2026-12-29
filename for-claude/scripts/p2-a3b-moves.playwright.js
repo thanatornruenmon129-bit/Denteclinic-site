@@ -49,6 +49,24 @@ async (page) => {
     say(Math.abs(s1 - s0) > 100, `phone, finger moved down on a block: the page scrolls ${Math.round(s0 - s1)}px`);
     await c.close();
   };
+  // the castle: plank, heart and tooth topple it, the blocks above only wobble; a mouse that only passes over never topples it
+  const castle = async (w, h, touch) => {
+    const { c, p } = await open(Object.assign({ viewport: { width: w, height: h } }, touch ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {})), LOW = ['plank', 'heart', 'tooth'], how = touch ? 'tap' : 'click';
+    const mid = () => p.evaluate(() => scrollBy({ top: document.querySelector('[data-toy="bridge"]').getBoundingClientRect().top - innerHeight / 2, behavior: 'instant' }));
+    await p.evaluate(() => { document.querySelectorAll('.about-corner img').forEach((i) => { i.loading = 'eager'; }); }); await mid(); await p.waitForSelector('.kids.is-live', { timeout: 30000 }); await mid(); await settled(p); await mid(); await p.waitForTimeout(300);
+    const AT = { 'middle of the plank': ['plank', 0.5, 0.5], plank: ['plank', 0.08, 0.7], heart: ['heart', 0.4, 0.6], tooth: ['tooth', 0.4, 0.6], bridge: ['bridge', 0.12, 0.6], towerL: ['towerL', 0.4, 0.5], mint: ['mint', 0.4, 0.6], towerR: ['towerR', 0.4, 0.5], roof: ['roof', 0.7, 0.6] };   // the roof on its right: at 820 the room covers its left
+    for (const [name, [id, fx, fy]] of Object.entries(AT)) {
+      const [x, y, hit] = await p.evaluate(([i, a, d]) => { const r = document.querySelector(`[data-toy="${i}"]`).getBoundingClientRect(), X = r.left + r.width * a, Y = r.top + r.height * d, e = document.elementFromPoint(X, Y), t = e && e.closest('[data-toy]'); return [X, Y, t ? t.dataset.toy : String(e && e.className)]; }, [id, fx, fy]);
+      const falls = LOW.includes(id), right = name.startsWith('middle') ? LOW.includes(hit) : hit === id; let over = '', calm = true;
+      if (!touch) { await p.mouse.move(x, y); const v = await watch(p, 'castle', 800); calm = v.modes === 'none' && v.o[hit] && v.o[hit].turn > 0.5; over = `mouse over it: ${v.modes}, turns ${v.o[hit] ? v.o[hit].turn.toFixed(1) : '-'}°; `; }
+      if (touch) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y);
+      const v = await watch(p, 'castle', 1100), fell = v.modes.includes('fall') && v.o.roof.way > 0.3, wob = v.modes === 'none' && v.o[hit] && v.o[hit].turn > 0.5;
+      if (!touch) await p.mouse.move(5, 5);
+      await settled(p); const home = await p.evaluate(() => Math.max(...document.querySelector('[data-toys="castle"]').toys.toys.map((t) => Math.hypot(t.x - t.x0, t.y - t.y0) + Math.abs(t.r))));
+      say(right && calm && (falls ? fell : wob) && home < 0.001, `${w}, ${name} (hits ${hit}): ${over}${how}: ${v.modes}, ${falls ? 'must topple' : 'must only wobble'}; back in place ${home.toFixed(4)}`);
+    }
+    await c.close();
+  };
   // every place a block passes, against the words, the button and the area of the room; the blocks are moved step by step, so none is missed
   const clear = async (w, h) => {
     const { c, p } = await open({ viewport: { width: w, height: h } });
@@ -59,7 +77,7 @@ async (page) => {
       const hit = (t, k, o, boxes) => { const cx = o.x + t.x * k, cy = o.y - t.y * k, a = t.w / 2 - 0.09, b2 = t.h / 2 - 0.09, cs = Math.cos(t.r), sn = Math.sin(t.r); return boxes.some((q) => { for (let i = 0; i <= 12; i += 1) for (let j = 0; j <= 4; j += 1) { const X = (q.left + q.width * i / 12 - cx) / k, Y = (cy - (q.top + q.height * j / 4)) / k; if (Math.abs(X * cs + Y * sn) < a && Math.abs(-X * sn + Y * cs) < b2) return true; } return false; }); };
       let seen = 0;
       for (const root of [...document.querySelectorAll('[data-toys]')].filter((e) => getComputedStyle(e).display !== 'none')) {
-        const T = root.toys, k = T.toys[0].cut.offsetWidth / T.toys[0].w, o = { x: R(root).left, y: R(root).bottom }, run = (name, start, secs) => { start(); for (let n = 0; n < secs * 60; n += 1) { T.step(1 / 120); T.step(1 / 120); for (const t of T.toys) { if (t.mode === 'wait' || t.seen < 0.05) continue; seen += 1; if (hit(t, k, o, words)) bad[`${name} ${t.el.dataset.toy}: words, ${t.lift.toFixed(1)} up`] = 1; if (hit(t, k, o, go)) bad[`${name} ${t.el.dataset.toy}: button, ${t.lift.toFixed(1)} up`] = 1; } } };
+        const T = root.toys, k = T.toys[0].cut.offsetWidth / T.toys[0].w, o = { x: R(root).left, y: R(root).bottom }, run = (name, start, secs) => { start(); for (let n = 0; n < secs * 60 || (T.state().busy && n < 1200); n += 1) { T.step(1 / 120); T.step(1 / 120); for (const t of T.toys) { if (t.mode === 'wait' || t.seen < 0.05) continue; seen += 1; if (hit(t, k, o, words)) bad[`${name} ${t.el.dataset.toy}: words, ${t.lift.toFixed(1)} up`] = 1; if (hit(t, k, o, go)) bad[`${name} ${t.el.dataset.toy}: button, ${t.lift.toFixed(1)} up`] = 1; } } };
         const press = (t) => () => { const q = R(t.el); t.el.dispatchEvent(new MouseEvent('click', { clientX: q.left + 3, clientY: q.top + 3 })); };
         run('drop', T.again, 3); for (const t of T.toys.slice(1)) run('wobble', press(t), 1.6); if (root.dataset.toys !== 'loose') run('topple', press(T.toys[0]), 8); T.toys.forEach(T.draw);
       }
@@ -79,6 +97,8 @@ async (page) => {
     const box = await p.locator('[data-toy="D"]').evaluate((e) => [getComputedStyle(e).visibility, getComputedStyle(e).transform, e.querySelector('img').naturalWidth > 0]); say(box.join() === 'visible,none,true', `${name}: the blocks stand (${box.join(', ')})`); await c.close();
   };
   await mouse();                                         // alone: its times are real ones
+  await castle(1440, 900, false);
+  await Promise.all([castle(390, 844, true), castle(820, 1180, true)]);
   await Promise.all([phone(), clear(1920, 1080), clear(1440, 900), clear(1280, 800)]);
   await Promise.all([clear(1024, 768), clear(820, 1180), clear(390, 844), clear(320, 640), still({ reducedMotion: 'reduce' }, 'reduced motion'), still({ javaScriptEnabled: false }, 'without JavaScript')]);
   return out.join('\n');
