@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-29 — P2-A4: a game in each of the three articles
+- **Pao (brief):** the three prototypes are approved: idea, order of play, look and words stay. The brush positions are fixed; no dentist has checked the 45° yet, so they stand on the review sheet, marked as new. The words of a game follow the approval of its article.
+- **Pao (addition):** the three AI pictures of the articles are gone. The game stands directly under the header, before the lead (before: between the lead and the first h2). Cards show a still picture drawn from the game, without a "ตัวอย่าง" badge; the badge for text no dentist has checked stays.
+- **Claude (build), frozen page:** the root `index.html` still names the three removed pictures and shows gaps there. It never ships and was not touched; the originals stay in `for-claude/incoming-images/`.
+- **Claude (build), an article without a game** shows its picture at the top, as before.
+- **Claude (build), on a phone the start button stands before the goals,** so that it is on the first screen above the booking bar.
+- **Claude (build), two stylesheets:** `game.css` is what shows before the start; `game-play.css` comes with the game, because the first view must not wait for it.
+- **Claude (build), without a hand on it for 12 seconds** a game stops drawing until the next touch or key; the game itself waits.
+
 ## 2026-12-29 — P2-A3b: toy blocks round the kids corner
 - **Pao, for all later pieces:** no sun and no screentone unless Pao asks; each piece gets its own idea.
 - **Pao, texts of the kids corner:** the hint "ลากเพื่อหมุน อุ้มเด็กๆ ได้ด้วย" and the two texts for screen readers are confirmed.

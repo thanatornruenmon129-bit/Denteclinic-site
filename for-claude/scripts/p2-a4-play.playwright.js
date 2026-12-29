@@ -13,7 +13,7 @@ async (page) => {
     const all = {};
     Object.defineProperty(window, 'DenteGames', { get: () => new Proxy(all, { set: (t, k, make) => { t[k] = (...a) => (window.G = make(...a)); return true; } }), set: () => {} });
   };
-  const place = (p) => p.evaluate(() => { const b = G.kit.canvas.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, mode: G.kit.mode, stage: G.stage, time: G.kit.time }; });
+  const place = (p) => p.evaluate(() => { const b = G.kit.canvas.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height, mode: G.kit.mode, stage: G.stage, time: G.kit.time, paused: G.kit.look.isPaused(), drawing: G.kit.look.isDrawing(), hidden: document.hidden, scroll: scrollY, seen: document.hasFocus() }; });
 
   const HANDS = {
     brushing: async (p, way, shot) => {
@@ -24,11 +24,11 @@ async (page) => {
       await p.mouse.move(b.x + spots[0][0], b.y + spots[0][1]); await p.mouse.down();
       for (let i = 1; i < 3; i += 1) await p.mouse.move(b.x + spots[i][0], b.y + spots[i][1], { steps: 14 });
       await p.mouse.up();
-      let seen = -1, x = 0, y = 0, down = false;
+      let seen = -1, half = -1, x = 0, y = 0, down = false;
       const until = Date.now() + 170000;
       while (Date.now() < until) {
         const a = await p.evaluate(() => {
-          const g = G, b = g.kit.canvas.getBoundingClientRect(), o = { mode: g.kit.mode, stage: g.stage, left: b.left, top: b.top, w: b.width, hx: g.hand.x, hy: g.hand.y, force: g.force };
+          const g = G, b = g.kit.canvas.getBoundingClientRect(), o = { mode: g.kit.mode, stage: g.stage, left: b.left, top: b.top, w: b.width, hx: g.hand.x, hy: g.hand.y, force: g.force, clean: g.mouth.active.filter((t) => t.ok).length / g.mouth.active.length };
           if (o.mode === 'brush') {
             const row = g.mouth.now, t = g.mouth.active.find((q) => !q.ok && row.some((k) => k.t === q)), ks = row.filter((k) => k.t === t);
             if (ks.length) { const n = Math.floor(g.kit.time * 1.6) % (ks.length * 3), k = ks[n % ks.length], s = [0.15, 0.5, 0.85][Math.floor(n / ks.length)], q = g.world.at(k.A.clone().lerp(k.B, s)); o.x = q.x; o.y = q.y; }
@@ -43,6 +43,7 @@ async (page) => {
         const gum = a.stage === 3, d = Math.hypot(a.x - x, a.y - y), most = gum && way !== 'hard' ? 7 : 60;
         if (gum && way === 'hard' && !(await p.evaluate(() => { window.rough = (window.rough || 0) + 1; return window.rough > 110; }))) { x = a.x + Math.sin(Date.now() / 80) * a.w * 0.35; y = a.y; } else if (d > 1) { const s = Math.min(1, most / d); x += (a.x - x) * s; y += (a.y - y) * s; }
         await p.mouse.move(a.left + x, a.top + y);
+        if (a.clean > 0.4 && half !== a.stage) { half = a.stage; await shot('side' + (half + 1)); }
         await wait(p, 25);
       }
       if (down) await p.mouse.up();
@@ -82,8 +83,9 @@ async (page) => {
     toothpaste: { perfect: '111', 'much-rice': '011', 'much-pea': '101', wrong: '110' },
   };
 
-  // two windows at a time: one per size, so that each still draws at full speed
-  await Promise.all(Object.entries(PLAY.sizes).map(async ([name, [w, h]]) => { for (const kind of PLAY.kinds) {
+  // two windows for each size: the long game in one, the two short ones after each other in the other; all still draw at full speed
+  const LANES = [['brushing'], ['whitening', 'toothpaste']].map((l) => l.filter((k) => PLAY.kinds.includes(k))).filter((l) => l.length);
+  await Promise.all(Object.entries(PLAY.sizes).flatMap(([name, [w, h]]) => LANES.map(async (lane) => { for (const kind of lane) {
     const ways = PLAY.ways || Object.keys(STARS[kind]), c = await page.context().browser().newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, reducedMotion: PLAY.calm ? 'reduce' : 'no-preference' });
     const p = await c.newPage(), bad = [], asked = [];
     p.on('pageerror', (e) => bad.push(e.message + ' ' + (e.stack || '').slice(0, 200)));
@@ -112,6 +114,6 @@ async (page) => {
     }
     await say(`${kind} ${name}: ${bad.length ? 'errors ' + [...new Set(bad)].join(' | ') : 'no errors'}`);
     await c.close();
-  } }));
+  } })));
   return report.join('\n');
 }

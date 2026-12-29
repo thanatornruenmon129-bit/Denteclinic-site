@@ -23,7 +23,7 @@
     const V = world.V, at = world.at, POSE = { up: words.pose_slant, down: words.pose_slant, upright: words.pose_upright, flat: words.pose_flat };
 
     // stage: -1 before and after, 0-3 the sides. Everything about the hand on the brush stands in `hand`, about the brush itself in `tip`.
-    const hand = { x: 0, y: 0, on: false, sx: 0, sy: 0 }, tip = { p: V(0, -60, 60), q: new world.THREE.Quaternion(), lift: 1, placed: false, speed: 0, swing: 0, side: 1, pose: '' };
+    const hand = { x: 0, y: 0, on: false, sx: 0, sy: 0, held: 0, speed: 0 }, tip = { p: V(0, -60, 60), q: new world.THREE.Quaternion(), lift: 1, placed: false, speed: 0, swing: 0, side: 1, pose: '' };
     let stage = -1, germs = [], foam = [], row = 0, best = 0, lastTooth = null, force = 0, sore = 0, tooHard = 0, gentle = false, used = 0, warned = -9, rasped = 0;
 
     // ---------- paste on the bristles ----------
@@ -178,7 +178,9 @@
         hand.x = clamp(hand.x + kit.keys.x * v, 0, world.W); hand.y = clamp(hand.y + kit.keys.y * v, 0, world.H);
       }
       const on = hand.on && kit.mode === 'brush', f = tip.placed ? soft(0.00004, dt) : 1;
-      hand.sx += (hand.x - hand.sx) * f; hand.sy += (hand.y - hand.sy) * f;
+      const mx = (hand.x - hand.sx) * f, my = (hand.y - hand.sy) * f;
+      hand.sx += mx; hand.sy += my;
+      hand.held = on ? hand.held + dt : 0;
       const n = mouth.near(hand.sx, hand.sy), h = mouth.hold(n.k, n.v), before = tip.p.clone();
       if (h.pose !== tip.pose) setPose(h.pose);
       tip.lift += ((on ? 0 : 1) - tip.lift) * soft(0.0005, dt);
@@ -204,7 +206,10 @@
       else {
         const gum = stage === 3;
         if (gum) {
-          force += (Math.min(1.15, tip.speed / FAST) - force) * soft(0.01, dt);
+          // the brush stops at the end of the row, but a hand that races past it rubs just as hard: on a phone the row is short
+          const a = at(h.p), b = at(h.p.clone().add(V(0, 5, 0))), dot = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y) / 5);      // points for a millimetre
+          hand.speed = hand.held > 0.15 && dt ? hand.speed + (Math.hypot(mx, my) / dot / dt - hand.speed) * 0.25 : 0;
+          force += (Math.min(1.15, Math.max(tip.speed, hand.speed) / FAST) - force) * soft(0.01, dt);
           if (force > HARD && kit.time - warned > 1.1) { warned = kit.time; const a = at(tip.p); kit.say(words.gentle, a.x, a.y - 60, { colour: C.red }); kit.tone(150, { long: 0.18, type: 'square', loud: 0.05 }); row = 0; }
         }
         if ((!gum || force < HARD) && tip.p.distanceTo(h.p) <= 7) rubOff(Math.min(5, rub * (calm ? 4 : 1.25) + Math.min(way, 1.5) * 0.5), gum ? 0.014 : 0.03, dt);   // a fast swipe cleans little

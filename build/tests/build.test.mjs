@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync, readdi
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from '../build.mjs';
+import { build, moveInto } from '../build.mjs';
 import { pages as registeredPages } from '../pages.mjs';
 import { phoneHtml, timeRangeHtml, timeRangeText, daysHtml, daysShortHtml } from '../units.mjs';
 import { finishPrivacy, plainPages, plainWords, releaseAssets } from './release-fixtures.mjs';
@@ -462,3 +462,13 @@ for (const [name, re] of [
     assert.equal(shape(out), shape(ref));
   });
 }
+
+// P2-A4: Windows may hold a new folder for a moment
+test('the finished site is moved again when Windows holds the folder for a moment; any other error stops at once', () => {
+  let calls = 0;
+  const fail = (code, times) => { calls = 0; return () => { calls += 1; if (calls <= times) throw Object.assign(new Error(code), { code }); }; };
+  moveInto('a', 'b', fail('EPERM', 2));
+  assert.equal(calls, 3);
+  assert.throws(() => moveInto('a', 'b', fail('ENOENT', 2)), /ENOENT/);
+  assert.equal(calls, 1);
+});

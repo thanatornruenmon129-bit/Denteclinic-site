@@ -17,6 +17,16 @@
     s.onerror = () => { s.remove(); fail(new Error('not loaded: ' + src)); };
     document.head.appendChild(s);
   });
+  const play = () => new Promise((done, fail) => {   // how the signs and the panels look
+    if (document.querySelector('[data-play]')) { done(); return; }
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = folder + '../css/game-play.css';
+    l.dataset.play = '';
+    l.onload = done;
+    l.onerror = () => { l.remove(); fail(new Error('not loaded: game-play.css')); };
+    document.head.appendChild(l);
+  });
   const FILES = {
     brushing: () => ['../vendor/three.min.js', 'toon.js', 'teeth.js', 'teeth-fit.js', 'game-kit.js', 'game-world.js', 'game-brush.js', 'game-mouth.js', 'game-brushing.js'].map(script),
     whitening: () => ['../vendor/three.min.js', 'toon.js', 'teeth.js', 'teeth-fit.js', 'game-kit.js', 'game-world.js', 'game-mouth.js', 'game-whitening.js'].map(script),
@@ -45,7 +55,7 @@
     if (state !== 'still') return;
     show('loading');
     says.textContent = says.dataset.loading;
-    Promise.all(loaded ? [] : FILES[kind]()).then(font).then(() => new Promise((go) => { window.setTimeout(go, 30); })).then(open).catch((e) => {
+    Promise.all(loaded ? [] : FILES[kind]().concat(play())).then(font).then(() => new Promise((go) => { window.setTimeout(go, 30); })).then(open).catch((e) => {
       window.console.warn('game:', e);
       if (loaded) { leave(); show('off'); return; }  // everything came, but it does not run here: trying again would not help
       show('still');

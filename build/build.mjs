@@ -471,7 +471,8 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     steps: g.steps.map((name, i) => ({ n: i + 1, name })),
     ask: g.ask ?? null,
     hint_crown: hintOf(g.words.hint_crown), hint_denture: hintOf(g.words.hint_denture),
-    words_json: JSON.stringify({ ...ui.game, ...g.words }),
+    // for an attribute in single quotes: the many double ones of the data stay one character each
+    words_json: JSON.stringify({ ...ui.game, ...g.words }).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll("'", '&#39;'),
     still_wide: asset(`img/game-${g.kind}-wide.webp`),
     still_tall: asset(`img/game-${g.kind}-tall.webp`),
   });
@@ -736,13 +737,24 @@ const SERVICE_PIECES = { braces: ['teeth', 'teeth-fit', 'teeth-scene'] };
 // P2-A3: the same for a page of its own (its css and js go by the name of its template).
 const PAGE_PIECES = { about: ['toon', 'kids-model', 'kids-room', 'kids-play'] };
 // P2-A4: the articles with a game (articles.json "game"): css/game.css and js/game.js for those pages, and what game.js asks for when the
-// start button is pressed. Only the files of the games that are on a built page are written.
+// start button is pressed (these scripts and css/game-play.css). Only the files of the games that are on a built page are written.
 const GAME_PIECES = {
   brushing: ['toon', 'teeth', 'teeth-fit', 'game-kit', 'game-world', 'game-brush', 'game-mouth', 'game-brushing'],
   whitening: ['toon', 'teeth', 'teeth-fit', 'game-kit', 'game-world', 'game-mouth', 'game-whitening'],
   toothpaste: ['toon', 'kids-model', 'game-kit', 'game-world', 'game-brush', 'game-children', 'game-toothpaste'],
 };
 const hasPiece = (service, lang) => lang === 'th' && Object.hasOwn(SERVICE_PIECES, service.id);
+
+// Windows (a virus scanner, the search index) may hold a folder that was just written for a moment and refuse the move: P2-A4, seen three
+// times. Tried again for up to three seconds; any other error, and a hold that stays, stops the build as before.
+export function moveInto(from, to, move = renameSync) {
+  for (let left = 30; ; left -= 1) {
+    try { move(from, to); return; } catch (e) {
+      if (!left || !['EPERM', 'EBUSY', 'EACCES'].includes(e.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    }
+  }
+}
 
 // Writes into a temp folder next to outDir, then swaps it in. files: the pages and, in a release, sitemap.xml and robots.txt.
 // onlyUsed (Task 11): a release holds only the pictures its files name, so a photo that is left out is not online either.
@@ -763,6 +775,7 @@ function writeOutput(outDir, files, assetsDir, photos, onlyUsed, pageFiles = {})
     for (const [source, name, make] of [[join(cssDir, 'main.css'), 'css/main.css', () => bundleCss(cssDir)], [jsFile, 'js/main.js', () => minifyJs(readFileSync(jsFile, 'utf8'))],
       ...Object.entries(pageFiles).flatMap(([page, own]) => [   // P2-A2: a page's own files
         ...(own.css ? [[join(cssDir, `${page}.css`), `css/${page}.css`, () => `${minifyCss(readFileSync(join(cssDir, `${page}.css`), 'utf8'))}\n`]] : []),
+        ...(own.laterCss ?? []).map((n) => [join(cssDir, `${n}.css`), `css/${n}.css`, () => `${minifyCss(readFileSync(join(cssDir, `${n}.css`), 'utf8'))}\n`]),
         ...(own.js ? [page, ...(own.later ?? [])] : []).map((n) => [join(assetsDir, 'js', `${n}.js`), `js/${n}.js`, () => minifyJs(readFileSync(join(assetsDir, 'js', `${n}.js`), 'utf8'))]),
       ])]) {
       if (!existsSync(source)) continue;
@@ -771,7 +784,7 @@ function writeOutput(outDir, files, assetsDir, photos, onlyUsed, pageFiles = {})
     }
     for (const photo of photos) cpSync(photo, join(tmp, 'assets', 'img', 'dentists', basename(photo)));
     if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
-    renameSync(tmp, outDir);
+    moveInto(tmp, outDir);
   } catch (e) {
     rmSync(tmp, { recursive: true, force: true });
     throw e;
@@ -918,7 +931,7 @@ export function build(opts) {
     if (built && existsSync(join(assetsDir, 'js', `${id}.js`))) pageFiles[id] = { css: true, js: true, later };
   }
   const games = builtLangs.flatMap((lang) => plans[lang].instances.filter((p) => p.collection === 'articles' && p.item?.game).map((p) => p.item.game.kind));
-  if (games.length && existsSync(join(assetsDir, 'js', 'game.js'))) pageFiles.game = { css: true, js: true, later: [...new Set(games.flatMap((kind) => GAME_PIECES[kind]))] };
+  if (games.length && existsSync(join(assetsDir, 'js', 'game.js'))) pageFiles.game = { css: true, js: true, laterCss: ['game-play'], later: [...new Set(games.flatMap((kind) => GAME_PIECES[kind]))] };
 
   const files = [];
   try {

@@ -1,4 +1,5 @@
-/* An article with a game (Phase 2, P2-A4). Asked for by those pages only. The frame has its final size before anything is loaded.
+/* An article with a game (Phase 2, P2-A4). Asked for by those pages only: what shows before the start. The
+   frame has its final size before anything is loaded; what shows while playing is in game-play.css, which comes with the game.
    Back to front: ground with stripes | still picture, then the canvas and the canvas of the drawn effects | signs (hud) | name of a stage | panels.
    Sizes inside the frame are em of --size: the text of the page, but never larger than the frame has room for (≥ 15px from 320px on).
    --takes: which side of the picture a sign covers; assets/js/game-kit.js reads it, and the camera keeps clear of that side. */
@@ -51,91 +52,6 @@
   .game__unseen { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .game__phrase { display: inline-block; }
 
-  /* ---------- signs ---------- */
-  .game__hud {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template: "steps . meter tools" auto "pose . . force" minmax(0, 1fr) "goal goal act act" auto / auto minmax(0, 1fr) auto auto;
-    gap: 0.625em;
-    padding: 0.75em;
-    pointer-events: none;
-    color: var(--color-text);
-  }
-  .has-panel .game__hud { visibility: hidden; }
-  .game__steps { grid-area: steps; --takes: top; display: flex; gap: 0.3em; align-self: start; }
-  .game__steps li { min-inline-size: 2.4em; padding: 0.3em 0.75em; border: 0.1875rem solid var(--color-game-ink); background-color: var(--color-surface); color: var(--color-text-strong-2); font-size: 0.9375em; line-height: 1.5; text-align: center; white-space: nowrap; transform: skewX(-12deg); }
-  .game__steps li > span { display: inline-block; transform: skewX(12deg); }
-  .game__steps i { font-style: normal; }
-  .game__steps b { display: none; font-weight: 500; }
-  .game__steps .is-on { background-color: var(--color-game-ink); color: var(--color-surface); }
-  .game__steps .is-on b { display: inline; }
-  .game__steps .is-ok { background-color: var(--color-game-done); color: var(--color-game-ink); }
-  .game__frame--toothpaste .game__steps b { display: inline; }
-  .game__frame--toothpaste .game__steps i { display: none; }
-  .game__meter { grid-area: meter; --takes: top; inline-size: 13em; padding: 0.15em 0.9em 0.45em; border: 0.1875rem solid var(--color-game-ink); background-color: var(--color-surface); transform: skewX(-12deg); }
-  .game__meter > * { transform: skewX(12deg); }
-  .game__meter p { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5em; font-size: 0.9375em; line-height: 1.5; color: var(--color-text-strong-2); }
-  .game__meter strong { font-size: 1.35em; font-weight: 600; line-height: 1.1; color: var(--color-action); }
-  .game__meter small { font-size: 0.75em; }
-  .game__track { block-size: 0.6em; border: 0.15625rem solid var(--color-game-ink); border-radius: 1em; background-color: var(--color-game-track); overflow: hidden; }
-  .game__track > div { block-size: 100%; background-color: var(--color-game-done); transform: scaleX(0); transform-origin: 0 50%; }
-  .game__tools { grid-area: tools; --takes: top; display: flex; gap: 0.5em; align-self: start; }
-  .game__tool { display: inline-flex; align-items: center; justify-content: center; gap: 0.2em; min-block-size: max(2.75rem, 2.75em); padding-inline: 0.7em 0.9em; border: 0.1875rem solid var(--color-game-ink); border-radius: 999px; background-color: var(--color-surface); color: var(--color-game-ink); font: inherit; cursor: pointer; pointer-events: auto; }
-  .game__tool--round { inline-size: max(2.75rem, 2.75em); padding: 0; }
-  .game__tool svg { inline-size: 1.4em; block-size: 1.4em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-  .game__tool[aria-pressed="false"] .game__on,
-  .game__tool[aria-pressed="true"] .game__off { display: none; }
-  .game__goal { grid-area: goal; --takes: bottom; align-self: end; justify-self: start; padding: 0.25em 1em; background-color: var(--color-game-ink); color: var(--color-surface); line-height: 1.5; transform: skewX(-12deg); }
-  .game__goal > * { transform: skewX(12deg); }
-  .game__pose { grid-area: pose; --takes: left; align-self: end; inline-size: 10.5em; padding: 0.3em 0.6em 0.5em; border: 0.1875rem solid var(--color-game-ink); border-radius: 0.875rem; background-color: var(--color-surface); line-height: 1.35; text-align: center; }
-  .game__pose svg { display: block; inline-size: 100%; block-size: auto; }
-  .game__pose b { display: block; font-weight: 600; color: var(--color-action); }
-  .game__pose p > span { font-size: 0.9375em; color: var(--color-text-strong-2); }
-  .game__force { grid-area: force; justify-self: end; inline-size: 7em; padding: 0.3em 0.5em 0.1em; border: 0.1875rem solid var(--color-game-ink); border-radius: 0.75rem; background-color: var(--color-surface); font-size: 0.9375em; line-height: 1.3; text-align: center; align-self: start; }
-  .game__force svg { display: block; inline-size: 100%; block-size: auto; }
-  .game__force [data-needle] { transform-origin: 50px 50px; transform: rotate(-80deg); }
-
-  .game__act { grid-area: act; --takes: bottom; align-self: end; }
-  .game__pose--hint p + p { display: none; }
-  [data-round="0"] .game__denture,
-  [data-round="1"] .game__crown,
-  [data-round="2"] p { display: none; }
-  .game__pose--hint[data-round="1"] p + p { display: block; }
-
-  /* drawings on the signs */
-  .game__hud svg [class^="g-"],
-  .game__answer svg [class^="g-"] { stroke: var(--color-game-ink); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
-  .game .g-gum { fill: var(--game-gum); }
-  .game .g-white { fill: var(--color-surface); }
-  .game .g-brush { fill: var(--game-orange); }
-  .game .g-water { fill: var(--game-water); }
-  .game .g-basin { fill: var(--game-basin); }
-  .game .g-skin { fill: var(--game-skin); }
-  .game .g-line { fill: none; }
-  .game .g-tooth { fill: var(--game-tooth); }
-  .game .g-pink { fill: var(--game-pink); }
-  .game__hud svg .g-under { fill: none; stroke-width: 9; }
-  .game__hud svg .g-steel { fill: none; stroke: var(--game-steel); stroke-width: 4.5; }
-  .game__hud svg .g-hair { fill: none; stroke: var(--game-teal-500); stroke-width: 2.5; stroke-linecap: butt; }
-  .game__hud svg .g-mark { fill: none; stroke: var(--color-action); }
-  .game__hud svg .g-dash { stroke-width: 2.5; stroke-dasharray: 4 4; }
-  .game__hud svg .g-soft { fill: none; stroke: var(--color-game-done); stroke-width: 13; stroke-linecap: butt; }
-  .game__hud svg .g-hard { fill: none; stroke: var(--color-game-warn); stroke-width: 13; stroke-linecap: butt; }
-  .game__hud svg .g-needle,
-  .game__hud svg .g-hub { fill: var(--color-game-ink); stroke-width: 2; }
-  .g-slant, .g-upright, .g-flat { display: none; }
-  [data-pose="down"] .g-slant, [data-pose="up"] .g-slant, [data-pose="upright"] .g-upright, [data-pose="flat"] .g-flat { display: inline; }
-  [data-pose="up"] .g-slant { transform: translateY(92px) scaleY(-1); }
-
-  /* ---------- the name of a stage ---------- */
-  .game__card { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
-  .game__band { inline-size: 120%; margin-inline: -10%; padding: 0.5em 12%; display: flex; align-items: center; justify-content: center; gap: clamp(0.75em, 3cqi, 2em); border-block: 0.375rem solid var(--color-game-ink); background-color: var(--color-game-sign); color: var(--color-game-ink); transform: rotate(-4deg); }
-  .game__card-number { padding: 0 0.7em; background-color: var(--color-game-ink); color: var(--color-surface); font-size: clamp(1.25em, 3.6cqi, 2.1em); line-height: 1.5; transform: skewX(-10deg); }
-  .game__band b { display: block; color: var(--color-surface); font-weight: 600; font-size: clamp(1.9em, min(8.4cqi, 17cqb), 4.4em); line-height: 1.25; }
-  .game__pose p > .game__phrase { white-space: nowrap; }
-  .game__card-tip { display: block; font-size: clamp(1em, 2.3cqi, 1.3em); }
-
   /* ---------- panels ---------- */
   .game__panel { position: absolute; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: center; gap: 0.8em; padding: 0.75em; background-color: color-mix(in srgb, var(--color-game-ink) 66%, transparent); color: var(--color-surface); text-align: center; }
   .game__panel--start { align-content: end; padding-block-end: 1.25em; background-color: transparent; }     /* the picture keeps its upper part */
@@ -163,97 +79,26 @@
     .is-off .game__still img { object-position: 50% 0; }
   }
   .js .game:not(.is-ready) .game__button { visibility: hidden; }
-  .game__question { font-size: clamp(1.3em, 3.6cqi, 2.1em); font-weight: 600; line-height: 1.35; text-wrap: balance; }
-  .game__answers { display: grid; grid-template-columns: repeat(2, minmax(0, 14em)); gap: 0.9em; }
-  .game__answer { padding: 0.7em 0.6em 0.8em; border: 0.25rem solid var(--color-game-ink); border-radius: 1.125rem; background-color: var(--color-surface); box-shadow: 0 0.375rem 0 var(--color-game-ink); color: var(--color-text); font: 600 1.0625em/1.4 var(--font-heading); cursor: pointer; }
-  .game__answer:active { box-shadow: 0 0.0625rem 0 var(--color-game-ink); translate: 0 0.3125rem; }
-  .game__answer svg { display: block; inline-size: 100%; block-size: min(8em, 26cqb); margin-block-end: 0.35em; }
-  .game__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75em; }
-  .game__panel--end { grid-template: "rank stars" auto "rank score" auto "why why" auto "row row" auto / auto minmax(0, 23em); justify-content: center; column-gap: clamp(1em, 4cqi, 3em); text-align: start; }
-  .game__rank { grid-area: rank; display: grid; place-items: center; inline-size: 1.5em; aspect-ratio: 1; padding-block-end: 0.02em; border: 0.375rem solid var(--color-game-ink); border-radius: 50%; background-color: var(--color-game-button); box-shadow: 0.5rem 0.5rem 0 var(--color-game-ink); color: var(--color-game-ink); font-weight: 600; line-height: 1; }
-  .game__panel .game__rank { font-size: clamp(3.4em, 12cqi, 7em); }
-  .game__stars { grid-area: stars; inline-size: 100%; display: grid; gap: 0.35em; }
-  .game__stars li { position: relative; display: flex; align-items: center; gap: 0.6em; padding: 0.25em 0.9em; border: 0.1875rem solid var(--color-game-ink); background-color: var(--color-surface); color: var(--color-text-strong-2); }
-  .game__stars svg { flex: none; inline-size: 1.7em; block-size: 1.7em; fill: var(--color-surface); stroke: var(--color-text-strong-2); stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 2.5 2.5; }
-  .game__stars .is-ok { color: var(--color-text); }
-  .game__stars .is-ok svg { fill: var(--color-game-sign); stroke: var(--color-game-ink); stroke-dasharray: none; }
-  .game__score { grid-area: score; justify-self: start; }
-  .game__score b { font-size: 1.3em; font-weight: 600; color: var(--color-game-button); }
-  .game__why { grid-area: why; max-inline-size: 38em; justify-self: center; text-align: center; text-wrap: balance; }
-  .game__panel--end .game__row { grid-area: row; }
-
   @media (hover: hover) {
-    .game__button:not(:disabled):hover,
-    .game__answer:hover { background-color: var(--color-highlight); }
-    .game__tool:hover { background-color: var(--color-highlight); }
+    .game__button:not(:disabled):hover { background-color: var(--color-highlight); }
   }
-  @media (forced-colors: active) { .game__track > div, .game__steps .is-on { background-color: Highlight; } }
 
   /* ---------- the frame by its own shape ---------- */
-  /* upright: a phone. The signs lie above and below the picture */
+  /* upright: a phone */
   @media (max-width: 640px) and (orientation: portrait) { .game { --want: calc(var(--wide) * 1.5); } }
   @media (min-width: 768px) { .game { --edge: 1.5rem; --head: 4.75rem; } }
   @media (min-width: 1024px) { .game { --foot: 0px; } }
   @container game (max-aspect-ratio: 1/1) {
     .game__panel--start .game__goals { order: 1; }                    /* the button first: the lower edge may be behind the booking bar */
-    .game__hud { grid-template: "steps steps" auto "meter tools" auto ". ." minmax(0, 1fr) "goal goal" auto "pose force" auto / minmax(0, 1fr) auto; gap: 0.45em; padding: 0.5em; }
-    .game__steps { justify-content: space-between; }
-    .game__steps li { flex: 1 1 auto; padding: 0.1em 0.3em; }
-    .game__meter { inline-size: auto; margin-inline: 0.3em; }
-    .game__tool:not(.game__tool--round) { inline-size: max(2.75rem, 2.75em); padding: 0; }
-    .game__tool > span { display: none; }
-    .game__goal { justify-self: stretch; margin-inline: 0.2em; font-size: 0.9375em; text-align: center; }
-    .game__pose { --takes: bottom; inline-size: auto; display: grid; grid-template-columns: 6em minmax(0, 1fr); align-items: center; gap: 0.6em; padding: 0.25em 0.6em 0.25em 0.3em; text-align: start; }
-    .game__force { --takes: bottom; align-self: end; inline-size: 5.4em; }
-    .game__act { grid-area: force; }
-    .game__pose--hint[data-round="2"] { grid-template-columns: minmax(0, 8em); justify-self: start; }
-    .game__act .game__button { padding-inline: 1.1em; }
-    .game__panel--end { grid-template: "rank" auto "stars" auto "score" auto "why" auto "row" auto / minmax(0, 1fr); justify-items: center; gap: 0.6em; }
-    .game__score { justify-self: center; }
   }
-  /* low: a phone on its side. The signs stand left and right of the picture */
+  /* low: a phone on its side */
   @container game (max-height: 21rem) and (min-aspect-ratio: 1/1) {
-    .game__hud { grid-template: "steps . tools" auto "pose . meter" auto ". . force" minmax(0, 1fr) "goal . act" auto / 13.5em minmax(0, 1fr) 11.5em; gap: 0.4em; padding: 0.4em 0.6em; }
-    .game__steps { --takes: left; }
-    .game__steps li { padding: 0.1em 0.4em; min-inline-size: 0; }
-    .game__tools { --takes: right; justify-self: end; }
-    .game__meter { --takes: right; align-self: start; inline-size: auto; margin-inline-start: 0.4em; }
-    .game__pose { --takes: left; align-self: start; inline-size: auto; display: grid; grid-template-columns: 5.2em minmax(0, 1fr); align-items: center; gap: 0.4em; padding: 0.2em 0.4em; text-align: start; }
-    .game__goal { --takes: left; font-size: 0.9375em; padding: 0.25em 0.8em; justify-self: stretch; }
-    .game__force { --takes: right; align-self: start; inline-size: 5.6em; }
-    .game__act { --takes: right; }
-    .game__act .game__button { inline-size: 100%; padding-inline: 0.5em; }
-    .game__pose--hint[data-round="2"] { grid-template-columns: minmax(0, 8em); justify-self: start; }
     .game__panel { gap: 0.5em; padding: 0.4em; }
     .game__goals { display: none; }
-    .game__panel--end { grid-template: "rank stars" auto "score why" auto "row row" auto / auto minmax(0, 27em); gap: 0.35em 1em; }
-    .game__panel .game__rank { font-size: 3.4em; }
-    .game__stars li { padding: 0 0.7em; }
-    .game__stars { gap: 0.2em; }
-    .game__score > span { display: none; }
-    .game__why { text-align: start; justify-self: start; font-size: 0.9375em; }
-    .game__answer svg { block-size: 24cqb; }
   }
 
-  /* ---------- movement ---------- */
   @media (prefers-reduced-motion: no-preference) {
-    .game__track > div { transition: transform 0.12s; }
     .is-loading .game__state::before { animation: game-turn 0.9s linear infinite; }
-    .game__pose.is-new { animation: game-new 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
-    .g-up { animation: game-up 0.5s ease-in-out infinite alternate; }
-    .g-side { animation: game-side 0.5s ease-in-out infinite alternate; }
-    .has-panel .g-up, .has-panel .g-side { animation: none; }
-    .game__card.is-running .game__band { animation: game-band 1.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
-    .game__rank { animation: game-rank 0.5s 0.15s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
-    .game__stars li { animation: game-star 0.4s 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
-    .game__stars li:nth-child(2) { animation-delay: 0.62s; }
-    .game__stars li:nth-child(3) { animation-delay: 0.84s; }
     @keyframes game-turn { to { transform: rotate(1turn); } }
-    @keyframes game-new { from { transform: scale(1.14) rotate(-3deg); } }
-    @keyframes game-up { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
-    @keyframes game-side { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
-    @keyframes game-band { 0% { transform: rotate(-4deg) translateX(-105%); } 22%, 78% { transform: rotate(-4deg) translateX(0); } 100% { transform: rotate(-4deg) translateX(105%); } }
-    @keyframes game-rank { from { transform: scale(3) rotate(20deg); opacity: 0; } }
-    @keyframes game-star { from { transform: translateX(2.5em); opacity: 0; } }
   }
 }

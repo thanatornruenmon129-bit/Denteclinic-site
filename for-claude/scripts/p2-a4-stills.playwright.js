@@ -8,8 +8,8 @@ async (page) => {
   const PAGES = { brushing: 'how-to-brush', whitening: 'before-whitening', toothpaste: 'baby-teeth-care' };
   const HOME = 'file:///C:/Users/hp/Desktop/dente%20web/dist/articles/', out = [];
   const LOOKS = {
-    wide: { view: [1440, 900], draw: [960, 557, 3], sizes: [1440], low: 0.2, quality: 0.86, name: (k) => `game-${k}-wide` },
-    tall: { view: [390, 844], draw: [360, 540, 4], sizes: [720], low: 0.36, quality: 0.84, name: (k) => `game-${k}-tall` },
+    wide: { view: [1440, 900], draw: [960, 557, 3], sizes: [1440], low: 0.2, quality: 0.8, name: (k) => `game-${k}-wide` },
+    tall: { view: [390, 844], draw: [360, 540, 4], sizes: [600], low: 0.36, quality: 0.66, name: (k) => `game-${k}-tall` },
     card: { view: [1440, 900], draw: [360, 270, 6], sizes: [960, 640, 320], low: 0, quality: 0.86, name: (k, w) => `card-${k}-${w}` },
   };
   await Promise.all(Object.entries(PAGES).map(async ([kind, slug]) => {

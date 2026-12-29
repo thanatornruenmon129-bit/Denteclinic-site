@@ -1,9 +1,9 @@
           <!-- P2-A4: the game of this article. What stands here is the picture, the name and the start button; assets/js/game.js fetches the game
                itself only when the button is pressed. Without JavaScript or WebGL: the picture and one line. Its words follow the approval of
                the article (content/articles.json "game"). -->
-          <section class="game" data-game="{{article.game.kind}}" data-words="{{article.game.words_json}}" aria-label="{{article.game.title}}">
+          <section class="game" data-game="{{article.game.kind}}" data-words='{{{article.game.words_json}}}' aria-label="{{article.game.title}}">
             <div class="game__frame game__frame--{{article.game.kind}}" data-frame>
-              <picture class="game__still"><source media="(max-width: 640px) and (orientation: portrait)" srcset="{{article.game.still_tall}}" width="720" height="1080"><img src="{{article.game.still_wide}}" width="1440" height="836" alt="" decoding="async"></picture>
+              <picture class="game__still"><source media="(max-width: 640px) and (orientation: portrait)" srcset="{{article.game.still_tall}}" width="600" height="900"><img src="{{article.game.still_wide}}" width="1440" height="836" alt="" decoding="async"></picture>
               <div class="game__hud" data-hud hidden>
                 <ol class="game__steps" data-takes role="list">
 {{#each article.game.steps}}                  <li data-step><span><i>{{this.n}}</i> <b>{{this.name}}</b></span></li>
