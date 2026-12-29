@@ -1854,3 +1854,19 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open: a look on a real iPhone and a slow Android phone (tear, touch on the buttons, address bar); the clinic's check of the ticket's words.
 - Next: Pao decides.
 - Decisions made: see decisions.md 2026-12-29 (P2-A5). Skill conflicts: none.
+
+## Task P2-A5, change — no wave over the hero, no tearing paper (2026-12-29)
+
+- Done (Pao, after seeing it on the page): both pieces removed with everything that served only them: scripts (stages, spring, WebGL, special handling of links, Tab, find in page and history), styles, the wrappers `.sea` and `.rip` with `templates/pages/home/after.html`, their tests and movement checks, pictures of the tear. The page scrolls like any other. No section of the home page may stay in place or be covered while scrolling, unless Pao asks.
+- Kept: water at the lower edge of the hero (three sheets, one wave in 30 s), torn edges, tape and torn lower edge as still pictures, stripes in the dentists button, ticket, hero buttons, orange promotions, questions, hidden badges.
+- Height of "ที่เดนเต้มีอะไรบ้าง", same as before P2-A5 at 390, 412, 820, 1024, 1280, 1366, 1440 and 1920, Thai and English, to a tenth of a pixel (at 360 3px lower). For that the dentists button is 44px high instead of 52 and stands beside its heading again; stripes and movement as before.
+- `assets/js/home.js`: 37,284 → 10,079 bytes (before P2-A5: 3,965); in the build 26,800 → 6,733. `home.css`: 32,009 → 27,167.
+- Whole page down and up at 390, 820, 844×390, 1024, 1366×680, 1440, 1920, English at 390 and 1440 (`p2-a5-moves.playwright.js`, new and shorter): 68 of 68. Every section keeps its place at every step, no gap, nothing held, layout shift 0; the water moves, covers the edge of the hero, touches no text and has the colour of the next section; links to #why, #first-visit, #services clicked and opened directly; every Tab stop visible; reduced motion, no JavaScript and print show everything. Last promotion ends while the page is online: the water takes the colour of the next section.
+- First view of the home, phone, slow 4G, processor 4× slower, compressing server, median of 3, before → after the change: largest paint 2132 → 2128 ms, 390 → 382 KB, 23 requests, shift 0; after going down the whole page 416 → 408 KB.
+- Pictures a second, 390, density 2, processor 4× slower: two runs: water 75 to 110, promotions 95 to 114, questions 141 to 142; 95 % of the pictures within 21 ms. A single picture of about 200 ms came once in each run, in a different place.
+- Checks on the final code: unit tests 578/578; check.mjs 6 of 6 PASS; layout groups 1–17, 22–24, 27: 3,690 PASS, 0 FAIL.
+- Check rules back to their old values (`layout-check.playwright.js`): counter visible 85 / 50 %, scallop share 15 %; the helper for wrappers is gone, only the water between two sections is skipped.
+- Screenshots: `screenshots/p2-a5-*.png`, taken again; those of the tear are gone.
+- Open: a look on a real iPhone and a slow Android phone; the clinic's check of the ticket's words.
+- Next: Pao decides.
+- Decisions made: see decisions.md 2026-12-29 (P2-A5 changed). Skill conflicts: none.

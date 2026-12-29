@@ -33,11 +33,11 @@ function run(edits = {}) {
 let cached;
 const seed = (p) => (cached ??= run())(p);
 
-// ---------- the water over the hero ----------
+// ---------- the water at the lower edge of the hero ----------
 
 test('water: between the hero and what follows, hidden from a screen reader, on both homes', () => {
   for (const p of ['index.html', 'en/index.html']) {
-    assert.match(seed(p), /<div class="sea">\s*<section class="hero"[\s\S]*?<\/section>\s*(?:<!--[^>]*-->\s*)?<div class="tide" aria-hidden="true"><svg [^>]*focusable="false">(?:<path class="tide__(?:back|middle|front)" d="[^"]+"\/>){3}<\/svg><\/div>\s*<div class="sea__front">/, p);
+    assert.match(seed(p), /<main id="main">\s*<section class="hero"[\s\S]*?<\/section>(?:\s|<!--[\s\S]*?-->)*<div class="tide" aria-hidden="true"><svg [^>]*focusable="false">(?:<path class="tide__(?:back|middle|front)" d="[^"]+"\/>){3}<\/svg><\/div>\s*<link rel="stylesheet" [^>]*>(?:\s|<!--[\s\S]*?-->)*<section id="(?:promotions|why)"/, p);
   }
 });
 
@@ -45,10 +45,11 @@ test('water: the still picture is the first moment of the moving one', () => {
   execFileSync(process.execPath, [join(ROOT, 'for-claude/scripts/make-tide.mjs'), '--check'], { cwd: ROOT, stdio: 'pipe' });
 });
 
-test('water: without a promotion the next section stands in the same place', () => {
+test('water: without a promotion it stands before the next section and takes its colour', () => {
   const html = run({ 'promotions.json': (list) => { list.length = 0; } })();
   assert.doesNotMatch(html, /id="promotions"/);
-  assert.match(/<div class="sea__front">[\s\S]*/.exec(html)[0], /^<div class="sea__front">\s*<link [^>]*>(?:\s|<!--[\s\S]*?-->|<div class="rip">)*<section id="why"/);
+  assert.match(html, /<div class="tide"[\s\S]*?<\/svg><\/div>\s*<link [^>]*>(?:\s|<!--[\s\S]*?-->)*<section id="why"/);
+  assert.match(source('assets/css/components.css'), /main:not\(:has\(> \.promotions\)\) > \.tide \{ --tide-front: var\(--color-surface-apricot\); \}/);
 });
 
 // ---------- the social security ticket and the two buttons ----------
@@ -91,20 +92,12 @@ test('promotions: the shapes are decoration, and one card stands in the page how
   assert.equal(html.match(/<span class="promo-card__shapes" aria-hidden="true"><\/span>/g).length, html.match(/<article class="promo-card/g).length);
 });
 
-// ---------- the paper that tears ----------
-test('the paper lies over the two sections after it, and without the script it is an ordinary page', () => {
-  const html = readFileSync(new URL('../../templates/pages/home/after.html', import.meta.url), 'utf8');
-  assert.match(html, /<div class="rip">\s*\{\{> home\/why\}\}\s*<div class="rip__under">[\s\S]*home\/first-visit[\s\S]*home\/services[\s\S]*<\/div>\s*<\/div>/);
-  const css = readFileSync(new URL('../../assets/css/home.css', import.meta.url), 'utf8');
-  assert.match(css, /\.rip__fx \{ display: none; \}/);
-  assert.doesNotMatch(css.replace(/@media screen \{\s*\.rip\.is-live \{[\s\S]*?\n {2}\}\n/, ''), /\.rip[^{]*\{[^}]*position: sticky/, 'held in place only while .is-live is on, never in print');
-  assert.match(css, /@media screen \{ \.inside \.is-waiting \{ opacity: 0; \} \}/, 'what waits for its entrance is there in print');
-});
-test('the line of the tear is the same in the script and in the shaders', () => {
-  const js = readFileSync(new URL('../../assets/js/home.js', import.meta.url), 'utf8');
-  const [, a] = /const wander = \(y\) => ([^;]+);/.exec(js), [, b] = /float wander\(float y\)\{return ([^;]+);/.exec(js);
-  const numbers = (s) => s.match(/\d*\.?\d+/g).map(Number).filter((n) => n);
-  assert.deepEqual(numbers(a), numbers(b));
+// ---------- the page scrolls like any other ----------
+test('no section of the home stays in place or is covered while scrolling, and "why" stands there finished (Pao, 2026-12-29)', () => {
+  const js = source('assets/js/home.js'), css = source('assets/css/home.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(css, /position:\s*(?:sticky|fixed)|is-live|is-waiting|is-coming|@keyframes (?:slip|print|quote|dentists)/);
+  assert.doesNotMatch(js, /webgl|scrollY|scrollTo|'scroll'|is-live|is-waiting/);
+  for (const p of ['index.html', 'en/index.html']) assert.doesNotMatch(seed(p), /class="(?:sea|sea__front|rip|rip__under)"/, p);
 });
 
 // ---------- the badges ----------

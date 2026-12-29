@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-29 — P2-A5 changed: no wave over the hero, no tearing paper
+- **Pao, after seeing it on the page:** both pieces are removed completely, code included: the wave that rises over the hero while scrolling, and all paper animation in "ที่เดนเต้มีอะไรบ้าง" (tear, curl, strips that unroll, swinging print, sentence that writes itself). No section of the home page may stay in place or be covered while scrolling, unless Pao asks.
+- **Pao, what stays:** the water at the lower edge of the hero as it is at rest, the still look of the paper, the stripes in the dentists button, the ticket, the two hero buttons, the orange promotions, the questions, the hidden badges. The section has its height from before P2-A5.
+- **Claude (build), dentists button 44px instead of 52px high, text 16px (15px on phones):** in its first size it stood on a line of its own and made the section 40 to 55px higher. On phones its heading is 20px instead of 22px for the same reason.
+- This replaces the lines below about the page height, the paper that gives way, the taller photo, the sheet lower than the screen and the layer under the paper.
+
 ## 2026-12-29 — P2-A5: the home page comes alive
 - **Pao (brief):** the prototype is approved; torn paper as natural as possible at every moment; the water sweeps far and fast while scrolling and flows slowly at rest; the hero photo keeps its size; dentists button version A; the "ตัวอย่าง" badges are not drawn.
 - **Pao (brief), badges:** hiding changes only the picture. Marks stay in the page and a release still stops on each of them. `?badges` shows them (Claude's choice, for our own checks).

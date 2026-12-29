@@ -12,7 +12,7 @@ const { SHEETS, REST, DEEP, STILL, length, ripple } = new Function('clamp', `${p
 const W = 1440, H = 102, k = 2 * Math.PI / length(W);
 const path = (s) => {
   let d = `M0 ${H}`;
-  for (let x = 0; x <= W; x += 24) d += `L${x} ${(H - 2 - REST - s[2] - DEEP * s[3] * ripple(s, x, k, STILL, 0)).toFixed(1)}`;
+  for (let x = 0; x <= W; x += 24) d += `L${x} ${(H - 2 - REST - s[2] - DEEP * s[3] * ripple(s, x, k, STILL)).toFixed(1)}`;
   return `${d}L${W} ${H}Z`;
 };
 const html = `      <!-- P2-A5: the water at the lower edge of the hero, still. Written by for-claude/scripts/make-tide.mjs, never by hand; home.js lets it flow -->

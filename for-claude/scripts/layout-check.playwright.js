@@ -14,11 +14,11 @@ async (realPage) => {
   let failures = 0;
   const check = (ok, msg) => { lines.push(`${ok ? 'PASS' : 'FAIL'}  ${msg}`); if (!ok) failures++; };
 
-  // P2-A5: the hero, the water and the sections stand in wrappers (.sea, .sea__front, .rip, .rip__under), so "the next band" is not the next
-  // sibling any more. window.lcNext / window.lcPrev give the neighbour band; window.lcWater the still water at the foot of the hero (what
+  // P2-A5: water stands between the hero and the next section, so "the next band" is not always the next sibling.
+  // window.lcNext / window.lcPrev give the neighbour band; window.lcWater the still water at the foot of the hero (what
   // shows of it, cut at the screen: on phones the drawing is wider than the screen on purpose).
   const lcHelp = () => {
-    const bands = () => [...document.querySelectorAll('main .section, main > *, .site-footer')].filter((e) => !e.matches('.sea, .rip'));
+    const bands = () => [...document.querySelectorAll('main > *, .site-footer')].filter((e) => !e.matches('.tide, link'));
     window.lcNext = (e) => { const b = bands(); return b[b.indexOf(e) + 1]; };
     window.lcPrev = (e) => { const b = bands(); return b[b.indexOf(e) - 1]; };
     window.lcWater = () => { const e = document.querySelector('.tide__still'), h = document.querySelector('.hero'); if (!e || !h) return null; const b = h.getBoundingClientRect().bottom, w = document.documentElement.clientWidth; return { left: 0, right: w, top: b - 46, bottom: b + 2, height: 46, sheets: e.querySelectorAll('path').length, front: getComputedStyle(e.querySelector('.tide__front')).fill, past: -parseFloat(getComputedStyle(e).bottom) }; };
@@ -254,7 +254,7 @@ async (realPage) => {
     const y = m.why || {};
     // P1-A19 (Pao): the photo is not signed off yet (clinic.json interior_photo_approved), so a preview shows one badge
     check(y.real === true && y.badges === 1 && y.waiting, `${label}: Why photo is the real photo (data-real="photo") with one ตัวอย่าง badge until it is signed off (badges ${y.badges})`);
-    check(y.counterTopIn === true && y.counterVisible >= (/^1024/.test(label) ? 0.6 : 0.85) /* P2-A5: the section fills the screen, at 1024 the photo is a tall strip */, `${label}: Why reception counter in view (${Math.round((y.counterVisible || 0) * 100)}% visible, top edge in: ${y.counterTopIn}; ratio ${y.ratio}, object-position ${y.objectPosition})`);
+    check(y.counterTopIn === true && y.counterVisible >= 0.85, `${label}: Why reception counter in view (${Math.round((y.counterVisible || 0) * 100)}% visible, top edge in: ${y.counterTopIn}; ratio ${y.ratio}, object-position ${y.objectPosition})`);
     lines.push(`INFO  ${label}: first view loads ${m.firstView.length} image file(s), ${m.firstViewKb} KB (${m.firstView.map((f) => `${f.file} ${f.kb}`).join(', ') || 'none'}); after full scroll ${m.allKbAfterScroll} KB`);
   };
 
@@ -576,10 +576,10 @@ async (realPage) => {
   // attached to content come back in Task 7F (MASTER §5.2.2 v1.3). The Why photo blob (7A) is checked in the 7A block.
   const E_SECTIONS = ['services', 'why', 'first-visit', 'promotions', 'reviews', 'info'];
   const E_STRAY_HOSTS = ['.services', '.why', '.promotions', '.reviews', '.contact-rows'];   // P1-A15: .contact-map is gone
-  const E_TEXT_OFF = 'main .section:not(.hero) *:not(.promotions__shapes, .promotions__shapes *) { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .site-header, .action-bar { visibility: hidden !important; }';
+  const E_TEXT_OFF = 'main > .section:not(.hero) *:not(.promotions__shapes, .promotions__shapes *) { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; } .site-header, .action-bar { visibility: hidden !important; }';
   const APRICOT_100 = 'rgb(255, 224, 191)', PEACH_100 = 'rgb(253, 231, 214)';
   const eGeometry = (p, hosts) => p.evaluate((hosts) => {
-    const sec = (name) => document.querySelector(`main .section.${name}`);
+    const sec = (name) => document.querySelector(`main > .section.${name}`);
     const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
     const why = sec('why');
     const sections = {};
@@ -598,7 +598,7 @@ async (realPage) => {
   const eTextRuns = (p) => p.evaluate((names) => {
     const runs = [];
     for (const name of names) {
-      const s = document.querySelector(`main .section.${name}`);
+      const s = document.querySelector(`main > .section.${name}`);
       const walker = document.createTreeWalker(s, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const el = n.parentElement, st = getComputedStyle(el);
@@ -669,7 +669,7 @@ async (realPage) => {
     const settle = () => p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; await document.fonts.ready; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 400)))); });
     await settle();
     if (!mobile) {   // taller viewport so each section fits on screen (the page still scrolls: the scrollbar stays)
-      const tallest = await p.evaluate(() => Math.max(...[...document.querySelectorAll('main .section:not(.hero)')].map((s) => s.getBoundingClientRect().height)));
+      const tallest = await p.evaluate(() => Math.max(...[...document.querySelectorAll('main > .section:not(.hero)')].map((s) => s.getBoundingClientRect().height)));
       await p.setViewportSize({ width: w, height: Math.max(900, Math.ceil(tallest) + 20) });
       await settle();
     }
@@ -897,7 +897,7 @@ async (realPage) => {
     const ctx = await browser.newContext(mobile ? { viewport: { width: w, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: w, height: 900 } });
     const p = await ctx.newPage(); await p.goto(BASE); await p.evaluate(async () => { await document.fonts.ready; for (const i of document.querySelectorAll('img')) i.loading = 'eager'; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
     const r = await p.evaluate(() => {
-      const secs = [...document.querySelectorAll('main .section:not(.hero)')];
+      const secs = [...document.querySelectorAll('main > .section:not(.hero)')];
       // P2-A2b: #why ends in torn paper and has its own room (7b facts), so the pairs with it are not compared
       const gaps = []; for (let i = 0; i + 1 < secs.length; i++) { if (secs[i].id === 'why' || secs[i + 1].id === 'why') continue; const a = secs[i].querySelector(':scope > .container').getBoundingClientRect(), b = secs[i + 1].querySelector(':scope > .container').getBoundingClientRect(); gaps.push(+(b.top - a.bottom).toFixed(1)); }
       const rect = (e) => { const q = e.getBoundingClientRect(); return { left: q.left, top: q.top + scrollY, right: q.right, bottom: q.bottom + scrollY }; };
@@ -993,8 +993,8 @@ async (realPage) => {
       const probe = (tok) => { const d = document.createElement('div'); d.style.backgroundColor = `var(${tok})`; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; };
       const effBg = (el) => { for (let n = el; n; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
       const main = document.querySelector('main');
-      const first = main.querySelector('.sea > *');
-      const lower = [...main.querySelectorAll('.section:not(.hero)')];
+      const first = main.firstElementChild;
+      const lower = [...main.querySelectorAll(':scope > .section')];
       const order = lower.map((s) => names.find((n) => s.classList.contains(n)) || s.className);
       const bands = [first, ...lower, document.querySelector('.site-footer')].map((e) => ({ name: e.classList[e.classList.length - 1] || e.tagName, bg: effBg(e) }));
       const want = Object.fromEntries(Object.entries(bgs).map(([k, t]) => [k, probe(t)]));
@@ -1110,7 +1110,6 @@ async (realPage) => {
     await p.evaluate(async () => { for (const i of document.querySelectorAll('img')) i.loading = 'eager'; await document.fonts.ready; for (const i of document.querySelectorAll('img')) await i.decode().catch(() => {}); });
     const vp = p.viewportSize();
     const secH = await p.evaluate(() => document.querySelector('.why').getBoundingClientRect().height);
-    await p.evaluate((h) => { document.querySelector('.why').style.minBlockSize = h + 'px'; }, secH);   // P2-A5: the sheet fills the screen: it must not grow with the taller window of the picture
     if (secH + 40 > vp.height) await p.setViewportSize({ width: vp.width, height: Math.ceil(secH) + 40 });   // same width → same srcset file
     await p.evaluate(async () => { window.scrollTo(0, document.querySelector('.why').getBoundingClientRect().top + scrollY - 20); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150)))); });
     const geo = await p.evaluate(() => {
@@ -1198,7 +1197,7 @@ async (realPage) => {
     const near = nearShapes(geo, grid, 16);
     check(near.length === 0, `${label}: every text, strip and button ≥ 16px from photo and paper (${near.join(', ') || 'clear'})`);
     const kept = seenShare(grid, s, geo.counter);
-    check(kept >= (wide ? 0.38 : 0.85), `${label}: reception counter ${(kept * 100).toFixed(0)}% visible inside the edge (≥ ${wide ? '38 (P2-A5: the section fills the screen, so the photo is taller; was 50), a tall narrow window' : 85}%)`);
+    check(kept >= (wide ? 0.5 : 0.85), `${label}: reception counter ${(kept * 100).toFixed(0)}% visible inside the edge (≥ ${wide ? '50, a tall narrow window' : 85}%)`);
     const stray = strayPaint(grid, mobile ? 8 : 0, s.top % 1 > 0.01 ? 1 : 0);
     check(geo.scrollOk && stray.n === 0, `${label}: no horizontal scroll, no stray paint away from the shapes (${stray.n} px${stray.n ? ', first at x ' + stray.x + ' y ' + stray.y : ''})`);
     await ctx.close();
@@ -1230,7 +1229,7 @@ async (realPage) => {
     check(m.n > 500 && m.gap >= 12, `${label}: a minute of swells, ${m.n} different shapes, never closer than ${m.gap.toFixed(1)}px to a text, strip or button (≥ 12)`);
     check(!m.early && m.stops, `${label}: untouched before it comes on the screen (${!m.early}), stands still after it left (${m.stops})`);
     await p.emulateMedia({ reducedMotion: 'reduce' });
-    const calm = await p.evaluate(async () => { const e = document.querySelector('.inside__photo'); e.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 200)); for (let i = 0; i < 90; i++) for (const f of window.__q.splice(0)) f(performance.now() + i * 50); /* P2-A5: paper and water may still come to rest, then nothing asks for another picture */ return e.style.clipPath === '' && window.__q.length === 0 && /^polygon/.test(getComputedStyle(e).clipPath); });
+    const calm = await p.evaluate(async () => { const e = document.querySelector('.inside__photo'); e.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 200)); for (const f of window.__q.splice(0)) f(performance.now()); return e.style.clipPath === '' && window.__q.length === 0 && /^polygon/.test(getComputedStyle(e).clipPath); });
     check(calm, `${label}: reduced motion shows the still shape and draws nothing`);
     await ctx.close();
   }
@@ -2348,7 +2347,7 @@ async (realPage) => {
       const t = document.querySelector('#promotions .carousel__track');
       const s = getComputedStyle(t);
       const q = t.getBoundingClientRect();
-      t.scrollIntoView({ block: 'center' }); t.scrollLeft = 0; await new Promise((r) => setTimeout(r, 1500));   // P2-A5: the section glides to its place with the water; measured at rest
+      t.scrollIntoView({ block: 'center' }); t.scrollLeft = 0;
       const q2 = t.getBoundingClientRect();
       const arrows = [...document.querySelectorAll('#promotions .carousel__controls button')].map((b) => ({ hidden: b.hidden, w: b.offsetWidth, h: b.offsetHeight, l: b.getBoundingClientRect().left }));
       return { bar: t.offsetHeight - t.clientHeight - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth), l: q2.left, r: q2.right, b: q2.bottom, cw: t.clientWidth, sw: t.scrollWidth, arrows, sw2: s.scrollbarWidth };
@@ -2409,7 +2408,7 @@ async (realPage) => {
       const left = s.left !== 'auto' ? ox + parseFloat(s.left) : ox + host.clientWidth - parseFloat(s.right) - w;
       return { l: left, r: left + w, t: top, b: top + h, w, h, mask: s.maskImage || s.webkitMaskImage || 'none', bg: s.backgroundColor, pe: s.pointerEvents, tf: s.transform };
     };
-    const hosts = [...document.querySelectorAll('main .section, main > *, .site-footer')];
+    const hosts = [...document.querySelectorAll('main > *, .site-footer')];
     const shapes = [];
     for (const host of hosts) for (const ps of ['::before', '::after']) {
       const b = pbox(host, ps);
@@ -2495,7 +2494,7 @@ async (realPage) => {
       check(e.covers.length === 0, `${label} ${e.name} no-control-covered: ${e.covers.join(', ') || 'none'}`);
       const px = await strip8e(p, { ...e, aboveRgb: rgb8e(e.above), belowRgb: rgb8e(e.below), mobile }, m.cw);
       check(px.bad === 0, `${label} ${e.name} no-seam: ${px.bad} pixels outside the two band colours ${px.firstBad || ''}`);
-      check(px.shareA > 0.15 && px.shareB > 0.12 /* P2-A5: was 0.15; the layer under the paper lies on whole pixels */ && px.span >= 4, `${label} ${e.name} shape-visible: inside the box ${(px.shareA * 100).toFixed(0)} % shape colour (band ${e.paint}) / ${(px.shareB * 100).toFixed(0)} % the other band, edge varies ${px.span.toFixed(1)}px (≥ 4)`);
+      check(px.shareA > 0.15 && px.shareB > 0.15 && px.span >= 4, `${label} ${e.name} shape-visible: inside the box ${(px.shareA * 100).toFixed(0)} % shape colour (band ${e.paint}) / ${(px.shareB * 100).toFixed(0)} % the other band, edge varies ${px.span.toFixed(1)}px (≥ 4)`);
     }
     await ctx.close();
   }
@@ -2664,7 +2663,7 @@ async (realPage) => {
       const lb = `${label} ${sel.slice(1)}`;
       const sb = await p.evaluate(async (s) => {
         const t = document.querySelector(`${s} .carousel__track`);
-        t.scrollIntoView({ block: 'center' }); t.scrollLeft = 0; await new Promise((r) => setTimeout(r, 1500));   // P2-A5: as in 8E-B
+        t.scrollIntoView({ block: 'center' }); t.scrollLeft = 0;
         const st = getComputedStyle(t); const q = t.getBoundingClientRect();
         const bar = t.offsetHeight - t.clientHeight - parseFloat(st.borderTopWidth) - parseFloat(st.borderBottomWidth);
         const arrows = [...document.querySelectorAll(`${s} .carousel__controls button`)].filter((b) => !b.hidden && b.offsetWidth > 0).map((b) => { const r = b.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
@@ -4314,7 +4313,7 @@ async (realPage) => {
           items: $$('#faq details').map((d) => { const s = $('summary', d), a = $('.faq-item__answer', d), v = $('.faq-item__plus', d); return { open: d.open, h: R(s).height, sign: R($('.faq-item__sign', d)).width, plus: R(v).height > 0.5, side: $$('*', d).filter((e) => R(e).width > 0 /* not the hidden line of the plus */ && a.checkVisibility({ contentVisibilityAuto: true }) && (R(e).right > R(d).right + 1 || R(e).left < R(d).left - 1)).length, answer: a.checkVisibility() && R(a).height > 0, cut: a.scrollWidth - a.clientWidth > 1 }; }),
           nav: $$('.site-header nav a, .site-footer nav a').filter((a) => a.textContent.trim() === 'คำถามที่พบบ่อย').length,
           articles: !!$('#articles'), contact: box($('.contact-block')), list: box($('.contact-block .contact-list')), maps: box($('.contact-block .contact-maps')), rows: $$('.contact-block .contact-row').map(box), grid: box($('.info__grid')),
-          bands: [...$$('main .section, main > *'), $('.site-footer')].filter((e) => !e.matches('.sea, .rip')).map(bg), scallop: sv && getComputedStyle(sv, '::after').backgroundColor, next: sv && bg(window.lcNext(sv)),
+          bands: [...$$('main > *'), $('.site-footer')].filter((e) => !e.matches('.tide, link')).map(bg), scallop: sv && getComputedStyle(sv, '::after').backgroundColor, next: sv && bg(window.lcNext(sv)),
         };
       });
       await ctx.close();

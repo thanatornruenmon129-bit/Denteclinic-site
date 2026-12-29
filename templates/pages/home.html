@@ -1,9 +1,15 @@
   <main id="main">
-    <!-- P2-A5: the hero stands still while the next section washes over it (home.css, home.js). .tide has no height of its own: its water
-         stands on the upper edge of .sea__front and takes the colour of the section there. Without a promotion that is the paper of "why". -->
-    <div class="sea">
-{{> home/hero}}{{> tide}}      <div class="sea__front">
-{{#if section_css}}        <link rel="stylesheet" href="{{section_css}}">
-{{/if}}{{> home/promotions}}{{#if promotions}}{{else}}{{> home/after}}{{/if}}      </div>
+{{> home/hero}}    <!-- P2-A5: the water at the lower edge of the hero. .tide has no height of its own: it stands on the line between the hero and the next
+         section and has that section's colour. home.css is asked for here, not in the head: the first view does not wait for it. -->
+{{> tide}}{{#if section_css}}    <link rel="stylesheet" href="{{section_css}}">
+{{/if}}{{> home/promotions}}
+{{> home/why}}
+{{#if confirmed.first_visit.show}}{{> home/first-visit}}{{/if}}{{> home/services}}
+{{> home/reviews}}{{#if faq}}{{> home/faq}}{{/if}}    <div class="section info">
+      <div class="container info__grid{{#if articles}}{{else}} info__grid--contact{{/if}}">
+        <!-- Contact comes FIRST in the DOM so mobile shows it before articles (MASTER §2.2.4).
+             From 1024px the grid shows articles left, contact right (mockup); accepted tab-order difference. -->
+{{> home/contact}}
+{{#if articles}}{{> home/articles}}{{/if}}      </div>
     </div>
-{{#if promotions}}{{> home/after}}{{/if}}  </main>
+  </main>

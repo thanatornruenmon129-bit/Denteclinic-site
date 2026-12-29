@@ -193,10 +193,10 @@ const VERIFIED = [/ data-ph="map-link"/, /<!-- Address (?:(?!-->)[\s\S])*-->/, /
 const DECORATION = [/<svg class="section-icon"[\s\S]*?<\/svg>/g, /\s*<img class="decor-accent decor-accent--(?:sparkle-a|heart-b)"[^>]*>/g];
 // Task 8 (P1-A15): the contact block has no map box and no QR box any more (its own tests: contact.test.mjs), compared apart.
 const CONTACT = /\s*<section id="contact"[\s\S]*?<\/section>/;
-// P2-A5: the hero has its own look (home-motion.test.mjs), and the page has wrappers for what stands still while it scrolls: both compared apart.
+// P2-A5: the hero has its own look (home-motion.test.mjs), and water stands between it and the promotions: both compared apart.
 const HERO = /\s*<section class="hero"[\s\S]*?<\/section>/;
-const STAGES = [/\s*<!-- P2-A5[\s\S]*?-->/g, /\s*<div class="tide"[\s\S]*?<\/svg><\/div>/, /\s*<link rel="stylesheet" href="assets\/css\/home\.css">/];
-test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero, the wrappers of P2-A5, the verified map and address notes, the removed decoration, and the promotions, why, services, reviews, FAQ, articles and contact sections', () => {
+const WATER = [/\s*<!-- P2-A5[\s\S]*?-->/g, /\s*<div class="tide"[\s\S]*?<\/svg><\/div>/, /\s*<link rel="stylesheet" href="assets\/css\/home\.css">/];
+test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace collapsed) apart from the hero and its water, the verified map and address notes, the removed decoration, and the promotions, why, services, reviews, FAQ, articles and contact sections', () => {
   const main = (html) => [HERO, SERVICES, PROMOTIONS, WHY, REVIEWS, FAQ, ARTICLES, CONTACT, ...VERIFIED, ...DECORATION, /<!--[\s\S]*?-->/g].reduce((s, re) => s.replace(re, ''), /<main id="main">[\s\S]*?<\/main>/.exec(html)[0]).replace(/\s+/g, ' ');
   const built = /<main id="main">[\s\S]*?<\/main>/.exec(read(seedPreview().outDir, 'index.html'))[0];
   assert.match(built, HERO_CALL, 'the hero phone line is present');
@@ -205,11 +205,8 @@ test('the Thai home <main> equals the Phase 0 index.html <main> (whitespace coll
   // P2-A2: each step of the first visit has its drawing around the number; the words are the same
   const ART = /<span class="step__art" aria-hidden="true"><svg class="drawing"[\s\S]*?<\/svg><span class="step__num">(\d)<\/span><\/span>/g;
   assert.equal(built.match(ART).length, 3);
-  const text = [HERO, ...STAGES].reduce((s, re) => s.replace(re, ''), built.replace(ART, '<span class="step__num" aria-hidden="true">$1</span>'));
-  const unwrapped = main(text).replace(/<div class="(?:sea|sea__front|rip|rip__under)"> ?/g, '');
-  // the closing tags of the wrappers stand alone: compared without any closing div on either side
-  const loose = (s) => s.replace(/ ?<\/div>/g, '');
-  assert.equal(loose(unwrapped), loose(main(read(ROOT, 'index.html'))));
+  const text = [HERO, ...WATER].reduce((s, re) => s.replace(re, ''), built.replace(ART, '<span class="step__num" aria-hidden="true">$1</span>'));
+  assert.equal(main(text), main(read(ROOT, 'index.html')));
 });
 
 // ---------- Task 2b (P1-A6): contact facts from data, flags drive the markers, phone beside LINE ----------
