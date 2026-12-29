@@ -217,6 +217,12 @@
     });
   })();
 
+  // ---------- the promotions: shapes and water rest while nobody sees them ----------
+  (function () {
+    const promos = $('.promotions');
+    if (promos) new IntersectionObserver((e) => promos.classList.toggle('is-away', !e[e.length - 1].isIntersecting)).observe(promos);
+  })();
+
   // ---------- 4 the edge of the clinic photo ----------
   // Long slow swells run along it, down the side and round the bottom; the orange paper behind has its own rhythm. Below 1024px only the
   // lower edge shows, so only that moves.

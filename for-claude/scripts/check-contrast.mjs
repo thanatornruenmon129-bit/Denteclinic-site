@@ -116,6 +116,10 @@ for (const bg of ['--color-stage-sheet', '--color-stage-water']) pairs.push({ fg
 pairs.push({ fg: '--color-paper-number', bg: '--color-surface', min: 4.5, option: 'B' });
 // P2-A5: white text on the green booking button
 pairs.push({ fg: '--color-surface', bg: '--color-go', min: 4.5, option: 'B' });
+// P2-A5: the promotion card: text and focus ring on it and on its shapes, its button on it, white on the button
+for (const bg of ['--color-promo', '--color-promo-light', '--color-accent-spot']) for (const fg of ['--color-text', '--color-focus']) pairs.push({ fg, bg, min: 4.5, option: 'B' });
+pairs.push({ fg: '--color-promo-button', bg: '--color-promo', min: 3.0, option: 'B' });
+pairs.push({ fg: '--color-surface', bg: '--color-promo-button', min: 4.5, option: 'B' });
 // (The 8D "โปรเด่น" ribbon, brown-900 on --color-accent-spot, is already covered by the 8B-2 pair above.)
 
 let lowest = null;

@@ -24,6 +24,7 @@
   --pink-100:#FCCFE0; --pink-400:#F58FB6; --tangerine-600:#EC6A1C; --peach-250:#FFCFA3; --sun-pale:#FFE9A6; --sun-dot:#FFC94F;
 
   /* Phase 2 (P2-A5): the booking button turns green. go-700 is darker than the green of LINE: white text on it 5.0:1. */
+  --tangerine-300:#FF9D5C;   /* the promotion card: brown-900 on it 7.0:1 */
   --go-700:#07803A; --go-500:#06B14B; --go-300:#7FD86A;
 
   /* Phase 2 (P2-A4): the frame of the article games only: ink, stripes of the two grounds, paper, signs. Drawings and 3D keep theirs in their

@@ -82,3 +82,11 @@ test('buttons: the booking button keeps its link and text and carries the clinic
     assert.equal(seed(p).match(/<svg class="service-item__icon"/g).length, 7, p);
   }
 });
+
+// ---------- promotions ----------
+
+test('promotions: the shapes are decoration, and one card stands in the page however many there are', () => {
+  const html = seed('index.html');
+  assert.match(html, /<section id="promotions"[^>]*>\s*(?:<!--[^>]*-->\s*)?<div class="promotions__shapes" aria-hidden="true">/);
+  assert.equal(html.match(/<span class="promo-card__shapes" aria-hidden="true"><\/span>/g).length, html.match(/<article class="promo-card/g).length);
+});

@@ -46,6 +46,7 @@
   --color-paper-number: var(--flame-750);      /* P2-A2b: the large opening times on white paper (5.06:1), whatever the CTA option */
   --color-game-ink: var(--game-ink); --color-game-sign: var(--game-orange); --color-game-button: var(--game-sun); --color-game-done: var(--game-teal-600); --color-game-track: var(--game-track); --color-game-warn: var(--game-red);   /* P2-A4: the frame of the article games */
   --color-go: var(--go-700); --color-go-mid: var(--go-500); --color-go-light: var(--go-300);   /* P2-A5: the booking button when it is touched; the lighter ones only sweep past */
+  --color-promo: var(--tangerine-300); --color-promo-light: var(--apricot-300); --color-promo-button: var(--flame-800);   /* P2-A5: the promotion card, the shapes in it (text may stand on both), its button */
   --color-focus: var(--brown-900);
   --color-rating: var(--gold-700);
   --color-line-brand: var(--line-green);       /* LINE brand only, never text (MASTER §3.2.6) */
