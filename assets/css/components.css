@@ -116,6 +116,9 @@
   white-space: nowrap;
   vertical-align: middle;
 }
+/* P2-A5 (Pao): a clean preview. The badges are not drawn; the marks stay in the markup, and a release still stops on every one of them.
+   ?badges in the address shows them again (main.js). */
+:root:not([data-badges]) .sample-badge { display: none; }
 
 /* ---------- Image placeholder panel ---------- */
 .ph-img {
@@ -2256,7 +2259,9 @@
   .faq-item__question { display: block; }
   .faq-item__sign { display: inline-block; vertical-align: -0.2em; margin-inline-start: var(--space-1); }
 }
-.faq-item[open] .faq-item__plus { display: none; }
+.faq-item[open]:not(.is-closing) .faq-item__plus { transform: scaleY(0); }      /* + turns into − */
+.faq-item__plus { transform-origin: 12px 12px; }
+.faq-item__body.is-sliding { overflow: clip; }     /* main.js: while the answer slides */
 .faq-item__body { padding-block-end: var(--space-5); }
 .faq-item__link {
   display: inline-flex;

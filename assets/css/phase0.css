@@ -342,3 +342,6 @@
     .sso-badge__logo { block-size: 3rem; }
   }
 }
+
+/* P2-A5: the site no longer draws the "ตัวอย่าง" badges; this page stays as it was */
+:root:not([data-badges]) .sample-badge { display: inline-flex; }

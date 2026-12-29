@@ -226,6 +226,49 @@
     }
   }
 
+  /** ?badges shows the "ตัวอย่าง" badges again (P2-A5, Pao: a clean preview). They are only not drawn; the marks stay in the page. */
+  function initBadges() {
+    if (new URLSearchParams(window.location.search).has('badges')) root.dataset.badges = '';
+  }
+
+  /** Questions slide open and shut (P2-A5). <details> does the work, also without this script; this only draws the way between the two
+   *  states. It can be turned round at any moment and goes on from where it is. Reduced motion: opens at once, as the browser does it. */
+  function initQuestions() {
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!Element.prototype.animate) return;
+    document.querySelectorAll('.faq-item').forEach(function (item) {
+      var body = item.querySelector('.faq-item__body'), running = [];
+      function stop() { running.forEach(function (a) { a.onfinish = null; a.cancel(); }); running = []; }
+      item.querySelector('summary').addEventListener('click', function (e) {
+        if (calm.matches || !body) return;
+        e.preventDefault();
+        var opening = !item.open || item.classList.contains('is-closing');
+        // where it stands now, also in the middle of the way
+        var now = item.open ? window.getComputedStyle(body) : null, words = Array.prototype.slice.call(body.children);
+        var from = now ? { height: body.getBoundingClientRect().height + 'px', paddingBlockEnd: now.paddingBlockEnd } : { height: '0px', paddingBlockEnd: '0px' };
+        var seen = words.map(function (w) { var s = window.getComputedStyle(w); return now ? { opacity: s.opacity, transform: s.transform } : { opacity: 0, transform: 'translateY(-14px)' }; });
+        stop();
+        item.open = true;
+        item.classList.toggle('is-closing', !opening);
+        var full = body.getBoundingClientRect().height, time = Math.min(900, 380 + full * 1.5);
+        var to = opening ? { height: full + 'px', paddingBlockEnd: window.getComputedStyle(body).paddingBlockEnd } : { height: '0px', paddingBlockEnd: '0px' };
+        time *= opening ? 1 : 0.75;
+        body.classList.add('is-sliding');
+        words.forEach(function (w, i) {
+          running.push(w.animate([seen[i], opening ? { opacity: 1, transform: 'none' } : { opacity: 0, transform: 'translateY(-8px)' }], { duration: time * (opening ? 0.9 : 0.6), easing: 'ease-out', fill: 'forwards' }));
+        });
+        var slide = body.animate([from, to], { duration: time, easing: 'cubic-bezier(0.3, 0.75, 0.25, 1)', fill: 'forwards' });
+        running.push(slide);
+        slide.onfinish = function () {
+          if (!opening) item.open = false;
+          item.classList.remove('is-closing');
+          body.classList.remove('is-sliding');
+          stop();
+        };
+      });
+    });
+  }
+
   /** /faq/#<id> opens its question (Task 8b). Without JS the browser still goes to the closed question. */
   function initQuestionLink() {
     function openFromAddress() {
@@ -275,6 +318,8 @@
     initMenu();
     initCarousels();
     initStepsPath();
+    initBadges();
+    initQuestions();
     initQuestionLink();
     initStageGuard();
     initServiceDrawings();

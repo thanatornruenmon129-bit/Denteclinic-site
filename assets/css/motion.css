@@ -66,6 +66,11 @@
       .sso-card:hover .sso-card__tick { animation-name: card-tick-again; animation-delay: calc(var(--i) * 0.12s); }
     }
 
+    /* Questions (P2-A5): the sign turns while the answer slides (main.js) */
+    .faq-item__sign { transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.4, 1); }
+    .faq-item[open]:not(.is-closing) .faq-item__sign { transform: rotate(180deg); }
+    .faq-item__plus { transition: transform 0.35s ease; }
+
     /* The two hero buttons (P2-A5) */
     .btn-go::before { transition: transform 1s cubic-bezier(0.45, 0.05, 0.3, 1); }
     .btn-go__icon > svg { transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.4, 1); }

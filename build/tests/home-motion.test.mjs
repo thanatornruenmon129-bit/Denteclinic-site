@@ -106,3 +106,14 @@ test('the line of the tear is the same in the script and in the shaders', () => 
   const numbers = (s) => s.match(/\d*\.?\d+/g).map(Number).filter((n) => n);
   assert.deepEqual(numbers(a), numbers(b));
 });
+
+// ---------- the badges ----------
+test('the badges are only not drawn: the marks stay in every preview page and the gate still stops on them', async () => {
+  const css = readFileSync(new URL('../../assets/css/components.css', import.meta.url), 'utf8');
+  assert.match(css, /:root:not\(\[data-badges\]\) \.sample-badge \{ display: none; \}/);
+  const { releaseGate } = await import('../gate.mjs');
+  const found = releaseGate([{ path: 'x.html', html: '<p data-ph="sample">1<span class="sample-badge">ตัวอย่าง</span></p>' }]);
+  assert.equal(found.ok, false);
+  for (const mark of ['data-ph', 'sample-badge', 'ตัวอย่าง badge']) assert.ok(found.problems.some((l) => l.includes('"' + mark + '"')), mark);
+  assert.match(readFileSync(new URL('../../templates/partials/promo-card.html', import.meta.url), 'utf8'), /class="sample-badge/);
+});
