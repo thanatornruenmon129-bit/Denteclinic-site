@@ -476,98 +476,163 @@
   .hero__title { font-size: var(--text-display-tablet); }
 }
 .display-accent { color: var(--color-display-accent); }   /* ≥ 24px only; H1 is ≥ 34px */
-.hero__lead {
-  margin-block-start: var(--space-4);
-  color: var(--color-text-muted);
-  font-size: var(--text-body-lg);
-  line-height: var(--leading-body-lg);
-}
-/* Task 8A-5: social-security badge = Pao's kraft paper frame (sso-frame*.webp, MASTER §5.2.2 AI-image exception) with
-   the official SSO logo upright in its white window, text next to it. The frame IS the sticker (no card surface,
-   border or shadow). Only the frame image is tilted −1° (MASTER §6.2.14 R2); the logo is not inside the tilted layer.
-   Window measured in the 1228×1266 source: x 231–1023, y 233–1021 → left 18.81 %, top 18.40 %, 64.50 % × 62.24 %.
-   The logo is scaled proportionally only (height set, width from its own ratio 3840:4041).
-   < 1320: one row under the H1, frame 96px, text right, vertically centred.
-   ≥ 1320: right of the H1 (beside eyebrow + H1), frame 140px, text centred under it (Pao 2026-11-30: 1024–1279 has
-   no room beside the H1 without a 3-line H1; 1280–1319 only fits once Kanit has loaded). */
-.sso-badge {
-  display: flex;
-  flex-wrap: wrap;                               /* Task 8Z (QA N1): at large text on a narrow phone the text drops under
-                                                    the frame instead of running past the screen; at 100 % it always fits */
-  inline-size: fit-content;
-  align-items: center;
-  gap: var(--space-3);
-  margin-block-start: var(--space-4);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-}
-.sso-badge__mark {
+/* P2-A5: social security = a paper ticket: yellow stub with the logo, tape, five treatments that get ticked. Only the paper (::before) is
+   tilted (MASTER §6.2.14 R2); the logo stands upright, on white, scaled proportionally only. Sizes follow the text column (container
+   "hero-text"), so large text gets the narrow form. The motion is in motion.css. */
+.sso-card {
+  --stub: 5.125rem;
+  --notch: 0.6rem;
+  --shade: var(--color-text-accent);
   position: relative;
-  flex: none;
-  inline-size: 6rem;                             /* 96px frame */
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: var(--stub) minmax(0, 1fr);
+  max-inline-size: 36.5rem;                      /* 584px */
+  margin-block-start: 1.25rem;                   /* the tape stands 13px above the paper */
+  color: var(--color-text);
+  filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--shade) 30%, transparent)) drop-shadow(0 12px 16px color-mix(in srgb, var(--shade) 16%, transparent));
 }
-.sso-badge__frame {
-  display: block;
-  inline-size: 100%;
-  block-size: 6.1875rem;                         /* 99px: whole pixels (96 × 1266/1228 = 98.97) so nothing below lands on a
-                                                    half pixel; object-fit keeps the drawing's own ratio */
-  object-fit: contain;
-  transform: rotate(-1deg);                      /* R2: ≤ 1°, the frame only */
-}
-.sso-badge__window {
+.sso-card::before {                              /* the paper, with a notch above and below the tear line */
+  content: "";
   position: absolute;
-  inset-inline-start: 18.81%;
-  inset-block-start: 18.4%;
+  z-index: -1;
+  inset: 0;
+  border-radius: 1.1rem;
+  background: linear-gradient(90deg, var(--color-accent-spot) var(--stub), var(--color-surface) var(--stub));
+  mask:
+    radial-gradient(circle var(--notch) at var(--stub) 0, transparent 97%, black) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--stub) 100%, transparent 97%, black) bottom / 100% 51% no-repeat;
+  transform: rotate(-1deg);
+}
+.sso-card::after {                               /* the tear line */
+  content: "";
+  position: absolute;
+  inset-block: 1rem;
+  inset-inline-start: calc(var(--stub) - 1.5px);
+  inline-size: 3px;
+  background: radial-gradient(circle at 50% 50%, var(--color-chip-apricot) 1.5px, transparent 1.9px) 50% 0 / 3px 9px;
+  transform: rotate(-1deg);
+}
+.sso-card__stub {
   display: grid;
   place-items: center;
-  inline-size: 64.5%;
-  block-size: 62.24%;
+  padding: var(--space-2) 0.3rem;
 }
-.sso-badge__logo {
-  inline-size: auto;
-  block-size: 3rem;                              /* 48px tall, 45.6px wide; ≈ 7px clear of the 62px window */
+.sso-card__mark {
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;                           /* 72px: ≥ 8px of white on every side of the logo */
+  block-size: 4.5rem;
+  border-radius: 0.75rem;
+  background-color: var(--color-surface);
 }
-@media (min-width: 82.5rem) {                    /* 1320px (Pao: at 1280–1310 the wider fallback font put the H1 on 3 lines
-                                                    beside the badge until Kanit loaded) */
-  .hero__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto 1fr;           /* the taller badge's extra height goes to the empty 3rd row, not between
-                                                    the eyebrow and the H1 */
-    column-gap: var(--space-5);                  /* 24px: H1 text ≥ 16px clear of the badge */
-  }
-  .hero__head > .eyebrow { grid-area: 1 / 1; }
-  .hero__head > .hero__title { grid-area: 2 / 1; }
-  .hero__head > .sso-badge {
-    grid-area: 1 / 2 / 4 / 3;
-    align-self: start;
-    flex-direction: column;
-    gap: var(--space-1);
-    margin-block-start: 0;
-    text-align: center;
-  }
-  .sso-badge__mark { inline-size: 8.75rem; }     /* 140px frame */
-  .sso-badge__frame { block-size: 9rem; }        /* 144px (140 × 1266/1228 = 144.3) */
-  .sso-badge__logo { block-size: 4.375rem; }     /* 70px tall, 66.5px wide; ≈ 10px clear of the 90px window */
+.sso-card__logo { inline-size: auto; block-size: 3.5rem; }      /* 56px */
+.sso-card__body { padding: 0.8rem 0.5rem 0.8rem 0.95rem; }
+.sso-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
 }
-@media (forced-colors: active) {
-  .sso-badge__frame { display: none; }
-  .sso-badge__mark { inline-size: auto; }
-  .sso-badge__window {
-    position: static;
-    inline-size: auto;
-    block-size: auto;
-  }
-  .sso-badge__logo { border: 1px solid CanvasText; }
+.sso-card__title {
+  font-family: var(--font-heading);
+  font-size: 1.1875rem;                          /* 19px: title and pill in one line on a 390px phone */
+  font-weight: 600;
+  line-height: var(--leading-h3);
 }
-.sso-badge__title,
-.sso-badge__sub { display: block; }
-.sso-badge__title {
+.sso-card__free {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  padding: 0.1rem 0.6rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-action);
+  color: var(--color-on-action);
   font-family: var(--font-heading);
   font-size: var(--text-label);
-  font-weight: 600;
-  line-height: var(--leading-label);
+  font-weight: 500;
+  line-height: 1.5;
+}
+.sso-card__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 0.1rem 0.9rem;
+  margin-block-start: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1.6;
+}
+.sso-card__list li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.sso-card__list svg {
+  flex: none;
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+  overflow: visible;                             /* the tick runs over its box */
+}
+.sso-card__box { fill: var(--color-surface-tint); stroke: var(--color-chip-apricot); stroke-width: 2; }
+.sso-card__tick {
+  fill: none;
+  stroke: var(--color-action);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+}
+.sso-card__note {
+  margin-block-start: 0.35rem;
+  color: var(--color-text-strong-2);
+  font-size: var(--text-label);
+  line-height: 1.55;
+}
+.sso-card__tape {
+  position: absolute;
+  inset-block-start: -0.8rem;
+  inset-inline-end: 1.5rem;
+  inline-size: 4.5rem;
+  block-size: 1.4rem;
+  background-color: color-mix(in srgb, var(--color-chip-apricot) 84%, transparent);
+  clip-path: polygon(0 0, 4% 14%, 0 28%, 4% 43%, 0 57%, 4% 72%, 0 86%, 3% 100%, 97% 100%, 100% 86%, 96% 72%, 100% 57%, 96% 43%, 100% 28%, 96% 14%, 100% 0);
+  transform: rotate(4deg);
+}
+@container hero-text (width >= 31rem) {
+  .sso-card { --stub: 8rem; }
+  .sso-card__mark { inline-size: 6rem; block-size: 6rem; }
+  .sso-card__logo { block-size: 4.9rem; }        /* 78px */
+  .sso-card__body { padding: 0.6rem 1.25rem 0.6rem 1.5rem; }
+  .sso-card__top { column-gap: var(--space-3); }
+  .sso-card__title { font-size: var(--text-h3); }
+  .sso-card__free { padding-inline: 0.75rem; }
+  .sso-card__list { grid-template-columns: repeat(3, minmax(0, max-content)); gap: 0 1.35rem; font-size: 1.0625rem; }
+  .sso-card__tape { inline-size: 5.25rem; block-size: 1.5rem; }
+}
+@container hero-text (width < 20rem) {           /* the narrowest phones: whole names, as many in a row as fit */
+  .sso-card { --stub: 4.25rem; }
+  .sso-card__stub { padding: var(--space-1); }
+  .sso-card__mark { inline-size: 3.5rem; block-size: 3.5rem; border-radius: 0.6rem; }
+  .sso-card__logo { block-size: 2.75rem; }
+  .sso-card__body { padding-inline: 0.9rem 0.6rem; }
+  .sso-card__list { display: flex; flex-wrap: wrap; gap: 0.1rem 0.6rem; font-size: var(--text-sm); }
+  .sso-card__list li { gap: 0.3rem; white-space: nowrap; }
+  .sso-card__list svg { inline-size: 1.1rem; block-size: 1.1rem; }
+}
+@container hero-text (width < 17rem) {           /* large text on a phone: the stub lies on top, the words get the whole width */
+  .sso-card { grid-template-columns: minmax(0, 1fr); }
+  .sso-card::before { background: var(--color-surface); mask: none; }
+  .sso-card::after { content: none; }
+  .sso-card__list li { white-space: normal; }
+}
+@media (forced-colors: active) {
+  .sso-card { border: 1px solid CanvasText; }
+  .sso-card::after,
+  .sso-card__tape { display: none; }
+  .sso-card__mark { forced-color-adjust: none; background-color: var(--color-surface); }
+  .sso-card__tick { stroke: CanvasText; }
 }
 /* Task 8A-4: opening hours above the CTAs, clock icon as in the contact block, one block per line.
    Task 8Z (QA N1): no white-space: nowrap any more. At 100 % text each line fits on one line from 360px anyway (box
@@ -583,6 +648,7 @@
 }
 .hero__hours .icon { color: var(--color-text-accent); }
 .hero__hours-line { display: block; }
+.sso-card + .hero__hours { margin-block-start: 1.25rem; }
 .hero__ctas {
   display: flex;
   flex-wrap: wrap;
@@ -595,6 +661,16 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
+}
+@media (min-width: 1024px) {                     /* P2-A5: both buttons in one row, phone and note in the next: room for the card, the photo keeps its place */
+  .hero__primary { display: contents; }
+  .sso-card { margin-block-start: var(--space-4); }
+  .hero__ctas { gap: var(--space-2) var(--space-5); margin-block-start: var(--space-4); }
+  .hero__ctas + .trust { margin-block-start: var(--space-2); }
+  .hero__ctas > :last-child { order: 1; }
+  .hero__call { order: 3; }
+  .cta-note { order: 4; min-block-size: var(--target-min); }
+  .hero__ctas::after { content: ""; order: 2; flex: 0 0 100%; block-size: 0; margin-block-start: calc(-2 * var(--space-2)); }
 }
 /* P1-A6 (Task 2b): "หรือโทร <phone>" directly under the LINE button. A plain text link (no fill: LINE stays the only
    orange button, MASTER §6.2), the number one nowrap unit from the phone helper, its link a 44px target as in the
@@ -614,6 +690,75 @@
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
 }
+/* P2-A5: the booking button. A wide strip of colour (peach, yellow, green) runs in from the left and stops on green; the calendar turns
+   into a chat bubble. Mouse, keyboard and finger (.is-on, home.js) do the same; the link never waits. Motion: motion.css. */
+.btn-go {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-width: 0;                               /* the strip reaches the edge */
+  padding-inline: calc(var(--space-5) + 2px);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-go::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 320%;
+  background: linear-gradient(100deg, var(--color-go) 63%, var(--color-go-mid) 69%, var(--color-go-light) 75%, var(--color-accent-spot) 81%, var(--color-chip-apricot) 87%, transparent 99%);
+  transform: translateX(-100.5%);
+}
+.btn-go__icon { display: grid; flex: none; }
+.btn-go__icon > svg { grid-area: 1 / 1; inline-size: 1.5rem; block-size: 1.5rem; }
+.btn-go__chat { fill: var(--color-surface); transform: scale(0) rotate(-70deg); }
+.btn-go__chat circle { fill: var(--color-go); }
+.btn-go:is(.is-on, :focus-visible) {
+  color: var(--color-surface);
+  text-decoration: none;
+  &::before { transform: none; }
+  .icon { transform: scale(0) rotate(70deg); }
+  .btn-go__chat { transform: none; }
+}
+@media (hover: hover) {
+  .btn-go:hover {
+    color: var(--color-surface);
+    &::before { transform: none; }
+    .icon { transform: scale(0) rotate(70deg); }
+    .btn-go__chat { transform: none; }
+  }
+}
+/* P2-A5: seven of the treatments look out from behind the services button and nod (home.js puts their drawings here). */
+.peek { position: relative; isolation: isolate; display: inline-flex; max-inline-size: 100%; }
+.peek > .btn { z-index: 1; }
+.peek__one {
+  position: absolute;
+  z-index: 0;
+  inset-block-start: var(--y);
+  inset-inline-start: var(--x);
+  display: grid;
+  place-items: center;
+  inline-size: 2.875rem;                         /* 46px */
+  block-size: 2.875rem;
+  margin: -1.4375rem;
+  border: 3px solid var(--color-surface);
+  border-radius: var(--radius-pill);
+  background-color: var(--tint);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text-accent);
+  pointer-events: none;
+  visibility: hidden;
+  transform: translate(var(--dx), var(--dy)) scale(0.2);
+}
+.peek__one > svg { inline-size: 2.05rem; block-size: 2.05rem; }
+.peek.is-on > .peek__one,
+.peek:has(> :focus-visible) > .peek__one { visibility: visible; transform: rotate(var(--turn)); }
+@media (hover: hover) {
+  .peek:hover > .peek__one { visibility: visible; transform: rotate(var(--turn)); }
+}
+@media (forced-colors: active) { .btn-go::before, .peek__one { display: none; } }
+
 .trust {                                         /* badge sits above the chips → applies to all three */
   display: flex;
   flex-direction: column;
@@ -3048,23 +3193,6 @@ main:has(> .info:last-child) ~ .site-footer::before { background-color: var(--co
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .hero__title { font-size: min(var(--text-display-tablet), 18.5cqi); }
 }
-/* ≥ 1320 the badge sits beside the H1 (82.5rem media query above). Column 36.75em at 1320 → below 30em (large text)
-   the eyebrow, H1 and badge stack again as below 1320, so the H1 gets the whole column. */
-@media (min-width: 82.5rem) {
-  @container hero-text (width < 30em) {
-    .hero__head { display: block; }
-    .hero__head > .sso-badge {
-      flex-direction: row;
-      gap: var(--space-3);
-      margin-block-start: var(--space-4);
-      text-align: start;
-    }
-    .sso-badge__mark { inline-size: 6rem; }
-    .sso-badge__frame { block-size: 6.1875rem; }
-    .sso-badge__logo { block-size: 3rem; }
-  }
-}
-
 /* ---------- Large text: the sticky header (P1-A2, MASTER v1.22 §6.2.1, QA 8G N2; WCAG 1.4.4, 1.4.10, 2.4.11) ----------
    Everything in the header row is sized in rem (nav and button labels --text-label = 1rem, paddings, logo), so the
    header queries its own width in rem: the switch follows the visitor's text size (MASTER §4.2.5 rule 3).

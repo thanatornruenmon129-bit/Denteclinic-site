@@ -185,6 +185,38 @@
     watch.observe(canvas);
   })();
 
+  // ---------- the two hero buttons ----------
+  // A finger plays them on the press and lets them run on for a moment; the link goes where it goes, at once.
+  function press(el) {
+    let timer = 0;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      window.clearTimeout(timer);
+      el.classList.add('is-on');
+      timer = window.setTimeout(() => el.classList.remove('is-on'), 1500);
+    });
+  }
+  (function () {
+    const go = $('.btn-go'), peek = $('.peek');
+    if (go) press(go);
+    if (!peek) return;
+    press(peek);
+    // [x, y, where it hides: dx, dy, turn]: from the left end over the top to the right end; the middle one first
+    const PLACES = [[1, 97, 16, -16, -24], [5, 12, 16, 12, -18], [26, -12, 4, 24, -9], [50, -20, 0, 28, 4], [74, -12, -4, 24, 10], [95, 12, -16, 12, 18], [99, 97, -16, -16, 24]];
+    document.querySelectorAll('.service-list .service-item__icon').forEach((drawing, i) => {
+      const at = PLACES[i];
+      if (!at) return;
+      const one = document.createElement('span'), copy = drawing.cloneNode(true);
+      one.className = 'peek__one';
+      one.setAttribute('aria-hidden', 'true');
+      copy.removeAttribute('class');
+      copy.classList.add('drawing');
+      ['--x:' + at[0] + '%', '--y:' + at[1] + '%', '--dx:' + at[2] + 'px', '--dy:' + at[3] + 'px', '--turn:' + at[4] + 'deg', '--i:' + Math.abs(i - 3), '--tint:var(--color-service-tint-' + (i + 1) + ')'].forEach((v) => { const p = v.split(':'); one.style.setProperty(p[0], p[1]); });
+      one.append(copy);
+      peek.append(one);
+    });
+  })();
+
   // ---------- 4 the edge of the clinic photo ----------
   // Long slow swells run along it, down the side and round the bottom; the orange paper behind has its own rhythm. Below 1024px only the
   // lower edge shows, so only that moves.

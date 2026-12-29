@@ -129,7 +129,7 @@ test('images: every one has its size and a file; the hero is loaded first, no ot
 test('images: a phone with a sharp screen takes the small logo files; the drawing below the first screen waits', () => {
   const html = preview().read('index.html'), img = (re) => html.match(/<img\b[^>]*>/g).find((i) => re.test(i));
   assert.match(img(/alt="Dente Clinic"/), /dente-logo-120\.png 120w, [^"]*dente-logo-240\.png 240w" sizes="\(min-width: 1024px\) 52px, 40px"/);
-  assert.match(img(/sso-badge__logo/), /sso-logo\.webp 152w, [^"]*sso-logo-2x\.webp 304w" sizes="\(min-width: 1320px\) 67px, 46px"/);
+  assert.match(img(/sso-card__logo/), /sso-logo\.webp 152w, [^"]*sso-logo-2x\.webp 304w" sizes="\(min-width: 1100px\) 74px, 53px"/);
   assert.match(img(/decor-accent--heart-a/), /loading="lazy"/);
 });
 

@@ -52,5 +52,36 @@
         .i-a { animation: var(--svc-part) var(--svc-time) ease-in-out; }
       }
     }
+
+    /* Social security ticket (P2-A5): it is laid down, then the five treatments get their ticks, one after another; again under the mouse. */
+    @keyframes card-land { 0% { transform: translateY(1.6rem) rotate(1.6deg); } 62% { transform: translateY(-3px) rotate(-0.4deg); } 100% { transform: none; } }
+    @keyframes card-tick { from { stroke-dashoffset: 1.15; } }
+    @keyframes card-tick-again { from { stroke-dashoffset: 1.15; } }
+    @keyframes card-box { 50% { transform: scale(1.22) rotate(-5deg); } }
+    .sso-card { animation: card-land 0.75s cubic-bezier(0.3, 0.8, 0.4, 1); transition: translate 0.4s cubic-bezier(0.25, 1.6, 0.4, 1); }
+    .sso-card__tick { animation: card-tick 0.36s cubic-bezier(0.5, 0, 0.3, 1) calc(0.7s + var(--i) * 0.24s) backwards; }
+    .sso-card__box { transform-box: fill-box; transform-origin: 50% 50%; animation: card-box 0.4s cubic-bezier(0.3, 1.8, 0.4, 1) calc(0.7s + var(--i) * 0.24s); }
+    @media (hover: hover) {
+      .sso-card:hover { translate: 0 -5px; }
+      .sso-card:hover .sso-card__tick { animation-name: card-tick-again; animation-delay: calc(var(--i) * 0.12s); }
+    }
+
+    /* The two hero buttons (P2-A5) */
+    .btn-go::before { transition: transform 1s cubic-bezier(0.45, 0.05, 0.3, 1); }
+    .btn-go__icon > svg { transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.4, 1); }
+    .btn-go__chat { transition-delay: 0.12s; }
+    @keyframes peek-nod { 0%, 100% { rotate: -9deg; } 50% { rotate: 9deg; translate: 0 -2px; } }
+    .peek__one { transition: transform 0.26s ease-in, visibility 0s 0.26s; }
+    .peek.is-on > .peek__one,
+    .peek:has(> :focus-visible) > .peek__one {
+      transition: transform 0.55s cubic-bezier(0.25, 1.75, 0.4, 1) calc(var(--i) * 55ms), visibility 0s;
+      & > svg { animation: peek-nod 1.5s ease-in-out calc(0.5s + var(--i) * 0.17s) infinite; }
+    }
+    @media (hover: hover) {
+      .peek:hover > .peek__one {
+        transition: transform 0.55s cubic-bezier(0.25, 1.75, 0.4, 1) calc(var(--i) * 55ms), visibility 0s;
+        & > svg { animation: peek-nod 1.5s ease-in-out calc(0.5s + var(--i) * 0.17s) infinite; }
+      }
+    }
   }
 }

@@ -50,3 +50,35 @@ test('water: without a promotion the next section stands in the same place', () 
   assert.doesNotMatch(html, /id="promotions"/);
   assert.match(/<div class="sea__front">[\s\S]*/.exec(html)[0], /^<div class="sea__front">\s*<link [^>]*>(?:\s|<!--[\s\S]*?-->|<div class="rip">)*<section id="why"/);
 });
+
+// ---------- the social security ticket and the two buttons ----------
+
+const TH = json(join(ROOT, 'content/th.json')).home.hero, EN = json(join(ROOT, 'content/en.json')).home.hero;
+const card = (p) => /<div class="sso-card">[\s\S]*?<\/p>\s*<\/div>\s*<\/div>/.exec(seed(p))[0];
+
+test('ticket: the five treatments of confirmed-facts.md, each with its tick, and the line under them', () => {
+  assert.deepEqual(TH.sso_items, ['ขูดหินปูน', 'อุดฟัน', 'ถอนฟัน', 'ผ่าฟันคุด', 'ฟันปลอม']);
+  assert.deepEqual([...card('index.html').matchAll(/<li style="--i: (\d)"><svg [\s\S]*?<\/svg>([^<]+)<\/li>/g)].map((m) => [Number(m[1]), m[2]]), TH.sso_items.map((t, i) => [i, t]));
+  assert.ok(card('index.html').includes(`<p class="sso-card__note">${TH.lead}</p>`));
+});
+
+test('ticket: the English page keeps its one sentence and gets no list; no Thai text but the badge', () => {
+  assert.deepEqual(EN.sso_items, []);
+  assert.ok(card('en/index.html').includes(`<p class="sso-card__note">${EN.lead}</p>`));
+  assert.doesNotMatch(card('en/index.html').replace(/<span class="sample-badge"[\s\S]*?<\/span>/g, ''), /<li|[\u0E00-\u0E7F]/);
+});
+
+test('ticket: the official logo stands upright: only the paper behind it is turned, and no filter or stretch touches it', () => {
+  const css = source('assets/css/components.css').replace(/\/\*[\s\S]*?\*\//g, ''), rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /\.sso-card(?:__(?:stub|mark|logo))?\s*$/.test(m[1].trim()));
+  assert.ok(rules.length >= 4);
+  for (const [, name, body] of rules) assert.doesNotMatch(body, /(?:^|[\s;])(?:transform|rotate|scale|clip-path|mix-blend-mode|opacity|object-fit)\s*:/, name.trim());
+});
+
+test('buttons: the booking button keeps its link and text and carries the clinic\'s own bubble; seven drawings can look out', () => {
+  for (const p of ['index.html', 'en/index.html']) {
+    const a = /<a class="btn btn-primary btn-go" href="https:\/\/line\.me\/[^"]+"[\s\S]*?<\/a>/.exec(seed(p))[0];
+    assert.match(a, /<span class="btn-go__icon" aria-hidden="true"><svg class="icon"[\s\S]*?<svg class="btn-go__chat"/, p);
+    assert.match(seed(p), /<span class="peek"><a class="btn btn-secondary" href="#services">/, p);
+    assert.equal(seed(p).match(/<svg class="service-item__icon"/g).length, 7, p);
+  }
+});

@@ -69,7 +69,7 @@ test('preview: each unconfirmed part shows, each with its own badge', () => {
     const html = preview().read(p);
     assert.match(html, /<p class="cta-note" data-ph="sample">[^<]+ <span class="sample-badge"/, p);
     assert.match(html, /<li class="chip" data-ph="sample">[\s\S]*?<span class="sample-badge"/, p);
-    assert.match(html, /<span class="sso-badge__sub" data-ph="sample">[^<]+ <span class="sample-badge"/, p);
+    assert.match(html, /<span class="sso-card__free" data-ph="sample">[^<]+ <span class="sample-badge"/, p);
     assert.match(html, /<div class="first-visit__body" data-ph="sample">\s*<span class="sample-badge"/, p);
     assert.match(html, /<div class="photo inside__photo" style="--ph-ratio: 4 \/ 3" data-real="photo" data-ph="photo-signoff">\s*<img src="[^"]*why-interior[\s\S]*?<span class="sample-badge photo__badge"/, p);
   }
@@ -98,9 +98,9 @@ test('release, one part not confirmed: that part is gone, the others stay', () =
 });
 
 test('release: without its second line the social security badge keeps its title', () => {
-  const badge = /<p class="sso-badge">[\s\S]*?<\/p>/.exec(least().read('index.html'))[0];
+  const badge = /<div class="sso-card">[\s\S]*?<\/ul>/.exec(least().read('index.html'))[0];
   assert.ok(badge.includes(TH.home.hero.sso_title));
-  assert.doesNotMatch(badge, /sso-badge__sub/);
+  assert.doesNotMatch(badge, /sso-card__free/);
 });
 
 test('release: a photo that is not signed off is left out with its box, its text stays, and its file is not uploaded', () => {

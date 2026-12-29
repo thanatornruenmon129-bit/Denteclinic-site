@@ -114,6 +114,8 @@ pairs.push({ fg: '--color-stage-accent', bg: '--color-surface', min: 3.0, option
 for (const bg of ['--color-stage-sheet', '--color-stage-water']) pairs.push({ fg: '--color-focus', bg, min: 3.0, option: 'B' });
 // P2-A2b: the opening hours on the torn strips
 pairs.push({ fg: '--color-paper-number', bg: '--color-surface', min: 4.5, option: 'B' });
+// P2-A5: white text on the green booking button
+pairs.push({ fg: '--color-surface', bg: '--color-go', min: 4.5, option: 'B' });
 // (The 8D "โปรเด่น" ribbon, brown-900 on --color-accent-spot, is already covered by the 8B-2 pair above.)
 
 let lowest = null;

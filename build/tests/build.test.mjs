@@ -300,7 +300,7 @@ test('release report: "To confirm before launch" names each false flag; a true f
 test('hero: "หรือโทร <phone>" sits in .hero__primary directly under the LINE button, before the sample note', () => {
   const html = read(seedPreview().outDir, 'index.html');
   const primary = /<div class="hero__primary">([\s\S]*?)<\/div>/.exec(html)[1];
-  assert.match(primary, /^\s*<a class="btn btn-primary"[\s\S]*?<\/a>\s*<p class="hero__call">หรือโทร <a class="nowrap" href="tel:\+66918242256">091 824 2256<\/a><\/p>\s*<p class="cta-note" data-ph="sample">แอดมินตอบกลับในเวลาทำการ <span class="sample-badge">ตัวอย่าง<\/span><\/p>\s*$/);
+  assert.match(primary, /^\s*(?:<!--[^>]*-->\s*)?<a class="btn btn-primary btn-go"[\s\S]*?<\/a>\s*<p class="hero__call">หรือโทร <a class="nowrap" href="tel:\+66918242256">091 824 2256<\/a><\/p>\s*<p class="cta-note" data-ph="sample">แอดมินตอบกลับในเวลาทำการ <span class="sample-badge">ตัวอย่าง<\/span><\/p>\s*$/);
   assert.equal(count(html, 'class="hero__call"'), 1);
 });
 

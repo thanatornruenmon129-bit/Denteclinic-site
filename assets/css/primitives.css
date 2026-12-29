@@ -23,6 +23,9 @@
      cut-paper edge and round buttons (white sign on it 3.17:1). Pink = first visit cards only. Never a text colour. */
   --pink-100:#FCCFE0; --pink-400:#F58FB6; --tangerine-600:#EC6A1C; --peach-250:#FFCFA3; --sun-pale:#FFE9A6; --sun-dot:#FFC94F;
 
+  /* Phase 2 (P2-A5): the booking button turns green. go-700 is darker than the green of LINE: white text on it 5.0:1. */
+  --go-700:#07803A; --go-500:#06B14B; --go-300:#7FD86A;
+
   /* Phase 2 (P2-A4): the frame of the article games only: ink, stripes of the two grounds, paper, signs. Drawings and 3D keep theirs in their
      own files. Small text on the orange, teal and yellow is ink (≥ 5.5:1), white only from 24px on. */
   --game-ink:#1F1420; --game-teal-700:#127A72; --game-teal-600:#17A398; --game-teal-500:#1FB3A6;

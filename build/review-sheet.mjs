@@ -43,7 +43,7 @@ export function sheetGroups(content) {
   const home = [
     row('ชื่อหน้า (แท็บและผลค้นหา)', seo.titles.home.th, seo.titles.home.en), found('home', en.meta.description),   // Task 10
     h('บรรทัดเล็กบนสุด', 'hero.eyebrow_html'), h('หัวข้อใหญ่ บรรทัด 1', 'hero.title_line_1'), h('หัวข้อใหญ่ บรรทัด 2', 'hero.title_line_2_html'),
-    h('ป้ายประกันสังคม', 'hero.sso_title'), h('ป้ายประกันสังคม', 'hero.sso_text'), h('ข้อความนำ', 'hero.lead'), h('ปุ่ม', 'hero.book'), h('ใต้ปุ่ม', 'hero.note'), h('ปุ่ม', 'hero.services_button'),
+    h('ป้ายประกันสังคม', 'hero.sso_title'), h('ป้ายประกันสังคม', 'hero.sso_text'), row('ในป้ายประกันสังคม', `${th.home.hero.sso_items.join(' ')} ${th.home.hero.lead}`, en.home.hero.lead), h('ปุ่ม', 'hero.book'), h('ใต้ปุ่ม', 'hero.note'), h('ปุ่ม', 'hero.services_button'),
     h('ป้ายเล็ก', 'hero.chip_licence_html'), h('ป้ายเล็ก', 'hero.chip_dentists'), h('ป้ายเล็ก', 'hero.chip_sterilise'), both('คำบรรยายรูป (เสียงอ่าน)', clinic.hero_photo.alt),
     h('หัวข้อ', 'facts.title'), h('หัวข้อย่อย', 'facts.evening_title_html'), h('วันหยุด', 'facts.weekend_label_html'), h('หัวข้อย่อย', 'facts.dentists_title_html'), h('ลิงก์', 'facts.dentists_link_html'),
     h('หัวข้อย่อย', 'facts.kids_title'), h('ข้อความ', 'facts.kids_text_html'), both('คำบรรยายรูป (เสียงอ่าน)', about.kids_alt), h('ประโยคปิด', 'facts.quote_html'),
