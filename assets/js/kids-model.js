@@ -17,54 +17,63 @@
   };
 
   // ---------- head ----------
+  const FACE = 0.4, MIDDLE = -0.035;                    // the drawn face: 0.4 × 0.4 large, so it stays a clean drawing at any size
   const C = [0, 0.2, 0];                                // middle of the head, seen from the neck
   const dirOf = (az, el) => [Math.sin(az * RAD) * Math.cos(el * RAD), Math.sin(el * RAD), Math.cos(az * RAD) * Math.cos(el * RAD)];
-  // point of the head in direction d, `off` above the skin: wide soft cheeks, small chin, flat at the front
-  function skull(d, off) {
-    const cheek = Math.exp(-Math.pow((d[1] + 0.38) / 0.33, 2)), front = Math.max(0, d[2]);
-    return [C[0] + d[0] * 0.226 * (1 + 0.075 * cheek) + d[0] * off, C[1] + d[1] * (d[1] < 0 ? 0.182 : 0.208) + d[1] * off, C[2] + d[2] * 0.206 * (1 - 0.05 * front * front) + d[2] * off];
+  // The children of the corner share one shape of head; the children of the toothpaste game bring their own (game-children.js).
+  const SHAPE = { wide: 0.226, top: 0.208, low: 0.182, deep: 0.206, cheek: 0.075, cheekAt: -0.38, cheekHigh: 0.33 };
+  // Everything that lies on a head of this shape: its skin, hair and face.
+  function headOf(shape) {
+    const H = Object.assign({}, SHAPE, shape);
+    // point of the head in direction d, `off` above the skin: wide soft cheeks, small chin, flat at the front
+    function skull(d, off) {
+      const cheek = Math.exp(-Math.pow((d[1] - H.cheekAt) / H.cheekHigh, 2)), front = Math.max(0, d[2]);
+      return [C[0] + d[0] * H.wide * (1 + H.cheek * cheek) + d[0] * off, C[1] + d[1] * (d[1] < 0 ? H.low : H.top) + d[1] * off, C[2] + d[2] * H.deep * (1 - 0.05 * front * front) + d[2] * off];
+    }
+    // A lock that lies on the head: points [azimuth, elevation, height above the skin] from root to tip.
+    function lock(s, points, w, h, colour, o) {
+      const opt = Object.assign({ gloss: 1, nu: 16, nv: 22, root: 0.25, tip: 0.55, power: 1, belly: 0.35 }, o), line = T.spline(points);
+      const at = (t) => { const p = line(t); return [dirOf(p[0], p[1]), p[2]]; };
+      s.sheet(opt.nu, opt.nv, (u, v) => {
+        const t = 0.5 - 0.5 * Math.cos(v * Math.PI), a = at(t), T1 = T.unit(T.add(skull(at(Math.min(1, t + 0.01))[0], 0), skull(at(Math.max(0, t - 0.01))[0], 0), -1));
+        const B = T.unit(T.cross(T1, a[0])), g = u * Math.PI * 2, f = Math.pow(T.pill(t, opt.root, opt.tip), opt.power), side = Math.cos(g) * w * f / 0.23, up = Math.sin(g);
+        const d = T.unit(T.add(a[0].map((x) => x * Math.cos(side)), B, Math.sin(side)));
+        return skull(d, a[1] + h * Math.pow(f, 0.7) * (up > 0 ? up : up * opt.belly));
+      }, colour, opt);
+    }
+    // The hair on the skull itself: edge(azimuth) = elevation where it ends, puff(azimuth, elevation) = how far it stands off.
+    function cap(s, edge, puff, colour) {
+      s.sheet(48, 26, (u, v) => {
+        const az = u * 360 - 180, e = edge(az), k = Math.min(1, v / 0.86), el = mix(90, e, k), end = clamp((v - 0.86) / 0.14, 0, 1);
+        const off = puff(az, el) * Math.sqrt(1 - Math.pow(Math.max(0, k - 0.8) / 0.2, 2) * 0.45);
+        return skull(dirOf(az, el - 4 * Math.sin(end * Math.PI / 2)), mix(off, -0.03, end * end));
+      }, colour, { gloss: 2 });
+    }
+
+    // The sheet for the face, over the front of the head, 0.4 × 0.4 large.
+    function faceSheet(THREE) {
+      const g = new THREE.BufferGeometry(), pos = [], uv = [], idx = [], nor = [], n = 30;
+      for (let j = 0; j <= n; j += 1) for (let i = 0; i <= n; i += 1) {
+        const x = (i / n - 0.5) * FACE, y = (0.5 - j / n) * FACE + MIDDLE;
+        // the direction in which the head has this x and y
+        let d = [x / 0.24, y / 0.19, 0], l = Math.hypot(d[0], d[1]);
+        if (l > 0.985) { d = [d[0] / l * 0.985, d[1] / l * 0.985, 0]; }
+        for (let k = 0; k < 6; k += 1) { d[2] = Math.sqrt(Math.max(0.001, 1 - d[0] * d[0] - d[1] * d[1])); const p = skull(d, 0.003); d[0] += (x - (p[0] - C[0])) * 3.2; d[1] += (y - (p[1] - C[1])) * 3.6; l = Math.hypot(d[0], d[1]); if (l > 0.985) { d[0] *= 0.985 / l; d[1] *= 0.985 / l; } }
+        d[2] = Math.sqrt(Math.max(0.001, 1 - d[0] * d[0] - d[1] * d[1]));
+        pos.push(...skull(d, 0.003)); nor.push(...d); uv.push(i / n, j / n);
+        if (i < n && j < n) { const a = j * (n + 1) + i; idx.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
+      }
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx);
+      return g;
+    }
+    return { skull: skull, lock: lock, cap: cap, faceSheet: faceSheet };
   }
-  // A lock that lies on the head: points [azimuth, elevation, height above the skin] from root to tip.
-  function lock(s, points, w, h, colour, o) {
-    const opt = Object.assign({ gloss: 1, nu: 16, nv: 22, root: 0.25, tip: 0.55, power: 1, belly: 0.35 }, o), line = T.spline(points);
-    const at = (t) => { const p = line(t); return [dirOf(p[0], p[1]), p[2]]; };
-    s.sheet(opt.nu, opt.nv, (u, v) => {
-      const t = 0.5 - 0.5 * Math.cos(v * Math.PI), a = at(t), T1 = T.unit(T.add(skull(at(Math.min(1, t + 0.01))[0], 0), skull(at(Math.max(0, t - 0.01))[0], 0), -1));
-      const B = T.unit(T.cross(T1, a[0])), g = u * Math.PI * 2, f = Math.pow(T.pill(t, opt.root, opt.tip), opt.power), side = Math.cos(g) * w * f / 0.23, up = Math.sin(g);
-      const d = T.unit(T.add(a[0].map((x) => x * Math.cos(side)), B, Math.sin(side)));
-      return skull(d, a[1] + h * Math.pow(f, 0.7) * (up > 0 ? up : up * opt.belly));
-    }, colour, opt);
-  }
-  // The hair on the skull itself: edge(azimuth) = elevation where it ends, puff(azimuth, elevation) = how far it stands off.
-  function cap(s, edge, puff, colour) {
-    s.sheet(48, 26, (u, v) => {
-      const az = u * 360 - 180, e = edge(az), k = Math.min(1, v / 0.86), el = mix(90, e, k), end = clamp((v - 0.86) / 0.14, 0, 1);
-      const off = puff(az, el) * Math.sqrt(1 - Math.pow(Math.max(0, k - 0.8) / 0.2, 2) * 0.45);
-      return skull(dirOf(az, el - 4 * Math.sin(end * Math.PI / 2)), mix(off, -0.03, end * end));
-    }, colour, { gloss: 2 });
-  }
+  const { skull, lock, cap, faceSheet } = headOf();
 
   // ---------- face ----------
-  // Drawn on a sheet over the front of the head, 0.4 × 0.4 large, so it stays a clean drawing at any size.
-  const FACE = 0.4, MIDDLE = -0.035;
-  function faceSheet(THREE) {
-    const g = new THREE.BufferGeometry(), pos = [], uv = [], idx = [], nor = [], n = 30;
-    for (let j = 0; j <= n; j += 1) for (let i = 0; i <= n; i += 1) {
-      const x = (i / n - 0.5) * FACE, y = (0.5 - j / n) * FACE + MIDDLE;
-      // the direction in which the head has this x and y
-      let d = [x / 0.24, y / 0.19, 0], l = Math.hypot(d[0], d[1]);
-      if (l > 0.985) { d = [d[0] / l * 0.985, d[1] / l * 0.985, 0]; }
-      for (let k = 0; k < 6; k += 1) { d[2] = Math.sqrt(Math.max(0.001, 1 - d[0] * d[0] - d[1] * d[1])); const p = skull(d, 0.003); d[0] += (x - (p[0] - C[0])) * 3.2; d[1] += (y - (p[1] - C[1])) * 3.6; l = Math.hypot(d[0], d[1]); if (l > 0.985) { d[0] *= 0.985 / l; d[1] *= 0.985 / l; } }
-      d[2] = Math.sqrt(Math.max(0.001, 1 - d[0] * d[0] - d[1] * d[1]));
-      pos.push(...skull(d, 0.003)); nor.push(...d); uv.push(i / n, j / n);
-      if (i < n && j < n) { const a = j * (n + 1) + i; idx.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
-    }
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    g.setIndex(idx);
-    return g;
-  }
   // eyes: 0 shut … 1 open, or 'happy' (two arcs), 'wink'; mouth: smile, open, o; look: where the eyes go, -1 … 1
   function drawFace(c, size, look, f) {
     const k = size / FACE, X = (x) => (x + FACE / 2) * k, Y = (y) => (FACE / 2 - (y - MIDDLE)) * k;
@@ -342,5 +351,5 @@
     return { name: name, root: root, pose: pose, express: express, rest: rest, face: now, head: headTurn, tails: tails };
   }
 
-  window.DenteKids = { child: child, NAMES: Object.keys(LOOKS) };
+  window.DenteKids = { child: child, NAMES: Object.keys(LOOKS), headOf: headOf, dirOf: dirOf, FACE: FACE, MIDDLE: MIDDLE };
 })();
