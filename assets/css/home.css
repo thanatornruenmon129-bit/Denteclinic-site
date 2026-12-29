@@ -156,7 +156,7 @@
     line-height: 1.6;
   }
   .inside:has(+ .rip__under > .services:first-child) { --seam-next: var(--color-surface-tint); }         /* First visit left out: the colours of components.css */
-  .rip:has(+ .faq) > .inside:has(+ .rip__under > .services:first-child) { --seam-next: var(--color-surface-warm); }
+  :is(.rip:has(+ .faq), .sea:has(+ .faq) .rip) > .inside:has(+ .rip__under > .services:first-child) { --seam-next: var(--color-surface-warm); }
 
   /* ---------- the paper that tears (home.js, part 5) ---------- */
   /* The sheet fills the screen between the header and the bar. It is held with its lower edge on the lower edge of the screen (lvh: without
@@ -457,9 +457,10 @@
       > .slip::after {
         content: "";
         position: absolute;
-        inset: -4% auto -4% 0;
-        border-radius: 0.75rem / 0.3rem;
-        background: linear-gradient(90deg, var(--paper-shade), var(--color-surface) 34%, var(--color-surface) 55%, color-mix(in srgb, var(--paper-shade) 55%, var(--color-surface)) 78%, var(--paper-shade));
+        inset: -4% 0;                              /* as wide as the strip, the roll is its left end: so it runs by transform alone */
+        clip-path: inset(0 calc(100% - 2.4rem) 0 0 round 0.75rem / 0.3rem);
+        transform-origin: 0 50%;
+        background: linear-gradient(90deg, var(--paper-shade), var(--color-surface) 34%, var(--color-surface) 55%, color-mix(in srgb, var(--paper-shade) 55%, var(--color-surface)) 78%, var(--paper-shade)) no-repeat 0 0 / 2.4rem 100%;
         animation: slip-roll 1.05s cubic-bezier(0.3, 0.75, 0.3, 1) both;
       }
       > .slip + .slip { .slip__paper { animation-delay: 0.24s; } &::after { animation-delay: 0.24s; } }
@@ -471,7 +472,7 @@
       &:not(:has(> span)) { animation: quote-write 1.7s 0.35s cubic-bezier(0.4, 0.1, 0.6, 0.95) both; }
     }
     @keyframes slip-unroll { from { mask-size: 0% 100%; } to { mask-size: 100% 100%; } }
-    @keyframes slip-roll { 0% { left: 0; inline-size: 2.4rem; } 90% { opacity: 1; } 100% { left: calc(100% - 0.7rem); inline-size: 0.35rem; opacity: 0; } }
+    @keyframes slip-roll { 0% { transform: none; } 90% { opacity: 1; } 100% { transform: translateX(calc(100% - 0.7rem)) scaleX(0.15); opacity: 0; } }
     @keyframes print-swing {
       0% { transform: translateY(-1.5rem) rotate(-13deg); opacity: 0; }
       14% { opacity: 1; }

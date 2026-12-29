@@ -860,7 +860,7 @@
 /* Task 11: without First visit, Services follows the apricot Why band, which peach-100 may not touch: it is peach-50 then, or
    cream-100 where the peach-50 questions come next. */
 .rip__under > .services:first-child { background-color: var(--color-surface-tint); }
-.rip:has(+ .faq) > .rip__under > .services:first-child { background-color: var(--color-surface-warm); }
+:is(.rip:has(+ .faq), .sea:has(+ .faq) .rip) > .rip__under > .services:first-child { background-color: var(--color-surface-warm); }
 .info { background-color: var(--color-surface-warm); }
 .service-list {
   /* < 768: horizontal scroll-snap list, ~2.15 items visible → next item peeks ~15% */
@@ -1481,6 +1481,9 @@
 @media (min-width: 1024px) {
   .carousel--promos { --per-view: 4; --gaps-in-view: 3; }
   .carousel--reviews { --per-view: 3; --gaps-in-view: 2; }
+}
+@media (max-width: 767.98px) {
+  .carousel--reviews .carousel__track > li { min-inline-size: min(100%, 13rem); }   /* text at 200 %: a long word still has room */
 }
 
 /* ---------- Promotions (MASTER §6.2.6, §14.3.2 B/C) ---------- */
@@ -2634,6 +2637,7 @@
   position: relative;
   z-index: 2;
   block-size: 0;
+  overflow-x: clip;                              /* the still water is wider than a phone; upwards and down it stays free */
   pointer-events: none;
 }
 .tide:has(+ .sea__front > .rip) { --tide-front: var(--color-surface-apricot); }   /* no promotion: the paper of "why" follows */
@@ -2680,8 +2684,8 @@
   mask: var(--edge-scallop) center top / 3rem 100% round no-repeat;
 }
 /* Task 6: no Reviews section (nothing published): the scallop takes the colour of the band that follows, Articles + Contact. */
-.rip:has(+ .info) .services::after { background-color: var(--color-surface-warm); }
-.rip:has(+ .faq) .services::after { background-color: var(--color-surface-tint); }   /* Task 7: the questions follow directly */
+:is(.rip:has(+ .info), .sea:has(+ .info) .rip) .services::after { background-color: var(--color-surface-warm); }
+:is(.rip:has(+ .faq), .sea:has(+ .faq) .rip) .services::after { background-color: var(--color-surface-tint); }   /* Task 7: the questions follow directly */
 .site-footer::before {
   inset-block-start: -2px;
   background-color: var(--color-bg);             /* inner pages end on the page colour (P1-A14; was cream-100, a straight edge across the page) */

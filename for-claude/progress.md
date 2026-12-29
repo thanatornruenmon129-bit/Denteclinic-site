@@ -1831,3 +1831,26 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open: a look on a real iPhone and a slow Android phone (touch, speed, sound); the dentist's check; approval of the three articles.
 - Next: Pao decides. An untracked brief `specs/2026-12-29-phase2-a5-home-motion.md` lies in the folder; not read, not committed.
 - Decisions made: see decisions.md 2026-12-29 (P2-A4). Skill conflicts: none.
+
+## Task P2-A5 — Phase 2: the home page comes alive (2026-12-29)
+
+- Done, one commit each: water over the hero (`a05efe3`), social security ticket and the two hero buttons (`312e882`), orange promotions (`acb2b05`), the paper that tears, arrival of the facts, dentists button version A (`5f9b00a`), questions that slide and badges that are not drawn (`a71017e`), measured and finished (this commit).
+- Files: `assets/js/home.js` (clock, stages, water, photo edge, paper), `home.css`, `components.css` (ticket, `.btn-go`, `.peek`, `.tide`), `motion.css`, `main.js` (questions, `?badges`); `templates/pages/home/after.html` (`.rip`, `.rip__under`), `templates/partials/tide.html` (written by `make-tide.mjs`, never by hand).
+- Better than the prototype: halves curl as cones with a soft shadow and an open crack that wanders; the page keeps its height and every section its place; links, Tab and find in page put the paper back first; a turned phone in the middle of the tear; the English home too.
+- Found in the last part and corrected:
+  1. The browser counted the section that waits under the paper as a jump of the page (layout shift 1.0 while scrolling; nobody could see it, search engines measure it). It now takes and leaves its place only off the screen: 0 at every size, down and up. A row in `p2-a5-moves` watches it.
+  2. The last promotion ends while the page is online: `home.js` ran before `main.js` took it out, the water kept the wrong colour and the next section stood apart. It starts after `main.js` now.
+  3. The still water made the page 840px wide on phones inside `body` (no sideways scroll, but a trap): cut at the sides.
+  4. A word of a review stuck out of its narrow card at 200 % text on phones: card at least 13rem wide.
+- Links, keyboard, find in page, turning, wheel, booking button, reduced motion, no WebGL, no JavaScript, print (`p2-a5-moves.playwright.js`): 98 of 98. Questions (`p2-a5-questions.playwright.js`): all PASS; 75 badge marks on 38 pages, 0 drawn, 75 with `?badges`.
+- Pictures a second, 390, density 2, processor 4× slower, two runs (`p2-a5-fps.playwright.js`): water 87 to 114, tear 110 to 141, promotions 119 to 122, questions 143. Slowest single picture 28 ms in the second run; one of 236 ms in the first did not come again. The graphics chip of this computer is not slowed down.
+- First view of the home, phone, slow 4G, processor 4× slower, compressing server, median of 3, before → after: largest paint 2224 → 2120 ms, 399 → 390 KB, 24 → 23 requests; shift 0 (once 0.0076).
+- Hero photo: same size at every width; same height at 1366, 1440 and 1920, 2 to 5px higher at 390, 768, 820 and 844×390; at 320 44px and at 1024 to 1319 it stands 57 to 86px higher, because the row with the old badge is gone.
+- Checks on the final code: unit tests 579/579; check.mjs 6 of 6 PASS; layout groups 1–9, 12, 15, 17, 22–24, 27: 0 FAIL (3,580 rows). Groups 10, 11, 13, 14, 16, 18–21, 25, 26 ran on the state before the last corrections: 0 FAIL.
+- Check rules, old → new (`layout-check.playwright.js`): sections are found inside `.sea` and `.rip`; hero wave → three sheets of water; badge with kraft frame → ticket; promotion card recipe → orange; section badge must be drawn → must not; reception counter at 1024 visible ≥ 85 / 50 % → 60 / 38 % (the photo is a taller strip); scallop share ≥ 15 → 12 %; still page for the rows about contrast and blobs; signs and answers come to rest before they are measured.
+- The review sheet was written again for the ticket (`th-review.html`, `th-en-review.html`).
+- Known: `?badges` holds for one page, links do not carry it. Questions and badges share one commit.
+- Screenshots: `screenshots/p2-a5-*.png`.
+- Open: a look on a real iPhone and a slow Android phone (tear, touch on the buttons, address bar); the clinic's check of the ticket's words.
+- Next: Pao decides.
+- Decisions made: see decisions.md 2026-12-29 (P2-A5). Skill conflicts: none.

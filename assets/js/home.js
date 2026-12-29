@@ -6,7 +6,7 @@
 //   5 the paper that tears
 // Without this script, with reduced motion and in print the page is the same, finished and still: home.css and the still water of tide.html.
 // Colours: the water and the paper take them from the styles; the white inside of the paper is its own.
-(function () {
+document.addEventListener('DOMContentLoaded', function () {      // after main.js, which may take ended promotions out first
   'use strict';
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)'), wide = window.matchMedia('(min-width: 1024px)');
   const $ = (s, r) => (r || document).querySelector(s), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TAU = Math.PI * 2;
@@ -48,7 +48,7 @@
   calm.addEventListener('change', wake);
 
   // ---------- 2 the stages ----------
-  // A stage holds a section in place (position: sticky) while the page scrolls. Its class is-live is on only near its way; without the class the
+  // A stage holds a section in place (position: sticky) while the page scrolls. Its class is-live is on only from shortly before its way; without the class the
   // page has exactly the same places and heights, so switching at either end of the way (at() <= 0 or >= 1) cannot be seen.
   // Before the keyboard, a link or find in page looks for something, the stages let go (plain): the browser then finds everything where it
   // will really stand. The next wheel, finger or arrow key takes them up again.
@@ -57,7 +57,7 @@
   const size = { head: 0, bar: 0, large: 0 };      // height of the header, of the bar on phones, of the screen without its address bar
   function settle(now) {
     stages.forEach((s) => {
-      const at = s.at(), want = !plain && !calm.matches && at > -s.near && at < 1 + s.near;
+      const at = s.at(), want = !plain && !calm.matches && (at > -s.early || (s.live && s.early > 0)) && at < 1 + s.late;
       if (want !== s.live && (now || at <= 0 || at >= 1)) { s.live = want; s.el.classList.toggle('is-live', want); s.show(); }
     });
   }
@@ -116,7 +116,8 @@
     const sea = $('.sea'), hero = $('.hero', sea), tide = $('.tide', sea), front = $('.sea__front', sea);
     if (!tide) return;
     // the last promotion ended after the build (main.js took the section out): the paper that follows moves up behind the water
-    if (!$('section', front) && sea.nextElementSibling) front.append(sea.nextElementSibling);
+    const paper = $('.rip');
+    if (!$('section', front) && paper) front.append(paper);
     const canvas = document.createElement('canvas'), pen = canvas.getContext('2d');
     if (!pen) return;
     canvas.className = 'tide__water';
@@ -126,7 +127,7 @@
     let W = 0, H = 0, ratio = 1, way = 1, start = 0, up = 0, speed = 0, run = 0, push = 0, before = window.scrollY, lifted = false;
     const at = () => (window.scrollY - start) / way;
     const stage = {
-      el: sea, live: false, near: 9,                       // the hero is at the top of the page: always near
+      el: sea, live: false, early: 9, late: 9,                       // the hero is at the top of the page: always near
       at: at,
       measure() {
         sea.style.setProperty('--hero-h', hero.offsetHeight + 'px');
@@ -443,6 +444,7 @@
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       sheet.style.visibility = q >= 1 ? 'hidden' : '';      // rolled away: nothing in it can be read out or reached
+      canvas.style.visibility = q > 0 && q < 1 ? '' : 'hidden';
       if (q <= 0 || q >= 1) { sheet.style.clipPath = ''; return; }
       const low = size.head + E, oy = low - H, high = Math.min(H, E) - seam;      // the lower edge of the sheet on the screen; its top; how much of it shows
       const th = clamp(1.12 - 0.36 * W / Math.max(1, high), 0.66, 1.02), cs = Math.cos(th), sn = Math.sin(th);
@@ -538,7 +540,7 @@
     }
     function ask() { if (!asked) { if (window.performance.now() - before > 100) before = window.performance.now() - 16; asked = window.requestAnimationFrame(step); } }
     const stage = {
-      el: rip, live: false, near: 0.3,
+      el: rip, live: false, early: 0, late: 0,
       at: () => (size.head + E - H - rip.getBoundingClientRect().top) / E,
       measure() {
         W = sheet.offsetWidth; H = sheet.offsetHeight;
@@ -546,7 +548,12 @@
         const lip = $('.paper-seam', sheet).clientHeight;
         E = Math.max(1, size.large - size.head - size.bar + lip * 0.66);
         seam = lip * 0.5;
-        stage.near = H < E - 2 ? -9 : 0.3;              // a sheet lower than the screen stays an ordinary section
+        // The section under the sheet takes its place before the sheet comes on the screen, and gives it back when it has left the screen itself:
+        // nothing on the screen ever changes its place (the browser would count that as a shift of the page, although nobody sees it). For the
+        // same reason a stage that is live stays so above its way (settle); a link, the Tab key or find in page still let it go at once.
+        // A sheet lower than the screen stays an ordinary section.
+        stage.early = H < E - 2 ? -9 : (size.large - size.head + H - E) / E + 0.05;
+        stage.late = (size.head + under.offsetHeight) / E + 0.05;
         rip.style.setProperty('--sheet-h', H + 'px');
         rip.style.setProperty('--under-h', under.offsetHeight + 'px');
         const r = Math.min(window.devicePixelRatio || 1, W < 700 ? 2 : 1.5), w = Math.round(document.documentElement.clientWidth * r), h = Math.round(size.large * r);
@@ -578,4 +585,4 @@
   window.addEventListener('resize', measure);
   if (window.location.hash) plain = true;                  // opened at a section: the browser has gone there already
   measure();
-})();
+});

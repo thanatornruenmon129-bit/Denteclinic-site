@@ -20,7 +20,8 @@ async (page) => {
     const [c, p] = await open(o), g = await way(p);
     // the same places with and without the paper
     const places = () => p.evaluate(() => ['services', 'reviews', 'faq'].map((i) => { const e = document.getElementById(i); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : 0; }).concat(document.documentElement.scrollHeight).join(' '));
-    const flat = await places();
+    await p.evaluate(() => window.dispatchEvent(new Event('blur'))); await p.waitForTimeout(60);   // the paper lets go: the places of the plain page
+    const flat = await places(); await p.evaluate(() => window.dispatchEvent(new Event('wheel')));
     await go(p, g.zero + g.E + 2); const torn = await places();
     ok(n + ' same places when the paper is gone', flat.split(' ').every((v, i) => Math.abs(v - torn.split(' ')[i]) < 2), flat + ' | ' + torn);
     // links from the middle of the tear, from the top and from the end
@@ -73,5 +74,18 @@ async (page) => {
     await c.close();
   }
   { const [c, p] = await open({ viewport: { width: 1000, height: 800 } }); await p.emulateMedia({ media: 'print' }); await p.waitForTimeout(200); ok('print shows everything', await p.evaluate(() => [...document.querySelectorAll('.is-waiting')].every((e) => getComputedStyle(e).opacity === '1'))); await c.close(); }
+  // the browser's own count of jumps (layout shift, part of what search engines measure): the whole page down and up, nothing may count
+  await Promise.all(SIZES.filter(([n]) => n !== '1366').map(async ([n, { path = '', ...o }]) => {
+    const c = await browser.newContext(o), p = await c.newPage();
+    await p.addInitScript(() => { window.__shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__shift += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+    await p.goto(URL.replace('index', path + 'index')); await p.waitForTimeout(500);
+    const v = await p.evaluate(async () => {
+      const go = async (y) => { scrollTo({ top: y, behavior: 'instant' }); await new Promise((d) => setTimeout(d, 40)); }, end = document.documentElement.scrollHeight - innerHeight;
+      for (let y = 0; y < end; y += 80) await go(y);
+      for (let y = end; y > 0; y -= 130) await go(y);
+      return [document.querySelectorAll('.rip').length, window.__shift];
+    });
+    ok(n + ' no layout shift, down and up', v[0] === 1 && v[1] < 0.005, v[1].toFixed(4)); await c.close();
+  }));
   out.sort((a, b) => a.localeCompare(b)); return out.filter((l) => l.startsWith('FAIL')).length + ' FAIL of ' + out.length + '\n' + out.join('\n');
 }

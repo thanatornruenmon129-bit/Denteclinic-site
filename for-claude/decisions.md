@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-29 — P2-A5: the home page comes alive
+- **Pao (brief):** the prototype is approved; torn paper as natural as possible at every moment; the water sweeps far and fast while scrolling and flows slowly at rest; the hero photo keeps its size; dentists button version A; the "ตัวอย่าง" badges are not drawn.
+- **Pao (brief), badges:** hiding changes only the picture. Marks stay in the page and a release still stops on each of them. `?badges` shows them (Claude's choice, for our own checks).
+- **Claude (build), one page height:** the page is as long, and every section stands where it did, with and without the effect. So links, the scrollbar and a page without WebGL need no special case.
+- **Claude (build), the paper gives way:** link, Tab, find in page and browser history get the ordinary page at once; the next wheel or finger takes the effect up again.
+- **Claude (build), the photo of the clinic is taller from 1024px,** because the sheet has to fill the screen to tear from below.
+- **Claude (build), a sheet lower than the screen does not tear** (very tall windows): an ordinary section.
+- **Claude (build), the layer under the paper changes its place only off the screen,** so the browser's layout shift stays 0.
+
 ## 2026-12-29 — P2-A4: a game in each of the three articles
 - **Pao (brief):** the three prototypes are approved: idea, order of play, look and words stay. The brush positions are fixed; no dentist has checked the 45° yet, so they stand on the review sheet, marked as new. The words of a game follow the approval of its article.
 - **Pao (addition):** the three AI pictures of the articles are gone. The game stands directly under the header, before the lead (before: between the lead and the first h2). Cards show a still picture drawn from the game, without a "ตัวอย่าง" badge; the badge for text no dentist has checked stays.
