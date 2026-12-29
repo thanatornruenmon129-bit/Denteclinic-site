@@ -80,7 +80,6 @@ const ONE_BY_ONE = [
   ['articles.1.approved.th', false, 'content/articles.json', 'approved.th', 'dentist', false],
   ['articles.1.reviewer', null, 'content/articles.json', 'reviewer', 'client', true],
   ['articles.1.reviewed', null, 'content/articles.json', 'reviewed', 'client', true],
-  ['articles.1.image', 'article-whitening', 'content/articles.json', 'image', 'pao', true],
   ['reviews.2.approved.th', false, 'content/reviews.json', 'approved.th', 'client', false],
   ['reviews.5.approved.en', false, 'content/reviews.json', 'approved.en', 'client', false],
   ['dentists.3.approved.th', false, 'content-private/dentists.json', 'approved.th', 'client', false],
@@ -133,12 +132,13 @@ test('its stops are the stops of a release (launch.test.mjs builds the same appr
   assert.deepEqual(stops(), []);
 });
 
-test('an approved article with an AI picture or without its reviewer stops a release; a waiting one is only left out', () => {
+test('an approved article without its reviewer stops a release; a waiting one is only left out', () => {
   const c = seed();
   const of = (field) => openItems(c, TODAY).find((i) => i.file === 'content/articles.json' && i.fields.includes(field));
-  assert.deepEqual([of('image').stops, of('reviewer').stops], [false, false]);
+  assert.equal(of('reviewer').stops, false);
+  assert.equal(of('image'), undefined);              // P2-A4: drawn from its game, no AI picture
   c.articles[0].approved.th = true;
-  assert.deepEqual([of('image').stops, of('reviewer').stops], [true, true]);
+  assert.equal(of('reviewer').stops, true);
 });
 
 test('never a dentist: no name and no licence number, of invented or of the real private data, and not the licensee', () => {

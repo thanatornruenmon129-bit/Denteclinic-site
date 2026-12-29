@@ -778,7 +778,12 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     const where = `${kind} photo`;
     // Task 7D: every photo block is exactly one kind: AI placeholder (data-ph="image") or real photo (data-real="photo").
     const isPh = ph.attrs['data-ph'] === 'image', isReal = ph.attrs['data-real'] === 'photo';
-    if (isPh === isReal) r.fail(`${where} must be exactly one of data-ph="image" (AI placeholder) or data-real="photo"`);
+    // P2-A4 (Pao): the picture of an article is our own drawing of its game: neither mark, no badge, and never an AI picture again
+    const isOwn = kind === 'article';
+    if (isOwn) {
+      if (isPh || isReal || byClass(ph, 'sample-badge').length) r.fail(`${where} is our own drawing: no data-ph, no data-real, no ตัวอย่าง badge`);
+      if (!/\/card-[a-z]+-\d+\.webp$/.test(within(ph, (e) => e.tag === 'img')[0]?.attrs.src ?? '')) r.fail(`${where} must be a drawn picture, assets/img/card-<game>-<width>.webp`);
+    } else if (isPh === isReal) r.fail(`${where} must be exactly one of data-ph="image" (AI placeholder) or data-real="photo"`);
     if (isReal) counts.real++; else if (isPh) counts.ph++;
     if (hasClass(ph, 'ph-img')) r.fail(`${where} still carries the dashed .ph-img panel`);
     if (text(ph).includes('ภาพตัวอย่าง')) r.fail(`${where} still shows the "ภาพตัวอย่าง" label`);
@@ -793,7 +798,7 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
       const alt = (img?.attrs.alt ?? '').trim();
       if (!alt) r.fail(`${where} (real) needs a non-empty alt`);
       else if (/ตัวอย่าง|\[PH|placeholder|ภาพประกอบ|^(image|photo|รูป|ภาพ)$/i.test(alt)) r.fail(`${where} (real) alt is a placeholder: "${alt}"`);
-    } else {
+    } else if (!isOwn) {
       const badge = byClass(ph, 'sample-badge')[0];
       if (!badge || !text(badge).includes('ตัวอย่าง')) r.fail(`${where} needs a visible ตัวอย่าง badge`);
       let link = ph.parent; while (link && link.tag !== 'a') link = link.parent;
@@ -824,8 +829,8 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
   for (const [k, n] of Object.entries({ hero: 1, why: 2 /* P1-A14: + the kids corner (was 1) */, promo: wantPromoPhotos, article: wantArticles })) {
     if (counts[k] !== n) r.fail(`expected ${n} ${k} photo(s), found ${counts[k]}`);
   }
-  // Task 7D: the Why slot holds the owner's real reception photo; the others (hero, 3 articles, the promotions) stay AI placeholders.
-  const wantPh = 1 + wantArticles + wantPromoPhotos;                                 // P1-A11: was 8 (4 + the fixed 4 promotions)
+  // Task 7D: the Why slot holds the owner's real reception photo; the others (hero, the promotions) stay AI placeholders (P2-A4: no longer the articles).
+  const wantPh = 1 + wantPromoPhotos;                                 // P1-A11: was 8 (4 + the fixed 4 promotions)
   if (counts.real !== 2 || counts.ph !== wantPh) r.fail(`expected 2 real photos (reception, kids corner) + ${wantPh} AI placeholders, found ${counts.real} real + ${counts.ph} placeholder`);
   const whyPhoto = photos.find((p) => kindOf(p) === 'why');
   if (whyPhoto && whyPhoto.attrs['data-real'] !== 'photo') r.fail('Why photo must be data-real="photo" (owner\'s reception photo, Task 7D)');

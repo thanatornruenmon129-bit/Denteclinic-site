@@ -45,17 +45,20 @@ const textsOf = (a) => [a.title.th, a.lead.th, ...a.sections.flatMap((s) => [s.h
 
 // ---------- the data ----------
 
+// P2-A4: each has got a game, a picture drawn from it, and the first one the source for how its game holds the brush.
+const GAME_SOURCE = 'https://www.mouthhealthy.org/all-topics-a-z/brushing-your-teeth/';
 test('seed: the 3 articles are the source file word for word, in its order', () => {
-  const facts = (l) => l.map(({ approved, reviewer, reviewed, ...rest }) => rest);
+  const facts = (l) => l.map(({ approved, reviewer, reviewed, image, game, sources, ...rest }) => ({ ...rest, sources: sources.filter((s) => s.url !== GAME_SOURCE) }));
   assert.equal(SEED.length, 3);
+  assert.deepEqual(json('content/articles.json').map((a) => [a.image, a.game.kind, a.sources.some((s) => s.url === GAME_SOURCE)]), [['card-brushing', 'brushing', true], ['card-whitening', 'whitening', false], ['card-toothpaste', 'toothpaste', false]]);
   assert.deepEqual(facts(json('content/articles.json')), facts(SEED));
 });
 
 test('seed: every text of every article reaches its page unchanged and in order', () => {
   for (const a of SEED) {
-    const body = page(seed(), a.id).replace(/<nav class="breadcrumb"[\s\S]*?<\/nav>/, '');
+    const body = page(seed(), a.id).replace(/<nav class="breadcrumb"[\s\S]*?<\/nav>/, '').replace(/<section class="game"[\s\S]*?<\/section>/, '');
     // every heading, paragraph, list item and source link, up to the disclaimer
-    const got = [...body.slice(0, body.indexOf('ข้อมูลนี้เป็นความรู้ทั่วไป')).matchAll(/<(h1|h2|p|li)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => plain(m[2])).filter((t) => t !== 'ที่มา');
+    const got = [...body.slice(0, body.indexOf('ข้อมูลนี้เป็นความรู้ทั่วไป')).matchAll(/<(h1|h2|p|li)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => plain(m[2])).filter((t) => t !== 'ที่มา' && !t.startsWith('American Dental Association, MouthHealthy: Brushing'));
     assert.deepEqual(got, textsOf(a), a.id);
   }
 });
@@ -128,7 +131,7 @@ test('page: breadcrumb home, list, this article', () => {
 
 test('page: h1, image, lead, sections, sources, disclaimer, reviewer, service, LINE, phone in this order; one LINE button', () => {
   const html = page(three(), 'fx-one');
-  const at = ['<nav class="breadcrumb"', '<h1', 'article-brushing-640.webp', 'ย่อหน้าเปิด', 'หัวข้อทดสอบหนึ่ง', 'ย่อหน้าทดสอบสอง', 'หัวข้อทดสอบสอง', 'ย่อหน้าทดสอบสาม', '<li>ข้อทดสอบสอง', '>ที่มา<', 'https://example.org/one',
+  const at = ['<nav class="breadcrumb"', '<h1', 'card-brushing-640.webp', 'ย่อหน้าเปิด', 'หัวข้อทดสอบหนึ่ง', 'ย่อหน้าทดสอบสอง', 'หัวข้อทดสอบสอง', 'ย่อหน้าทดสอบสาม', '<li>ข้อทดสอบสอง', '>ที่มา<', 'https://example.org/one',
     'ข้อมูลนี้เป็นความรู้ทั่วไป ไม่ใช่การวินิจฉัย ผลการรักษาขึ้นอยู่กับแต่ละบุคคล', 'ตรวจทานโดย', '../../services/whitening/index.html', 'class="btn btn-primary"', 'tel:+66918242256'].map((s) => { const i = html.indexOf(s); assert.ok(i >= 0, s); return i; });
   assert.deepEqual(at, [...at].sort((a, b) => a - b));
   assert.equal(html.split('btn-primary').length - 1, 1);
@@ -149,9 +152,26 @@ test('page: no reviewer, no date, or no private data: the waiting line with the 
   }
 });
 
-test('page: the picture is an AI placeholder, so it always has its badge, also on an approved article', () => {
+// P2-A4: the pictures are our own drawings: only the text can be a sample.
+test('page: the picture has no badge of its own; the text keeps its one until it is approved', () => {
+  assert.match(page(three(), 'fx-one'), /data-ph="article-copy"/);
   const site = run([article({ ...THREE[0], approved: OK })]);
-  assert.match(page(site, 'fx-one'), /<div class="photo article-photo"[^>]* data-ph="image"[\s\S]*?<span class="sample-badge photo__badge"[^>]*>ตัวอย่าง<\/span>/);
+  assert.match(page(site, 'fx-one'), /<div class="photo article-photo" style="[^"]*"><img /);
+  assert.doesNotMatch(page(site, 'fx-one') + list(site), /data-ph="image"|photo__badge/);
+});
+
+test('page: a game takes the place of the picture: under the header, before the lead, with the picture for a page without it', () => {
+  for (const a of json('content/articles.json')) {
+    const html = page(seed(), a.id), at = ['<h1', 'data-game="' + a.game.kind + '"', `game-${a.game.kind}-tall.webp`, `game-${a.game.kind}-wide.webp`, 'data-start', 'class="game__shows"', 'class="article-lead"'].map((s) => html.indexOf(s));
+    assert.ok(at.every((n) => n > 0), a.id);
+    assert.deepEqual(at, [...at].sort((x, y) => x - y), a.id);
+    assert.doesNotMatch(html, /article-photo|photo__badge/);
+  }
+  assert.doesNotMatch(page(three(), 'fx-one'), /data-game|game\.(?:css|js)/);
+});
+
+test('the three AI pictures of Phase 0 are gone from the site', () => {
+  for (const p of seed().result.written) assert.doesNotMatch(seed().read(p), /article-(?:brushing|whitening|kids)-\d+\.webp/, p);
 });
 
 test('page: a list only where the data has one; source links are https', () => {
@@ -229,7 +249,7 @@ test('release: an approved article with an approved reviewer and a real picture 
   plainPages(tpl, ['home', 'promotions', 'dentists', 'contact', 'privacy', '404']);
   const assetsDir = mkdtempSync(join(tmpdir(), 'dente-7a-assets-'));
   cpSync(releaseAssets(), assetsDir, { recursive: true });
-  for (const w of [320, 640, 960]) cpSync(join(ROOT, `assets/img/article-kids-${w}.webp`), join(assetsDir, `img/fx-real-${w}.webp`));
+  for (const w of [320, 640, 960]) cpSync(join(ROOT, `assets/img/card-toothpaste-${w}.webp`), join(assetsDir, `img/fx-real-${w}.webp`));
   const contentDir = finishPrivacy(contentWithArticles({ articles: [article({ ...THREE[0], image: 'fx-real', approved: OK })], clinic: { line_verified: true } }));
   const site = run(null, { mode: 'release', contentDir, templatesDir: tpl, assetsDir, privateDir: privateWithReviewer({ approved: true }) });
   assert.equal(site.result.exitCode, 0, site.result.report.join('\n'));

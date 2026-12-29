@@ -21,7 +21,7 @@ import { phoneHtml, phrasesHtml, keepTogether, keepWords, timeRangeHtml, timeRan
 import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
 import { bundleCss, minifyCss, minifyJs } from './bundle.mjs';
 import { sitemapXml, robotsTxt, dentistData, breadcrumbData, faqData, jsonLdHtml } from './search.mjs';
-import { AI_ARTICLE_IMAGES, AI_HERO_IMAGES, AI_PROMO_IMAGES, heroPhotoReady, leftOut, statusReport } from './open-items.mjs';
+import { AI_HERO_IMAGES, AI_PROMO_IMAGES, heroPhotoReady, leftOut, statusReport } from './open-items.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['th', 'en'];
@@ -117,8 +117,8 @@ const HERO_WIDTHS = [480, 768, 1024, 1440];
 
 const REVIEW_SOURCE = { google: 'Google', facebook: 'Facebook' };
 
-// Task 7: article images are assets/img/<image>-<width>.webp, 4:3. The three AI pictures of Phase 0 always carry the
-// ตัวอย่าง badge, so a release stops on them; a real picture gets a new name.
+// Task 7: article images are assets/img/<image>-<width>.webp, 4:3. P2-A4: drawn from the game of the article by
+// for-claude/scripts/p2-a4-stills.playwright.js, for its cards; an article without a game shows its picture on its page too.
 const ARTICLE_WIDTHS = [320, 640, 960];
 const ARTICLE_SIZES = {
   home: '(min-width: 1296px) 182px, (min-width: 1024px) calc((100vw - 208px) / 6), (min-width: 768px) calc((100vw - 96px) / 3), 120px',
@@ -459,7 +459,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       title_html: keepTogether(a.title, ARTICLE_WORDS),
       href: urlOn(here, sitePath({ path: `/articles/${a.id}/` }, lang), mode),
       level: where === 'list' ? 2 : 3,
-      image: { src: url(where === 'page' ? 640 : 320), srcset: ARTICLE_WIDTHS.map((width) => `${url(width)} ${width}w`).join(', '), sizes: ARTICLE_SIZES[where], lazy: !(where === 'list' && i < 3), sample: AI_ARTICLE_IMAGES.has(a.image) },
+      image: { src: url(where === 'page' ? 640 : 320), srcset: ARTICLE_WIDTHS.map((width) => `${url(width)} ${width}w`).join(', '), sizes: ARTICLE_SIZES[where], lazy: !(where === 'list' && i < 3) },
       preview: a._preview === true,
     };
   };

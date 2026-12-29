@@ -2,9 +2,8 @@
                itself only when the button is pressed. Without JavaScript or WebGL: the picture and one line. Its words follow the approval of
                the article (content/articles.json "game"). -->
           <section class="game" data-game="{{article.game.kind}}" data-words="{{article.game.words_json}}" aria-label="{{article.game.title}}">
-            <p class="game__intro">{{article.game.intro}}</p>
             <div class="game__frame game__frame--{{article.game.kind}}" data-frame>
-              <picture class="game__still"><source media="(max-width: 640px) and (orientation: portrait)" srcset="{{article.game.still_tall}}" width="720" height="1080"><img src="{{article.game.still_wide}}" width="1440" height="836" alt="" loading="lazy" decoding="async"></picture>
+              <picture class="game__still"><source media="(max-width: 640px) and (orientation: portrait)" srcset="{{article.game.still_tall}}" width="720" height="1080"><img src="{{article.game.still_wide}}" width="1440" height="836" alt="" decoding="async"></picture>
               <div class="game__hud" data-hud hidden>
                 <ol class="game__steps" data-takes role="list">
 {{#each article.game.steps}}                  <li data-step><span><i>{{this.n}}</i> <b>{{this.name}}</b></span></li>
@@ -15,7 +14,7 @@
                 </div>
                 <div class="game__tools" data-takes>
                   <button class="game__tool" type="button" data-pause aria-label="{{ui.game.pause}}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5v14M15.5 5v14"/></svg><span aria-hidden="true">{{ui.game.pause}}</span></button>
-                  <button class="game__tool game__tool--round" type="button" data-sound aria-pressed="false" aria-label="{{ui.game.sound}}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.500v5h3.500L12 19V5L7.5 9.500z"/><path class="game__on" d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="game__off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+                  <button class="game__tool game__tool--round" type="button" data-sound aria-pressed="false" aria-label="{{ui.game.sound}}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="game__on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="game__off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
                 </div>
 {{#if article.game.is.brushing}}{{> game-brushing}}{{/if}}{{#if article.game.is.whitening}}{{> game-whitening}}{{/if}}                <p class="game__goal" data-goal data-takes></p>
               </div>
@@ -42,7 +41,7 @@
               <div class="game__panel game__panel--end" data-panel="end" hidden>
                 <p class="game__rank" data-rank></p>
                 <ul class="game__stars" role="list">
-{{#each article.game.stars}}                  <li data-star><svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><path d="M0-11L3.2-3.4 11-3 5 2.2 7 10 0 5.8-7 10-5 2.2-11-3-3.2-3.400Z"/></svg><span>{{this}}</span> <span class="game__unseen" data-got></span></li>
+{{#each article.game.stars}}                  <li data-star><svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><path d="M0-11L3.2-3.4 11-3 5 2.2 7 10 0 5.8-7 10-5 2.2-11-3-3.2-3.4Z"/></svg><span>{{this}}</span> <span class="game__unseen" data-got></span></li>
 {{/each}}                </ul>
                 <p class="game__score">{{ui.game.score}} <b data-score></b>{{#if article.game.is.brushing}} <span class="nowrap">{{article.game.words.best}} <b data-best></b></span>{{/if}}</p>
                 <p class="game__why" data-why="yes">{{article.game.why.yes}}</p>
@@ -52,5 +51,6 @@
               <p class="game__unseen" data-live aria-live="polite"></p>
             </div>
             <p class="game__shows">{{article.game.shows}}</p>
+            <p class="game__intro">{{article.game.intro}}</p>
             <p class="game__note">{{article.game.note}}</p>
           </section>

@@ -161,7 +161,7 @@ test('AI placeholder images keep their badge, also on an approved promotion; ano
   mkdirSync(join(assetsDir, 'img'));
   // Task 7: the articles of the seed need their pictures too; Task 11: so does the hero
   for (const w of [480, 768, 1024, 1440]) writeFileSync(join(assetsDir, 'img', `hero-${w}.webp`), 'x');
-  for (const name of ['real-one', 'article-brushing', 'article-whitening', 'article-kids']) for (const w of [320, 640, 960]) writeFileSync(join(assetsDir, 'img', `${name}-${w}.webp`), 'x');
+  for (const name of ['real-one', 'card-brushing', 'card-whitening', 'card-toothpaste']) for (const w of [320, 640, 960]) writeFileSync(join(assetsDir, 'img', `${name}-${w}.webp`), 'x');
   const block = blocks(page(run([promo({ ...COMPLETE, image: 'real-one' })], { assetsDir })))[0];
   assert.match(block, /real-one-640\.webp/);
   assert.doesNotMatch(block, /sample-badge|data-ph="(?:image|sample)"/);

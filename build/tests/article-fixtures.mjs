@@ -12,7 +12,7 @@ const OK = { th: true, en: false };
 export const REVIEWER = { id: 'dentist-3', name: 'ทพญ.ทดสอบ สมมุติสาม', licence_no: 'ท.90003' };
 
 export const article = (over = {}) => ({
-  id: 'fx-one', image: 'article-brushing', title: t('บทความทดสอบที่หนึ่ง'), lead: t('ย่อหน้าเปิดของบทความทดสอบ <b>&'),
+  id: 'fx-one', image: 'card-brushing', title: t('บทความทดสอบที่หนึ่ง'), lead: t('ย่อหน้าเปิดของบทความทดสอบ <b>&'),
   sections: [
     { heading: t('หัวข้อทดสอบหนึ่ง'), paragraphs: t(['ย่อหน้าทดสอบหนึ่ง', 'ย่อหน้าทดสอบสอง']), list: null },
     { heading: t('หัวข้อทดสอบสอง'), paragraphs: t(['ย่อหน้าทดสอบสาม']), list: t(['ข้อทดสอบหนึ่ง', 'ข้อทดสอบสอง']) },
@@ -24,8 +24,8 @@ export const article = (over = {}) => ({
 // Three test articles: the first one reviewed by the invented dentist.
 export const THREE = [
   article({ reviewer: REVIEWER.id, reviewed: '2026-12-20' }),
-  article({ id: 'fx-two', image: 'article-whitening', title: t('บทความทดสอบที่สอง ชื่อยาวขึ้นอีกหน่อย') }),
-  article({ id: 'fx-three', image: 'article-kids', title: t('บทความทดสอบที่สาม') }),
+  article({ id: 'fx-two', image: 'card-whitening', title: t('บทความทดสอบที่สอง ชื่อยาวขึ้นอีกหน่อย') }),
+  article({ id: 'fx-three', image: 'card-toothpaste', title: t('บทความทดสอบที่สาม') }),
 ];
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));

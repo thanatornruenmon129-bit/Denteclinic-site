@@ -18,6 +18,16 @@ export const QUESTIONS = [
   'ทันตแพทย์ท่านใดเป็นผู้ตรวจบทความ 3 เรื่อง',
 ];
 
+// P2-A4: how the game of the brushing article holds the brush. The game shows it, no text of the site says it all, and no dentist has read it
+// yet: it stands here so that one does (for-claude/specs/2026-12-29-phase2-a4-article-games.md §3; the game: assets/js/game-mouth.js).
+export const POSITIONS = [
+  'ด้านนอก ฟันบนและฟันล่าง: ขนแปรงเอียง 45° เข้าหาเหงือก ขยับสั้นๆ ประมาณหนึ่งซี่',
+  'แนวเหงือก: ขนแปรงเอียง 45° เข้าหาเหงือก ขยับสั้นๆ เบามือ',
+  'ด้านใน ฟันข้าง: ขนแปรงเอียง 45° เข้าหาเหงือก ขยับสั้นๆ ประมาณหนึ่งซี่',
+  'ด้านใน ฟันหน้า: ตั้งแปรงขึ้น ขยับขึ้นลง',
+  'ด้านบดเคี้ยว: วางแปรงราบ ถูไปมาสั้นๆ',
+];
+
 export function reviewBlocks(content) {
   const { th, services, about, articles, privacy } = content;
   const one = (what, v) => (v?.th ? [{ what, text: v.th }] : []);
@@ -25,6 +35,19 @@ export function reviewBlocks(content) {
   // a section of an article or of the privacy page: its paragraphs, then its list
   const section = (s) => [{ what: s.heading.th, text: s.paragraphs.th, ...(s.list?.th ? { list: s.list.th } : {}) }];
   const label = th.service;
+  // the game of an article: what it says about teeth, not its buttons
+  const game = (g) => {
+    const w = g.words, pairs = (names, more) => names.th.map((n, i) => `${n}: ${more.th[i]}`);
+    return [
+      ...one('ใต้เกม', g.intro), ...one('บนป้ายชื่อเกม', g.tag), ...many('ป้ายก่อนเริ่ม', g.goals),
+      ...(g.kind === 'brushing' ? [{ what: 'ใหม่: ท่าวางแปรงที่เกมแสดง (ยังไม่มีทันตแพทย์ตรวจ)', list: POSITIONS }, { what: 'คำแนะนำแต่ละด้าน', list: pairs(w.side_names, w.side_tips) },
+        { what: 'ป้ายท่าแปรง', list: [w.pose_slant, w.pose_upright, w.pose_flat].map((p) => p.th.join(': ')) }, ...one('เมื่อแปรงแรงเกินไป', w.gentle)] : []),
+      ...(g.kind === 'whitening' ? [{ what: 'คำแนะนำแต่ละรอบ', list: pairs(w.round_names, w.round_tips) }, { what: 'ป้ายช่วยดู', list: [w.hint_crown, w.hint_denture].map((p) => p.th.join(': ')) }] : []),
+      ...(g.kind === 'toothpaste' ? [{ what: 'ใหม่: ปริมาณยาสีฟันตามอายุ', list: [w.rice_rule.th, w.pea_rule.th] }] : []),
+      ...(g.ask ? [{ what: 'คำถามท้ายเกม', text: g.ask.question.th, list: [`ถูก: ${g.ask.yes.th}`, `ผิด: ${g.ask.no.th}`] }] : []),
+      ...many('ดาว 3 ดวง', g.stars), { what: 'ข้อความตอนจบ', list: [...new Set([g.why.yes.th, g.why.no.th])] }, ...one('หมายเหตุใต้เกม', g.note), ...one('เมื่อเปิดเกมไม่ได้', g.shows),
+    ];
+  };
   return [
     ...services.map((s) => ({
       path: `/services/${s.id}/`,
@@ -42,11 +65,11 @@ export function reviewBlocks(content) {
         { what: about.steps_title.th, steps: about.steps.map((s) => `${s.title.th}: ${s.text.th}`) }, ...one('ใต้ขั้นตอน', about.steps_note), ...one('หัวข้อ', about.place_title),
       ],
     },
-    ...articles.map((a) => ({
+    ...articles.flatMap((a) => [{
       path: `/articles/${a.id}/`,
       title: `บทความ: ${a.title.th}`,
       parts: [...one('ข้อความนำ', a.lead), ...a.sections.flatMap(section), { what: 'แหล่งข้อมูล', list: a.sources.map((s) => s.name) }],
-    })),
+    }, ...(a.game ? [{ path: `/articles/${a.id}/`, title: `ใหม่ เกมในบทความ: ${a.game.title.th}`, parts: game(a.game) }] : [])]),
     { path: '/privacy/', title: privacy.title.th, parts: [...one('ข้อความนำ', privacy.lead), ...privacy.sections.flatMap(section)] },
   ];
 }

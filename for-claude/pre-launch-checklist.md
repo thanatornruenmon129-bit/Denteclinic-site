@@ -42,6 +42,5 @@ Search and sharing:
 ## Later, when it applies
 
 - [ ] **Official LINE icon** from LINE's own download page instead of our drawn bubble, then `line_icon_official` in `content/clinic.json`. Does not stop a release (Pao, P1-A19).
-- [ ] **AI article pictures:** replace them with real ones (`content/articles.json`).
 - [ ] **Why photo:** if a final reception photo or an own drawn edge arrives, swap `assets/img/why-interior-*.webp` / `assets/img/shape-why-edge.svg` (keep the `#side` and `#bottom` views), run `node for-claude/scripts/make-why-edge.mjs --from-svg`, then the layout groups 7I, 7J and 7L.
 - [ ] **Promotions:** the site is rebuilt and uploaded the day after a promotion ends; it does not disappear by itself.

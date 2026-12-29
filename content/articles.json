@@ -1,7 +1,7 @@
 [
   {
     "id": "how-to-brush",
-    "image": "article-brushing",
+    "image": "card-brushing",
     "title": {
       "th": "แปรงฟันอย่างไร ให้สะอาดทุกซี่",
       "en": null
@@ -291,7 +291,7 @@
   },
   {
     "id": "before-whitening",
-    "image": "article-whitening",
+    "image": "card-whitening",
     "title": {
       "th": "ฟอกสีฟัน ควรรู้อะไรก่อนทำ",
       "en": null
@@ -575,7 +575,7 @@
   },
   {
     "id": "baby-teeth-care",
-    "image": "article-kids",
+    "image": "card-toothpaste",
     "title": {
       "th": "ดูแลฟันน้ำนมของลูกอย่างไร",
       "en": null

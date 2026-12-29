@@ -42,9 +42,6 @@ SPECS: dict[str, tuple[list[int], int]] = {
     "promo-kids":        ([320, 640, 960],        120 * KB),
     "promo-braces":      ([320, 640, 960],        120 * KB),
     "promo-whitening":   ([320, 640, 960],        120 * KB),
-    "article-brushing":  ([320, 640, 960],        120 * KB),
-    "article-whitening": ([320, 640, 960],        120 * KB),
-    "article-kids":      ([320, 640, 960],        120 * KB),
 }
 # Real photos from the owner (Task 7D): these slots read the original from for-claude/real-photos/
 # (gitignored; never modified, cropped or retouched: only resized + re-encoded) instead of the AI PNG.

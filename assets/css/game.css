@@ -10,13 +10,16 @@
     --head: 4rem;                                  /* sticky header on phones and tablets */
     --foot: var(--action-bar-h);
     inline-size: var(--wide);
+    margin-block-start: -1.5rem;                   /* closer to the header than a text: the start button is on the first screen */
     margin-inline: calc((100% - var(--wide)) / 2);
-    margin-block-start: var(--space-6);
   }
-  .game__intro { max-inline-size: 40rem; margin-inline: auto; margin-block-end: var(--space-3); padding-inline: calc(var(--space-4) - var(--edge)); }
+  .game__intro { max-inline-size: 40rem; margin-inline: auto; margin-block-start: var(--space-5); padding-inline: calc(var(--space-4) - var(--edge)); }
   .game__note,
-  .game__shows { max-inline-size: 40rem; margin-inline: auto; margin-block-start: var(--space-4); padding-inline: calc(var(--space-4) - var(--edge)); color: var(--color-text-muted); font-size: var(--text-sm); line-height: var(--leading-sm); }
-  .js .game:not(.is-off) .game__shows { display: none; }
+  .game__shows { max-inline-size: 40rem; margin-inline: auto; margin-block-start: var(--space-2); padding-inline: calc(var(--space-4) - var(--edge)); color: var(--color-text-muted); font-size: var(--text-sm); line-height: var(--leading-sm); }
+  .game__shows { margin-block-start: var(--space-5); }
+  .js .game:not(.is-off) .game__shows,
+  .game.is-off :is(.game__intro, .game__note),
+  html:not(.js) :is(.game__intro, .game__note) { display: none; }
 
   .game__frame {
     container: game / size;
@@ -134,8 +137,8 @@
   .game__card-tip { display: block; font-size: clamp(1em, 2.3cqi, 1.3em); }
 
   /* ---------- panels ---------- */
-  .game__panel { position: absolute; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: center; gap: 0.8em; padding: 0.75em; background-color: color-mix(in srgb, var(--color-game-ink) 54%, transparent); color: var(--color-surface); text-align: center; }
-  .game__panel--start { background-color: transparent; }
+  .game__panel { position: absolute; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: center; gap: 0.8em; padding: 0.75em; background-color: color-mix(in srgb, var(--color-game-ink) 66%, transparent); color: var(--color-surface); text-align: center; }
+  .game__panel--start { align-content: end; padding-block-end: 1.25em; background-color: transparent; }     /* the picture keeps its upper part */
   .game__slab { padding: 0.35em 1.8em 0.5em; border: 0.25rem solid var(--color-game-ink); background-color: var(--color-game-sign); box-shadow: 0.4rem 0.4rem 0 var(--color-game-ink); color: var(--color-game-ink); transform: skewX(-10deg) rotate(-2deg); }
   .game__slab > * { transform: skewX(10deg); }
   .game__slab h2 { color: var(--color-surface); font-weight: 600; font-size: clamp(1.625em, min(7.2cqi, 15cqb), 3.4em); line-height: 1.25; text-wrap: balance; }
@@ -149,10 +152,16 @@
   .game__frame button:focus-visible { outline: 0.25rem solid var(--color-surface); outline-offset: 0.125rem; box-shadow: 0 0 0 0.5rem var(--color-game-ink); }
   .is-loading .game__button { cursor: progress; }
   .game__state { min-block-size: 1.75em; padding: 0.1em 0.9em; border-radius: 0.5em; background-color: var(--color-game-ink); }
-  .game__state:empty { visibility: hidden; }
+  .game__state:empty { display: none; }
   .is-loading .game__state::before { content: ""; display: inline-block; inline-size: 0.9em; block-size: 0.9em; margin-inline-end: 0.5em; border: 0.2em solid var(--color-game-button); border-inline-end-color: transparent; border-radius: 50%; vertical-align: -0.1em; }
-  html:not(.js) .game__panel--start :is(.game__button, .game__state),
-  .is-off .game__panel--start :is(.game__button, .game__state) { display: none; }
+  html:not(.js) .game__panel--start,
+  .is-off .game__panel--start { display: none; }                      /* no game here: the picture and one line under it */
+  @media (max-width: 640px) and (orientation: portrait) {             /* and no room for a panel below the picture */
+    html:not(.js) .game__frame,
+    .is-off .game__frame { block-size: calc(var(--wide) * 1.08); }
+    html:not(.js) .game__still img,
+    .is-off .game__still img { object-position: 50% 0; }
+  }
   .js .game:not(.is-ready) .game__button { visibility: hidden; }
   .game__question { font-size: clamp(1.3em, 3.6cqi, 2.1em); font-weight: 600; line-height: 1.35; text-wrap: balance; }
   .game__answers { display: grid; grid-template-columns: repeat(2, minmax(0, 14em)); gap: 0.9em; }
@@ -186,6 +195,7 @@
   @media (min-width: 768px) { .game { --edge: 1.5rem; --head: 4.75rem; } }
   @media (min-width: 1024px) { .game { --foot: 0px; } }
   @container game (max-aspect-ratio: 1/1) {
+    .game__panel--start .game__goals { order: 1; }                    /* the button first: the lower edge may be behind the booking bar */
     .game__hud { grid-template: "steps steps" auto "meter tools" auto ". ." minmax(0, 1fr) "goal goal" auto "pose force" auto / minmax(0, 1fr) auto; gap: 0.45em; padding: 0.5em; }
     .game__steps { justify-content: space-between; }
     .game__steps li { flex: 1 1 auto; padding: 0.1em 0.3em; }

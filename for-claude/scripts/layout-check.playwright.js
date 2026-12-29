@@ -2732,9 +2732,9 @@ async (page) => {
   // "ตัวอย่าง" badges are not covered (hit-test at their centres), the frame stays inside its card, the card recipe is
   // unchanged and untilted, the links (texts, hrefs, order) are unchanged and ≥ 44px. Forced colours: a plain system
   // border, no tilt, no shadow; print: no frame (no padding, border, shadow or tilt).
-  // link text = textContent: the photo's aria-hidden "ตัวอย่าง" badge comes first inside each card link
+  // P2-A4 (Pao): the pictures are our own drawings and carry no badge (before: an aria-hidden "ตัวอย่าง" first inside each link)
   // P1-A13 (Task 7): the links lead to the real pages (before: "#")
-  const ART_LINKS = [['ดูบทความทั้งหมด', 'articles/index.html'], ['ตัวอย่าง แปรงฟันอย่างไร ให้สะอาดทุกซี่', 'articles/how-to-brush/index.html'], ['ตัวอย่าง ฟอกสีฟัน ควรรู้อะไรก่อนทำ', 'articles/before-whitening/index.html'], ['ตัวอย่าง ดูแลฟันน้ำนมของลูกอย่างไร', 'articles/baby-teeth-care/index.html']];
+  const ART_LINKS = [['ดูบทความทั้งหมด', 'articles/index.html'], ['แปรงฟันอย่างไร ให้สะอาดทุกซี่', 'articles/how-to-brush/index.html'], ['ฟอกสีฟัน ควรรู้อะไรก่อนทำ', 'articles/before-whitening/index.html'], ['ดูแลฟันน้ำนมของลูกอย่างไร', 'articles/baby-teeth-care/index.html']];
   const m8fa = (p) => p.evaluate(async () => {
     const sec = document.querySelector('#articles');
     for (const i of sec.querySelectorAll('img')) i.loading = 'eager';
@@ -2756,7 +2756,7 @@ async (page) => {
       return {
         pad: [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft].map(parseFloat), bw: parseFloat(s.borderTopWidth), bs: s.borderTopStyle, bg: s.backgroundColor, shadow: s.boxShadow, ang: angle(s.transform),
         ratio: W / H, cropW: W / sc / img.naturalWidth, cropH: H / sc / img.naturalHeight, fit: getComputedStyle(img).objectFit, loaded: img.naturalWidth > 0,
-        badgeHit: badge ? hit(badge) : false, badgeIn: badge ? (() => { const b = badge.getBoundingClientRect(); return b.left >= iq.left - 0.5 && b.right <= iq.right + 0.5 && b.top >= iq.top - 0.5 && b.bottom <= iq.bottom + 0.5; })() : false,
+        badge: !!badge,
         titleHit: hit(title), titleClear: (() => { const t = title.getBoundingClientRect(); const rg = document.createRange(); rg.selectNodeContents(title); return [...rg.getClientRects()].every((x) => x.right <= fq.left || x.left >= fq.right || x.bottom <= fq.top || x.top >= fq.bottom); })(),
         inCard: fq.left >= cq.left - 0.5 && fq.right <= cq.right + 0.5 && fq.top >= cq.top - 0.5 && fq.bottom <= cq.bottom + 0.5,
       };
@@ -2777,7 +2777,7 @@ async (page) => {
     const ang = F.map((f) => f.ang);
     check(ang.every((a) => Math.abs(a) >= 0.25 && Math.abs(a) <= 1.0001) && ang.every((a, i) => i === 0 || a * ang[i - 1] < 0), `${label} frame-tilt-alternating: ${ang.map((a) => a.toFixed(2)).join(' / ')}° (each 0.25–1°, signs alternate)`);
     check(F.every((f) => f.loaded && f.fit === 'cover' && Math.abs(f.ratio - 4 / 3) <= 0.01 && Math.abs(f.cropW - 1) <= 0.01 && Math.abs(f.cropH - 1) <= 0.01), `${label} image-crop-unchanged: ${F.map((f) => `${f.ratio.toFixed(3)} shows ${(f.cropW * 100).toFixed(1)}×${(f.cropH * 100).toFixed(1)} %`).join(', ')} (baseline: 4:3, the whole file)`);
-    check(F.every((f) => f.titleHit && f.titleClear && f.badgeHit && f.badgeIn) && m.secBadgeHit, `${label} nothing-covered: titles ${F.map((f) => f.titleHit && f.titleClear).join('/')}, photo badges ${F.map((f) => f.badgeHit && f.badgeIn).join('/')}, section badge ${m.secBadgeHit}`);
+    check(F.every((f) => f.titleHit && f.titleClear && !f.badge) && m.secBadgeHit, `${label} nothing-covered: titles ${F.map((f) => f.titleHit && f.titleClear).join('/')}, no photo badge ${F.map((f) => !f.badge).join('/')}, section badge ${m.secBadgeHit}`);
     check(F.every((f) => f.inCard), `${label} frame-inside-card: ${F.map((f) => f.inCard).join('/')}`);
     check(m.card.every((c) => c.bg === m.want.white && parseFloat(c.bw) > 0 && parseFloat(c.bw) <= 1 && c.bc === m.want.border && c.shadow === m.want.shadow && c.radius === m.want.radius && c.tf === 'none'), `${label} card-recipe-unchanged: ${m.card.map((c) => `${c.bg === m.want.white ? 'white' : c.bg} ${c.bw} ${c.bc === m.want.border ? 'card-border' : c.bc} ${c.shadow === m.want.shadow ? 'shadow-card' : 'other'} r${c.radius} ${c.tf}`).join('; ')}`);
     check(m.links.map((l) => `${l.t}|${l.href}`).join('¦') === ART_LINKS.map((l) => l.join('|')).join('¦') && m.links.every((l) => l.h >= 44), `${label} links-unchanged: ${m.links.map((l) => `${l.t.slice(0, 12)} ${l.h}px`).join(', ')}`);

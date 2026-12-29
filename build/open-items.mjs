@@ -14,7 +14,6 @@ import { isBlank } from './lang.mjs';
 // gets a new name.
 export const AI_HERO_IMAGES = new Set(['hero']);
 export const AI_PROMO_IMAGES = new Set(['promo-braces', 'promo-implant', 'promo-kids', 'promo-whitening']);
-export const AI_ARTICLE_IMAGES = new Set(['article-brushing', 'article-whitening', 'article-kids']);
 export const heroPhotoReady = (photo) => photo.approved === true && !AI_HERO_IMAGES.has(photo.image);
 
 const okTh = (x) => x.approved.th === true;
@@ -86,8 +85,6 @@ export function openItems(content, today) {
   pao(!clinic.site_url, CLINIC, 'site_url', 'ที่อยู่เว็บไซต์จริง (ขึ้นต้นด้วย https://)', STOPS);
   pao(clinic.line_verified !== true, CLINIC, 'line_verified', `กดปุ่มจองบนมือถือจริง แล้วดูว่าเปิดแชต LINE ${clinic.line_id} ของคลินิก`, STOPS);
   pao(privacy.effective === null, PRIVACY, 'effective', 'วันที่นโยบายความเป็นส่วนตัวเริ่มใช้ (ปี ค.ศ. เช่น 2027-01-31)', STOPS);
-  const aiArticles = articles.filter((a) => AI_ARTICLE_IMAGES.has(a.image));
-  pao(aiArticles.length > 0, ARTICLES, 'image', `เปลี่ยนรูปบทความที่ยังเป็นภาพ AI: ${aiArticles.map((a) => a.id).join(', ')}`, { stops: aiArticles.some(okTh) });
   const aiPromos = waitingPromos.filter((p) => AI_PROMO_IMAGES.has(p.image));
   pao(aiPromos.length > 0, PROMOTIONS, 'image', `เปลี่ยนรูปโปรโมชันที่ยังเป็นภาพ AI: ${aiPromos.map((p) => p.id).join(', ')}`, { stops: aiPromos.some(okTh) });
   pao(clinic.licence.verified !== true, CLINIC, 'licence.verified', `เทียบเลขที่ใบอนุญาตคลินิก ${clinic.licence.number} กับใบอนุญาตจริง`);

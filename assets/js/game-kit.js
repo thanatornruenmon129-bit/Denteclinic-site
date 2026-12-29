@@ -24,7 +24,7 @@
     const small = Math.min(window.innerWidth, window.innerHeight) < 600;
     const off = new AbortController(), listen = (el, name, fn, o) => el.addEventListener(name, fn, Object.assign({ signal: off.signal }, o));
 
-    let world = null, mode = 'still', paused = false, seen = true, closed = false, frame = 0, last = 0, lastInput = 0, clock = 0, frames = 0, sharp = 0, sum = 0, count = 0;
+    let world = null, mode = 'still', paused = false, seen = true, closed = false, frame = 0, last = 0, lastInput = 0, clock = 0, frames = 0, sharp = 0, sum = 0, count = 0, wide = 0;
     let effects = [], waits = [], shake = 0, sound = null, saidAt = -9, saidY = 0;
     const kit = { canvas: canvas, box: box, calm: calm, part: part, parts: parts, listen: listen, colours: COLOURS, score: 0, small: small, keys: { x: 0, y: 0 } };
     const playing = () => !RESTING.includes(mode);
@@ -100,6 +100,8 @@
       measure();
       hooks.view(true);
       paint(0);
+      if (wide && wide !== w && playing() && !paused) show(true);      // the phone was turned: the frame stands elsewhere now
+      wide = w;
       wake();
     }
     kit.measure = measure;
@@ -252,11 +254,11 @@
       kit.wake();
     }
     // the whole frame between the header and the bar with the booking button
-    function show() {
+    function show(atOnce) {
       const b = box.getBoundingClientRect(), head = document.querySelector('.site-header'), bar = document.querySelector('.action-bar');
       const top = head && window.getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0, low = window.innerHeight - (bar ? bar.offsetHeight : 0);
       const by = b.top < top ? b.top - top - 6 : b.bottom > low ? Math.min(b.bottom - low + 6, b.top - top - 6) : 0;
-      if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: calm ? 'auto' : 'smooth' });
+      if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: calm || atOnce ? 'instant' : 'smooth' });
     }
     listen(part('pause'), 'click', () => pause());
     listen(part('resume'), 'click', resume);
