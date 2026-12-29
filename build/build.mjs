@@ -463,6 +463,18 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       preview: a._preview === true,
     };
   };
+  // P2-A4: the game of an article. Its script gets its words, and those all games share, from the page (data-words).
+  const hintOf = (texts) => (texts ? { name: texts[0], how: texts[1].split(' ') } : null);   // the two signs of the whitening game
+  const gameView = (g) => ({
+    ...g,
+    is: Object.fromEntries(Object.keys(GAME_PIECES).map((kind) => [kind, kind === g.kind])),
+    steps: g.steps.map((name, i) => ({ n: i + 1, name })),
+    ask: g.ask ?? null,
+    hint_crown: hintOf(g.words.hint_crown), hint_denture: hintOf(g.words.hint_denture),
+    words_json: JSON.stringify({ ...ui.game, ...g.words }),
+    still_wide: asset(`img/game-${g.kind}-wide.webp`),
+    still_tall: asset(`img/game-${g.kind}-tall.webp`),
+  });
   const articlePage = (a) => {
     const reviewer = reviewerOf(a, published.dentists);
     return {
@@ -472,6 +484,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
       sources: a.sources.map((s) => ({ ...s, latin: !/[฀-๿]/.test(s.name) })),
       reviewer: reviewer ? { name_html: phrasesHtml(reviewer.name), licence_no: reviewer.licence_no, date: formatDate(a.reviewed, lang) } : null,
       service: a.service ? serviceLink(a.service) : null,
+      game: a.game ? gameView(a.game) : null,
     };
   };
   const listed = page.id !== 'home' ? allArticles : allArticles.length < HOME_ARTICLES ? [] : allArticles.slice(0, HOME_ARTICLES);
@@ -563,7 +576,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   if (faqPage) head.json_ld.push(faqData(faqPage.groups.flatMap((g) => questions.filter((q) => q.category === g.id))));
   head.json_ld = head.json_ld.map(jsonLdHtml);
 
-  const ownName = service && hasPiece(service, lang) ? service.id : page.template;   // P2-A1
+  const ownName = service && hasPiece(service, lang) ? service.id : article?.game ? 'game' : page.template;   // P2-A1, P2-A4
   return {
     lang,
     head,
@@ -722,6 +735,13 @@ const servicesProblem = (services) => (services.some((s) => s.approved.th === tr
 const SERVICE_PIECES = { braces: ['teeth', 'teeth-fit', 'teeth-scene'] };
 // P2-A3: the same for a page of its own (its css and js go by the name of its template).
 const PAGE_PIECES = { about: ['toon', 'kids-model', 'kids-room', 'kids-play'] };
+// P2-A4: the articles with a game (articles.json "game"): css/game.css and js/game.js for those pages, and what game.js asks for when the
+// start button is pressed. Only the files of the games that are on a built page are written.
+const GAME_PIECES = {
+  brushing: ['toon', 'teeth', 'teeth-fit', 'game-kit', 'game-world', 'game-brush', 'game-mouth', 'game-brushing'],
+  whitening: ['toon', 'teeth', 'teeth-fit', 'game-kit', 'game-world', 'game-mouth', 'game-whitening'],
+  toothpaste: ['toon', 'kids-model', 'game-kit', 'game-world', 'game-brush', 'game-children', 'game-toothpaste'],
+};
 const hasPiece = (service, lang) => lang === 'th' && Object.hasOwn(SERVICE_PIECES, service.id);
 
 // Writes into a temp folder next to outDir, then swaps it in. files: the pages and, in a release, sitemap.xml and robots.txt.
@@ -897,6 +917,8 @@ export function build(opts) {
     const built = Object.values(builtPaths).some((paths) => [...paths].some((path) => path.endsWith(`/services/${id}/`)));
     if (built && existsSync(join(assetsDir, 'js', `${id}.js`))) pageFiles[id] = { css: true, js: true, later };
   }
+  const games = builtLangs.flatMap((lang) => plans[lang].instances.filter((p) => p.collection === 'articles' && p.item?.game).map((p) => p.item.game.kind));
+  if (games.length && existsSync(join(assetsDir, 'js', 'game.js'))) pageFiles.game = { css: true, js: true, later: [...new Set(games.flatMap((kind) => GAME_PIECES[kind]))] };
 
   const files = [];
   try {

@@ -44,6 +44,7 @@
   --color-stage-line: var(--apricot-300);      /* P2-A3b: where the wall of the play corner meets the floor */
   --color-stage-accent: var(--tangerine-600);  /* cut-paper edge, round buttons, chosen portrait; never text */
   --color-paper-number: var(--flame-750);      /* P2-A2b: the large opening times on white paper (5.06:1), whatever the CTA option */
+  --color-game-ink: var(--game-ink); --color-game-sign: var(--game-orange); --color-game-button: var(--game-sun); --color-game-done: var(--game-teal-600); --color-game-track: var(--game-track); --color-game-warn: var(--game-red);   /* P2-A4: the frame of the article games */
   --color-focus: var(--brown-900);
   --color-rating: var(--gold-700);
   --color-line-brand: var(--line-green);       /* LINE brand only, never text (MASTER §3.2.6) */

@@ -21,7 +21,7 @@
         <article class="article-column article-body"{{#if article.preview}} data-ph="article-copy"{{/if}}>
           <div class="photo article-photo" style="--ph-ratio: 4 / 3"{{#if article.image.sample}} data-ph="image"{{/if}}><img src="{{article.image.src}}" srcset="{{article.image.srcset}}" sizes="{{article.image.sizes}}" width="960" height="720" alt="" decoding="async">{{#if article.image.sample}}<span class="sample-badge photo__badge" aria-hidden="true">ตัวอย่าง</span>{{/if}}</div>
           <p class="article-lead">{{article.lead}}</p>
-{{#each article.sections}}          <section class="article-section">
+{{#if article.game}}{{> article-game}}{{/if}}{{#each article.sections}}          <section class="article-section">
             <h2>{{this.heading}}</h2>
 {{#each this.paragraphs}}            <p>{{this}}</p>
 {{/each}}{{#if this.list}}            <ul class="dot-list" role="list">

@@ -1,0 +1,56 @@
+          <!-- P2-A4: the game of this article. What stands here is the picture, the name and the start button; assets/js/game.js fetches the game
+               itself only when the button is pressed. Without JavaScript or WebGL: the picture and one line. Its words follow the approval of
+               the article (content/articles.json "game"). -->
+          <section class="game" data-game="{{article.game.kind}}" data-words="{{article.game.words_json}}" aria-label="{{article.game.title}}">
+            <p class="game__intro">{{article.game.intro}}</p>
+            <div class="game__frame game__frame--{{article.game.kind}}" data-frame>
+              <picture class="game__still"><source media="(max-width: 640px) and (orientation: portrait)" srcset="{{article.game.still_tall}}" width="720" height="1080"><img src="{{article.game.still_wide}}" width="1440" height="836" alt="" loading="lazy" decoding="async"></picture>
+              <div class="game__hud" data-hud hidden>
+                <ol class="game__steps" data-takes role="list">
+{{#each article.game.steps}}                  <li data-step><span><i>{{this.n}}</i> <b>{{this.name}}</b></span></li>
+{{/each}}                </ol>
+                <div class="game__meter" data-takes>
+                  <p><span data-label></span> <strong><span data-number>0</span> <small data-unit></small></strong></p>
+                  <div class="game__track"><div data-bar></div></div>
+                </div>
+                <div class="game__tools" data-takes>
+                  <button class="game__tool" type="button" data-pause aria-label="{{ui.game.pause}}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 5v14M15.5 5v14"/></svg><span aria-hidden="true">{{ui.game.pause}}</span></button>
+                  <button class="game__tool game__tool--round" type="button" data-sound aria-pressed="false" aria-label="{{ui.game.sound}}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.500v5h3.500L12 19V5L7.5 9.500z"/><path class="game__on" d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="game__off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+                </div>
+{{#if article.game.is.brushing}}{{> game-brushing}}{{/if}}{{#if article.game.is.whitening}}{{> game-whitening}}{{/if}}                <p class="game__goal" data-goal data-takes></p>
+              </div>
+              <div class="game__card" data-card hidden><div class="game__band"><span class="game__card-number" data-card-number></span><span><b data-card-name></b><span class="game__card-tip" data-card-tip></span></span></div></div>
+              <div class="game__panel game__panel--start" data-panel="start">
+                <div class="game__slab"><h2>{{article.game.title}}</h2><p>{{article.game.tag}}</p></div>
+                <ul class="game__goals" role="list">
+{{#each article.game.goals}}                  <li>{{this}}</li>
+{{/each}}                </ul>
+                <button class="game__button" type="button" data-start data-retry="{{ui.game.retry}}">{{article.game.start}}</button>
+                <p class="game__state" data-state data-loading="{{ui.game.loading}}" data-failed="{{ui.game.failed}}" role="status"></p>
+              </div>
+{{#if article.game.ask}}              <div class="game__panel" data-panel="ask" hidden>
+                <p class="game__question">{{article.game.ask.question}}</p>
+                <div class="game__answers">
+                  <button class="game__answer" type="button" data-answer="no">{{#if article.game.is.brushing}}<svg viewBox="0 0 120 80" aria-hidden="true" focusable="false"><path class="g-white" d="M36 14H84L77 70Q76 75 70 75H50Q44 75 43 70Z"/><path class="g-water" d="M40.5 34Q50 28 60 34T79.5 34L75.5 68Q75 71 70 71H50Q45 71 44.5 68Z"/><path class="g-line" d="M36 14H84L77 70Q76 75 70 75H50Q44 75 43 70Z"/></svg>{{else}}<svg viewBox="0 0 120 80" aria-hidden="true" focusable="false"><path class="g-skin" d="M28 82Q30 62 46 58V44H74V58Q90 62 92 82Z"/><path class="g-skin" d="M30 24Q30 2 60 2T90 24 60 50 30 24Z"/><path class="g-line" d="M42 20q4-5 8 0M70 20q4-5 8 0M53 34Q60 38 67 34"/><circle class="g-white" cx="60" cy="50" r="5"/><circle class="g-white" cx="57" cy="62" r="6"/><circle class="g-white" cx="63" cy="73" r="5"/></svg>{{/if}}{{article.game.ask.no}}</button>
+                  <button class="game__answer" type="button" data-answer="yes"><svg viewBox="0 0 120 80" aria-hidden="true" focusable="false"><path class="g-basin" d="M14 46H106Q102 74 60 74T14 46Z"/><g class="g-white"><circle cx="46" cy="38" r="13"/><circle cx="72" cy="36" r="15"/><circle cx="58" cy="24" r="11"/><circle cx="59" cy="42" r="10"/><circle cx="86" cy="20" r="5"/><circle cx="34" cy="18" r="4"/></g></svg>{{article.game.ask.yes}}</button>
+                </div>
+              </div>
+{{/if}}              <div class="game__panel" data-panel="pause" hidden>
+                <p class="game__question">{{ui.game.paused}}</p>
+                <div class="game__row"><button class="game__button" type="button" data-resume>{{ui.game.resume}}</button><button class="game__button game__button--quiet" type="button" data-leave>{{ui.game.leave}}</button></div>
+              </div>
+              <div class="game__panel game__panel--end" data-panel="end" hidden>
+                <p class="game__rank" data-rank></p>
+                <ul class="game__stars" role="list">
+{{#each article.game.stars}}                  <li data-star><svg viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><path d="M0-11L3.2-3.4 11-3 5 2.2 7 10 0 5.8-7 10-5 2.2-11-3-3.2-3.400Z"/></svg><span>{{this}}</span> <span class="game__unseen" data-got></span></li>
+{{/each}}                </ul>
+                <p class="game__score">{{ui.game.score}} <b data-score></b>{{#if article.game.is.brushing}} <span class="nowrap">{{article.game.words.best}} <b data-best></b></span>{{/if}}</p>
+                <p class="game__why" data-why="yes">{{article.game.why.yes}}</p>
+                <p class="game__why" data-why="no" hidden>{{article.game.why.no}}</p>
+                <div class="game__row"><button class="game__button" type="button" data-again>{{ui.game.again}}</button><button class="game__button game__button--quiet" type="button" data-leave>{{ui.game.leave}}</button></div>
+              </div>
+              <p class="game__unseen" data-live aria-live="polite"></p>
+            </div>
+            <p class="game__shows">{{article.game.shows}}</p>
+            <p class="game__note">{{article.game.note}}</p>
+          </section>

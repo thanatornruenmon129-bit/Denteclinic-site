@@ -23,6 +23,13 @@
      cut-paper edge and round buttons (white sign on it 3.17:1). Pink = first visit cards only. Never a text colour. */
   --pink-100:#FCCFE0; --pink-400:#F58FB6; --tangerine-600:#EC6A1C; --peach-250:#FFCFA3; --sun-pale:#FFE9A6; --sun-dot:#FFC94F;
 
+  /* Phase 2 (P2-A4): the frame of the article games only: ink, stripes of the two grounds, paper, signs. Drawings and 3D keep theirs in their
+     own files. Small text on the orange, teal and yellow is ink (≥ 5.5:1), white only from 24px on. */
+  --game-ink:#1F1420; --game-teal-700:#127A72; --game-teal-600:#17A398; --game-teal-500:#1FB3A6;
+  --game-honey-700:#F0A63A; --game-honey-600:#FFBF4D; --game-honey-500:#FFCB68;
+  --game-orange:#F26A1B; --game-sun:#FFD24A; --game-track:#FBE9A8; --game-red:#E5483B;
+  --game-gum:#FF9B9F; --game-pink:#FF5F8F; --game-steel:#9AA5B6; --game-tooth:#F3D98F; --game-skin:#FFD8B5; --game-water:#7CC8EE; --game-basin:#DFF5F2;
+
   /* Decision 2 (Pao, 2026-11-24): hex literals that MASTER §7.3 writes inside the semantic
      block, moved here with unchanged values so semantic.css stays hex-free. */
   --white:#FFFFFF;

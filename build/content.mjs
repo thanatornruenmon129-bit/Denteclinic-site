@@ -512,6 +512,28 @@ const WANT_TEXTS = '{"th": ["text", ...], "en": ["text", ...] or null}';
 const TITLE_LIMIT = 70;                          // MASTER §15.3: characters, Thai marks included
 const idSet = (list) => new Set(Array.isArray(list) ? list.map((x) => x?.id) : []);
 
+// P2-A4: the game of an article ("game", or null). Every text of it is Thai-first like the article's own; the words listed here are the
+// ones its script asks for, so that a missing one stops the build and not the game.
+const GAME_WORDS = {
+  brushing: { text: ['canvas', 'tube', 'paste_label', 'paste_goal', 'paste_live', 'ready', 'clean_label', 'side_live', 'clean', 'in_row', 'other_side', 'pop', 'gentle', 'force', 'best'],
+    list: { side_names: 4, side_tips: 4, side_goals: 4, pose_slant: 2, pose_upright: 2, pose_flat: 2 }, steps: 4, ask: true },
+  whitening: { text: ['canvas', 'chosen_label', 'unit', 'goal', 'goal_short', 'round_live', 'keys_live', 'whiten', 'whitening', 'right', 'wrong', 'right_goal', 'wrong_goal', 'next', 'result', 'mark', 'same', 'whiter', 'tooth_live', 'natural', 'crown', 'denture', 'marked'],
+    list: { round_names: 3, round_tips: 3, hint_crown: 2, hint_denture: 2 }, steps: 3, ask: false },
+  toothpaste: { text: ['canvas', 'tube', 'done_label', 'age', 'card_tip', 'goal', 'child_live', 'little', 'little_live', 'right', 'much', 'compare', 'rice', 'pea', 'rice_short', 'rice_rule', 'pea_rule'], list: {}, steps: 4, ask: true },
+};
+function checkGame(game, fail) {
+  const want = GAME_WORDS[game?.kind];
+  if (!isPlainObject(game) || !want) return void fail(`game must be null or an object with "kind": ${Object.keys(GAME_WORDS).map((k) => `"${k}"`).join(', ')}`);
+  const text = (name, v) => { if (!isThaiFirst(v, filledText)) fail(`game.${name} must be ${WANT_TEXT}`); };
+  const list = (name, v, n) => { if (!isThaiFirst(v, isTexts) || (n && v.th.length !== n)) fail(`game.${name} must be ${WANT_TEXTS}${n ? ` with ${n} texts` : ''}`); };
+  for (const f of ['title', 'intro', 'tag', 'start', 'shows', 'note']) text(f, game[f]);
+  for (const f of ['yes', 'no']) text(`why.${f}`, game.why?.[f]);
+  if (want.ask) for (const f of ['question', 'no', 'yes']) text(`ask.${f}`, game.ask?.[f]);
+  list('goals', game.goals); list('stars', game.stars, 3); list('steps', game.steps, want.steps);
+  for (const w of want.text) text(`words.${w}`, game.words?.[w]);
+  for (const [w, n] of Object.entries(want.list)) list(`words.${w}`, game.words?.[w], n);
+}
+
 // reviewer is a dentist id, never a name: the build reads the name from the dentists list. An approved article needs its
 // reviewer, its review date and at least one source.
 function checkArticles(list, services, dentists, errors) {
@@ -539,6 +561,7 @@ function checkArticles(list, services, dentists, errors) {
       });
     }
     if (set('service') && !serviceIds.has(item.service)) fail(`service ${JSON.stringify(item.service)} is not an id in services.json (or null)`);
+    if (set('game')) checkGame(item.game, fail);
     if (!Array.isArray(item.sources) || !item.sources.every((s) => filledText(s?.name) && /^https:\/\/\S+$/.test(s?.url ?? ''))) fail('sources must be a list of {"name": "text", "url": "https://..."}');
     if (set('reviewer') && !dentistIds.has(item.reviewer)) fail('reviewer must be the id of a dentist, e.g. "dentist-3" (never a name), or null');
     if (set('reviewed') && !isIsoDate(item.reviewed)) fail(`reviewed ${JSON.stringify(item.reviewed)} must be a date in YYYY-MM-DD form, or null`);
