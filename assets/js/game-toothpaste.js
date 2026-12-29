@@ -10,8 +10,8 @@
   const TOP = -13.4, SIZE = 0.86;                    // the counter, so that the brush lies on it with its tips at y = 0
   // where everything stands: wide frame, upright frame; close: the camera while a rice grain is squeezed out
   const PLACES = {
-    wide: { brush: [0, 0, 3], dish: [-24, 4], child: [22, -17, 58], look: [-34, -22], view: [[0, 2.4, 0], 86, 52], close: [[-5, -4, 2], 64, 44], front: 26, all: [[-39, -17, 0, 46], [-13, -17, 0, 46], [13, -17, 0, 46], [40, -17, 0, 46]], group: [[0, 3, 0], 108, 56] },
-    tall: { brush: [7, 0, 5], dish: [-9, 24], child: [-13, -17, 50], look: [34, -22], view: [[0, 0, 6], 50, 62], close: [[-1, -6, 10], 42, 50], front: 42, all: [[-11, -14, 0, 44], [11, -14, 0, 44], [-13, -34, 21, 42], [12, -34, 21, 42]], group: [[0, 10, 0], 50, 80] },
+    wide: { brush: [0, 0, 3], dish: [-24, 4], child: [31, -19, 56], look: [-38, -20], view: [[4, 6.4, 0], 92, 58], close: [[3, 5.4, 0], 81, 55], front: 26, all: [[-39, -17, 0, 46], [-13, -17, 0, 46], [13, -17, 0, 46], [40, -17, 0, 46]], group: [[0, 3, 0], 108, 56] },
+    tall: { brush: [7, 0, 5], dish: [-9, 24], child: [-14, -17, 48], look: [34, -22], view: [[0, 2.6, 4], 52, 68], close: [[-0.5, -1.4, 6], 49, 62], front: 42, all: [[-11, -14, 0, 44], [11, -14, 0, 44], [-13, -34, 21, 42], [12, -34, 21, 42]], group: [[0, 10, 0], 50, 80] },
   };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, rest = (left, dt) => 1 - Math.pow(left, dt);
 
@@ -70,7 +70,7 @@
     // A child looks at the paste; for a grain of rice the camera comes closer and higher, and goes back to show the face.
     function look(snap) {
       const p = P(), close = alone && wants(ORDER[now]) === RICE && ((kit.mode === 'squeeze' && paste > 0) || (kit.mode === 'good' && shown < 0.9) || (kit.mode === 'wipe' && wipe > 0.55)), v = close ? p.close : alone ? p.view : p.group;
-      world.frame(V(v[0][0], v[0][1] - (world.low ? 1.5 : 0), v[0][2]), V(world.tall ? 0 : -0.05, close ? 0.72 : 0.42, 1), v[1], v[2] + (world.low ? 5 : 0), snap);
+      world.frame(V(v[0][0], v[0][1] - (world.low ? 1.5 : 0), v[0][2]), V(world.tall ? 0 : -0.05, close ? 0.72 : 0.42, 1), v[1], v[2] + (world.low ? 7 : 0), snap);
     }
     function live(dt) {
       const p = P(), want = wants(ORDER[now]);
@@ -174,8 +174,9 @@
     function over() {
       if (!alone || kit.mode === 'still' || kit.mode === 'end' || kit.mode === 'ask') return;
       const d = dish.position, apart = world.low ? 9 : 6.8, a = world.at(V(d.x - apart, TOP, d.z + 10)), b = world.at(V(d.x + apart, TOP, d.z + 10)), k = kids[now].root.position, c = world.at(V(k.x, TOP - 3, P().front - 6));
-      kit.plate(words.rice_short, a.x, a.y, '#fff3d6');
-      kit.plate(words.pea, b.x, b.y, '#c9efb8');
+      const low = world.H - world.room.bottom - 19;  // above the instruction bar
+      kit.plate(words.rice_short, a.x, Math.min(a.y, low), '#fff3d6');
+      kit.plate(words.pea, b.x, Math.min(b.y, low), '#c9efb8');
       if (!world.tall && !world.low) kit.plate(words.age.replace('{n}', ORDER[now]), c.x, c.y - 4, C.sun);
     }
     function key(name, down) { if (name !== ' ' && name !== 'Enter') return; if (down) squeeze(); else release(); }
