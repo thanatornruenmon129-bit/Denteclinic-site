@@ -1,12 +1,9 @@
   <main id="main">
-{{> home/hero}}{{> home/promotions}}
-{{> home/why}}
-{{#if confirmed.first_visit.show}}{{> home/first-visit}}{{/if}}{{> home/services}}
-{{> home/reviews}}{{#if faq}}{{> home/faq}}{{/if}}    <div class="section info">
-      <div class="container info__grid{{#if articles}}{{else}} info__grid--contact{{/if}}">
-        <!-- Contact comes FIRST in the DOM so mobile shows it before articles (MASTER §2.2.4).
-             From 1024px the grid shows articles left, contact right (mockup); accepted tab-order difference. -->
-{{> home/contact}}
-{{#if articles}}{{> home/articles}}{{/if}}      </div>
+    <!-- P2-A5: the hero stands still while the next section washes over it (home.css, home.js). .tide has no height of its own: its water
+         stands on the upper edge of .sea__front and takes the colour of the section there. Without a promotion that is the paper of "why". -->
+    <div class="sea">
+{{> home/hero}}{{> tide}}      <div class="sea__front">
+{{#if section_css}}        <link rel="stylesheet" href="{{section_css}}">
+{{/if}}{{> home/promotions}}{{#if promotions}}{{else}}{{> home/after}}{{/if}}      </div>
     </div>
-  </main>
+{{#if promotions}}{{> home/after}}{{/if}}  </main>

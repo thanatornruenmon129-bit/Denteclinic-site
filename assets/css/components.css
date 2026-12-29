@@ -1457,9 +1457,6 @@
     .promo-solo .promo-card__img { flex: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
   }
 }
-/* No Promotions section (none active): the hero's wave takes the colour of the band that follows it, Why. */
-.hero:has(+ .why)::after { background-color: var(--color-surface-apricot); }
-
 /* ---------- Promotions page /promotions/ (Task 5, MASTER §14.3.2 C) ---------- */
 /* One open block per promotion on the page colour, not a card: photo, then title, terms and the LINE button. From 1024px
    the photo stands left of the text. */
@@ -2478,20 +2475,30 @@
    Never on text, CTA buttons, chips or faces. Decorative only: aria-hidden images (Task 7C) and pseudo-elements,
    pointer-events: none, no motion. Absolutely positioned, so nothing shifts the layout or the tab order. */
 
-/* Hero wave: blends the hero into Services; sits inside the hero's 48px bottom padding. */
 .hero { position: relative; }
-.hero::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: -2px;                         /* P1-A14: 2px past the line, see "Section edge shapes" */
-  block-size: clamp(1.5rem, 3vw, 2.5rem);        /* 24–40px < the 48px bottom padding */
-  background-color: var(--color-bg);             /* the Promotions background (Task 7H: Promotions follows the hero) */
-  /* Task 8E: the same wave, now read from the generated section-edge-data.css (byte-identical data URI) */
-  -webkit-mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
-  mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
+/* P2-A5: the lower edge of the hero is water: three sheets, the front one in the colour of the section that follows. The still shape
+   (templates/partials/tide.html, written by for-claude/scripts/make-tide.mjs) is what home.js draws at its first moment, so nothing
+   jumps when it starts to flow. At rest it stays under 44px: below the last line of text (48px), over the lower edge of the photo. */
+.tide {
+  --tide-front: var(--color-bg);
+  position: relative;
+  z-index: 2;
+  block-size: 0;
   pointer-events: none;
 }
+.tide:has(+ .sea__front > .rip) { --tide-front: var(--color-surface-apricot); }   /* no promotion: the paper of "why" follows */
+.tide__still {
+  position: absolute;
+  inset-block-end: -2px;                         /* 2px past the line: no hairline on fractions of a pixel (P1-A14) */
+  inset-inline-start: 0;
+  inline-size: max(100%, 52.5rem);               /* 840px: on phones the waves keep their length and run off to the right */
+  max-inline-size: none;
+  block-size: 6.375rem;                          /* 102px */
+}
+.tide__back { fill: var(--color-chip-apricot); fill-opacity: 0.5; }
+.tide__middle { fill: var(--color-service-tint-1); }
+.tide__front { fill: var(--tide-front); }
+@media (forced-colors: active), print { .tide { display: none; } }
 
 /* ---------- Section edge shapes (Task 8E, R3; MASTER v1.17 §5.2.2) ----------
    Max 2 DIFFERENT shapes on the page, both from the generated section-edge-data.css (data: URIs, file:// safe):

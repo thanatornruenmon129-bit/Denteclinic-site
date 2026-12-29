@@ -123,9 +123,9 @@ test('kids photo: signed off (kids_photo_approved) = no badge, whatever the abou
 
 // ---------- P2-A2b: the section's own files ----------
 
-test('own files: home.css stands inside the section (the first view does not wait for it), home.js in the head, deferred, on both homes', () => {
+test('own files: home.css stands after the hero (the first view does not wait for it), home.js in the head, deferred, on both homes', () => {
   const html = home();
-  assert.match(why(), /^<section id="why"[\s\S]*?<link rel="stylesheet" href="assets\/css\/home\.css">/);
+  assert.match(html, /<section class="hero"[\s\S]*?<\/section>\s*<!--[^>]*-->\s*<div class="tide"[\s\S]*?<\/div>\s*<div class="sea__front">\s*<link rel="stylesheet" href="assets\/css\/home\.css">/);   // P2-A5
   assert.doesNotMatch(/<head>[\s\S]*?<\/head>/.exec(html)[0], /home\.css/);
   assert.match(html, /<script defer src="assets\/js\/home\.js"><\/script>|<script src="assets\/js\/home\.js" defer><\/script>/);
 });

@@ -1,0 +1,9 @@
+{{> home/why}}
+{{#if confirmed.first_visit.show}}{{> home/first-visit}}{{/if}}{{> home/services}}
+{{> home/reviews}}{{#if faq}}{{> home/faq}}{{/if}}    <div class="section info">
+      <div class="container info__grid{{#if articles}}{{else}} info__grid--contact{{/if}}">
+        <!-- Contact comes FIRST in the DOM so mobile shows it before articles (MASTER §2.2.4).
+             From 1024px the grid shows articles left, contact right (mockup); accepted tab-order difference. -->
+{{> home/contact}}
+{{#if articles}}{{> home/articles}}{{/if}}      </div>
+    </div>

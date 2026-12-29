@@ -215,3 +215,19 @@
   .feature-list { grid-template-columns: minmax(0, 1fr); }
 }
 .feature-tile__icon * { vector-effect: non-scaling-stroke; }
+
+/* P2-A5: the still wave under the hero; the site has the water of .tide instead */
+/* Hero wave: blends the hero into Services; sits inside the hero's 48px bottom padding. */
+.hero { position: relative; }
+.hero::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;                         /* P1-A14: 2px past the line, see "Section edge shapes" */
+  block-size: clamp(1.5rem, 3vw, 2.5rem);        /* 24–40px < the 48px bottom padding */
+  background-color: var(--color-bg);             /* the Promotions background (Task 7H: Promotions follows the hero) */
+  /* Task 8E: the same wave, now read from the generated section-edge-data.css (byte-identical data URI) */
+  -webkit-mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
+  mask: var(--edge-wave) center bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}

@@ -1,7 +1,6 @@
     <section id="why" class="section why inside" aria-labelledby="why-title">
-      <!-- P2-A2b (MASTER §6.2.5). Its own stylesheet stands here, not in the head: the first view does not wait for it. -->
-{{#if section_css}}      <link rel="stylesheet" href="{{section_css}}">
-{{/if}}{{#if interior_photo.show}}      <div class="inside__pic">
+      <!-- P2-A2b (MASTER §6.2.5); its styles: home.css, asked for after the hero (home.html) -->
+{{#if interior_photo.show}}      <div class="inside__pic">
         <!-- the wavy edge: a still shape in home.css, moved by home.js; the paper layer behind has its own rhythm -->
         <span class="inside__back" aria-hidden="true"></span>
         <!-- [REAL] owner's phone photo; pending client sign-off on visible third-party brand displays (Colgate, Oral-B), CCTV cameras and a person-shaped standee in the window
