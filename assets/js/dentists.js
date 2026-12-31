@@ -209,7 +209,7 @@
 
   // ---------- the torn sheet with its screentone, and the stars ----------
   const STARS = {
-    side: [[0.955, 0.30, 26, PAPER, 10], [0.835, 0.095, 15, TANGERINE, -14], [0.965, 0.47, 11, SUN, 20], [0.575, 0.93, 17, PAPER, -8]],
+    side: [[0.955, 0.30, 26, PAPER, 10], [0.835, 0.095, 15, TANGERINE, -14], [0.965, 0.47, 11, SUN, 20], [0.575, 0.93, 17, PAPER, -8], [0.60, 0.075, 13, SUN, 12]],
     top: [[0.93, 0.05, 15, PAPER, 12], [0.80, 0.025, 8, TANGERINE, -10]],
   };
   // Where a star may not stand: the row of portraits (the chosen one is larger) and the strips of every dentist. A star at the row moves
