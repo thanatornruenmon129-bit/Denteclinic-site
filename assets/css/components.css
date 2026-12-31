@@ -1189,7 +1189,7 @@
   display: block;
   inline-size: 100%;
   block-size: auto;
-  aspect-ratio: 73 / 90;                         /* the files' own ratio (730×900), so the coat logo shows in full */
+  aspect-ratio: 3 / 4;                           /* MASTER v1.24 §5.2.3 portrait: the files' own ratio, so the coat logo shows in full */
   border-radius: 0.125rem;                       /* 2px, as the article prints */
   object-fit: cover;
   object-position: 50% 0;

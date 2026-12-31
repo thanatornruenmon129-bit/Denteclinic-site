@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-31 (P2-A6 changed)
+
+- /dentists/ is back in the P2-A2 look with the layout of 29 Dec; the soft look is withdrawn (Pao).
+- Only dentist no. 2 is a drawing, the watercolour; the ink drawings in the approved sample file are old and are not used (Pao).
+- On phones and upright tablets the stage may be higher than the window; person, portraits and name must be in it (follows from the approved size of the person).
+
 ## 2026-12-31 — P2-A6: dentists page in the soft look
 - **Pao (brief):** the prototype is approved: soft shapes, water and petals instead of sun and torn paper. One dentist is shown as a drawing only; no photo of this dentist may reach the site. The drawing may be exchanged later under the same name.
 - **Pao, Part 0:** LINE booking checked on a real phone, leaning button on the home page, promotions as bands, questions in coloured panels are approved.

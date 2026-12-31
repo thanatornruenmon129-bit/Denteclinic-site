@@ -409,7 +409,7 @@ function checkServices(list, errors, warnings, icons) {
 }
 
 // Task 4a: name {th, en}; qualification null or {th, en}; photo null or the base name of its files
-// (content-private/dentists/<photo>-soft.webp and -soft-face.webp), so never a path.
+// (content-private/dentists/<photo>-320.webp and -640.webp), so never a path.
 function checkDentists(list, errors) {
   if (!Array.isArray(list)) return;
   const isText = (v) => isPlainObject(v) && Object.entries(v).every(([k, side]) => (k === 'th' || k === 'en') && (side === null || typeof side === 'string'));
@@ -421,7 +421,7 @@ function checkDentists(list, errors) {
     if (item.photo !== null && item.photo !== undefined && !(typeof item.photo === 'string' && /^[\w-]+$/.test(item.photo))) {
       errors.push(`${where}: photo must be null or a base name of letters, digits, "-" and "_" (no folder, no size, no .webp)`);
     }
-    // P2-A2: the qualification as it stands as facts on the stage: a list of 1 to 3, together the same words in the same
+    // P2-A2: the qualification as it stands on the paper strips of the stage: a list of 1 to 3, together the same words in the same
     // order ("|" = a place where a line may break; brackets and "+" between two strips may go).
     if (item.qualification_parts !== null && item.qualification_parts !== undefined) {
       const words = (t) => t.replace(/[\s|()+]+/g, '');

@@ -876,9 +876,6 @@ if (!process.env.CHECK_ROOT) {
   const wantPages = 32 + (hasReviews ? 1 : 0) + (HAS_DENTISTS ? 1 : 0) + (nArt ? nArt + 1 : 0) + (faqAll?.length ? 1 : 0);  // P1-A16: + /faq/  // P1-A15: was 16 +, now with /contact/, /privacy/ and 404.html
   for (const p of ['contact/index.html', 'privacy/index.html', '404.html', 'en/index.html', 'en/services/index.html', 'en/contact/index.html']) if (!pagesFound.includes(p)) r.fail(`no ${p}`);
   if (faqAll?.length && !pagesFound.includes('faq/index.html')) r.fail('no faq/index.html');
-  // P2-A6: of each dentist only the pair of the soft look reaches the site (one is shown as a drawing, never as a photo)
-  const faceDir = join(SITE, 'assets', 'img', 'dentists');
-  if (existsSync(faceDir)) for (const f of readdirSync(faceDir)) if (!/^[a-z0-9-]+-soft(?:-face)?\.webp$/.test(f)) r.fail(`assets/img/dentists/${f}: only the -soft.webp and -soft-face.webp of a dentist may be in the site`);
   for (const a of articleData ?? []) if (!pagesFound.includes(`articles/${a.id}/index.html`)) r.fail(`no page for the article ${a.id}`);
   if (pagesFound.length < wantPages) r.fail(`expected at least ${wantPages} built pages (home, services, 11 service pages and contact in both languages, about, promotions, privacy, 404${hasReviews ? ', reviews' : ''}${HAS_DENTISTS ? ', dentists' : ''}${nArt ? `, articles and ${nArt} article pages` : ''}${faqAll?.length ? ', faq' : ''}), found ${pagesFound.length}`);
   r.note(`${pagesFound.length} built pages checked (lang, skip link, one h1, heading order, landmarks, unique titles)`);

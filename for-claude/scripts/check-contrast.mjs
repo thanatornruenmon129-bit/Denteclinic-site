@@ -107,18 +107,11 @@ for (const fg of ['--color-border-strong', '--color-focus', '--color-rating']) {
 for (const bg of ['--color-bg', '--color-surface', '--color-surface-tint', '--color-step-1', '--color-step-2', '--color-step-3']) pairs.push({ fg: '--color-path', bg, min: 3.0, option: 'B' });
 for (const bg of ['--color-step-1', '--color-step-2', '--color-step-3']) pairs.push({ fg: '--color-text', bg, min: 4.5, option: 'B' });
 { const got = resolveHex(rootMap, '--color-path'); if (!got || got.toUpperCase() !== '#6B4E3A') r.fail(`8D value: --color-path = ${got ?? 'unresolved'} (want #6B4E3A)`); }
-// P2-A2: braces stage and play corner (before P2-A6 the dentists stage too): white on the orange marks (non-text), orange lines on white, focus ring on the peach grounds.
+// P2-A2: the dentists stage. White sign on the orange round buttons (non-text), line icons in the same orange on white strips,
+// focus ring on the peach sheet. (White on the name strips = flame-750 and brown-900: covered above.)
 pairs.push({ fg: '--color-surface', bg: '--color-stage-accent', min: 3.0, option: 'B' });
 pairs.push({ fg: '--color-stage-accent', bg: '--color-surface', min: 3.0, option: 'B' });
 for (const bg of ['--color-stage-sheet', '--color-stage-water']) pairs.push({ fg: '--color-focus', bg, min: 3.0, option: 'B' });
-// P2-A6: /dentists/: heading, names and focus ring on the ground of each dentist and on a petal that drifts behind them; line icons on the
-// ground, arrows, and the ring of the chosen portrait against white and every ground (non-text)
-for (let i = 1; i <= 7; i++) {
-  for (const fg of ['--color-text', '--color-person-name', '--color-focus']) pairs.push({ fg, bg: `--color-person-ground-${i}`, min: 4.5, option: 'B' });
-  pairs.push({ fg: '--color-person-ring', bg: `--color-person-ground-${i}`, min: 3.0, option: 'B' });
-}
-for (let i = 1; i <= 3; i++) for (const fg of ['--color-text', '--color-person-name']) pairs.push({ fg, bg: `--color-petal-${i}`, min: 3.0, option: 'B' });   // only heading and name have no paper of their own: 32px bold and more
-pairs.push({ fg: '--color-surface', bg: '--color-person-name', min: 4.5, option: 'B' });
 // P2-A2b: the opening hours on the torn strips
 pairs.push({ fg: '--color-paper-number', bg: '--color-surface', min: 4.5, option: 'B' });
 // P2-A5: white text on the green booking button

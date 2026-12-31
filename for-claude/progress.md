@@ -1886,3 +1886,27 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open: a look on a real iPhone and a slow Android phone (swipe on the person); the clinic's approval of each dentist's entry and of the drawing; `site_url`.
 - Next: Pao decides.
 - Decisions made: see decisions.md 2026-12-31 (P2-A6). Skill conflicts: none.
+
+## Task P2-A6, change — the dentists page back in its own look (2026-12-31, made outside Claude Code)
+
+- Pao: "soft" meant only the picture of dentist no. 2; everything else stays as he had shaped it. The soft page (`f33d69e`) is withdrawn: `dentists.css`, `dentists.js`, the template, the build, its tests, tokens, check scripts and `dentist-outlines.py` are those of `a8580b7` again. Kept from P2-A6: the wider guard for private file names.
+- New against P2-A2: the layout Pao approved on 29 Dec (heading larger, seven portraits above the name, name a little smaller, person half length). Only `dentists.css` and four numbers in `dentists.js` (torn edge, width of the water, stars).
+- Dentist no. 2: `-320`, `-640`, `-cutout`, `-face`, `-outline` hold the drawing; the photos lie in `content-private/originals/`.
+- Checked: unit tests, check-html, check-tokens, check-contrast; looked at 320, 390, 820, 844×390, 1024, 1366×650, 1440, 1920 and at the middle of a change. **Not run: layout groups 9D and 9F** (their rules on the place of the portraits and the size of the person are those of the old layout).
+- Next: run 9D and 9F, bring their rules to the new layout, commit.
+
+## Task P2-A6, change — dentists page checked on every screen (2026-12-31)
+
+- Done: the orange star on wide screens is back. All stars compared with `a8580b7`: one more is missing, the small yellow one at the top of the tear (`[0.60, 0.075, 13, SUN, 12]`); it is missing in the approved page too, so it was not put back. The large white one stands lower and is smaller (approved layout), the lower white one a little further right.
+- Looked at and measured: 19 sizes from 320 to 2560 with all seven dentists, and 200 % text at nine sizes; quick presses, the middle of the wave and a turned phone at six sizes.
+- Repaired, look unchanged at normal text size (`dentists.css`, `dentists.js`):
+  1. Stars stood on the small portraits on phones, upright tablets and in some wide windows: a star at the row now moves above or below it, and one that finds no room (very large text only) is left out.
+  2. With motion on, a text on two lines became a column 4px wide (844×390, dentist no. 1; more with large text), because it was measured while its strip was folded. Measured from the layout now.
+  3. The frame of the first and last portrait was cut at the edge of phones: it grows inwards. Upright tablets: a few pixels more between portraits and name.
+  4. 320: strips use the full width, no word is broken; a line may break after a stroke.
+  5. 200 % text: heading and texts cut off or past their strip, portraits under the header at 844×390, the sun away from the head: sizes held by the width of the screen, the stage grows with its text.
+- Check rules of 9F, old → new: strips end above the portraits → begin under them; clear room over the title tag and under the portraits → over the portraits and under the strips; stage fits the window → on phones and upright tablets with the booking bar, person, portraits and name do (the person is larger, the page scrolls for the rest).
+- Checks on the final code: 9D 193 and 9F 106 rows, 0 FAIL; unit tests 578/578; check.mjs 6 of 6 PASS.
+- Pictures: only the watercolour for dentist no. 2; the ink drawings of the approved sample file are old and used nowhere (Pao). No `-soft` file in `dist/`. Screenshots only in `for-claude/scratch/p2-a7/`.
+- Open: the yellow star (Pao); a look on a real iPhone and a slow Android phone; the clinic's approval of each entry and of the drawing; `site_url`.
+- Next: Pao decides. Skill conflicts: none.

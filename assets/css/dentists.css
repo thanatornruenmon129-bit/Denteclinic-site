@@ -1,251 +1,269 @@
-/* Dentists page (Phase 2, P2-A6: the soft look; before P2-A2: ink and torn paper). Asked for by /dentists/ only, after main.css.
-   The page header becomes the stage on a screen with JavaScript: the person in front of two soft shapes, the words beside, slow water at
-   the foot, a few petals. Without JavaScript, in print, in forced colours and when the script did not start (.is-plain, set by main.js)
-   it stays a plain header and the list (components.css) shows.
-   "Upright" = phones and every screen higher than wide: heading, portraits, person, words, one below the other. */
+/* Dentists page (Phase 2, P2-A2): the stage. Asked for by /dentists/ only, after main.css.
+   It shows on a screen with JavaScript. Without it, in print and in forced colours the plain list (components.css) shows, and
+   also when the script did not start (.is-plain, set by main.js).
+   Layout approved by Pao on 29 Dec 2026: heading in the corner, the seven portraits above the name, the person half length.
+   Sizes in min(rem, vw): the rem counts; the vw only holds back very large text (200 %), so that nothing is cut off.
+   "Upright" = phones and every screen higher than wide: portrait on top, information below. dentists.js asks the same question. */
 @layer components {
+  /* Outside every style rule: a browser drops @keyframes that stand inside one. */
   @media (prefers-reduced-motion: no-preference) {
-    @keyframes stage-flow { to { transform: translateX(-90rem); } }
-    @keyframes stage-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(3deg) scale(1.025, 0.985); } }
-    @keyframes stage-petal { 0% { transform: translateY(-12svh) rotate(var(--r)); opacity: 0; } 12%, 80% { opacity: 1; } 100% { transform: translate(-9rem, 64svh) rotate(calc(var(--r) + 300deg)); opacity: 0; } }
-    @keyframes stage-rise { from { opacity: 0; transform: translateY(0.875rem); } }
+    @keyframes stage-twinkle { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.72) rotate(18deg); } }
+    @keyframes stage-turn { to { transform: rotate(360deg); } }
   }
 
-  /* the colours and the outlines of each dentist (build.mjs: by the number of the id) */
-  .dentists {
-    [data-look="1"] { --ground: var(--color-person-ground-1); --shape: var(--color-person-shape-1); }
-    [data-look="2"] { --ground: var(--color-person-ground-2); --shape: var(--color-person-shape-2); }
-    [data-look="3"] { --ground: var(--color-person-ground-3); --shape: var(--color-person-shape-3); }
-    [data-look="4"] { --ground: var(--color-person-ground-4); --shape: var(--color-person-shape-4); }
-    [data-look="5"] { --ground: var(--color-person-ground-5); --shape: var(--color-person-shape-5); }
-    [data-look="6"] { --ground: var(--color-person-ground-6); --shape: var(--color-person-shape-6); }
-    [data-look="7"] { --ground: var(--color-person-ground-7); --shape: var(--color-person-shape-7); }
-    .dentist-card__photo > * { background-color: var(--ground); }
-  }
-  .dentist-stage { --round: 52% 48% 58% 42% / 48% 56% 44% 52%; --round-back: 44% 56% 46% 54% / 56% 46% 54% 44%; --lean: 0deg; }
-  .dentist-stage:is([data-look="2"], [data-look="5"]) { --round: 60% 40% 46% 54% / 52% 46% 54% 48%; --round-back: 48% 52% 58% 42% / 44% 58% 42% 56%; --lean: 9deg; }
-  .dentist-stage:is([data-look="3"], [data-look="6"]) { --round: 46% 54% 42% 58% / 58% 48% 52% 42%; --round-back: 58% 42% 52% 48% / 50% 44% 56% 50%; --lean: -8deg; }
-
-  .dentist-stage :is(.stage-petals, .stage-pick, .stage-who, .stage-card, .stage-water) { display: none; }
-  .dentist-stage .dentist-head { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }   /* a container has no width of its own */
+  .dentist-stage { display: none; }
   .dentists .dentist-list + .dentist-cta { margin-block-start: var(--space-7); }
 
   @media screen and (forced-colors: none) {
     .js .dentists:not(.is-plain) {
+      position: relative;
+
       .dentist-list { display: none; }
       .dentist-list + .dentist-cta { margin-block-start: 0; align-items: center; text-align: center; }
-      .page-body { padding-block: var(--space-6) var(--space-8); }
+      .page-body { padding-block: var(--space-7); }
+
+      /* the page title: a paper label in the upper left corner of the stage */
+      .page-header {
+        position: absolute;
+        z-index: 6;
+        inset: max(min(1.25rem, 2.4svh), 0.55rem) auto auto max(1rem, 1.4vw);
+        padding: 0;
+        background: none;
+      }
+      .page-header > .container { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 0.625rem; align-items: flex-start; inline-size: auto; margin: 0; container: none; }
+      .page-header__title {
+        position: relative;
+        z-index: 0;
+        padding: 0.3em 1.35em 0.38em 0.7em;
+        white-space: nowrap;
+        color: var(--color-text);
+        font-size: min(clamp(1.375rem, min(2vw, 4svh), 2.25rem), 3.6vw);   /* 22 to 36px */
+        line-height: 1.3;
+        rotate: -2deg;
+        transform-origin: 0 50%;
+      }
 
       .dentist-stage {
-        /* one wave of 1440px in each drawing, and the shorter one along the foot of the person on phones */
-        --wave-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 30C180 5 300 8 480 30S820 62 1000 40 1300 45 1440 30V100H0Z'/%3E%3C/svg%3E");
-        --wave-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 52C200 78 380 70 560 48S960 26 1120 46 1330 40 1440 52V100H0Z'/%3E%3C/svg%3E");
-        --wave-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 74C160 60 340 62 540 78S900 90 1080 74 1330 84 1440 74V100H0Z'/%3E%3C/svg%3E");
-        --wave-foot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 28' preserveAspectRatio='none'%3E%3Cpath d='M0 12C90 2 170 4 260 13S430 22 520 11 650 8 720 12V28H0Z'/%3E%3C/svg%3E");
-        --gap-facts: clamp(0.5rem, 1.3svh, 0.75rem);
         position: relative;
+        display: block;
+        --stage-h: clamp(35rem, 100svh - var(--header-h), min(62.5rem, 88vw));   /* the window under the header; 560 to 1000px */
+        --stage-u: min(1vw, var(--stage-h) * 0.0202);   /* the unit of the information: smaller in a low, wide window, so nothing touches the header */
+        --stage-fig: min(var(--stage-h) * 0.87, 55vw);   /* height of the person */
+        --stage-step: min(0.875rem, 1.9vw);      /* each strip stands this much further to the right */
+        block-size: var(--stage-h);
+        overflow: hidden;
         isolation: isolate;
-        overflow: clip;
-        padding: 0;
-        background-color: var(--ground);
+        background-color: var(--color-stage-water);
+        color: var(--color-text);
         font-family: var(--font-heading);
         font-weight: 500;
+        touch-action: pan-y;
       }
-      .stage-petals,
-      .stage-water,
-      .stage-who,
-      .stage-card { display: block; }
+      .stage-sea,
+      .stage-wave { position: absolute; inset: 0 auto auto 0; }
+      .stage-wave { z-index: 2; pointer-events: none; }
+      .stage-tear { position: absolute; z-index: 3; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+      .stage-sheet { fill: var(--color-stage-sheet); }
+      .stage-store { position: absolute; inline-size: 0; block-size: 0; }
 
-      .stage-in {
-        position: relative;
-        z-index: 2;
-        display: grid;
-        grid-template: clamp(1.125rem, 2.6svh, 3rem) minmax(0, 1fr) auto auto auto minmax(0, 1fr) clamp(4.25rem, 8.6svh, 8rem) / minmax(0, 47fr) minmax(0, 53fr);
-        align-items: start;
-        gap: 0 clamp(1rem, 3vw, 3.5rem);
-        inline-size: min(100% - 2 * clamp(1rem, 3.4vw, 3rem), 78rem);
-        min-block-size: clamp(35rem, 100svh - var(--header-h), 56rem);
+      /* the person: a figure as high as the stage, a little below its edge */
+      .stage-sun {
+        position: absolute;
+        z-index: 0;
+        inset: max(45%, 100% - var(--stage-fig) * 0.68) auto auto 23.3%;   /* behind the head, also when the stage grows with large text */
+        inline-size: min(45%, var(--stage-h) * 0.8);
+        aspect-ratio: 1;
+        max-inline-size: none;
+        overflow: visible;
+        translate: -50% -50%;
       }
-      .dentist-stage .dentist-head { grid-area: 3 / 2; row-gap: 0; }
-      .page-header__title { font-size: min(clamp(2.125rem, min(4.4vw, 7.4svh), 3.75rem), 18.5cqi); line-height: 1.25; }   /* 34 to 60px; its first long word stays whole at 200 % text */
+      .stage-sun__rays,
+      .stage-sun__rim { fill: var(--color-surface); }
+      .stage-sun__disc { fill: var(--color-stage-sun); }
+      .stage-sun__dot { fill: var(--color-stage-sun-dot); }
+      .stage-who { position: absolute; z-index: 1; inset: 0 auto 0 0; inline-size: 43.5%; pointer-events: none; user-select: none; }
+      .stage-fig { position: absolute; inset: auto auto -3.2% 53.5%; block-size: var(--stage-fig); aspect-ratio: 3 / 4; translate: -50% 0; }
+      .stage-move { position: absolute; inset: 0; transform-origin: 50% 100%; }
+      .stage-move svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+      .stage-fig__back { fill: var(--color-stage-accent); }
+      .stage-fig__white { fill: var(--color-surface); }
+      .stage-fig__nobody { fill: var(--color-surface-soft); stroke: var(--color-surface); stroke-width: 26; }
 
-      /* the round portraits: a press area of 44px or more, the picture in its middle */
-      .stage-pick {
-        --face: clamp(2.75rem, min(5.6vw, 10.5svh), 5.25rem);   /* 44 to 84px; smaller where the row is full */
-        grid-area: 4 / 2;
+      /* the information: strips of torn paper, each a little further to the right */
+      .stage-info {
+        position: absolute;
+        z-index: 4;
+        inset: 0 max(1.25rem, calc(50vw - 43.125rem)) 0 52.5%;
         display: flex;
-        align-items: center;
-        gap: clamp(0.25rem, 0.9vw, 0.75rem);
-        margin-block: clamp(0.875rem, 2.4svh, 1.625rem) clamp(1rem, 2.8svh, 2.25rem);
-        min-block-size: max(44px, var(--face));
+        flex-direction: column;
+        justify-content: center;
+        gap: min(4.5rem, var(--stage-h) * 0.095);  /* the title tag stands above the first strip */
       }
+      .stage-bars { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: min(1rem, var(--stage-h) * 0.02); }
+      .stage-name { display: contents; }
+      .stage-bar {
+        position: relative;
+        z-index: 0;
+        display: inline-flex;
+        align-items: center;
+        max-inline-size: calc(100% - var(--i) * var(--stage-step));
+        margin-inline-start: calc(var(--i) * var(--stage-step));
+        padding: min(0.6875rem, var(--stage-h) * 0.014) min(2.5rem, 5.25vw) min(0.6875rem, var(--stage-h) * 0.014) min(1.25rem, 2.7vw);
+        font-size: clamp(1.0625rem, var(--stage-u) * 1.55, 1.5rem);   /* 17 to 24px */
+        line-height: 1.4;
+        rotate: var(--r);
+        transform-origin: 0 50%;
+      }
+      .stage-paper { position: absolute; z-index: -1; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+      .stage-word { display: inline-block; }
+      .stage-bar small { margin-inline-end: 0.25rem; font-size: var(--text-sm); }
+      .stage-bar__icon {
+        flex: none;
+        inline-size: min(1.5em, 3.4vw);
+        block-size: min(1.5em, 3.4vw);
+        margin-inline-end: min(0.6em, 1.4vw);
+        fill: none;
+        stroke: var(--color-stage-accent);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .stage-bar--first,
+      .stage-bar--last { max-inline-size: none; color: var(--color-on-action); font-weight: 600; white-space: nowrap; }
+      .stage-bar--first {
+        margin-inline-start: 0;
+        padding: 0.06em 0.62em 0.1em 0.36em;
+        font-size: clamp(2.5rem, var(--stage-u) * 5.4, 5.45rem);   /* 40 to 87px */
+        line-height: 1.18;
+        transform-origin: 0 100%;
+      }
+      .stage-bar--last {                         /* about two thirds of the first name, over its corner, clearly to the right */
+        z-index: 1;
+        margin: -0.52em 0 0.28em clamp(2.5rem, var(--stage-u) * 6, 6.5rem);
+        padding: 0.14em 0.95em 0.22em 0.5em;
+        font-size: clamp(1.75rem, var(--stage-u) * 3.85, 3.95rem);
+        line-height: 1.22;
+      }
+      .stage-bar__title {
+        position: absolute;
+        z-index: 2;
+        inset: -1.35em auto auto -0.5em;
+        padding: 0.42em 0.7em 0.5em;
+        background-color: var(--color-accent-spot);
+        clip-path: polygon(3% 8%, 97% 0, 100% 88%, 0 100%);
+        color: var(--color-text);
+        font-size: clamp(1rem, var(--stage-u) * 1.5, 1.375rem);
+        line-height: 1;
+        rotate: -6deg;
+      }
+
+      /* the row of small portraits, tilted like photos on a table */
+      .stage-pick { order: -1; display: flex; gap: 10px; align-items: center; margin-block-start: 0.5rem; }
+      .stage-pick[hidden] { display: none; }
       .stage-pick button {
-        display: grid;
-        place-items: center;
-        flex: 0 1 max(44px, var(--face));
+        position: relative;
+        inline-size: min(4.25rem, 100% / var(--people, 7) - 10px);   /* large text never pushes one off the screen */
         min-inline-size: 44px;
         aspect-ratio: 1;
         padding: 0;
         border: 0;
-        border-radius: 50%;
         background: none;
       }
-      .stage-face {
-        --ring: 3px;                               /* 3px white, then 3.5px orange round the chosen one */
-        display: block;
-        inline-size: min(100%, var(--face));
-        aspect-ratio: 1;
-        overflow: clip;
-        border-radius: 50%;
-        background-color: var(--shape);
-        box-shadow: 0 0 0 var(--ring) var(--color-surface);
-        > :is(img, svg) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-      }
-      [aria-pressed="true"] { z-index: 1; > .stage-face { box-shadow: 0 0 0 var(--ring) var(--color-surface), 0 0 0 calc(var(--ring) * 2.17) var(--color-person-ring); } }
-
-      /* the person */
-      .stage-who { position: relative; grid-area: 1 / 1 / -1 / 2; align-self: stretch; min-inline-size: 0; touch-action: pan-y; user-select: none; }
-      .stage-shape { position: absolute; inset: auto auto 5% 50%; block-size: min(74%, 37.5vw, 37rem); aspect-ratio: 1 / 1.04; border-radius: var(--round); background-color: var(--shape); translate: -52% 0; rotate: var(--lean); }
-      .stage-shape--back { inset-block-end: 0; block-size: min(82%, 41.5vw, 41rem); border-radius: var(--round-back); opacity: 0.38; translate: -55% 0; rotate: calc(var(--lean) * -1); }
-      .stage-pic {
+      .stage-pick button::before {
+        content: "";
         position: absolute;
-        inset: auto auto 0 50%;
-        block-size: min(90%, 47.5vw, 47rem);
-        aspect-ratio: 73 / 90;
-        max-inline-size: none;
-        translate: -54% 0;
-        > :is(img, svg) { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: 50% 100%; }
-      }
-      .stage-nobody { fill: var(--color-surface-soft); stroke: var(--color-surface); stroke-width: 14; }
-
-      /* the words. --long: the widest name in em, --both: a whole name on one line (dentists.js), so the longest fits and none is cut */
-      .stage-card { position: relative; grid-area: 5 / 2; container: stage-card / inline-size; min-inline-size: 0; }
-      .stage-name { display: grid; justify-items: start; gap: 0.3rem; font-size: 1rem; line-height: 1.5; }
-      .stage-title { padding: 0.1em 0.8em 0.16em; border-radius: var(--radius-pill); background-color: var(--color-surface); color: var(--color-text-accent); font-size: clamp(1.0625rem, 1.5vw, 1.3125rem); font-weight: 600; line-height: 1.6; }
-      .stage-names {
-        display: block;
-        margin-block-end: clamp(1rem, 3svh, 1.75rem);
-        font-size: min(clamp(2.25rem, min(5vw, max(6.9svh, 18svh - 6rem)), 4.25rem), 100cqi / var(--long, 8));   /* 36 to 68px */
-        font-weight: 600;
-        line-height: 1.22;
-        > span { display: block; inline-size: fit-content; white-space: nowrap; }
-        > span:first-child { color: var(--color-person-name); }
-      }
-      .stage-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-facts); justify-items: start; margin: 0; padding: 0; list-style: none; }
-      .stage-facts li {
-        display: flex;
-        align-items: center;
-        gap: min(0.75rem, 3.5vw);                  /* vw: only at 200 % text on a phone */
-        max-inline-size: 100%;
-        padding: 0.55rem min(1.4rem, 7vw) 0.55rem min(0.6rem, 3vw);
-        border-radius: 1.75rem;
+        inset: -4px;
         background-color: var(--color-surface);
-        font-size: clamp(1.0625rem, 1.45vw, 1.25rem);   /* 17 to 20px */
-        line-height: 1.45;
-        > span { min-inline-size: 0; }
+        clip-path: polygon(4% 6%, 48% 0, 99% 3%, 96% 52%, 100% 95%, 50% 98%, 0 100%, 3% 47%);
       }
-      .stage-facts small { margin-inline-end: 0.1rem; color: var(--color-text-strong-2); font-size: 1rem; }
-      .stage-word { display: inline-block; }
-      .stage-icon { flex: none; box-sizing: border-box; inline-size: min(2.375rem, 12vw); aspect-ratio: 1; padding: min(0.4875rem, 2.5vw); border-radius: 50%; background-color: var(--ground); fill: none; stroke: var(--color-person-name); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-      .stage-words--probe { position: absolute; inset: 0 0 auto; visibility: hidden; }
-      .stage-steps { display: flex; gap: min(0.625rem, 3vw); margin-block-start: clamp(1rem, 2.8svh, 1.625rem); }
+      .stage-pick__print {
+        position: absolute;
+        inset: 0;
+        background-color: var(--color-stage-water);
+        clip-path: polygon(6% 3%, 52% 0, 97% 6%, 100% 55%, 95% 97%, 45% 100%, 3% 94%, 0 48%);
+      }
+      .stage-pick img { inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 0; }
+      .stage-pick svg { display: block; inline-size: 100%; block-size: 100%; fill: var(--color-surface-soft); }
+      .stage-pick button:nth-child(odd) { transform: rotate(-2.5deg) translateY(3px); }
+      .stage-pick button:nth-child(even) { transform: rotate(2deg) translateY(-3px); }
+      .stage-pick button[aria-pressed="true"] { z-index: 1; transform: translateY(-8px) rotate(-4deg) scale(1.2); }
+      .stage-pick button[aria-pressed="true"]::before { inset: -5px; background-color: var(--color-stage-accent); }
+
+      /* up and down, on the tear */
+      .stage-steps { position: absolute; z-index: 5; inset: 62% auto auto 46.6%; display: flex; flex-direction: column; gap: 0.875rem; translate: -50% -50%; }
+      .stage-steps[hidden] { display: none; }
       .stage-steps button {
         display: grid;
         place-items: center;
-        inline-size: 3.25rem;                      /* 52px */
-        block-size: 3.25rem;
+        inline-size: min(3.5rem, 7.3vw);         /* 56px */
+        block-size: min(3.5rem, 7.3vw);
         padding: 0;
         border: 0;
         border-radius: 50%;
-        background-color: var(--color-person-name);
+        background-color: var(--color-stage-accent);
+        box-shadow: 0 0 0 5px var(--color-surface), 4px 7px 0 4px color-mix(in srgb, var(--flame-800) 22%, transparent);
         color: var(--color-surface);
       }
-      .stage-steps svg { inline-size: 1.5rem; block-size: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-      .stage-pick button:focus-visible { outline-offset: 0.375rem; }
-      .stage-steps button:focus-visible { outline-offset: 0.25rem; }
+      .stage-steps svg { inline-size: 1.75rem; block-size: 1.75rem; max-inline-size: 60%; max-block-size: 60%; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+      .stage-pick button:focus-visible,
+      .stage-steps button:focus-visible { outline-offset: 6px; }
       @media (hover: hover) {
-        .stage-steps button:hover { background-color: var(--color-text); }
-        .stage-pick [aria-pressed="false"]:hover > .stage-face { box-shadow: 0 0 0 var(--ring) var(--color-surface), 0 0 0 calc(var(--ring) * 2) var(--color-border-subtle); }
+        .stage-pick button[aria-pressed="false"]:hover { transform: translateY(-7px) rotate(-3deg) scale(1.06); }
+        .stage-steps button:hover { scale: 1.1; }
       }
 
-      /* the water at the foot, in the colour of the page: the person stands in it */
-      .stage-water { position: absolute; z-index: 3; inset: auto 0 -1px; block-size: clamp(3.75rem, 9svh, 6.5rem); overflow: clip; pointer-events: none; }
-      .stage-water > i { position: absolute; inset: 0 auto 0 0; inline-size: calc(100% + 90rem); background-color: var(--color-bg); mask: var(--wave-1) 0 100% / 90rem 100% repeat-x; opacity: 0.45; }
-      .stage-water > i:nth-child(2) { mask-image: var(--wave-2); opacity: 0.65; }
-      .stage-water > i:nth-child(3) { mask-image: var(--wave-3); opacity: 1; }
+      /* before the script has drawn: water and sun only, nothing half finished */
+      &:not(.is-ready) :is(.stage-info, .stage-tear) { visibility: hidden; }
 
-      /* petals of the pink tree beside the counter of the clinic: always behind the person and the words */
-      .stage-petals { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
-      .stage-petals svg { position: absolute; inset: var(--y) auto auto var(--x); inline-size: var(--s); block-size: var(--s); transform: rotate(var(--r)); fill: var(--color-petal-1); }
-      .stage-petals svg:nth-child(3n+2) { fill: var(--color-petal-2); }
-      .stage-petals svg:nth-child(3n) { fill: var(--color-petal-3); }
-
-      &.is-alone :is(.stage-pick, .stage-steps) { display: none; }
-      &:not(.is-ready) :is(.stage-pick, .stage-card) { visibility: hidden; }
-
-      /* ---------- low windows: both names on one line, everything in the first screen ---------- */
-      @media (min-width: 768px) and (max-height: 760px) and (min-aspect-ratio: 1/1), (min-width: 1100px) and (max-height: 840px) {
-        .stage-in { grid-template-rows: 1.25rem minmax(0, 1fr) auto auto auto minmax(0, 1fr) 4.25rem; min-block-size: max(30rem, 100svh - var(--header-h)); }
-        .stage-title { font-size: 1.0625rem; line-height: 1.5; }
-        .stage-names { display: flex; gap: 0.3em; margin-block-end: 0.75rem; font-size: min(clamp(2rem, 3.6vw, 3rem), 100cqi / var(--both, 14)); }
-        .dentist-stage { --gap-facts: 0.4rem; }
-        .stage-facts li { padding-block: 0.3125rem; }
-        .stage-steps { margin-block-start: 0.75rem; }
-        .stage-steps button { inline-size: 2.875rem; block-size: 2.875rem; }   /* 46px */
-      }
-
-      /* ---------- upright ---------- */
+      /* ---------- upright: portrait on top, buttons beside it, then the information, then the small portraits ---------- */
       @media (max-width: 767.98px), (max-aspect-ratio: 1/1) {
-        .stage-in { display: block; min-block-size: 0; padding-block-start: 1.5rem; }
-        .stage-pick {
-          --face: clamp(2.375rem, 11vw, 5rem);     /* 38 to 80px */
-          justify-content: space-between;
-          gap: 0;
-          margin-block: 0.75rem 0.25rem;
-          margin-inline: min(0px, (100% - var(--people, 7) * 44px) / 2);   /* seven press areas of 44px side by side at 320px */
+        .dentist-stage {
+          --stage-step: min(0.3125rem, 1.6vw);
+          display: flex;
+          flex-direction: column;
+          block-size: auto;
+          min-block-size: calc(100svh - 3.75rem - var(--action-bar-h) - env(safe-area-inset-bottom, 0px));   /* between the header and the bar */
         }
-        .stage-who {
-          block-size: min(96vw, 58svh, 34rem);
-          &::after {
-            content: "";
-            position: absolute;
-            inset: auto calc(50% - 50vw) -1px;
-            block-size: 1.75rem;
-            background-color: var(--ground);
-            mask: var(--wave-foot) 0 100% / 45rem 100% repeat-x;
-          }
-        }
-        .stage-shape { block-size: 84%; translate: -50% 0; }
-        .stage-shape--back { block-size: 92%; translate: -52% 0; }
-        .stage-pic { block-size: 96%; translate: -50% 0; }
-        .stage-card { margin-block-start: 1rem; padding-block-end: 6rem; }
-        .stage-name { grid-template-rows: 3.25rem auto; align-items: center; }   /* the title beside the arrows, the name below both */
-        .stage-names { font-size: min(clamp(2.25rem, 10.5vw, 4rem), 100cqi / var(--long, 8)); }
-        .stage-steps { position: absolute; inset: 0 0 auto auto; margin: 0; }
-        .stage-steps button { inline-size: min(3.25rem, 16.25vw); block-size: min(3.25rem, 16.25vw); }   /* 52px; beside the title at 200 % text too */
-        .stage-water { block-size: 4.5rem; }
-        .stage-petals svg:nth-child(n+9) { display: none; }
+        .stage-who { position: relative; flex: 1 1 0; inline-size: 100%; block-size: auto; min-block-size: clamp(19rem, 46svh, 40rem); }
+        .stage-fig { inset: auto auto -12% 50%; block-size: 97%; }
+        .stage-sun { inset: calc(var(--tear, 50%) * 0.5) auto auto 50%; inline-size: min(88%, 34rem); }
+        .page-header { inset: 1rem auto auto 0.75rem; }
+        .page-header__title { font-size: min(clamp(1.375rem, 6.2vw, 2.25rem), 9vw); }
+        .stage-info { position: relative; inset: auto; flex: none; gap: max(2.25rem, 5.2vw); margin-inline: max(14px, 4.2vw); padding-block: 1.5rem; }
+        .stage-bars { flex: 1; justify-content: flex-start; gap: max(0.5625rem, 1.4vw); }
+        .stage-bar { padding: 0.5rem min(1.75rem, 8.75vw) 0.5rem min(0.8125rem, 4.1vw); font-size: clamp(1.0625rem, 3.3vw, 1.875rem); }
+        .stage-bar--first { margin-inline-start: 0; padding: 0.06em 0.62em 0.1em 0.36em; font-size: min(clamp(2.375rem, 11.8vw, 5.25rem), 14vw); }
+        .stage-bar--last { margin: -0.52em 0 0.2em 14vw; padding: 0.14em 0.95em 0.22em 0.5em; font-size: min(clamp(1.625rem, 8vw, 3.6rem), 10.2vw); }
+        .stage-bar__title { inset-inline-start: max(-0.5em, -8px); font-size: min(clamp(1rem, var(--stage-u) * 1.5, 1.375rem), 5.4vw); }
+        .stage-bar__icon { inline-size: min(1.5em, 8vw); block-size: min(1.5em, 8vw); margin-inline-end: min(0.6em, 3.2vw); }
+        .stage-pick { justify-content: space-between; gap: 0; margin-inline: -8px; }
+        .stage-pick button { inline-size: clamp(44px, 10.5vw, 88px); }
+        .stage-steps { inset: calc(var(--tear, 14rem) * 0.78) 0.75rem auto auto; translate: 0 -50%; }
+        .stage-steps button { inline-size: min(3rem, 15vw); block-size: min(3rem, 15vw); }
       }
-      @media (max-width: 359.98px) { .stage-face { --ring: 2px; } }   /* the ring stays clear of its neighbours */
+      @media (max-width: 599.98px) {               /* the chosen portrait grows inwards, or its frame is cut off at the edge */
+        .stage-pick button[aria-pressed="true"]:first-child { transform-origin: -16px 50%; }
+        .stage-pick button[aria-pressed="true"]:last-child { transform-origin: calc(100% + 16px) 50%; }
+      }
+      @media (min-width: 1024px) and (max-aspect-ratio: 1/1) {
+        .dentist-stage { min-block-size: calc(100svh - var(--header-h)); }
+      }
 
       /* ---------- motion ---------- */
       @media (prefers-reduced-motion: no-preference) {
-        .dentist-stage, .stage-who::after, .stage-icon { transition: background-color 0.7s ease; }
-        .stage-shape { transition: background-color 0.7s ease, border-radius 0.85s cubic-bezier(0.4, 0, 0.2, 1), rotate 0.85s cubic-bezier(0.4, 0, 0.2, 1); animation: stage-sway 11s ease-in-out infinite; }
-        .stage-shape--back { animation-duration: 15s; animation-direction: reverse; }
-        .stage-pic { transition: opacity 0.45s ease, transform 0.7s cubic-bezier(0.22, 0.8, 0.3, 1); }
-        .stage-pic.is-pre { opacity: 0; transform: translateX(calc(var(--way, 1) * 1.75rem)); }
-        .stage-pic.is-out { opacity: 0; transform: translateX(calc(var(--way, 1) * -1.25rem)); transition: opacity 0.3s ease, transform 0.42s ease-in; }
-        .stage-words.is-new :is(.stage-title, .stage-names > span, .stage-facts li) { animation: stage-rise 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) calc(var(--i) * 55ms + 60ms) backwards; }
-        .stage-face { transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.25s; }
-        .stage-steps button { transition: background-color 0.2s, transform 0.2s; }
-        .stage-steps button:active { transform: scale(0.93); }
-        .stage-water > i { animation: stage-flow 46s linear infinite; }
-        .stage-water > i:nth-child(2) { animation-duration: 34s; animation-direction: reverse; }
-        .stage-water > i:nth-child(3) { animation-duration: 60s; }
-        .stage-petals svg { animation: stage-petal var(--d) linear var(--at) infinite; }
-        &.is-away :is(.stage-shape, .stage-water > i, .stage-petals svg) { animation-play-state: paused; }   /* off the screen or in a hidden tab (dentists.js) */
-        @media (min-width: 768px) and (min-aspect-ratio: 1/1) { [aria-pressed="true"] > .stage-face { transform: translateY(-0.25rem) scale(1.06); } }
+        .stage-star { animation: stage-twinkle 3.2s ease-in-out infinite; }
+        .stage-sun__rays { animation: stage-turn 24s linear infinite; }
+
+        .stage-move.is-out { transition: transform 0.37s cubic-bezier(0.6, 0, 0.9, 0.6); transform: translate(-7%, 4%) rotate(-4deg); }
+        .stage-move.is-pre { transform: translate(9%, -2%) rotate(4deg); }
+        .stage-move.is-in { transition: transform 0.62s cubic-bezier(0.18, 1.3, 0.4, 1); }
+        .stage-info.is-out .stage-bar { transition: transform 0.15s cubic-bezier(0.5, 0, 0.8, 0.3); transform: scaleX(0); }
+        .stage-info.is-pre .stage-bar { transform: translateX(-30px) scaleX(0); }
+        .stage-info.is-in .stage-bar { transition: transform 0.34s cubic-bezier(0.2, 1.5, 0.35, 1); transition-delay: calc(20ms + var(--i) * 32ms); }
+        .stage-pick button { transition: transform 0.2s cubic-bezier(0.2, 1.5, 0.35, 1); }
+        .stage-steps button { transition: transform 0.22s cubic-bezier(0.2, 1.5, 0.35, 1), scale 0.22s cubic-bezier(0.2, 1.5, 0.35, 1); }
+        .stage-steps button:first-child:active { transform: translateY(-6px) scale(0.94); }
+        .stage-steps button:last-child:active { transform: translateY(6px) scale(0.94); }
       }
     }
   }

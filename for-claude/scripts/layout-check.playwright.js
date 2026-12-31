@@ -3785,24 +3785,22 @@ async (realPage) => {
     check(all.length === 11 && bad.length === 0, `360x640 mobile 9E first view: ${all.length} pages, lowest LINE button edge ${low.toFixed(0)}px; under the action bar on: ${bad.join('; ') || 'none'}`);
   }
 
-  // ---------- Task 9F: dentists page (P1-A9, Phase 1 Task 4a; the stage since P2-A2, the soft look since P2-A6, 2026-12-31) ----------
+  // ---------- Task 9F: dentists page (P1-A9, Phase 1 Task 4a; the stage since P2-A2, 2026-12-28) ----------
   // Needs a build with content-private/ (real data). PRIVACY: rows print counts and card numbers, never a text of the page.
   // A. The plain list (class is-plain: what shows without JavaScript or when the stage did not start). At 320 / 360 / 390
   //   (mobile), 768 / 1024 / 1440 / 1920: no-overflow, targets, headings, contrast (the 9D measures), and
-  //   grid: 7 cards, one per row below 768, two at 768–1023 (P1-A11), 4 + 3 from 1024, the last row centred; every portrait the same size, 73:90 (P2-A6,
-  //     the files' own; was 3:4) and uncropped;
+  //   grid: 7 cards, one per row below 768, two at 768–1023 (P1-A11), 4 + 3 from 1024, the last row centred; every portrait the same size, 3:4 (P1-A10,
+  //     MASTER v1.24; was 4:5) and uncropped;
   //   cards: photo loaded, alt = the visible name; name on ≤ 2 lines broken only at its space; licence label and number each whole, on one line (two at 320 and 768); text
   //     beside the photo below 1024, under it from 1024 (P1-A11; was 768); body text ≥ 17px; no text over the tilted frame;
   //   page: one badge; only the h1 and the badge above the cards; LINE button (general prefill) and phone after them;
   //   footer: "ทันตแพทย์" is the last footer link and current; the header has no dentists link.
   //   Text-only 200 % (320 / 360 / 390 / 768 / 1024 / 1440): no-overflow, every text inside its box, no word broken inside
   //   a name. Forced colours and print (360, 1440): h1 and all portraits shown, no overflow, no tilt.
-  // B. The stage, at 320 … 1920, upright tablets and low windows, with reduced motion, every dentist in turn: heading, portraits, name,
-  //   arrows and the page below in one place for all; every word inside the stage, no name broken; portraits and arrows ≥ 44px without
-  //   overlap; sideways screens show everything in the first screen, low ones with the name on one line; also with 200 % text.
-  // C. The stage's behaviour: change under 1 s and never empty, quick presses end at the last one with one person, one announcement, keys,
-  //   swipe on the person, a vertical swipe or the wheel only scrolls, all rests off screen, only the new pair of pictures is asked for,
-  //   reduced motion changes at once, script missing or JavaScript off → list.
+  // B. The stage, at 320 … 1920 and upright tablets, with reduced motion, every dentist in turn: every strip inside the stage,
+  //   buttons and portraits (≥ 44px) in one place for all, the stage inside the window; also with 200 % text.
+  // C. The stage's behaviour: change under 1 s, quick clicks end at the last one, arrow keys, swipe, a vertical swipe or the
+  //   wheel only scrolls, drawing stops off screen, reduced motion changes at once, script missing or JavaScript off → list.
   {
     const f9 = async (w, mobile, prep) => {
       const ctx = await hCtx(w, mobile); const p = await ctx.newPage();
@@ -3825,7 +3823,7 @@ async (realPage) => {
           cards: cards.map((c) => { const i = c.querySelector('img'), h = c.querySelector('h2'), ph = c.querySelector('.dentist-card__photo'), tx = c.querySelector('.dentist-card__text'), lic = c.querySelector('.dentist-card__licence'), a = R(ph), b = R(tx);
             return { loaded: !!i && i.complete && i.naturalWidth > 0, alt: !!i && i.alt !== '' && i.alt === h.textContent.trim(), w: i ? i.offsetWidth : 0, h: i ? i.offsetHeight : 0, fw: ph.offsetWidth, tilt: getComputedStyle(ph).transform,
               nameLines: tops(h).length, unitLines: Math.max(...$$('.nowrap', h).map((n) => tops(n).length)), licLines: tops(lic).length, licParts: $$('.nowrap', lic).map((n) => tops(n).length).join(), beside: b.left >= a.right - 0.5, under: b.top >= a.bottom - 32.5 && b.top > a.top, minBody: Math.min(...$$('p', c).map((e) => parseFloat(getComputedStyle(e).fontSize))), qual: $$('p', c).length === 2 }; }),
-          badges: $$('main .sample-badge').length, header: document.querySelector('main .page-header .dentist-head').textContent.replace(/\s+/g, ' ').trim(),
+          badges: $$('main .sample-badge').length, header: document.querySelector('main .page-header').textContent.replace(/\s+/g, ' ').trim(),
           cta: (() => { const l = document.querySelector('main .service-cta .btn-primary'), t = document.querySelector('main .service-cta__call'); return { after: R(l).top >= u.bottom && R(t).top >= R(l).bottom - 0.5, line: decodeURIComponent(l.getAttribute('href').split('?')[1] || ''), call: t.textContent.replace(/\s+/g, ' ').trim() }; })(),
           foot: footer.length && footer[footer.length - 1].textContent.trim() === 'ทันตแพทย์' && footer[footer.length - 1].getAttribute('aria-current') === 'page', head: $$('.site-header a').filter((a) => /dentists/.test(a.getAttribute('href'))).length,
         };
@@ -3847,7 +3845,7 @@ async (realPage) => {
       check(base.h1s === 1 && base.h1First && base.skips === 0, `${label} headings: ${base.h1s} h1, first in main ${base.h1First}, ${base.skips} level skips`);
       check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, ${base.lowC.length} below the limit`);
       const want = wide ? [4, 3] : w >= 768 ? [2, 2, 2, 1] : [1, 1, 1, 1, 1, 1, 1], c0 = m.cards[0];
-      const same = m.cards.every((c) => c.w === c0.w && c.h === c0.h && c.fw === c0.fw) && Math.abs(c0.w / c0.h - 73 / 90) <= 0.01;
+      const same = m.cards.every((c) => c.w === c0.w && c.h === c0.h && c.fw === c0.fw) && Math.abs(c0.w / c0.h - 0.75) <= 0.01;
       check(JSON.stringify(m.rows) === JSON.stringify(want) && m.centred && same, `${label} grid: rows ${m.rows.join('+')} (want ${want.join('+')}), last row centred ${m.centred}, portraits all ${c0.w}×${c0.h}: ${same}`);
       const bad = (c) => !(c.loaded && c.alt && c.qual && c.nameLines <= 2 && c.unitLines === 1 && c.licParts === '1,1' && c.licLines <= licMax && c.minBody >= 17 && (wide ? c.under : c.beside));
       check(m.cards.length === 7 && !m.cards.some(bad), `${label} cards: photo, alt, name ≤ 2 lines, licence label and number whole on ≤ ${licMax} line(s), text ${wide ? 'under' : 'beside'} the photo; wrong on card(s): ${nums(m.cards, bad)}`);
@@ -3867,102 +3865,79 @@ async (realPage) => {
       }
     }
 
-    // B. the stage (P2-A6: the soft look)
+    // B. the stage
     const URL9F = `${BASE}dentists/index.html`;
     const stage9f = async (w, h, { mobile = false, big = false } = {}) => {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', isMobile: mobile, hasTouch: mobile });
       const p = await ctx.newPage();
       if (big) await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '200%'; }));
-      await p.goto(URL9F); await p.waitForSelector('.dentists.is-ready'); await ready9d(p); await p.waitForTimeout(150);
+      await p.goto(URL9F); await p.waitForSelector('.dentists.is-ready'); await ready9d(p);
       const m = await p.evaluate(async () => {
-        const R = (e) => e.getBoundingClientRect(), $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)], S = R($('.dentist-stage')), cw = document.documentElement.clientWidth, places = new Set(), out = [];
-        const btns = $$('.stage-pick button'), bar = $('.action-bar'), h1 = R($('.page-header__title')), water = R($('.stage-water'));
-        const upright = matchMedia('(max-width: 767.98px), (max-aspect-ratio: 1/1)').matches;
-        let oneLine = true, low = 1e9;
+        const R = (e) => e.getBoundingClientRect(), $$ = (q) => [...document.querySelectorAll(q)], S = R(document.querySelector('.dentist-stage')), cw = document.documentElement.clientWidth, places = new Set(), out = [];
+        let top = 1e9, low = 1e9, name = 0;        // clear room above the small portraits and under the lowest paper; where the name ends (layout of 29 Dec 2026: portraits above the name)
+        const btns = $$('.stage-pick button'), bar = document.querySelector('.action-bar'), label = R(document.querySelector('.page-header__title'));
         for (let i = 0; i < btns.length; i++) {
-          btns[i].click();
-          for (let k = 0; k < 60 && $('.stage-names').textContent.replace(/\s/g, '') !== $$('.dentist-card')[i].dataset.first + $$('.dentist-card')[i].dataset.last; k++) await new Promise((r) => setTimeout(r, 20));
-          const img = $('.stage-pic img'); if (img) await img.decode().catch(() => {});
-          places.add(['.page-header__title', '.stage-pick', '.stage-names', '.stage-steps', '.page-body'].map((q) => [R($(q)).left, R($(q)).top].map(Math.round).join()).join(' '));
-          const texts = $$('.stage-title, .stage-names > span, .stage-facts li, .stage-word'), names = $$('.stage-names > span'), facts = $$('.stage-facts li'), end = Math.max(...facts.map((e) => R(e).bottom), R($('.stage-steps')).bottom);
-          oneLine = oneLine && Math.abs(R(names[0]).top - R(names[names.length - 1]).top) < 2; low = Math.min(low, S.bottom - end);
-          const why = [
-            [facts.length >= 2 && facts.length <= 4, 'facts'], [texts.every((e) => R(e).left >= -0.5 && R(e).right <= cw + 0.5 && R(e).top >= S.top && R(e).bottom <= S.bottom), 'outside'],
-            [names.every((e) => R(e).height < parseFloat(getComputedStyle(e).fontSize) * 1.6), 'name broken'], [$$('.stage-word').every((e) => e.getClientRects().length === 1 && e.scrollWidth <= R(e.closest('li')).width), 'word cut'],
-            [texts.every((e) => parseFloat(getComputedStyle(e).fontSize) >= 16), 'small'], [$$('.stage-pic').length === 1 && (img ? img.naturalWidth === 730 && /-soft\.webp$/.test(img.currentSrc) : !!$('.stage-pic svg')), 'person'],
-            [btns.filter((b) => b.getAttribute('aria-pressed') === 'true').length === 1 && btns[i].getAttribute('aria-pressed') === 'true', 'chosen'], [!upright || R($('.stage-who')).bottom <= R($('.stage-title')).top + 1, 'person over words'],
-          ].filter((x) => !x[0]).map((x) => x[1]);
-          if (why.length) out.push(`${i + 1} (${why.join(', ')})`);
+          btns[i].click(); await new Promise((r) => requestAnimationFrame(r));
+          places.add([R(document.querySelector('.stage-pick')), R(document.querySelector('.stage-steps'))].map((q) => [q.left, q.top].map(Math.round).join()).join(' '));
+          const strips = $$('.stage-bar'), row = Math.max(...btns.map((b) => R(b).bottom));
+          const ok = strips.length >= 3 && strips.every((b) => R(b).left >= -1 && R(b).right <= cw - 4 && R(b).top >= row - 2 && R(b).bottom <= S.bottom) && btns.filter((b) => b.getAttribute('aria-pressed') === 'true').length === 1 && btns[i].getAttribute('aria-pressed') === 'true'
+            && !!document.querySelector('.stage-move image, .stage-fig__nobody') && strips.every((b) => parseFloat(getComputedStyle(b).fontSize) >= 17) && document.querySelector('.stage-name').textContent.replace(/\s/g, '') === $$('.dentist-card__name')[i].textContent.replace(/\s/g, '');
+          if (!ok) out.push(i + 1);
+          top = Math.min(top, ...btns.map((b) => R(b).top - S.top)); low = Math.min(low, ...strips.map((b) => S.bottom - R(b).bottom)); name = Math.max(name, R(document.querySelector('.stage-bar--last') || strips[0]).bottom);
         }
-        const press = $$('.stage-pick button, .stage-steps button'), small = press.filter((b) => b.offsetWidth < 44 || b.offsetHeight < 44).length, gone = press.filter((b) => R(b).left < -0.5 || R(b).right > cw + 0.5).length;
-        let over = 0; btns.forEach((a, i) => btns.slice(i + 1).forEach((b) => { const A = R(a), B = R(b); if (Math.min(A.right, B.right) - Math.max(A.left, B.left) > 0.5 && Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top) > 0.5) over += 1; }));
-        return { n: btns.length, out, places: places.size, small, gone, over, oneLine, low: Math.round(low), water: Math.round(water.height), sw: document.documentElement.scrollWidth <= cw, h: Math.round(S.bottom), window: innerHeight, list: getComputedStyle($('.dentist-list')).display, h1: h1.left >= -2 && h1.right <= cw, hs: $$('main h1').length };
+        const small = $$('.stage-pick button, .stage-steps button').filter((b) => b.offsetWidth < 44 || b.offsetHeight < 44).length, gone = $$('.stage-pick button, .stage-steps button').filter((b) => R(b).left < -1 || R(b).right > cw + 1).length;
+        return { name: Math.round(name), up: matchMedia('(max-width: 767.98px), (max-aspect-ratio: 1/1)').matches && !!bar && getComputedStyle(bar).display !== 'none', top: Math.round(top), low: Math.round(low), sun: Math.round(R(document.querySelector('.stage-sun')).top - S.top), n: btns.length, out, places: places.size, small, gone, sw: document.documentElement.scrollWidth <= cw, h: Math.round(S.bottom), window: innerHeight - (bar && getComputedStyle(bar).display !== 'none' ? R(bar).height : 0), list: getComputedStyle(document.querySelector('.dentist-list')).display, h1: label.left >= -2 && label.right <= cw, hs: $$('main h1').length };
       });
       await ctx.close();
       return m;
     };
-    for (const [w, h, mobile] of [[320, 640, true], [360, 780, true], [390, 844, true], [844, 390, true], [768, 1024, true], [820, 1180, true], [1024, 1366, true], [1024, 768], [1280, 720], [1366, 650], [1366, 760], [1440, 841], [1440, 900], [1920, 1080]]) {
+    for (const [w, h, mobile] of [[320, 640, true], [360, 780, true], [390, 844, true], [768, 1024, true], [820, 1180, true], [1024, 1366, true], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]]) {
       const m = await stage9f(w, h, { mobile });
-      check(m.n === 7 && !m.out.length && m.places === 1 && !m.small && !m.gone && !m.over && m.sw && m.list === 'none' && m.h1 && m.hs === 1, `${w}×${h} 9F stage: ${m.n} dentists; wrong on: ${m.out.join('; ') || 'none'}; places of heading, portraits, name, arrows and the page below: ${m.places}; under 44px ${m.small}, off screen ${m.gone}, press areas over each other ${m.over}; no overflow ${m.sw}`);
-      check(m.low >= m.water * 0.45, `${w}×${h} 9F stage words clear of the water: ${m.low}px over the lower edge, water ${m.water}px high (its last wave starts at 60 %)`);
-      if (w > h && h >= 640) check(m.h <= m.window + 1, `${w}×${h} 9F stage fits the first screen: ends at ${m.h} of ${m.window}`);
-      if (w > h && (h <= 760 || (w >= 1100 && h <= 840))) check(m.oneLine, `${w}×${h} 9F low window: both names on one line for all: ${m.oneLine}`);
+      check(m.n === 7 && !m.out.length && m.places === 1 && !m.small && !m.gone && m.sw && m.list === 'none' && m.h1 && m.hs === 1, `${w}×${h} 9F stage: ${m.n} dentists; strips off the stage or wrong on: ${m.out.join(', ') || 'none'}; places of buttons and portraits: ${m.places}; under 44px ${m.small}, off screen ${m.gone}; no overflow ${m.sw}`);
+      // the person is half length since 29 Dec 2026 (Pao): on phones and upright tablets with the booking bar the stage is higher than the window; person, portraits and name are in it
+      if (h >= 720 && w >= 360) check((m.up ? m.name : m.h) <= m.window + 1.5, `${w}×${h} 9F stage ${m.up ? 'person, portraits and name in' : 'fits'} the window: ends at ${m.up ? m.name : m.h} of ${Math.round(m.window)}`);
     }
-    for (const [w, h, mobile] of [[320, 640, true], [390, 844, true], [820, 1180, true], [1366, 650], [1440, 900]]) {
+    // P2-A2b (Pao): in a low, wide window nothing touches the header or the lower edge
+    for (const [w, h] of [[1024, 640], [1280, 640], [1536, 730], [1900, 820], [1920, 1080]]) {
+      const m = await stage9f(w, h);
+      check(m.n === 7 && !m.out.length && m.top >= 32 && m.low >= 32 && m.sun >= 8, `${w}×${h} 9F stage clear room: ${m.top}px over the portraits, ${m.low}px under the strips (want ≥ 32), ${m.sun}px over the sun's rays (want ≥ 8); wrong on: ${m.out.join(', ') || 'none'}`);
+    }
+    for (const [w, h, mobile] of [[320, 640, true], [390, 844, true], [820, 1180, true], [1440, 900]]) {
       const m = await stage9f(w, h, { mobile, big: true });
-      check(m.n === 7 && !m.out.length && m.places === 1 && !m.gone && !m.over && m.sw, `${w}×${h} text 200% 9F stage: wrong on: ${m.out.join('; ') || 'none'}; places ${m.places}; portraits or buttons off screen ${m.gone}; no overflow ${m.sw}`);
+      check(m.n === 7 && !m.out.length && m.places === 1 && !m.gone && m.sw, `${w}×${h} text 200% 9F stage: strips off the stage or wrong on: ${m.out.join(', ') || 'none'}; portraits or buttons off screen ${m.gone}; no overflow ${m.sw}`);
     }
     // C. behaviour
     {
       const at = (p) => p.evaluate(() => [...document.querySelectorAll('.stage-pick button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true') + 1);
-      const nameAt = (p) => p.evaluate(() => { const t = document.querySelector('.stage-names').textContent.replace(/\s/g, ''); return [...document.querySelectorAll('.dentist-card')].findIndex((c) => c.dataset.first + c.dataset.last === t) + 1; });
-      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage(), pictures = [];
-      p.on('request', (q) => { if (/img\/dentists\//.test(q.url())) pictures.push(q.url()); });
+      const nameAt = (p) => p.evaluate(() => { const t = document.querySelector('.stage-name').textContent.replace(/\s/g, ''); return [...document.querySelectorAll('.dentist-card__name')].findIndex((h) => h.textContent.replace(/\s/g, '') === t) + 1; });
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage();
+      await p.addInitScript(() => { const q = window.requestAnimationFrame.bind(window); window.__f = 0; window.requestAnimationFrame = (k) => { window.__f += 1; return q(k); }; });
       await p.goto(URL9F); await p.waitForSelector('.dentists.is-ready'); await p.waitForTimeout(900);
-      // "over" = nothing in the stage moves any more but the endless things (water, shapes, petals), and one person stands there. On the way somebody is always to be seen.
-      const run = await p.evaluate(() => new Promise((done) => {
-        const t = performance.now(), stage = document.querySelector('.dentist-stage'); let least = 9;
-        document.querySelector('[data-step="1"]').click();
-        const look = () => {
-          const pics = [...document.querySelectorAll('.stage-pic')], now = performance.now() - t;
-          least = Math.min(least, pics.reduce((a, e) => a + Number(getComputedStyle(e).opacity), 0));
-          const busy = stage.getAnimations({ subtree: true }).some((k) => k.playState === 'running' && k.effect.getTiming().iterations !== Infinity);
-          if (now > 200 && !busy && pics.length === 1) done({ ms: Math.round(now), least }); else if (now > 3000) done({ ms: -1, least }); else setTimeout(look, 16);
-        }; look();
-      }));
-      check(run.ms > 0 && run.ms < 1000 && run.least > 0.25 && (await nameAt(p)) === 2, `9F stage change: over after ${run.ms} ms (want < 1000), the next dentist shows; least visible on the way ${run.least.toFixed(2)} of a person (want > 0.25)`);
-      await p.evaluate(() => { window.__said = []; new MutationObserver(() => { const t = document.querySelector('[data-say]').textContent; if (t) window.__said.push(1); }).observe(document.querySelector('[data-say]'), { childList: true, characterData: true, subtree: true }); });
+      // "over" = the strips stand still and the wave's canvas is empty again (transparent in its middle)
+      const ms = await p.evaluate(() => new Promise((done) => { const t = performance.now(), c = document.querySelector('.stage-wave'), g = c.getContext('2d'); let up = false; document.querySelector('[data-step="1"]').click();
+        const look = () => { const a = [0.1, 0.5, 0.9].some((x) => [0.1, 0.5, 0.9].some((y) => g.getImageData(c.width * x, c.height * y, 1, 1).data[3] > 0)); up = up || a; if (up && !a && !document.querySelector('.stage-info').getAnimations({ subtree: true }).some((k) => k.playState === 'running')) done(Math.round(performance.now() - t)); else if (performance.now() - t > 3000) done(-1); else setTimeout(look, 16); }; look(); }));
+      check(ms > 0 && ms < 1100 && (await nameAt(p)) === 2, `9F stage change: over after ${ms} ms, the next dentist shows`);
       for (let k = 0; k < 3; k++) { await p.click('[data-step="1"]'); await p.waitForTimeout(90); }
       await p.waitForTimeout(1000);
-      const quick = [await at(p), await nameAt(p)], left0 = await p.evaluate(() => [document.querySelectorAll('.stage-pic').length, window.__said.length]);
-      check(quick.join() === '5,5' && left0.join() === '1,1', `9F stage three quick clicks: portrait ${quick[0]}, name ${quick[1]} (want 5), persons left ${left0[0]}, announcements ${left0[1]} (want 1)`);
-      // 24 presses in all directions, 20 to 60 ms apart: at the end one whole person, the chosen one
-      await p.evaluate(async () => { const s = document.querySelectorAll('[data-step]'), b = document.querySelectorAll('.stage-pick button'); for (let k = 0; k < 24; k++) { (k % 5 === 4 ? b[(k * 3) % 7] : s[k % 3 ? 1 : 0]).click(); await new Promise((r) => setTimeout(r, 20 + (k * 13) % 41)); } });
-      await p.waitForTimeout(1000);
-      const wild = await p.evaluate(() => { const c = document.querySelectorAll('.stage-pic'), i = c[0]?.querySelector('img'), chosen = [...document.querySelectorAll('.stage-pick button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true'); return { n: c.length, whole: getComputedStyle(c[0]).opacity === '1', same: !i || i.getAttribute('src') === document.querySelectorAll('.dentist-card')[chosen].dataset.picture }; });
-      check(wild.n === 1 && wild.whole && wild.same && (await nameAt(p)) === (await at(p)), `9F stage 24 presses in a second: ${wild.n} person, whole ${wild.whole}, the chosen one ${wild.same}`);
-      await p.click('.stage-pick button:nth-child(5)'); await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(900);
+      const quick = [await at(p), await nameAt(p)];
       await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(900); const left = await nameAt(p);
       await p.focus('.stage-pick button:nth-child(7)'); await p.keyboard.press('Enter'); await p.waitForTimeout(900); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(900);
       const round = [await nameAt(p), await p.evaluate(() => [...document.querySelectorAll('.stage-pick button')].indexOf(document.activeElement) + 1)];
-      check(left === 4 && round.join() === '1,1', `9F stage keys: arrow left ${left} (want 4), from the 7th arrow right to ${round[0]} with the focus on ${round[1]}`);
-      const wave = () => p.evaluate(() => ['.stage-water > i', '.stage-shape', '.stage-petals svg'].map((q) => getComputedStyle(document.querySelector(q)).transform).join('|')), w1 = await wave(); await p.waitForTimeout(500); const w2 = await wave();
+      check(quick.join() === '5,5' && left === 4 && round.join() === '1,1', `9F stage input: three quick clicks end at ${quick[1]} (want 5), arrow left ${left} (want 4), from the 7th arrow right to ${round[0]} with the focus on ${round[1]}`);
       await p.mouse.move(400, 500); const before = await at(p); await p.mouse.wheel(0, 300); await p.waitForTimeout(400);
       const wheel = [await p.evaluate(() => scrollY > 100), (await at(p)) === before];
-      await p.evaluate(() => { document.body.style.paddingBottom = '120vh'; scrollTo(0, document.documentElement.scrollHeight); }); await p.waitForTimeout(500);
-      const w3 = await wave(); await p.waitForTimeout(400); const w4 = await wave();
-      check(w1.split('|').every((x, i) => x !== w2.split('|')[i]) && wheel[0] && wheel[1] && w3 === w4, `9F stage: water, shapes and petals move ${w1 !== w2}; the wheel only scrolls ${wheel.join('/')}; off the screen they rest ${w3 === w4}`);
-      check(pictures.length >= 14 && pictures.every((u) => /-soft(-face)?\.webp$/.test(u)), `9F stage pictures: ${pictures.length} asked for, other files than the new pair: ${pictures.filter((u) => !/-soft(-face)?\.webp$/.test(u)).length}`);
+      await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(500);
+      const still = await p.evaluate(async () => { const a = window.__f; await new Promise((r) => setTimeout(r, 500)); return window.__f - a; }), off = await p.evaluate(() => document.querySelector('.dentist-stage').getBoundingClientRect().bottom <= 0);
+      check(wheel[0] && wheel[1] && (!off || still === 0), `9F stage wheel only scrolls ${wheel.join('/')}; drawn frames in 0.5 s once off screen: ${off ? still : 'not off screen at this size'}`);
       await ctx.close();
       const tctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), t = await tctx.newPage(); await t.goto(URL9F); await t.waitForSelector('.dentists.is-ready'); await t.waitForTimeout(700);
       const cdp = await tctx.newCDPSession(t), swipe = async (x0, y0, x1, y1) => { const pt = (x, y) => [{ x, y }]; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(x0, y0) }); for (let k = 1; k <= 8; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(x0 + (x1 - x0) * k / 8, y0 + (y1 - y0) * k / 8) }); await t.waitForTimeout(16); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await t.waitForTimeout(950); };
-      const Y = await t.evaluate(() => { const r = document.querySelector('.stage-who').getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
-      await swipe(300, Y, 80, Y + 12); const s1 = await nameAt(t); await swipe(80, Y, 300, Y - 10); await swipe(80, Y, 300, Y - 10); const s2 = await nameAt(t); await swipe(200, Y + 120, 205, Y - 280);
+      await swipe(300, 250, 80, 262); const s1 = await nameAt(t); await swipe(80, 250, 300, 240); await swipe(80, 250, 300, 240); const s2 = await nameAt(t); await swipe(200, 600, 205, 200);
       const v = [await nameAt(t), await t.evaluate(() => Math.round(scrollY))];
-      check(s1 === 2 && s2 === 7 && v[0] === 7 && v[1] > 100, `9F stage swipe on the person: left → ${s1} (want 2), twice right → ${s2} (want 7); up only scrolls: dentist ${v[0]}, page at ${v[1]}`);
+      check(s1 === 2 && s2 === 7 && v[0] === 7 && v[1] > 100, `9F stage swipe: left → ${s1} (want 2), twice right → ${s2} (want 7); up only scrolls: dentist ${v[0]}, page at ${v[1]}`);
       await tctx.close();
-      const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }), r = await rctx.newPage(); await r.goto(URL9F); await r.waitForSelector('.dentists.is-ready'); await r.waitForTimeout(600); await r.click('[data-step="1"]'); await r.waitForTimeout(60);
-      const calm = [await nameAt(r), await r.locator('.stage-pic').count(), await r.evaluate(() => document.getAnimations().length)]; check(calm.join() === '2,1,0', `9F stage reduced motion: the next dentist at once (${calm[0]}), persons ${calm[1]}, running animations ${calm[2]}`);
+      const rctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }), r = await rctx.newPage(); await r.goto(URL9F); await r.waitForSelector('.dentists.is-ready'); await r.click('[data-step="1"]');
+      const calm = [await nameAt(r), await r.evaluate(() => document.getAnimations().length)]; check(calm.join() === '2,0', `9F stage reduced motion: the next dentist at once (${calm[0]}), running animations ${calm[1]}`);
       await rctx.close();
       // 2026-12-29: animations really run. A browser drops @keyframes that stand inside a style rule and says nothing: the name stays, nothing moves.
       const actx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' }), a = await actx.newPage();
@@ -3976,11 +3951,15 @@ async (realPage) => {
         });
         check(!names.lost.length, `9F animations of /${path}: ${names.used.join(', ') || 'none in use'}; without keyframes in the browser: ${names.lost.join(', ') || 'none'}`);
       }
-      await actx.close();
+      await a.waitForSelector('.dentists.is-ready');
+      const place = () => a.evaluate(() => ['.stage-sun__rays', '.stage-star'].map((q) => getComputedStyle(document.querySelector(q)).transform));
+      const p1 = await place(); await a.waitForTimeout(700); const p2 = await place(); await actx.close();
+      const angle = (m) => { const v = m.match(/-?[\d.e-]+/g); return v ? Math.atan2(v[1], v[0]) * 180 / Math.PI : NaN; }, turned = (angle(p2[0]) - angle(p1[0]) + 360) % 360;
+      check(turned > 5 && turned < 40 && p1[1] !== p2[1], `9F stage moves: the sun turned ${turned.toFixed(1)}° in 0.7 s (24 s a round, about 10.5), stars twinkle ${p1[1] !== p2[1]}`);
       const bctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), b = await bctx.newPage(); await b.route('**/js/dentists.js', (q) => q.abort()); await b.goto(URL9F); await b.waitForTimeout(4600);
-      const fallback = await b.evaluate(() => [getComputedStyle(document.querySelector('.dentist-list')).display !== 'none', ['.stage-pick', '.stage-who', '.stage-card', '.stage-water'].every((q) => getComputedStyle(document.querySelector(q)).display === 'none')]); await bctx.close();
+      const fallback = await b.evaluate(() => [getComputedStyle(document.querySelector('.dentist-list')).display !== 'none', getComputedStyle(document.querySelector('.dentist-stage')).display === 'none']); await bctx.close();
       const nctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }), n = await nctx.newPage(); await n.goto(URL9F);
-      const nojs = [await n.locator('.dentist-card__name:visible').count(), await n.locator('.dentist-stage :is(.stage-pick, .stage-who, .stage-card, .stage-water):visible').count()]; await nctx.close();
+      const nojs = [await n.locator('.dentist-card__name:visible').count(), await n.locator('.dentist-stage:visible').count()]; await nctx.close();
       check(fallback.every(Boolean) && nojs.join() === '7,0', `9F list instead of the stage: script missing ${fallback.join('/')}; JavaScript off: ${nojs[0]} names shown, stage ${nojs[1]}`);
     }
   }
