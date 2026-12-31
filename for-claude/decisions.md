@@ -2,6 +2,15 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-31 (P2-A9: braces, below the header)
+
+- Pao approved the sample in `for-claude/scratch/phase2-braces-page/`: composition, colours, boxes and cartoon teeth are kept; the header with the turning model is not touched. No gums and no realistic teeth below it: Pao found them frightening.
+- Pao: the colour toy stands behind one switch (`elastics` in `content/services.json`, now true), because the clinic has not said yet whether patients choose the colour. The question is on the clinic's sheet (question 10); no text on the page says it.
+- Chosen by Claude: the teeth are drawings (SVG) instead of pictures from the 3D sample, so the elastic changes its colour without loading anything, and the wire of a row is one single line.
+- Chosen by Claude: a drawing stands only beside an entry whose words it shows; any other entry shows its text alone.
+- Chosen by Claude: styles and script of the lower part are no files of their own: the styles stand in the page, the script is joined to `braces.js`. As three more files they made the model in the header come 1.0 s later on a slow phone. What lies below the first view waits with its layout until the page has loaded.
+- Chosen by Claude: the English page gets the same lower part with its own words. The label has no English words yet, so there is no toy there, only the teeth as pictures.
+
 ## 2026-12-31 (P2-A8, corrections)
 - Pao approved the page and its Thai wording: "กดหนูดูสิ" and "เปลี่ยนท่า" are no longer drafts. English, given by Pao: "Tap me!" and "Change pose".
 - The girl's face stays free in every pose, wherever the mouse is: a raised hand goes outwards when the head turns to its side, the head turns and sinks a little less there, the eyes do the rest. While she brushes, the brush covers the mouth on purpose, never an eye.

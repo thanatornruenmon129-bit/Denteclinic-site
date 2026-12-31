@@ -45,7 +45,7 @@ test('complete: every text, picture text, label, title and description of the bu
   // facts and names that are the same in every language, and the marker of a preview
   const FACTS = [c.clinic.phone.display, c.clinic.line_id, c.clinic.licence.number, 'Dente Clinic', 'LINE', 'LINE Official', 'Facebook', 'Google', 'Your Smile, Our Care', '©', '5/5', 'G', 'G.', 'ตัวอย่าง', 'ไทย', ':'];
   for (const p of written.filter((x) => x.startsWith('en/'))) {
-    const html = readFileSync(join(outDir, p), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+    const html = readFileSync(join(outDir, p), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
     const group = groups.find((g) => g.path === `/${p.replace(/index\.html$/, '')}`);
     // P2-A8: a Thai name marked as Thai stands in for one the sheet asks the clinic for
     const lent = group.rows.filter((r) => r.en === null).map((r) => `aria-label="${r.th}" lang="th"`), own = lent.reduce((h, l) => h.replace(l, ''), html);

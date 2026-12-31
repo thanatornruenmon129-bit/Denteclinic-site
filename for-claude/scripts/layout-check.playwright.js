@@ -3720,23 +3720,25 @@ async (realPage) => {
         const lineRects = (e) => { const rg = document.createRange(); rg.selectNodeContents(e); const out = []; for (const q of rg.getClientRects()) { if (!q.width) continue; const s = out.find((o) => Math.abs((o.t + o.b) / 2 - (q.top + q.bottom) / 2) < 6); if (s) { s.l = Math.min(s.l, q.left); s.r = Math.max(s.r, q.right); } else out.push({ l: q.left, r: q.right, t: q.top, b: q.bottom }); } return out; };
         const baseline = (e) => { const s = document.createElement('span'); s.style.cssText = 'display:inline-block;width:0;height:0'; e.prepend(s); const y = s.getBoundingClientRect().bottom; s.remove(); return y; };
         const wordLines = (e, word) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let t = w.nextNode(); t; t = w.nextNode()) { const i = t.data.indexOf(word); if (i < 0) continue; const rg = document.createRange(); rg.setStart(t, i); rg.setEnd(t, i + word.length); return new Set([...rg.getClientRects()].filter((q) => q.width).map((q) => Math.round(q.top))).size; } return 0; };
-        const rows = $$('.info-row').map((s) => { const h = s.querySelector('h2'), c = s.children[1], first = c.matches('p') ? c : c.querySelector('summary > span') /* P1-A16: the questions row */ || c.querySelector('.care-steps__text') || c.querySelector('li, p');
+        const paper = !!$('.paper-body');   // P2-A9: the braces page has a lower part of its own: paper sheets, teeth on a wire
+        const rows = $$('.info-row, .paper-body section').map((s) => { const h = s.querySelector('h2'), c = paper && !s.matches('.info-row') ? s.querySelector('ul, ol, .paper-slip__lines, p') : s.children[1], first = c.matches('p') ? c : c.querySelector('summary > span') /* P1-A16: the questions row */ || c.querySelector('.care-steps__text') || c.querySelector('li, p');
           return { h: h.textContent.trim(), s: R(s), hb: R(h), cb: R(c), dy: baseline(first) - baseline(h.querySelector('span') || h) }; });
         const steps = $$('.care-steps > li').map((li) => { const n = li.querySelector('.step__num'), t = li.querySelector('.care-steps__text'), nb = R(n), l = lineRects(t)[0]; return { n: n.textContent.trim(), x: nb.l, dy: (l.t + l.b) / 2 - (nb.t + nb.b) / 2, gap: l.l - nb.r }; });
+        if (paper) for (const li of $$('.wire-teeth > li')) { const n = li.querySelector('.step__num'), q = li.querySelector('.tooth').getBoundingClientRect(), b = R(n), t = lineRects(li.querySelector('p'))[0]; steps.push({ n: n.textContent.trim(), x: b.l - q.left, dy: 0, gap: t.t - Math.max(b.b, q.bottom) }); }
         const vis = $('.service-head__visual') || $('.braces') /* P2-A1 */, vs = getComputedStyle(vis).display !== 'none';
         const small = [], wide = [];
         for (const e of $$('p, li, h1, h2, span')) {
           if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
-          const fs = parseFloat(getComputedStyle(e).fontSize), body = e.closest('.service-info, .page-header__sub, .service-disclaimer');
+          const fs = parseFloat(getComputedStyle(e).fontSize), body = e.closest('.service-info, .page-header__sub, .service-disclaimer, .paper-body') && !e.closest('.wire-band__hint, .wire-teeth .step__num') /* P2-A9: a label and a number, not body text */;
           if (fs < 15 || (body && fs < 17)) small.push(`${e.textContent.trim().slice(0, 12)} ${fs}`);
           const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;width:68ch'; e.append(probe); const max = probe.getBoundingClientRect().width; probe.remove();
           if (body && lineRects(e).some((l) => l.r - l.l > max + 1)) wide.push(e.textContent.trim().slice(0, 12));
         }
-        const feel = $('.info-row--feel p'), fl = lineRects(feel), last = fl[fl.length - 1];
+        const feel = $('.info-row--feel p, .feel p'), fl = lineRects(feel), last = fl[fl.length - 1];
         return { rows, steps, small, wide, badges: $$('.sample-badge').length, badge: R($('.sample-badge')), h1: R($('h1')), h1Word: $('h1').textContent.includes('ขูดหินปูน') ? wordLines($('h1'), 'ขูดหินปูน') : 1, sub: { ...R($('.page-header__sub')), l: lineRects($('.page-header__sub'))[0].l }, cta: R($('.service-cta .btn')), call: R($('.service-cta__call')), text: R($('.service-head__text')), vis: vs ? R(vis) : null,
-          disc: R($('.service-disclaimer')), cost: $$('.info-row:not(.info-row--faq)').at(-1).children[1].textContent.replace(/\s+/g, ' ').trim(), feelLines: fl.length, feelLast: (last.r - last.l) / parseFloat(getComputedStyle(feel).fontSize) };
+          disc: R($('.service-disclaimer')), paper, cost: ($('.paper-slip__lines') ?? $$('.info-row:not(.info-row--faq)').at(-1).children[1]).textContent.replace(/\s+/g, ' ').trim(), feelLines: fl.length, feelLast: (last.r - last.l) / parseFloat(getComputedStyle(feel).fontSize) };
       });
-      const below = m.rows.every((r, i) => i === 0 || r.s.t >= m.rows[i - 1].s.b - 0.5) && m.disc.t >= m.rows.at(-1).s.b + 32 - 0.5;
+      const below = m.rows.every((r, i) => i === 0 || r.s.t >= m.rows[i - 1].s.b - 0.5 || (m.paper && i === 4 && r.s.l >= m.rows[3].s.r) /* the slip beside the aftercare */) && m.disc.t >= m.rows.at(-1).s.b + 32 - 0.5;
       // P1-A16 (Task 8b): the questions row comes last on a page whose service has questions (flexible-dentures has none)
       const want9e = id === 'flexible-dentures' ? H2_9E : [...H2_9E, 'คำถามที่พบบ่อย'];
       check(JSON.stringify(m.rows.map((r) => r.h)) === JSON.stringify(want9e) && below, `${label} order: ${m.rows.map((r) => r.h).join(' > ')}; one under the other, disclaimer ≥ 32px under the last: ${below}`);
@@ -3746,7 +3748,7 @@ async (realPage) => {
         : w < 768 ? m.vis === null : !!m.vis && m.vis.l >= m.text.r - 0.5 && m.vis.r <= w;
       check(headOk && visOk, `${label} header: ${m.badges} badge; subtitle x ${m.sub.l.toFixed(1)} (h1 ${m.h1.l.toFixed(1)}), badge bottom ${m.badge.b.toFixed(1)} ≤ subtitle top ${m.sub.t.toFixed(1)}; LINE then phone under it; visual ${m.vis ? `${m.vis.l.toFixed(0)}–${m.vis.r.toFixed(0)}, text to ${m.text.r.toFixed(0)}` : 'hidden'}`);
       check(m.h1Word === 1, `${label} h1-words: "ขูดหินปูน" on ${m.h1Word} line(s)`);
-      const x0 = m.rows[0].cb.l, rowOk = m.rows.every((r) => w >= 1024 ? r.cb.l >= r.hb.r && Math.abs(r.cb.l - x0) <= 1 && Math.abs(r.dy) <= 2 : r.cb.t >= r.hb.b - 0.5);
+      const x0 = m.rows[0].cb.l, rowOk = m.rows.every((r) => m.paper ? r.cb.t >= r.hb.b - 0.5 || r.cb.l >= r.hb.r - 0.5 : w >= 1024 ? r.cb.l >= r.hb.r && Math.abs(r.cb.l - x0) <= 1 && Math.abs(r.dy) <= 2 : r.cb.t >= r.hb.b - 0.5);
       check(rowOk, `${label} rows: ${w >= 1024 ? 'text x / baseline offset' : 'text under heading'} ${m.rows.map((r) => w >= 1024 ? `${r.cb.l.toFixed(1)}/${r.dy.toFixed(1)}` : (r.cb.t - r.hb.b).toFixed(1)).join(', ')}`);
       check(m.steps.length >= 3 && m.steps.every((s, i) => s.n === String(i + 1) && Math.abs(s.x - m.steps[0].x) <= 0.5 && Math.abs(s.dy) <= 2 && s.gap >= 8), `${label} steps: ${m.steps.map((s) => `${s.n} (dy ${s.dy.toFixed(1)}, gap ${s.gap.toFixed(0)})`).join(', ')}`);
       check(m.small.length === 0 && m.wide.length === 0 && (m.feelLines === 1 || m.feelLast >= 3), `${label} type: too small ${m.small.join(', ') || 'none'}; over 68ch ${m.wide.join(', ') || 'none'}; "feel" ${m.feelLines} line(s), last ${m.feelLast.toFixed(1)}em`);

@@ -135,7 +135,7 @@ test('service page: the LINE marker on the CTA follows line_verified', () => {
 test('service page ends its content with the MASTER §8.2 disclaimer (plus the footer one)', () => {
   const html = read(seedPreview().outDir, 'services/braces/index.html');
   const th = JSON.parse(read(ROOT, 'content/th.json')).disclaimer;
-  assert.ok(main(html).includes(`<p class="service-disclaimer">${th}</p>`));
+  assert.ok(main(html).replace(/<span class="nobreak">([^<]*)<\/span>/g, '$1').includes(`<p class="service-disclaimer">${th}</p>`));   // P2-A9: phrases kept whole
   assert.ok(html.includes(`<p class="site-footer__disclaimer">${th}</p>`));
 });
 

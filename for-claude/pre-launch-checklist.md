@@ -18,6 +18,7 @@ What is still open in the data, always up to date: `node build.mjs --status`.
 - [ ] **LINE** (31 Dec 2026: Pao pressed the booking button on a real phone, `line_verified` is true; still to see: that the prepared message reaches the staff)**:** on a real phone, tap the booking button: it must open the clinic's own LINE @dente with the prepared message, and the staff must see it. Then `line_verified` in `content/clinic.json`.
 - [ ] **Licence:** compare 80103008462 with the clinic's certificate. Then `licence.verified`.
 - [ ] **Review sheet:** the clinic fills in `for-claude/review-sheets/th-review.html` (the ten questions on page 1 first). English can follow later: `th-en-review.html`.
+- [ ] **Colour of the elastics (braces):** may patients choose it? (question 10 on page 1 of the sheet). If not: `"elastics": false` for braces in `content/services.json`; the page then shows the teeth as plain pictures. `node build.mjs --status` does not name this question.
 - [ ] **Hero photo:** `for-claude/hero-swap-checklist.md`.
 - [ ] **Address of the site:** choose domain and host (open, Pao). The site must stand at the root of the domain and `404.html` must be set as the error page.
 

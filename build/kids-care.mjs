@@ -1,6 +1,8 @@
 // P2-A8: what the page /services/pediatric-dentistry/ needs beside its texts: which child stands beside which entry, the drawings of the
 // steps, the pictures of the girl. No texts here: they come from content/ (services.json, th.json).
 
+import { keepPhrases } from './units.mjs';
+
 // The child with the aching cheek stands beside the entry about pain, the one who brushes beside the one for parents (the picture shows the
 // child who is cared for); entries that name neither get the next free child. Up to five entries have a child of their own.
 const CHILDREN = [
@@ -28,10 +30,9 @@ const PHRASES = [
   'ไม่ใช่การวินิจฉัย', 'หรือการรักษา', 'ผลการรักษา', 'ขึ้นอยู่กับ', 'แต่ละบุคคล', 'กรุณาปรึกษาทันตแพทย์', 'เพื่อรับการตรวจ', 'และคำแนะนำ', 'ที่เหมาะสม',
   'การรักษา', 'หมอฟัน', 'ครั้งแรก', 'ปวดฟัน', 'ฟันผุ',
 ];
-const WHOLE = new RegExp(`<span class="nobreak">[^<]*</span>|<[^>]+>|(${PHRASES.map((p) => p.replace('?', '\\?')).join('|')})`, 'g');
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 // for a text that is markup already (the questions): tags and what is kept together before stay as they are
-export const wholeHtml = (html) => html.replace(WHOLE, (m, phrase) => (phrase ? `<span class="nobreak">${phrase}</span>` : m));
+export const wholeHtml = keepPhrases(PHRASES);
 export const whole = (t) => (t ? wholeHtml(esc(t)) : null);
 
 export function childrenFor(entries) {

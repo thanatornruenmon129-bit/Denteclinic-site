@@ -1,0 +1,64 @@
+    <!-- P2-A9: the lower part of the braces page, in Thai and English; the header above it is that of service.html. Every text comes from services.json and
+         th.json / en.json; a missing one leaves its part out. service-paper.css: the paper parts, for other service pages too; braces-lower.css: teeth and wire. -->
+    <style>{{{service.lower.css}}}</style>
+{{> paper-tears}}{{> braces-tooth}}    <div class="paper-body"{{#if service.model}} data-waits{{/if}}{{#if service.preview}} data-ph="service-copy"{{/if}}>
+{{#if service.suits}}      <section class="container paper-part suits" aria-labelledby="suits-title">
+        <h2 id="suits-title" class="paper-title">{{ui.service.suits}}</h2>
+        <ul class="suits__list suits__list--{{service.lower.suits_n}}" role="list">
+{{#each service.lower.suits}}          <li class="paper-sheet paper-sheet--{{this.tear}}"><div class="paper-sheet__face">{{#if this.picture}}<div class="suits__spot suits__spot--{{this.picture.shape}}"><img src="{{this.picture.src}}" width="{{this.picture.width}}" height="{{this.picture.height}}" alt="" loading="lazy" fetchpriority="low" decoding="async"></div>{{/if}}<p>{{{this.text_html}}}</p></div></li>
+{{/each}}        </ul>
+      </section>
+{{/if}}{{#if service.steps}}      <section class="paper-band wire-band" aria-labelledby="steps-title">
+        {{> paper-band-top}}        <div class="container">
+          <div class="wire-band__head">
+            <h2 id="steps-title" class="paper-title">{{ui.service.steps}}</h2>
+{{#if service.lower.toy}}            <p class="wire-band__hint"><span>{{{service.lower.toy.label_html}}}</span></p>
+{{/if}}          </div>
+          <!-- One wire for each row of teeth, across the whole screen: it stands in every step, and the stylesheet shows the one of the first step in a row.
+               Back to front: tooth with the plate of its bracket | wire | elastic and wings | number | button. -->
+          <ol class="wire-teeth wire-teeth--{{service.lower.steps_n}}" role="list"{{#if service.lower.toy}} data-elastics{{/if}}>
+{{#each service.lower.steps}}            <li><div class="tooth elastic-{{this.elastic}}"><svg class="tooth__back" viewBox="0 0 400 450" aria-hidden="true" focusable="false"><use href="#tooth"/></svg><svg class="tooth__wire wire" viewBox="0 -30 400 60" aria-hidden="true" focusable="false"><path stroke="#5b3420" stroke-width="30" d="M-20000 0H20000"/><path stroke="#d5dbe3" stroke-width="21" d="M-20000 0H20000"/><path stroke="#a3acba" stroke-width="6.6" d="M-20000 7.2H20000"/></svg><svg class="tooth__over" viewBox="0 0 400 450" aria-hidden="true" focusable="false"><use href="#tooth-over"/></svg><span class="step__num" aria-hidden="true">{{this.n}}</span>{{#if service.lower.toy}}<button type="button" class="tooth__press" aria-label="{{service.lower.toy.label}} {{this.n}}"></button>{{/if}}</div><p>{{{this.text_html}}}</p></li>
+{{/each}}          </ol>
+        </div>
+        {{> paper-band-end}}      </section>
+{{/if}}{{#if service.feel}}      <section class="container paper-part" aria-labelledby="feel-title">
+        <div class="paper-sheet paper-sheet--side paper-sheet--sun"><div class="paper-sheet__face feel">
+          <div class="feel__text">
+            <h2 id="feel-title" class="paper-title">{{ui.service.feel}}</h2>
+            <p>{{{service.lower.feel_html}}}</p>
+          </div>
+          {{> braces-feel}}        </div></div>
+      </section>
+{{/if}}{{#if service.hygiene}}      <section class="container paper-part" aria-labelledby="hygiene-title">
+        <div class="paper-sheet paper-sheet--end"><div class="paper-sheet__face paper-note">
+          {{{service.lower.hygiene_icon_html}}}
+          <div>
+            <h2 id="hygiene-title" class="paper-title">{{ui.service.hygiene}}</h2>
+            <p>{{{service.lower.hygiene_html}}}</p>
+          </div>
+        </div></div>
+      </section>
+{{/if}}      <div class="container paper-part paper-pair">
+{{#if service.aftercare}}        <section aria-labelledby="aftercare-title">
+          <h2 id="aftercare-title" class="paper-title">{{ui.service.aftercare}}</h2>
+          <ul class="icon-rows{{#if service.lower.aftercare_icons}} icon-rows--drawn{{/if}}" role="list">
+{{#each service.lower.aftercare}}            <li>{{{this.icon_html}}}<span>{{{this.text_html}}}</span></li>
+{{/each}}          </ul>
+        </section>
+{{/if}}        <!-- Cost and time: only facts the clinic has approved; none yet = one neutral line, never a number (MASTER §8.1). -->
+        <section class="paper-sheet paper-sheet--end paper-slip" aria-labelledby="cost-title">
+          <div class="paper-sheet__face">
+            <h2 id="cost-title" class="paper-title">{{{service.lower.cost_title_html}}}</h2>
+            <div class="paper-slip__lines">
+{{#each service.lower.cost}}              <p>{{{this}}}</p>
+{{/each}}            </div>
+          </div>
+        </section>
+      </div>
+      <div class="container paper-end">
+{{#if service_faq}}        <div class="service-info">
+{{> service-faq}}        </div>
+{{/if}}        <!-- MASTER §8.2 disclaimer at the end of each service page (and in the footer). Final wording [TBD - owner/legal review]. -->
+        <p class="service-disclaimer">{{{service.lower.disclaimer_html}}}</p>
+      </div>
+    </div>

@@ -372,6 +372,7 @@ function checkServiceTexts(item, where, errors) {
   };
   for (const f of SERVICE_TEXTS) check(f, filled, '{"th": "text", "en": "text" or null}');
   for (const f of SERVICE_LISTS) check(f, (side) => Array.isArray(side) && side.every(filled), '{"th": ["text", ...], "en": ["text", ...] or null}, a list of non-empty texts');
+  if ('elastics' in item && typeof item.elastics !== 'boolean') errors.push(`${where}: elastics must be true or false`);   // P2-A9: the colour toy of the braces page
   if ('meaning_verified' in item && typeof item.meaning_verified !== 'boolean') errors.push(`${where}: meaning_verified must be true or false`);
 }
 

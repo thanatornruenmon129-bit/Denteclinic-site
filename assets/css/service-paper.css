@@ -1,0 +1,125 @@
+/* Paper parts for the pages of the services for adults (Phase 2, P2-A9): torn sheet, note, slip, rows with a drawing, band with torn edges.
+   First used by /services/braces/; what belongs to teeth and wire only is in braces-lower.css. The same hand as the panel under the braces model.
+
+   .paper-body                       round the whole lower part of a page; data-waits: only on a page whose script takes it away again
+   .paper-part                       one part of it: room above and below;  .paper-title  its heading
+   .paper-sheet > .paper-sheet__face a torn sheet with its shadow. --side: torn on the right; --end: torn below; --sun: yellow
+   .paper-note                       on a face: a drawing and a text beside it
+   .paper-slip                       a small sheet, slightly tilted, its lines between dashes
+   .icon-rows                        a list with dashes between; --drawn: with a column for the drawings (.drawing-round)
+   .paper-pair                       two parts side by side, the second one narrower
+   .paper-band                       a coloured band with fading dots; its torn edges: paper-tears.html (once on a page), paper-band-top.html, paper-band-end.html */
+@layer components {
+  .paper-body {
+    --paper-dash: 2px dashed var(--color-decor-apricot);
+    container: paper-body / inline-size;
+    overflow-x: clip;                              /* a tilted sheet may pass the edge of a phone by a pixel */
+  }
+  /* until the page has loaded (its script then takes data-waits away): what is below the first view waits with its layout and its pictures */
+  @media screen { .js .paper-body[data-waits] > * { content-visibility: auto; contain-intrinsic-size: auto 40rem; } }
+  .paper-part { padding-block: clamp(1.5rem, 1rem + 1.8vw, 2.5rem); }
+  .paper-body > .paper-part:first-of-type { padding-block-start: clamp(3rem, 5vw, 4.5rem); }
+  .paper-title, .paper-end .info-row__title { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.375rem); line-height: 1.35; }   /* 28 -> 38px */
+  .paper-end { padding-block: clamp(1.5rem, 1rem + 1.8vw, 2.5rem) clamp(4rem, 7vw, 6rem); }
+  .paper-end > .service-disclaimer { max-inline-size: none; padding-inline-end: max(0px, 100% - 68ch); }   /* the line runs across, the text keeps its 68ch */
+  .paper-end > .service-disclaimer:first-child { margin-block-start: 0; }
+  .paper-defs { position: absolute; }              /* shapes used further down: nothing to see here */
+
+  /* ---------- a torn sheet ---------- */
+  .paper-sheet {
+    --tear: polygon(0.25rem 0.5rem, 22% 0.125rem, 47% 0.4375rem, 73% 0, calc(100% - 0.4375rem) 0.25rem, calc(100% - 0.75rem) 9%, calc(100% - 0.125rem) 15%, calc(100% - 0.8125rem) 24%, calc(100% - 0.375rem) 31%, calc(100% - 0.6875rem) 40%, calc(100% - 0.0625rem) 47%, calc(100% - 0.6875rem) 56%, calc(100% - 0.3125rem) 64%, calc(100% - 0.9375rem) 73%, calc(100% - 0.1875rem) 81%, calc(100% - 0.625rem) 90%, calc(100% - 0.3125rem) calc(100% - 0.1875rem), 78% calc(100% - 0.4375rem), 51% 100%, 26% calc(100% - 0.3125rem), 0.375rem calc(100% - 0.0625rem), 0 55%);
+    --paper: var(--color-surface);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    min-inline-size: 0;
+    max-inline-size: none;
+  }
+  .paper-sheet--end { --tear: polygon(0.25rem 0, 26% 0.3125rem, 55% 0, 80% 0.4375rem, calc(100% - 0.125rem) 0.125rem, 100% 46%, calc(100% - 0.25rem) calc(100% - 0.5rem), 92% calc(100% - 0.125rem), 84% calc(100% - 0.75rem), 75% calc(100% - 0.1875rem), 67% calc(100% - 0.6875rem), 58% calc(100% - 0.125rem), 49% calc(100% - 0.8125rem), 41% calc(100% - 0.25rem), 32% calc(100% - 0.75rem), 23% calc(100% - 0.1875rem), 14% calc(100% - 0.625rem), 6% calc(100% - 0.125rem), 0 calc(100% - 0.5rem), 0.25rem 50%); }
+  .paper-sheet--sun { --paper: var(--color-highlight); }
+  .paper-sheet::before {                           /* the shadow: the same shape, a little lower and to the right */
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    translate: 6px 8px;
+    background-color: color-mix(in srgb, var(--flame-800) 20%, transparent);
+    clip-path: var(--tear);
+  }
+  .paper-sheet__face { min-inline-size: 0; background-color: var(--paper); clip-path: var(--tear); }
+
+  /* ---------- a drawing and a text on a sheet ---------- */
+  .paper-note { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: center; padding: clamp(1.5rem, 1rem + 1.6vw, 2.25rem) clamp(1.25rem, 0.5rem + 2.4vw, 2.5rem) clamp(2.25rem, 2rem + 1.2vw, 2.75rem); }
+  .paper-note p { margin-block-start: 0.5rem; font-size: var(--text-body-lg); line-height: var(--leading-body-lg); }
+
+  /* ---------- a slip ---------- */
+  .paper-slip { rotate: 1.4deg; align-self: start; }
+  .paper-slip > .paper-sheet__face { padding: 2rem clamp(1.5rem, 1rem + 1.4vw, 2.25rem) 2.75rem; }
+  .paper-slip__lines { margin-block-start: 1rem; border-block-end: var(--paper-dash); }
+  .paper-slip__lines > p { padding-block: 1rem; border-block-start: var(--paper-dash); font-size: var(--text-body-lg); line-height: 1.65; text-wrap: balance; }
+
+  /* ---------- rows ---------- */
+  .icon-rows { margin-block-start: 0.75rem; }
+  .icon-rows > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.125rem; align-items: center; min-block-size: 3.75rem; padding-block: 0.875rem; max-inline-size: none; font-size: var(--text-body-lg); line-height: 1.6; }
+  .icon-rows > li + li { border-block-start: var(--paper-dash); }
+  .icon-rows--drawn > li { grid-template-columns: var(--drawn, 3.75rem) minmax(0, 1fr); }
+  .icon-rows--drawn > li > span { grid-column: 2; }
+  .drawing-round { inline-size: var(--drawn, 3.75rem); max-inline-size: none; aspect-ratio: 1; overflow: visible; fill: none; stroke: var(--color-text-strong-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .r-spot { fill: var(--color-stage-sheet); stroke: none; }
+  .r-white { fill: var(--color-surface); }
+  .r-tint { fill: var(--color-decor-apricot); }
+  .r-mark { stroke: var(--color-action); stroke-width: 2.75; }
+  .r-spotline { stroke: var(--color-stage-sheet); stroke-width: 6.5; }   /* a little air on both sides of the line that crosses out */
+
+  /* ---------- two parts side by side ---------- */
+  .paper-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
+
+  /* ---------- a band across the screen ---------- */
+  .paper-band { position: relative; isolation: isolate; overflow: clip; margin-block: clamp(1.5rem, 1rem + 1.8vw, 2.5rem); padding-block: clamp(4.5rem, 7vw, 6rem) clamp(5rem, 8vw, 7rem); background: linear-gradient(var(--color-stage-sheet) 0 0) center / 100% calc(100% - 2rem) no-repeat; }   /* the colour stops under the torn edges, so no line of it shows where the band ends */
+  .paper-band::before {                            /* printed dots, fading out from the upper right */
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 1rem 0;
+    background-image: radial-gradient(circle at center, var(--color-decor-apricot) 0 26%, transparent 29%);
+    background-size: 1rem 1rem;
+    mask-image: linear-gradient(to bottom left, black, transparent 36%);
+  }
+  .paper-band__edge { position: absolute; z-index: -1; inset-inline: 0; inline-size: 100%; max-inline-size: none; block-size: 4rem; pointer-events: none; }
+  .paper-band__edge--top { inset-block-start: -2px; rotate: 180deg; }
+  .paper-band__edge--end { inset-block-end: -2px; }
+  .paper-band__shade { fill: var(--flame-800); opacity: 0.16; }
+  .paper-band__white { fill: var(--color-surface); }
+  .paper-band__next { fill: var(--color-bg); }
+
+  @container paper-body (width < 40em) { .paper-band::before { inset-block-end: auto; block-size: 17rem; } }   /* on phones the dots end above the text */
+  /* room decides, in em of the page text: at 200 % text a wide screen gets the order of a phone */
+  @container paper-body (width >= 40em) {
+    .icon-rows--drawn { --drawn: 4.5rem; }
+    .paper-note { gap: 2rem; }
+    .paper-note .drawing-round { --drawn: 6rem; }
+    .paper-pair { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 5vw, 4rem); }
+    .paper-pair > .paper-slip:not(:only-child) { margin-block-start: 2.5rem; }
+    .paper-pair > .paper-slip:only-child { grid-column: 1 / -1; justify-self: start; }
+  }
+  @container paper-body (width < 17em) {           /* large text on a phone */
+    .paper-note, .icon-rows--drawn > li { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+    .icon-rows--drawn > li > span { grid-column: auto; }
+    .drawing-round { --drawn: min(3.75rem, 22vw); }
+    .paper-slip > .paper-sheet__face { padding-inline: 1rem 0.75rem; }
+    .paper-title { font-size: min(1.75rem, 13.5vw); }
+  }
+
+  @media (forced-colors: active) {
+    .paper-sheet::before, .paper-band__edge, .paper-band::before { display: none; }
+    .paper-sheet__face { clip-path: none; border: 2px solid CanvasText; }
+    .drawing-round { forced-color-adjust: none; }   /* the drawing keeps its colours, on its own round spot */
+  }
+  @media print {
+    .paper-sheet, .icon-rows > li { break-inside: avoid; }
+    .paper-sheet::before, .paper-band__edge, .paper-band::before { display: none; }
+    .paper-sheet__face { clip-path: none; border: 1px solid var(--color-border-strong); }
+  }
+}
+/* A phrase stays whole while it fits its line and turns only when it is wider than the line (outside the layer: .nobreak stands in a later one). */
+.paper-body .nobreak { display: inline-block; max-inline-size: 100%; white-space: normal; }

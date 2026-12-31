@@ -107,7 +107,7 @@ test('validator: meaning_verified must be true or false', () => {
 // ---------- the page ----------
 
 test('page order: h1, subtitle, LINE and phone, suits, steps, feel, aftercare, cost, questions, disclaimer last', () => {
-  const html = preview().page('braces');
+  const html = preview().page('braces').replace(/<span class="nobreak">([^<]*)<\/span>/g, '$1');   // P2-A9: phrases kept whole on this page
   const s = SEED.find((x) => x.id === 'braces');
   assert.deepEqual(headings(html), [H.suits, H.steps, H.feel, H.aftercare, H.cost, H.faq]);
   const marks = ['<h1', s.subtitle.th, 'class="btn btn-primary"', 'class="service-cta__call"', H.suits, H.steps, H.feel, s.feel.th, H.aftercare, H.cost, NEUTRAL, H.faq, 'class="service-disclaimer"'];

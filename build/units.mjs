@@ -36,6 +36,14 @@ export function keepWords(html) {
   return html.slice(0, at) + html.slice(at).replace(KEEP, (m, _, word) => (word ? `<span class="nobreak">${word}</span>` : m));
 }
 
+// P2-A8, P2-A9: phrases kept whole on one page; each such page has a list of its own (kids-care.mjs, braces-lower.mjs). The text stays as it is, only
+// the break is moved. The first phrase that fits wins, so a longer one stands before its parts. The result takes a text that is markup already:
+// tags and what is kept together before stay as they are.
+export function keepPhrases(phrases) {
+  const whole = new RegExp(`<span class="nobreak">[^<]*</span>|<[^>]+>|(${phrases.map((p) => p.replace('?', '\\?')).join('|')})`, 'g');
+  return (html) => html.replace(whole, (m, phrase) => (phrase ? `<span class="nobreak">${phrase}</span>` : m));
+}
+
 function hhmm(value, lang) {
   const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(value));
   if (!m) throw new Error(`Opening hours: ${JSON.stringify(value)} must be a time in HH:MM form, e.g. "09:00"`);

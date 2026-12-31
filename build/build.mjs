@@ -22,6 +22,7 @@ import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages
 import { bundleCss, minifyCss, minifyJs } from './bundle.mjs';
 import { sitemapXml, robotsTxt, dentistData, breadcrumbData, faqData, jsonLdHtml } from './search.mjs';
 import { kidsCare, wholeHtml } from './kids-care.mjs';
+import { bracesLower, wholeHtml as wholeBraces } from './braces-lower.mjs';
 import { AI_HERO_IMAGES, AI_PROMO_IMAGES, heroPhotoReady, leftOut, statusReport } from './open-items.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -256,7 +257,7 @@ function navFor(content, ui, page, lang, langPages, here, mode, idsByPage, thaiU
   return { nav: visible.filter((item) => item.footer_only !== true).map(link), footer_nav: footer.map(link) };
 }
 
-function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, stage = new Map(), pageFiles = {}, idsByPage = {} }) {
+function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, stage = new Map(), pageFiles = {}, lowerCss = '', idsByPage = {} }) {
   const here = sitePath(page, lang);
   const ui = content[lang];
   // Task 9: an English name or title breaks at any space; only the Thai ones need the phrase units.
@@ -321,6 +322,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     steps: s.steps?.map((text, i) => ({ n: i + 1, text })) ?? null,
     cost_lines: costLines(s),
     care: s.id === CARE ? kidsCare(s, { icons, asset, ui, thai: content.th, cost: costLines(s) }) : null,   // P2-A8: this page has a body of its own
+    lower: s.id === LOWER ? bracesLower(s, { icons, asset, ui, cost: costLines(s), css: lowerCss }) : null,   // P2-A9: this page has its own lower part, in both languages
     meaning_unverified: s.meaning_verified === false,
   });
   const service = page.item && page.collection === 'services' ? servicePage(page.item) : null;
@@ -532,7 +534,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   } : null;
   const aboutService = service && lang === 'th' ? questions.filter((q) => q.service === service.id).slice(0, SERVICE_QUESTIONS) : [];
   const serviceFaq = aboutService.length > 0 ? {
-    questions: aboutService.map(questionView).map((q) => (service.id === CARE ? { ...q, question_html: wholeHtml(q.question_html), answer_html: wholeHtml(q.answer_html) } : q)),   // P2-A8: whole phrases
+    questions: aboutService.map(questionView).map((q) => { const keep = { [CARE]: wholeHtml, [LOWER]: wholeBraces }[service.id]; return keep ? { ...q, question_html: keep(q.question_html), answer_html: keep(q.answer_html) } : q; }),   // P2-A8, P2-A9: whole phrases
     badge: !service.preview && aboutService.some((q) => q._preview === true),   // one badge on the page (Task 3b)
     // the category of the first one: a service's questions may stand in two (general dentistry: also extraction)
     href: `${urlOn(here, sitePath({ path: '/faq/' }, lang), mode)}#${aboutService[0].category}`,
@@ -746,6 +748,10 @@ const servicesProblem = (services) => (services.some((s) => s.approved.th === tr
 // Its labels and its note are Thai: an English page keeps the circle until the clinic gives the English words (MASTER §1.2.1 rule 6).
 // P2-A8: the page of the children's dentistry has a whole body of its own (templates/pages/service/<id>.html, kids-care.mjs), in both languages.
 const CARE = 'pediatric-dentistry';
+// P2-A9: the braces page keeps its header; what lies below it is templates/pages/service/braces.html (braces-lower.mjs), in both languages. It asks for
+// no file of its own: its styles stand in the page and its script is joined to braces.js. As files of their own they stood in line with the
+// letters, and the model of the header came 1.0 s later on a slow phone (measured, p2-a9-speed.playwright.js).
+const LOWER = 'braces';
 const SERVICE_PIECES = { braces: ['teeth', 'teeth-fit', 'teeth-scene'], [CARE]: ['toon', 'kids-model', 'kids-friend'] };
 // P2-A3: the same for a page of its own (its css and js go by the name of its template).
 const PAGE_PIECES = { about: ['toon', 'kids-model', 'kids-room', 'kids-play'] };
@@ -789,7 +795,7 @@ function writeOutput(outDir, files, assetsDir, photos, onlyUsed, pageFiles = {})
       ...Object.entries(pageFiles).flatMap(([page, own]) => [   // P2-A2: a page's own files
         ...(own.css ? [[join(cssDir, `${page}.css`), `css/${page}.css`, () => `${minifyCss(readFileSync(join(cssDir, `${page}.css`), 'utf8'))}\n`]] : []),
         ...(own.laterCss ?? []).map((n) => [join(cssDir, `${n}.css`), `css/${n}.css`, () => `${minifyCss(readFileSync(join(cssDir, `${n}.css`), 'utf8'))}\n`]),
-        ...(own.js ? [page, ...(own.later ?? [])] : []).map((n) => [join(assetsDir, 'js', `${n}.js`), `js/${n}.js`, () => minifyJs(readFileSync(join(assetsDir, 'js', `${n}.js`), 'utf8'))]),
+        ...(own.js ? [page, ...(own.later ?? [])] : []).map((n) => [join(assetsDir, 'js', `${n}.js`), `js/${n}.js`, () => [n, ...(n === page ? own.joined ?? [] : [])].map((x) => minifyJs(readFileSync(join(assetsDir, 'js', `${x}.js`), 'utf8'))).join('\n')]),
       ])]) {
       if (!existsSync(source)) continue;
       mkdirSync(dirname(join(tmp, 'assets', name)), { recursive: true });
@@ -943,6 +949,8 @@ export function build(opts) {
     const built = Object.values(builtPaths).some((paths) => [...paths].some((path) => path.endsWith(`/services/${id}/`)));
     if (built && existsSync(join(assetsDir, 'js', `${id}.js`))) pageFiles[id] = { css: true, js: true, later };
   }
+  if (pageFiles[LOWER] && existsSync(join(assetsDir, 'js', 'braces-lower.js'))) pageFiles[LOWER].joined = ['braces-lower'];
+  const lowerCss = ['service-paper', 'braces-lower'].map((n) => join(assetsDir, 'css', `${n}.css`)).filter((f) => existsSync(f)).map((f) => minifyCss(readFileSync(f, 'utf8'))).join('');
   const games = builtLangs.flatMap((lang) => plans[lang].instances.filter((p) => p.collection === 'articles' && p.item?.game).map((p) => p.item.game.kind));
   if (games.length && existsSync(join(assetsDir, 'js', 'game.js'))) pageFiles.game = { css: true, js: true, laterCss: ['game-play'], later: [...new Set(games.flatMap((kind) => GAME_PIECES[kind]))] };
 
@@ -950,7 +958,7 @@ export function build(opts) {
   try {
     for (const lang of builtLangs) {
       const { instances: langPages, leftOut, published } = plans[lang];
-      const opts = (page) => ({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, stage, pageFiles });
+      const opts = (page) => ({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, stage, pageFiles, lowerCss });
       const partialsFor = (page) => ({ ...templates.partials, body: templates.pageTemplates[page.template] });
       // Pass 1: each page body alone, to learn which ids (nav anchors) exist in this language.
       const idsByPage = {};

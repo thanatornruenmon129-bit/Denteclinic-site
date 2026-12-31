@@ -1,6 +1,7 @@
 [
   {
-    "id": "braces", "name": { "th": "จัดฟัน", "en": "Braces" }, "en_draft": true, "featured": 3, "icon": "braces", "summary": null,
+    "id": "braces", "name": { "th": "จัดฟัน", "en": "Braces" }, "en_draft": true, "featured": 3, "icon": "braces",
+    "elastics": true, "summary": null,
     "subtitle": { "th": "ค่อยๆ เคลื่อนฟันให้เรียงตัวและสบกันดีขึ้น", "en": "Gradually move teeth into better alignment and improve the bite" },
     "suits": { "th": [
       "ฟันซ้อน ฟันห่าง หรือฟันยื่น",

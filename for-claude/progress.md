@@ -1942,3 +1942,20 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open: the hygiene text; the clinic's approval of the texts of this service; a look on a real iPhone and a slow Android phone.
 - Next: Pao decides. Skill conflicts: none.
 - Decisions made: see decisions.md 2026-12-31 (P2-A8, corrections).
+
+## Task P2-A9 — Phase 2: braces, below the header (2026-12-31)
+
+- Done: /services/braces/ below its header, Thai and English, after the sample Pao approved: two torn sheets with cartoon teeth, peach band with one wire across the screen and a tooth for each step, yellow sheet with two teeth that are pulled, aftercare with three drawings, slip for cost and time, box for hygiene (appears with its text), questions and notice as before. A press on a tooth changes the colour of its elastic (orange, yellow, green, pink) and shakes tooth and wire softly.
+- Switch: `elastics` in `content/services.json`, now true. False: no label, no buttons, the same teeth as plain pictures.
+- **Question for the clinic:** may patients with braces choose the colour of the elastics? Question 10 on page 1 of `review-sheets/th-review.html`, also in `pre-launch-checklist.md`. `build.mjs --status` does not name it.
+- Files: see CLAUDE.md, "Braces page below its header". Paper parts for the other adult services: `service-paper.css` (its first lines say how); no other page uses them yet.
+- New wording: only "ลองกดเปลี่ยนสียาง" (from the brief). It has no English, so the English page shows teeth without label and buttons.
+- No other page changed: in `dist/` only the two braces pages and `js/braces.js` differ (its first part, the header, is the same byte for byte), two drawings are new. Header at 390, 820, 1366, 1920 and seven other pages at 1366 and 390: the same point by point (`p2-a9-same`; on the home page the few points that differ already differ between two pictures of the old page).
+- Found while looking and corrected, among others: a drawing pushed over the edge of its sheet; a faint line where the band ended; the wire's outline cut across the elastics of the turned brackets; the wire ran past the yellow sheet in print and in forced colours; the fifth tooth stood alone at the left on tablets; phrases cut in two ("ตามที่ / ทันตแพทย์แนะนำ", "การสบ / ฟัน"); three more files made the model of the header come 1.0 s later.
+- First view, phone, slow 4G, processor 4x slower, two rounds of 5, median, before → after: first paint 2216 → 2228 and 2244 → 2240 ms; still picture 3795 → 3775 and 3819 → 3876 ms; model asked for 2587 → 2713 and 2652 → 2641 ms; shift 0.
+- Checks on the final code: unit tests 599/599; check.mjs 6 of 6 PASS; layout groups 9D, 9E, 9F, 9J, 9L, 9M: 1,880 rows, 0 FAIL; `p2-a9-moves` 21 of 21 (wire in the middle of every bracket at eight sizes, mouse, finger, Enter, Space, 40 quick presses, reduced motion, no JavaScript, print; forced colours looked at); `p2-a9-variants` 36 of 36 (1 to 5 entries, long lines, missing texts, hygiene text, switch off, 200 % text); `p2-a9-lines` 0 FAIL at 320, 360, 390, 430. Looked at in more than three rounds at all eight sizes of the brief.
+- Check rules, old → new: 9E reads the paper sheets and the numbers on the teeth of this page (the slip may stand beside the aftercare; label and number may be 16px); the bundle test knows that `braces.js` is two sources joined; two tests compare texts of this page without the marks that keep phrases whole; the review sheet test skips `<style>` as it skips `<script>`; the sheet for the clinic has ten questions.
+- Screenshots: `screenshots/p2-a9-*.png`.
+- Open: the clinic's answer about the colours; English for the label, if the English page is to have the toy; the hygiene text; the clinic's approval of the texts of this service; a look on a real iPhone and a slow Android phone.
+- Next: Pao decides. Skill conflicts: none.
+- Decisions made: see decisions.md 2026-12-31 (P2-A9).
