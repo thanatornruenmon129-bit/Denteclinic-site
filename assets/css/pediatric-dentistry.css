@@ -156,6 +156,10 @@
     .care-who__name { flex: 0 1 auto; min-inline-size: 0; margin: 0 0 0 -0.75rem; text-align: start; }
     .care-who > :nth-child(even) { padding-inline-start: 6%; }
   }
+  @container care-suits (width < 19em) {         /* the narrowest phones: room for "หมอฟันครั้งแรก" on one line */
+    .care-who__arch { inline-size: 8.25rem; }
+    .care-who__name { margin-inline-start: -1.4rem; padding-inline: 0.85rem; }
+  }
   @container care-suits (width < 15em) {         /* large text on a phone */
     .care-who > li,
     .care-who--4 > li { flex-direction: column; padding-inline: 0; }
@@ -381,3 +385,4 @@
 @media (prefers-reduced-motion: no-preference) {
   @keyframes care-float { 50% { transform: translateY(-0.5rem) rotate(5deg); } }
 }
+.care-faq .nobreak { display: inline-block; max-inline-size: 100%; white-space: normal; }   /* whole while it fits its line: at 200 % text a phrase can be wider than the card */

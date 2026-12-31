@@ -8,7 +8,7 @@ import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../build.mjs';
 import { untrueClaims } from './site-claims.mjs';
-import { childrenFor, kidsCare, POSES, whole } from '../kids-care.mjs';
+import { childrenFor, kidsCare, POSES, whole, wholeHtml } from '../kids-care.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url)), TH = 'services/pediatric-dentistry/index.html', EN = `en/${TH}`;
 const file = (p) => readFileSync(join(ROOT, p), 'utf8'), json = (p) => JSON.parse(file(p));
@@ -35,6 +35,21 @@ test('whole: only the line breaks change, never a letter, and a text cannot brin
   assert.equal(whole(t).replace(/<\/?span[^>]*>/g, ''), t);
   assert.equal(whole('<b>"a" & b</b>'), '&#60;b&#62;&#34;a&#34; &#38; b&#60;/b&#62;');
   assert.equal(whole(null), null);
+});
+
+test('whole phrases: the label reads "เด็กที่มาหา / หมอฟันครั้งแรก"; the questions keep "เมื่อไหร่" and "เท่าไหร่"; markup stays as it is', () => {
+  const span = (t) => `<span class="nobreak">${t}</span>`, html = site().read(TH);
+  assert.equal(whole('เด็กที่มาหาหมอฟันครั้งแรก'), span('เด็กที่มาหา') + span('หมอฟันครั้งแรก'));
+  assert.ok(html.includes(span('เมื่ออายุเท่าไหร่?')) && html.includes(span('ได้เมื่อไหร่?')));
+  assert.equal(wholeHtml(`<a title="หมอฟัน">x</a>${span('ฟันผุ')} หมอฟัน`), `<a title="หมอฟัน">x</a>${span('ฟันผุ')} ${span('หมอฟัน')}`);
+  // on this page only: the same question on /faq/ stands as before
+  assert.ok(!site().read('faq/index.html').includes(span('ได้เมื่อไหร่?')));
+});
+
+test('English: the label and the name of the button are English, no Thai stands in and no hand sign', () => {
+  const html = site().read(EN);
+  assert.match(html, /data-say>Tap me!<\/span>/);
+  assert.match(html, /class="kid__press" aria-label="Change pose" data-press/);
 });
 
 test('children: two to five entries, each its own; the aching one beside the pain, the one who brushes beside the parents', () => {

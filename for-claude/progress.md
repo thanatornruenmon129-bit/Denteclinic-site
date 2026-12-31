@@ -1927,3 +1927,18 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open: the wording "กดหนูดูสิ" and "เปลี่ยนท่า" (drafts); the English for both (until then the English page shows a hand sign, and the button's name is Thai, marked as Thai); the hygiene text; the clinic's approval of the texts of this service; the widths of the stand-in letters on Android and Apple are calculated, not measured; a look on a real iPhone and a slow Android phone.
 - Next: Pao decides. Skill conflicts: none.
 - Decisions made: see decisions.md 2026-12-31 (P2-A8).
+
+## Task P2-A8, corrections — children's dentistry (2026-12-31)
+
+- Done, only on /services/pediatric-dentistry/:
+  1. The girl's face is free in all six poses with the mouse at eight places round her, close and far (`kids-friend.js`). Straight ahead every pose is as before, so the still pictures stay.
+  2. Thai lines break between phrases: label "เด็กที่มาหา / หมอฟันครั้งแรก", "เมื่อไหร่" and "เท่าไหร่" whole, also the other texts of the page. No word changed.
+  3. English page: label "Tap me!" and button name "Change pose" in `content/en.json`; sheet for the clinic written again.
+- Found on the way and corrected: at 1024 with 200 % text a phrase kept whole ran past its question card; at 320 the label kept whole reached past its paper (the children are a little smaller there).
+- New scripts: `p2-a8-face.playwright.js`, `p2-a8-lines.playwright.js`.
+- Checks: `p2-a8-face` 0 FAIL; `p2-a8-lines` 0 FAIL at 320, 360, 390, 430 and at 200 % text; `p2-a8-moves` 27 of 27; `p2-a8-through` as before (10 of 4,441 moments graze); `p2-a8-look` nothing meets, both languages; layout groups 9D 193 and 9M 393 rows, 0 FAIL; unit tests 589/589; check.mjs 6 of 6 PASS. In `dist/` only the two pages, their stylesheet and `kids-friend.js` differ from before.
+- Check rule, old → new: the service page test compares the subtitle as text, without the marks that keep phrases whole.
+- Known: after "brush" the hand passes the mouth for less than a second on its way to the next pose. `p2-a8-still` puts the small flying star of the pose "star" at a random place each time; the approved picture was kept.
+- Open: the hygiene text; the clinic's approval of the texts of this service; a look on a real iPhone and a slow Android phone.
+- Next: Pao decides. Skill conflicts: none.
+- Decisions made: see decisions.md 2026-12-31 (P2-A8, corrections).

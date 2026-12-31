@@ -23,6 +23,8 @@
   },
   "service": {
     "book_line": "Book via LINE",
+    "kid_press": "Tap me!",
+    "kid_next": "Change pose",
     "line_prefill_prefix": "Interested in booking: ",
     "suits": "Who it is for",
     "steps": "What happens",

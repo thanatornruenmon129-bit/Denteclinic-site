@@ -2,6 +2,12 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-31 (P2-A8, corrections)
+- Pao approved the page and its Thai wording: "กดหนูดูสิ" and "เปลี่ยนท่า" are no longer drafts. English, given by Pao: "Tap me!" and "Change pose".
+- The girl's face stays free in every pose, wherever the mouse is: a raised hand goes outwards when the head turns to its side, the head turns and sinks a little less there, the eyes do the rest. While she brushes, the brush covers the mouth on purpose, never an eye.
+- Thai phrases on this page are kept whole by a list in `build/kids-care.mjs` (`PHRASES`); the words themselves are never changed for it. Only at very large text may a phrase wrap inside.
+- At 320 px the three children are a little smaller, so that "หมอฟันครั้งแรก" fits its paper on one line; from 360 px on their size is as approved.
+
 ## 2026-12-31 (P2-A8: children's dentistry)
 
 - Pao approved the sample in `for-claude/scratch/phase2-kids-page/`: composition, colours, boxes and lettering are kept; only this page changes, in Thai and English.

@@ -96,7 +96,12 @@
       return p;
     },
   };
-  const LOOK = { wave: 23, brush: 15, shy: 20, star: 24, ache: 10 };              // how far the head may turn in a pose, in degrees; 29 where nothing is said
+  // how far the head may turn in a pose, in degrees: [to her right, to her left, down]
+  const LOOK = { wave: [23, 15, 10], cheer: [17, 17, 8], brush: [15, 15, 10], shy: [20, 20, 3], star: [24, 17, 10], ache: [10, 10, 10] }, FAR = [29, 29, 10];
+  // Her face stays free: a raised hand goes outwards when the head turns to its side (all of this at 13 degrees, nothing when she looks straight
+  // ahead), and there the head goes down less, the eyes do the rest. Checked by p2-a8-face.playwright.js.
+  const ASIDE = { wave: { L: [0.085, -0.055, -0.055] }, star: { L: [0.07, -0.035, -0.05] }, cheer: { L: [0.06, -0.03, -0.05], R: [-0.06, -0.03, -0.05] } };
+  const turned = (side, turn) => ease(2, 13, side === 'L' ? turn : -turn);
 
   // ---------- a brush, along x, its bristles at 0 pointing to −z ----------
   function brush(THREE, pen) {
@@ -267,7 +272,7 @@
     function gaze(dt, limit) {
       look.t -= dt;
       if (look.t < 0) { look.t = chance(1.1, 3.4); const r = Math.random(); look.x = r < 0.45 ? 0 : chance(-34, 34); look.y = r < 0.45 ? 0 : chance(-9, 8); }
-      const wantX = mix(look.x, look.px, look.near), wantY = mix(look.y, look.py, look.near), h = clamp(wantX * 0.74, -limit, limit), v = clamp(wantY * 0.8, -15, 10);
+      const wantX = mix(look.x, look.px, look.near), wantY = mix(look.y, look.py, look.near), h = clamp(wantX * 0.74, -limit[0], limit[1]), v = clamp(wantY * 0.8, -15, mix(limit[2], 1, Math.max(0, ...Object.keys(ASIDE[mode] || {}).map((n) => turned(n, look.hx)))));
       [look.bx, look.bv] = pull(look.bx, look.bv, clamp(wantX * 0.2, -10, 10), 4.2, 0.85, dt);
       [look.hx, look.hv] = pull(look.hx, look.hv, h - look.bx * 0.25, 7.5, 0.78, dt);
       [look.hy, look.hw] = pull(look.hy, look.hw, v, 7.5, 0.85, dt);
@@ -300,6 +305,9 @@
     function step(dt) {
       clock += dt; t0 += dt;
       aim = POSES[mode](t0);
+      Object.entries(ASIDE[mode] || {}).forEach(([n, d]) => d.forEach((v, i) => { aim[n][i] += v * turned(n, look.hx); }));
+      // shy: the hands lie under the mouth, also when she looks down or aside, and do not swing over it on their way up
+      if (mode === 'shy') { const k = Math.max(ease(1, 7, Math.abs(look.hx)), ease(0, 2, look.hy), 0.7 * ease(0.7, 0.5, t0)); aim.L[1] -= 0.026 * k; aim.R[1] -= 0.026 * k; }
       // springs: from the pose before to this one the body starts, arms and head follow
       names.forEach((n) => {
         const [w, z] = FEEL[n], k = w * mix(0.8, 1, ease(0, 0.3, t0)), to = Array.isArray(aim[n]) ? aim[n] : [aim[n]];
@@ -308,7 +316,7 @@
       [spin.left, spin.v] = pull(spin.left, spin.v, 0, 8, 0.9, dt);
       [press.x, press.v] = pull(press.x, press.v, 0, 17, 0.42, dt);
       spin.rate = (aim.spin + spin.left - spin.all) / dt; spin.all = aim.spin + spin.left;
-      const eyes = gaze(dt, LOOK[mode] || 29), a = aim.spin + spin.left + look.bx * RAD, tall = clamp(now.squash[0] * (1 + 0.011 * sin(clock * 2.5)) + aim.press + press.x, 0.72, 1.2);
+      const eyes = gaze(dt, LOOK[mode] || FAR), a = aim.spin + spin.left + look.bx * RAD, tall = clamp(now.squash[0] * (1 + 0.011 * sin(clock * 2.5)) + aim.press + press.x, 0.72, 1.2);
       const lean = [now.lean[0] + look.hy * 0.12, now.lean[1] - look.bx * 0.1, now.lean[2]];
       const pose = { up: 0, squash: tall, lean: lean, head: [now.head[0] + look.hy - lean[0] * 0.5, now.head[1], now.head[2] + look.hx], legL: now.legL, legR: now.legR, skirt: now.skirt[0] };
       kid.pose(pose);
@@ -325,7 +333,7 @@
       let hold = null;
       tool.visible = holds > 0.02; bubbles.visible = false;
       if (tool.visible) {
-        const b = aim.brush || { rub: 0, side: 0, out: 0 }, x = 0.013 + 0.01 * b.side + 0.0075 * b.rub, m = skin(x, -0.108);
+        const b = aim.brush || { rub: 0, side: 0, out: 0 }, clear = Math.max(ease(0, 6, look.hx), ease(-1, -7, look.hy)), x = 0.013 + 0.01 * b.side + 0.0075 * b.rub - 0.014 * clear, m = skin(x, -0.108 - 0.004 * clear);   // the brush clear of her left eye
         q2.copy(kid.head.quaternion).multiply(TOOL);
         v2.set(m[0], m[1] + 0.002 * cos(t0 * 12.4), m[2] - 0.001 + 0.05 * b.out).multiplyScalar(HEAD).applyQuaternion(kid.head.quaternion);
         v2.x += NECK[0] - 0.02 * b.out; v2.y += NECK[1] - 0.05 * b.out; v2.z += NECK[2];

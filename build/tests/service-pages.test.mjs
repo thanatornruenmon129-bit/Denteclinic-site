@@ -120,7 +120,7 @@ test('page order: h1, subtitle, LINE and phone, suits, steps, feel, aftercare, c
 test('page copy: every service shows its own texts, whole and in order: lists for suits and aftercare, a numbered list for steps', () => {
   for (const s of SEED) {
     const html = preview().page(s.id);
-    assert.ok(html.includes(`>${s.subtitle.th}</p>`), s.id);
+    assert.equal(strip(/<p class="page-header__sub"[^>]*>([\s\S]*?)<\/p>/.exec(html)[1]), s.subtitle.th, s.id);
     assert.deepEqual(listItems(sectionOf(html, H.suits), 'ul').map(strip), s.suits.th, s.id);
     assert.deepEqual(listItems(sectionOf(html, H.aftercare), 'ul').map(strip), s.aftercare.th, s.id);
     // each step: a number for the eye (the <ol> already counts for screen readers), then the text

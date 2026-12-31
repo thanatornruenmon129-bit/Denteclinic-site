@@ -16,7 +16,7 @@
           <div class="care-hero__sky" aria-hidden="true"><svg class="care-bit care-bit--white" viewBox="0 0 110 56"><use href="#care-cloud"/></svg><svg class="care-bit care-bit--sun" viewBox="0 0 40 40"><use href="#care-star"/></svg><svg class="care-bit care-bit--pink" viewBox="0 0 40 36"><use href="#care-heart"/></svg></div>
           <h1 class="page-header__title">{{{service.name_html}}}</h1>
 {{#if service.preview}}          <span class="sample-badge"{{{thai_lang}}}>ตัวอย่าง</span>
-{{/if}}{{#if service.subtitle}}          <p class="page-header__sub"{{#if service.preview}} data-ph="service-copy"{{/if}}>{{service.subtitle}}</p>
+{{/if}}{{#if service.subtitle}}          <p class="page-header__sub"{{#if service.preview}} data-ph="service-copy"{{/if}}>{{{service.care.subtitle_html}}}</p>
 {{/if}}          <!-- Handoff (MASTER §8.3): LINE primary with the service prefilled, phone as the text link; in the first view on a phone. -->
           <div class="service-cta">
 {{> line-cta}}          </div>
@@ -103,7 +103,7 @@
           </div>
         </section>
 {{/if}}        <!-- MASTER §8.2 disclaimer at the end of each service page (and in the footer). Final wording [TBD - owner/legal review]. -->
-        <p class="service-disclaimer">{{ui.disclaimer}}</p>
+        <p class="service-disclaimer">{{{service.care.disclaimer_html}}}</p>
       </div>
     </div>
   </main>

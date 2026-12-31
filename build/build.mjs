@@ -21,7 +21,7 @@ import { phoneHtml, phrasesHtml, keepTogether, keepWords, timeRangeHtml, timeRan
 import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
 import { bundleCss, minifyCss, minifyJs } from './bundle.mjs';
 import { sitemapXml, robotsTxt, dentistData, breadcrumbData, faqData, jsonLdHtml } from './search.mjs';
-import { kidsCare } from './kids-care.mjs';
+import { kidsCare, wholeHtml } from './kids-care.mjs';
 import { AI_HERO_IMAGES, AI_PROMO_IMAGES, heroPhotoReady, leftOut, statusReport } from './open-items.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -532,7 +532,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   } : null;
   const aboutService = service && lang === 'th' ? questions.filter((q) => q.service === service.id).slice(0, SERVICE_QUESTIONS) : [];
   const serviceFaq = aboutService.length > 0 ? {
-    questions: aboutService.map(questionView),
+    questions: aboutService.map(questionView).map((q) => (service.id === CARE ? { ...q, question_html: wholeHtml(q.question_html), answer_html: wholeHtml(q.answer_html) } : q)),   // P2-A8: whole phrases
     badge: !service.preview && aboutService.some((q) => q._preview === true),   // one badge on the page (Task 3b)
     // the category of the first one: a service's questions may stand in two (general dentistry: also extraction)
     href: `${urlOn(here, sitePath({ path: '/faq/' }, lang), mode)}#${aboutService[0].category}`,

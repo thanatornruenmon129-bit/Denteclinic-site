@@ -14,10 +14,25 @@ const STEPS = ['step-card', 'step-exam', 'step-decide', 'pediatric', 'step-calen
 // the poses in the order of the presses; the page opens with the last one
 export const POSES = ['cheer', 'brush', 'star', 'sit', 'shy', 'wave'];
 
-// Words a browser cuts in two at the end of a line on this page. The text stays as it is; only the break is moved (as KEEP_WORDS in units.mjs).
-const WHOLE = /บอกทันตแพทย์ได้|ทันตแพทย์นัด|ทันตแพทย์|ช่วยลูก|แปรงฟันทุกวัน|การแปรงฟัน|แปรงฟัน|การรักษา|อยากรู้วิธี|ดูแลฟันลูก|หาหมอฟัน|หมอฟัน|ครั้งแรก|ปวดฟัน|ฟันผุ|หรือโทร/g;
+// Phrases a browser cuts in two at the end of a line on this page. The text stays as it is; only the break is moved (as KEEP_WORDS in units.mjs).
+// The first that fits wins, so a longer phrase stands before its parts. See every line on phones: p2-a8-lines.playwright.js.
+const PHRASES = [
+  // the page's own texts
+  'เด็กที่มาหา', 'หมอฟันครั้งแรก', 'เด็กที่ฟันผุ', 'หรือปวดฟัน', 'ที่อยากรู้วิธี', 'ดูแลฟันลูก', 'ที่กำลังขึ้น', 'เรื่องสุขภาพ', 'หรือไม่ยอมอ้าปาก', 'ในครั้งแรก', 'บอกทันตแพทย์ได้', 'เคยกลัวหมอฟัน', 'มาก่อน',
+  'ช่วยลูก', 'แปรงฟันทุกวัน', 'การแปรงฟัน', 'และอาหาร', 'แปรงฟัน', 'ทันตแพทย์นัด', 'ทันตแพทย์', 'และเวลา', 'ได้ทาง LINE', 'หรือโทร',
+  // the questions and answers about children
+  'เมื่ออายุเท่าไหร่?', 'ได้เมื่อไหร่?', 'เมื่อไหร่', 'เท่าไหร่', 'ผสมฟลูออไรด์', 'หรือไม่เกินอายุ 1 ขวบ', 'เพื่อประเมิน', 'ความเสี่ยงฟันผุ', 'และรับคำแนะนำ', 'ในการดูแลฟัน', 'เพราะฟันน้ำนม', 'ฟันน้ำนม', 'มีบทบาท', 'ในการบดเคี้ยว', 'การออกเสียง',
+  'และรักษาพื้นที่', 'สำหรับฟันแท้', 'หากปล่อยให้', 'ผุลุกลาม', 'อาจเกิดอาการปวด', 'และติดเชื้อได้', 'อีกทั้งการสูญเสียฟัน', 'ก่อนกำหนด', 'อาจทำให้', 'ฟันแท้ซ้อนเก', 'หรืออาจขึ้นไม่ได้', 'โดยเด็กอายุต่ำกว่า 3 ปี', 'เด็กอายุ 3–6 ปี', 'ใช้ปริมาณ', 'เท่าเมล็ดข้าวสาร',
+  'เท่าเมล็ดถั่วลันเตา', 'ผู้ปกครอง', 'และควบคุม', 'ปริมาณยาสีฟัน',
+  // the notice at the end
+  'ไม่ใช่การวินิจฉัย', 'หรือการรักษา', 'ผลการรักษา', 'ขึ้นอยู่กับ', 'แต่ละบุคคล', 'กรุณาปรึกษาทันตแพทย์', 'เพื่อรับการตรวจ', 'และคำแนะนำ', 'ที่เหมาะสม',
+  'การรักษา', 'หมอฟัน', 'ครั้งแรก', 'ปวดฟัน', 'ฟันผุ',
+];
+const WHOLE = new RegExp(`<span class="nobreak">[^<]*</span>|<[^>]+>|(${PHRASES.map((p) => p.replace('?', '\\?')).join('|')})`, 'g');
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-export const whole = (t) => (t ? esc(t).replace(WHOLE, (w) => `<span class="nobreak">${w}</span>`) : null);
+// for a text that is markup already (the questions): tags and what is kept together before stay as they are
+export const wholeHtml = (html) => html.replace(WHOLE, (m, phrase) => (phrase ? `<span class="nobreak">${phrase}</span>` : m));
+export const whole = (t) => (t ? wholeHtml(esc(t)) : null);
 
 export function childrenFor(entries) {
   const free = [...CHILDREN], got = entries.map(() => null);
@@ -31,6 +46,8 @@ export function kidsCare(s, { icons, asset, ui, thai, cost }) {
   return {
     still: { src: img('kids-care-wave-640'), srcset: `${img('kids-care-wave-640')} 640w, ${img('kids-care-wave-1140')} 1140w` },
     poses: POSES.map((p) => img(p === 'wave' ? 'kids-care-wave-1140' : `kids-care-${p}`)).join(' '),
+    subtitle_html: whole(s.subtitle),
+    disclaimer_html: whole(ui.disclaimer),
     press: ui.service?.kid_press ?? null,
     next: named ?? thai.service.kid_next,
     next_lang: named ? '' : ' lang="th"',
