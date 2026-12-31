@@ -25,7 +25,7 @@ function privateDir(list = people(), { skip = [] } = {}) {
   const dir = tmp('private');
   mkdirSync(join(dir, 'dentists'));
   writeFileSync(join(dir, 'dentists.json'), typeof list === 'string' ? list : JSON.stringify(list));
-  for (let n = 1; n <= 7; n++) for (const w of [320, 640]) if (!skip.includes(`p-${n}-${w}`)) writeFileSync(join(dir, 'dentists', `p-${n}-${w}.webp`), `${n}-${w}`);
+  for (let n = 1; n <= 7; n++) for (const end of ['soft', 'soft-face']) if (!skip.includes(`p-${n}-${end}`)) writeFileSync(join(dir, 'dentists', `p-${n}-${end}.webp`), `${n}-${end}`);
   return dir;
 }
 function run(opts = {}) {
@@ -83,17 +83,41 @@ test('validator: photo is a base name or null; name and qualification have the {
 
 // ---------- photos ----------
 
-test('photos: both sizes of every shown dentist are copied unchanged, and nothing else', () => {
+test('photos: both pictures of every shown dentist are copied unchanged, and nothing else', () => {
   const { outDir, read } = preview();
   assert.equal(readdirSync(join(outDir, 'assets/img/dentists')).length, 14);
-  assert.equal(read('assets/img/dentists/p-3-640.webp'), '3-640');
+  assert.equal(read('assets/img/dentists/p-3-soft.webp'), '3-soft');
 });
 
-test('photos: a missing file stops the build and is named; the old output stays', () => {
-  const { result, outDir } = run({ privateDir: privateDir(people(), { skip: ['p-4-640'] }) });
-  assert.equal(result.exitCode, 1);
-  assert.ok(has(result.report, 'p-4-640.webp', 'not found'), result.report.join('\n'));
-  assert.ok(!existsSync(outDir));
+test('photos: a missing file of the pair stops the build and is named; the old output stays', () => {
+  for (const file of ['p-4-soft', 'p-6-soft-face']) {
+    const { result, outDir } = run({ privateDir: privateDir(people(), { skip: [file] }) });
+    assert.equal(result.exitCode, 1);
+    assert.ok(has(result.report, `${file}.webp`, 'not found'), result.report.join('\n'));
+    assert.ok(!existsSync(outDir));
+  }
+});
+
+// P2-A6: one dentist is shown as a drawing only, so no photo of the older sets may reach the site, whatever lies beside the pair.
+const OLD_ENDS = ['.webp', '.jpg', '-320.webp', '-640.webp', '-cutout.webp', '-cutout.png', '-face.webp', '-outline.json'];
+function withOld(dir) {
+  for (let n = 1; n <= 7; n++) for (const end of OLD_ENDS) writeFileSync(join(dir, 'dentists', `p-${n}${end}`), `old picture ${n}`);
+  return dir;
+}
+const filesIn = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name));
+function noOldPicture(outDir, ids) {
+  const want = ids.flatMap((n) => [`p-${n}-soft-face.webp`, `p-${n}-soft.webp`]).sort();
+  assert.deepEqual(readdirSync(join(outDir, 'assets/img/dentists')).sort(), want);
+  for (const f of filesIn(outDir)) {
+    const text = readFileSync(f, 'latin1');
+    assert.ok(!text.includes('old picture'), f);
+    if (/\.(?:html|css|js|xml|json)$/.test(f)) assert.doesNotMatch(text, /p-\d(?:-320|-640|-cutout|-face|-outline)?\.(?:webp|jpg|png|json)/, f);
+  }
+}
+test('photos: the older files beside the pair never reach the site, not as a file and not as a name', () => {
+  const { result, outDir } = run({ privateDir: withOld(privateDir()) });
+  assert.equal(result.exitCode, 0, result.report.join('\n'));
+  noOldPicture(outDir, [1, 2, 3, 4, 5, 6, 7]);
 });
 
 test('photos: a dentist with no photo set gets the drawn silhouette, not a broken image', () => {
@@ -106,34 +130,29 @@ test('photos: a dentist with no photo set gets the drawn silhouette, not a broke
   assert.equal(readdirSync(join(outDir, 'assets/img/dentists')).length, 12);
 });
 
-// ---------- P2-A2: the stage ----------
+// ---------- the stage (P2-A2, P2-A6) ----------
 
-const OUTLINE = { white: ['M1 1Z', 'M2 1Z', 'M3 1Z'], orange: ['M4 1Z', 'M5 1Z', 'M6 1Z'] };
-function withStage(dir, n, skip = '') {
-  for (const [end, text] of [['-cutout.webp', 'c'], ['-face.webp', 'f'], ['-outline.json', JSON.stringify(OUTLINE)]]) if (end !== skip) writeFileSync(join(dir, 'dentists', `p-${n}${end}`), text);
-  return dir;
-}
 const liOf = (html) => [...html.matchAll(/<li class="dentist-card"([^>]*)>/g)].map((m) => m[1]);
 
-test('stage: name parts, strips and licence number stand on the list item; cut-out, face and outline only where they exist', () => {
-  const list = people(); list[1].qualification = { th: 'ก.ข. (คงจ) + ฉชซ', en: null }; list[1].qualification_parts = ['ก.ข.', 'คง|จ ฉชซ']; list[2].qualification = null;
-  const { result, outDir, read } = run({ privateDir: withStage(privateDir(list), 1) });
+test('stage: name parts, facts, licence number and the two pictures stand on the list item', () => {
+  const list = people(); list[1].qualification = { th: 'ก.ข. (คงจ) + ฉชซ', en: null }; list[1].qualification_parts = ['ก.ข.', 'คง|จ ฉชซ']; list[2].qualification = null; list[3].photo = null;
+  const { result, read } = run({ privateDir: privateDir(list) });
   assert.equal(result.exitCode, 0, result.report.join('\n'));
   const li = liOf(read('dentists/index.html'));
   assert.ok(li[0].includes('data-title="ทพญ." data-first="กานดา" data-last="สมมุติหนึ่ง"'), li[0]);
-  assert.ok(li[0].includes('data-cutout="../assets/img/dentists/p-1-cutout.webp" data-face="../assets/img/dentists/p-1-face.webp" data-outline="M1 1Z|M2 1Z|M3 1Z;M4 1Z|M5 1Z|M6 1Z"'), li[0]);
-  assert.ok(li[1].includes('data-parts="ก.ข.;;คง|จ ฉชซ"') && li[1].includes('data-print="../assets/img/dentists/p-2-640.webp"') && !li[1].includes('data-cutout'), li[1]);
+  assert.ok(li[0].includes('data-picture="../assets/img/dentists/p-1-soft.webp" data-face="../assets/img/dentists/p-1-soft-face.webp"'), li[0]);
+  assert.ok(li[1].includes('data-parts="ก.ข.;;คง|จ ฉชซ"') && li[1].includes('data-licence="ท.90002"'), li[1]);
   assert.ok(li[2].includes('data-parts=""'), li[2]);
-  assert.match(read('dentists/index.html'), /<link rel="preload" href="\.\.\/assets\/img\/dentists\/p-1-cutout\.webp" as="image"/);
-  assert.deepEqual(readdirSync(join(outDir, 'assets/img/dentists')).filter((f) => !/-(320|640)\./.test(f)).sort(), ['p-1-cutout.webp', 'p-1-face.webp']);   // the outline is in the page, not a file
+  assert.ok(!li[3].includes('data-picture') && !li[3].includes('data-face'), li[3]);
+  assert.equal(read('dentists/index.html').match(/<link rel="preload"[^>]*as="image"[^>]*>/g).length, 1);
+  assert.match(read('dentists/index.html'), /<link rel="preload" href="\.\.\/assets\/img\/dentists\/p-1-soft\.webp" as="image"/);
 });
 
-test('stage: a cut-out without its outline or small portrait stops the build and is named', () => {
-  for (const end of ['-outline.json', '-face.webp']) {
-    const { result } = run({ privateDir: withStage(privateDir(), 3, end) });
-    assert.equal(result.exitCode, 1);
-    assert.ok(has(result.report, `p-3${end}`, 'not found'), result.report.join('\n'));
-  }
+test('stage: a dentist keeps the colours of the own number, whoever else is shown', () => {
+  const looks = (list) => liOf(run({ privateDir: privateDir(list) }).read('dentists/index.html')).map((a) => /data-look="(\d)"/.exec(a)[1]).join('');
+  assert.equal(looks(people()), '1234567');
+  assert.equal(looks(people().filter((d, i) => i !== 1)), '134567');
+  assert.equal(looks([...people().slice(0, 6), { ...people()[6], id: 'dentist-9' }]), '1234562');   // seven colours, then from the first again
 });
 
 test('validator: qualification_parts holds every word of the qualification, in 1 to 3 texts', () => {
@@ -171,13 +190,12 @@ test('page: a "+" stays with the phrase after it, never alone on a line; the tex
   assert.ok(card.includes('<p><span class="nowrap">ก.ข.</span> <span class="nowrap">คงจ</span> <span class="nowrap">+ ฉชซ</span></p>'), card);
 });
 
-test('page: alt = the name; srcset and size attributes of the two files', () => {
+test('page: alt = the name; the half-length picture with its size', () => {
   cards(page()).forEach((c, i) => {
     const img = /<img [^>]*>/.exec(c)[0];
     assert.ok(img.includes(`alt="${NAMES[i]}"`), img);
-    assert.ok(img.includes(`src="../assets/img/dentists/p-${i + 1}-320.webp"`), img);
-    assert.ok(img.includes(`srcset="../assets/img/dentists/p-${i + 1}-320.webp 320w, ../assets/img/dentists/p-${i + 1}-640.webp 640w"`), img);
-    assert.match(img, /width="640" height="853"/);
+    assert.ok(img.includes(`src="../assets/img/dentists/p-${i + 1}-soft.webp"`) && !img.includes('srcset'), img);
+    assert.match(img, /width="730" height="900"/);
   });
 });
 
@@ -224,7 +242,7 @@ function release(approvedIds) {
   const contentDir = finishPrivacy();
   writeFileSync(join(contentDir, 'clinic.json'), JSON.stringify({ ...readJson(join(contentDir, 'clinic.json')), line_verified: true }));
   const list = people().map((d) => (approvedIds.includes(d.id) ? { ...d, approved: { th: true, en: false } } : d));
-  return run({ mode: 'release', contentDir, templatesDir: cleanTemplates(), assetsDir: releaseAssets(), privateDir: withStage(withStage(privateDir(list, { skip: ['p-7-320'] }), 2), 7) });
+  return run({ mode: 'release', contentDir, templatesDir: cleanTemplates(), assetsDir: releaseAssets(), privateDir: withOld(privateDir(list, { skip: ['p-7-soft'] })) });
 }
 
 test('release: only approved dentists and their photos; no badge and no marker', () => {
@@ -233,7 +251,8 @@ test('release: only approved dentists and their photos; no badge and no marker',
   const html = read('dentists/index.html');
   assert.deepEqual(cards(html).map((c) => strip(/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(c)[1])), [NAMES[1], NAMES[4]]);
   assert.doesNotMatch(html, /sample-badge|data-ph|\[PH/);
-  assert.deepEqual(readdirSync(join(outDir, 'assets/img/dentists')).sort(), ['p-2-320.webp', 'p-2-640.webp', 'p-2-cutout.webp', 'p-2-face.webp', 'p-5-320.webp', 'p-5-640.webp']);
+  assert.deepEqual(readdirSync(join(outDir, 'assets/img/dentists')).sort(), ['p-2-soft-face.webp', 'p-2-soft.webp', 'p-5-soft-face.webp', 'p-5-soft.webp']);
+  noOldPicture(outDir, [2, 5]);
   for (const n of [NAMES[0], NAMES[6]]) assert.ok(!html.includes(n));
 });
 

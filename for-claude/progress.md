@@ -1870,3 +1870,19 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open: a look on a real iPhone and a slow Android phone; the clinic's check of the ticket's words.
 - Next: Pao decides.
 - Decisions made: see decisions.md 2026-12-29 (P2-A5 changed). Skill conflicts: none.
+
+## Task P2-A6 — Phase 2: dentists page in the soft look, and four approved changes (2026-12-31)
+
+- Part 0 (changes Pao had approved, checked and committed one by one): `line_verified` true (`b93f17d`), leaning button to the dentists (`68f8649`), /promotions/ as bands of colour (`2c542d4`), /faq/ in coloured panels (`a8580b7`).
+- Repaired there: focus ring of the leaning button clear of its corners; bands rest off the screen (`promotions.js`), hairlines at the water, a band without photo, price paper in forced colours; answers and phone numbers on /faq/ inside their cards at 200 % text on phones.
+- Dentists page: new `dentists.css`, `dentists.js`, `templates/pages/dentists.html`. Person in front of two soft shapes, slow water, few petals, own colours per dentist, change under a second. Only the pair `-soft.webp` and `-soft-face.webp` reaches the site; `.gitignore`, `privacy.mjs`, `check-private`, `check-html` and tests know the new names, and tests lay the older files beside the pair and look for them in the build.
+- Removed: the old stage (script, styles) and `for-claude/scripts/dentist-outlines.py`. Kept, because the braces page and /about/ use them: `stage-sun.html` and the `--color-stage-*` tokens. The older private files stay where they are.
+- Found while looking and corrected: the page title was missing in the plain list (no JavaScript, print, forced colours); on phones the page below moved from one dentist to the next; petals drifted in their own directions, some upwards; the seventh portrait fell on a second line at 1920; the stage was up to 69px higher than common laptop windows; arrows over the title and facts past the edge at 200 % text on phones.
+- Compared by content: 0 of the older private files in `dist/`, 14 files of the new pair.
+- First view, phone, slow 4G, processor 4x slower, median of 5, before → after: first paint 2088 → 2036 ms, largest 2352 → 2224 ms, 668 → 361 kB, shift 0. Pictures a second at 390, density 2, 4x slower: 144 at rest, 141 with a change every second (the graphics chip is not slowed down).
+- Checks on the final code: unit tests 579/579; check.mjs 6 of 6 PASS; layout groups 9D 193 and 9F 124 rows, 0 FAIL. Part 0 on its final code: 9H 337, 9L 622, `p2-a5-moves` 68, `p2-a5-questions` all PASS; 9J 414 and 9M 393 before the last two paddings on /faq/ and one rule for forced colours on /promotions/. Groups 1 to 19 ran once in Part 0: the FAILs were rules for the old look (changed) or the 200 % text above (corrected).
+- Check rules, old → new (`layout-check.playwright.js`): 9F parts B and C written for the new stage; portraits of the list 73:90 instead of 3:4; 9H a promotion is a band; 7I and the contrast of the price know the new papers; `p2-a5-moves` allows half a pixel of rounding.
+- Screenshots: `screenshots/p2-a6-*.png` (button, promotions, faq). Of the dentists page none is tracked.
+- Open: a look on a real iPhone and a slow Android phone (swipe on the person); the clinic's approval of each dentist's entry and of the drawing; `site_url`.
+- Next: Pao decides.
+- Decisions made: see decisions.md 2026-12-31 (P2-A6). Skill conflicts: none.

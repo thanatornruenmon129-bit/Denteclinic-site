@@ -14,3 +14,11 @@ content-private/
 *-cutout.*
 *-face.webp
 *-outline.json
+# P2-A6: the pair the page shows (half length, small portrait)
+*-soft.webp
+*-soft.png
+*-soft.jpg
+*-soft.jpeg
+*-soft.avif
+*-soft.svg
+*-soft-face.*

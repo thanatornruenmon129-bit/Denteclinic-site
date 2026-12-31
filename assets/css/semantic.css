@@ -38,11 +38,16 @@
   --color-step-1: var(--sun-200); --color-step-2: var(--pink-100); --color-step-3: var(--peach-300);   /* P2-A2: the cards of the first visit */
   --color-step-mark-1: var(--apricot-400); --color-step-mark-2: var(--pink-400); --color-step-mark-3: var(--tangerine-600); --color-step-mark-4: var(--sun-400);   /* the shape behind each drawing */
   --color-icon-tint: var(--apricot-300);       /* P2-A2: the soft fill of the service drawings (gum, plate, pulp); teeth are --color-surface */
-  --color-stage-water: var(--peach-250);       /* Phase 2: dentists stage, before the water is drawn */
-  --color-stage-sheet: var(--apricot-100);     /* its information side */
-  --color-stage-sun: var(--sun-pale); --color-stage-sun-dot: var(--sun-dot);   /* the sun behind the portrait */
+  --color-stage-water: var(--peach-250);       /* P2-A3: the play corner on /about/ */
+  --color-stage-sheet: var(--apricot-100);     /* its floor; the braces stage */
+  --color-stage-sun: var(--sun-pale); --color-stage-sun-dot: var(--sun-dot);   /* the sun behind the braces model */
   --color-stage-line: var(--apricot-300);      /* P2-A3b: where the wall of the play corner meets the floor */
-  --color-stage-accent: var(--tangerine-600);  /* cut-paper edge, round buttons, chosen portrait; never text */
+  --color-stage-accent: var(--tangerine-600);  /* lines, marks and round buttons of the braces stage and the play corner; never text */
+  /* P2-A6: /dentists/: ground and shape of each dentist, first name and arrows (≥ 4.9:1 on every ground), ring of the chosen portrait, petals */
+  --color-person-ground-1: var(--blush-100); --color-person-ground-2: var(--blossom-50); --color-person-ground-3: var(--butter-100); --color-person-ground-4: var(--apricot-100); --color-person-ground-5: var(--shell-100); --color-person-ground-6: var(--wheat-100); --color-person-ground-7: var(--linen-100);
+  --color-person-shape-1: var(--peach-300); --color-person-shape-2: var(--blossom-150); --color-person-shape-3: var(--butter-300); --color-person-shape-4: var(--apricot-300); --color-person-shape-5: var(--shell-300); --color-person-shape-6: var(--wheat-300); --color-person-shape-7: var(--linen-300);
+  --color-person-name: var(--flame-800); --color-person-ring: var(--flame-750);
+  --color-petal-1: var(--pink-100); --color-petal-2: var(--blossom-200); --color-petal-3: var(--white);
   --color-paper-number: var(--flame-750);      /* P2-A2b: the large opening times on white paper (5.06:1), whatever the CTA option */
   --color-game-ink: var(--game-ink); --color-game-sign: var(--game-orange); --color-game-button: var(--game-sun); --color-game-done: var(--game-teal-600); --color-game-track: var(--game-track); --color-game-warn: var(--game-red);   /* P2-A4: the frame of the article games */
   --color-go: var(--go-700); --color-go-mid: var(--go-500); --color-go-light: var(--go-300);   /* P2-A5: the booking button when it is touched; the lighter ones only sweep past */

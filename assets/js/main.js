@@ -302,7 +302,7 @@
     items.forEach(function (item) { watch.observe(item); });
   }
 
-  /** /dentists/ (P2-A2): the stage draws itself from the list (dentists.js). If that did not work, the list shows again. */
+  /** /dentists/ (P2-A2, P2-A6): the stage fills itself from the list (dentists.js). If that did not work, the list shows again. */
   function initStageGuard() {
     window.addEventListener('load', function () {
       window.setTimeout(function () {

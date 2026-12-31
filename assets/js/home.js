@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', function () {      // after main.j
   // Three sheets, back to front: [phase, speed and direction, height above the front one, depth of the waves]. Heights in pixels.
   const SHEETS = [[2.1, 0.8, 15, 1.2], [4.2, -0.62, 8, 1.08], [0, 1, 0, 1]], REST = 16, DEEP = 9, STILL = 3;
   const length = (w) => clamp(w * 0.62, 520, 1150);        // of a wave
-  const turn = 2 * Math.PI / 30;                           // one wave in 30 s: 20 % slower than the sun of the dentists page
+  const turn = 2 * Math.PI / 30;                           // one wave in 30 s
   // height of the water of sheet s at x, between -1.22 and 1.22; k: 2π / length
   const ripple = (s, x, k, t) => 0.72 * Math.sin(k * x - turn * t * s[1] + s[0]) + 0.34 * Math.sin(k * 1.9 * x + turn * 1.4 * t * s[1] + s[0] * 2) + 0.16 * Math.sin(k * 3.3 * x - turn * 2.1 * t + s[0]);
   // tide:end

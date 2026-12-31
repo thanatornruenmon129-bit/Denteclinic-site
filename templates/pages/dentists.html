@@ -1,36 +1,35 @@
   <main id="main">
     <!-- Task 4a: /dentists/ (MASTER §1.1, §15.2.2). Names, qualifications and licence numbers exactly as in the private data
          file (never in git); no titles, bios or claims (MASTER §8.1).
-         P2-A2: with JavaScript the list below becomes the stage: dentists.js reads everything from the list and draws. Without
-         it, in print and in forced colours the list itself shows. -->
+         P2-A6: with JavaScript the page header becomes the stage: dentists.js reads every fact from the list below and shows one
+         dentist at a time. Without it, in print and in forced colours it is a plain header and the list itself shows. -->
     <div class="dentists">
-      <div class="page-header"{{#if dentists_preview}} data-ph="list"{{/if}}>
-        <div class="container dentist-head">
-          <h1 class="page-header__title">{{page.title}}</h1>
-{{#if dentists_preview}}          <span class="sample-badge">ตัวอย่าง</span>
-{{/if}}        </div>
-      </div>
-      <div class="dentist-stage" data-stage>
-        <canvas class="stage-sea" aria-hidden="true"></canvas>
-{{> stage-sun}}        <div class="stage-who" aria-hidden="true"><div class="stage-fig"><div class="stage-move"></div></div></div>
-        <canvas class="stage-wave" aria-hidden="true"></canvas>
-        <svg class="stage-tear" aria-hidden="true" focusable="false"></svg>
-        <div class="stage-steps" hidden>
-          <button type="button" data-step="-1" aria-label="ท่านก่อนหน้า"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 15l7-7 7 7"/></svg></button>
-          <button type="button" data-step="1" aria-label="ท่านถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7"/></svg></button>
+      <div class="page-header dentist-stage" data-stage{{#if dentists_preview}} data-ph="list"{{/if}}>
+        <div class="stage-petals" aria-hidden="true"></div>
+        <div class="container stage-in">
+          <div class="dentist-head">
+            <h1 class="page-header__title">{{page.title}}</h1>
+{{#if dentists_preview}}            <span class="sample-badge">ตัวอย่าง</span>
+{{/if}}          </div>
+          <div class="stage-pick" role="group" aria-label="เลือกทันตแพทย์"></div>
+          <div class="stage-who"><span class="stage-shape stage-shape--back"></span><span class="stage-shape"></span></div>
+          <div class="stage-card">
+            <div class="stage-words"></div>
+            <div class="stage-steps">
+              <button type="button" data-step="-1" aria-label="ท่านก่อนหน้า"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
+              <button type="button" data-step="1" aria-label="ท่านถัดไป"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
+            </div>
+          </div>
         </div>
-        <div class="stage-info">
-          <div class="stage-bars"></div>
-          <div class="stage-pick" role="group" aria-label="เลือกทันตแพทย์" hidden></div>
-        </div>
+        <div class="stage-water" aria-hidden="true"><i></i><i></i><i></i></div>
         <p class="visually-hidden" aria-live="polite" data-say></p>
       </div>
       <div class="section page-body">
         <div class="container">
           <ul class="dentist-list" role="list">
-{{#each dentists}}            <li class="dentist-card" data-title="{{this.title}}" data-first="{{this.first}}" data-last="{{this.last}}" data-parts="{{this.parts}}" data-licence="{{this.licence_no}}"{{#if this.stage}} data-cutout="{{this.stage.cutout}}" data-face="{{this.stage.face}}" data-outline="{{this.stage.outline}}"{{else}}{{#if this.photo}} data-print="{{this.photo.large}}"{{/if}}{{/if}}>
+{{#each dentists}}            <li class="dentist-card" data-look="{{this.look}}" data-title="{{this.title}}" data-first="{{this.first}}" data-last="{{this.last}}" data-parts="{{this.parts}}" data-licence="{{this.licence_no}}"{{#if this.photo}} data-picture="{{this.photo.picture}}" data-face="{{this.photo.face}}"{{/if}}>
               <div class="dentist-card__photo">
-{{#if this.photo}}                <img src="{{this.photo.src}}" srcset="{{this.photo.srcset}}" sizes="(min-width: 1248px) 260px, (min-width: 1024px) 21vw, 128px" width="640" height="853" alt="{{this.name}}" decoding="async" loading="lazy">
+{{#if this.photo}}                <img src="{{this.photo.picture}}" width="730" height="900" alt="{{this.name}}" decoding="async" loading="lazy">
 {{else}}                <svg class="dentist-card__blank" viewBox="0 0 80 100" aria-hidden="true" focusable="false"><circle cx="40" cy="38" r="16"/><path d="M10 92c2-20 14-30 30-30s28 10 30 30"/></svg>
 {{/if}}              </div>
               <div class="dentist-card__text">

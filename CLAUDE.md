@@ -77,7 +77,7 @@ If anything in the plan is unclear or conflicts with MASTER, STOP and ask Pao. D
 - Hex colours: `primitives.css` for normal CSS; shaders, 3D materials and drawings keep theirs in their own file.
 - New interface labels are drafts and are listed in the report. Medical statements only from `content/`.
 - Checks while working: only the affected layout groups, once, on the final code.
-- Dentists: cut-outs, small portraits and outlines are `content-private/dentists/<photo>-cutout.webp`, `-face.webp`, `-outline.json`, made by `python for-claude/scripts/dentist-outlines.py`. Screenshots of that page only in `for-claude/scratch/`.
+- Dentists page (P2-A6, the soft look): each dentist has two private files, `content-private/dentists/<photo>-soft.webp` (730×900, transparent) and `<photo>-soft-face.webp` (192×192); only these two reach `dist/` (tests and `check-html` look). One dentist is shown as a drawing only: never use a photo of this dentist, and never write code that fits only this drawing, it may be exchanged under the same name. The older files (`-320`, `-640`, `-cutout`, `-face`, `-outline`) lie unused in the private folder. Page: `dentists.css`, `dentists.js`; colours `--color-person-*` by the number of the id. Screenshots of that page only in `for-claude/scratch/`.
 
 ## 4. Skill rules
 

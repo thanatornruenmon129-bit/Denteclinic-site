@@ -32,8 +32,8 @@ const json = (path) => JSON.parse(readFileSync(join(ROOT, path), 'utf8').replace
 // "<mode> <blob> <stage>\t<path>"
 const tracked = list('ls-files', '-s', '-z').map((l) => ({ blob: l.split(' ')[1], path: l.slice(l.indexOf('\t') + 1) }));
 for (const { path } of tracked) if (path.startsWith('content-private/')) r.fail(`${path}: a private file is tracked by git`);
-// Phase 2 (P2-A2): these names belong to the cut-outs, small portraits and outlines of content-private/dentists/ only
-for (const { path } of tracked) if (PRIVATE_NAME.test(path)) r.fail(`${path}: named like a cut-out, a small portrait or an outline of a dentist`);
+// Phase 2 (P2-A2): these names belong to the pictures, cut-outs, small portraits and outlines of content-private/dentists/ only
+for (const { path } of tracked) if (PRIVATE_NAME.test(path)) r.fail(`${path}: named like a picture, a small portrait or an outline of a dentist`);
 
 if (!existsSync(join(ROOT, 'content-private', 'dentists.json'))) {
   r.note('no content-private/dentists.json on this computer: nothing to compare');
@@ -62,16 +62,16 @@ const blobs = new Set(photos.map((f) => {
 for (const { path, blob } of tracked) if (blobs.has(blob)) r.fail(`${path}: a copy of a private portrait`);
 
 
-// Phase 2 (P2-A2): a picture written into a text (base64), an outline drawn in a text, a picture saved again in the size of a cut-out.
+// Phase 2 (P2-A2): a picture written into a text (base64), an outline drawn in a text, a picture saved again in the size of a cut-out or (P2-A6) of the half-length pictures.
 const isPicture = (f) => /\.(?:webp|png|jpe?g)$/i.test(f);
 const finder = pictureFinder({
   pictures: photos.filter(isPicture).map((f) => readFileSync(join(photoDir, f))),
   outlines: photos.filter((f) => f.endsWith('.json')).map((f) => readFileSync(join(photoDir, f), 'utf8')),
 });
 for (const { path, text } of files) { const kind = finder(text); if (kind) r.fail(`${path}: holds a dentist's ${kind}`); }
-const cutouts = new Set(photos.filter((f) => /-cutout\./.test(f)).map((f) => String(pictureSize(readFileSync(join(photoDir, f))))));
+const cutouts = new Set(photos.filter((f) => /-(?:cutout|soft)\./.test(f)).map((f) => String(pictureSize(readFileSync(join(photoDir, f))))));
 for (const { path } of tracked) {
-  if (cutouts.size && /\.(?:webp|png)$/i.test(path) && existsSync(join(ROOT, path)) && cutouts.has(String(pictureSize(readFileSync(join(ROOT, path)))))) r.fail(`${path}: a picture in exactly the size of a cut-out`);
+  if (cutouts.size && /\.(?:webp|png)$/i.test(path) && existsSync(join(ROOT, path)) && cutouts.has(String(pictureSize(readFileSync(join(ROOT, path)))))) r.fail(`${path}: a picture in exactly the size of a dentist's picture`);
 }
 
 r.note(`${tracked.length} tracked files compared with ${dentists.length} dentists and ${photos.length} portrait files`);

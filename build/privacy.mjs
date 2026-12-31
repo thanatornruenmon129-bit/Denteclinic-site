@@ -49,9 +49,9 @@ export function findPrivate({ files, dentists, licensee, allow = {} }) {
   return found;
 }
 
-// Phase 2 (P2-A2): the cut-outs, small portraits and outlines of the dentists page. The blob comparison in check-private.mjs finds
+// Phase 2 (P2-A2, P2-A6): the half-length pictures, cut-outs, small portraits and outlines of the dentists page. The blob comparison in check-private.mjs finds
 // an exact copy; these find one that was renamed into a text (base64), drawn as a path, saved again in another format, or named so.
-export const PRIVATE_NAME = /(?:^|\/)[^/]*-(?:cutout|face|outline)\.(?:webp|png|jpe?g|avif|gif|svg|json)$/i;
+export const PRIVATE_NAME = /(?:^|\/)[^/]*-(?:cutout|soft|face|outline)\.(?:webp|png|jpe?g|avif|gif|svg|json)$/i;
 
 // Width and height of a WebP or PNG from its first bytes, or null.
 export function pictureSize(b) {

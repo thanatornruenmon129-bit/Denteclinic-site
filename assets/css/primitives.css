@@ -19,9 +19,14 @@
   --honey-100:#FFEAB0; --coral-100:#FFD6C8; --blush-100:#FFE3D3; --marigold-100:#FFE2A8; --rose-100:#FFD8E0; --sand-100:#F8E2C6;
   /* Task 8D (Pao 2026-12-01, option b; MASTER v1.16 §3.2.2): warm brown for the First visit journey path only. */
   --brown-500:#9A6B47;
-  /* Phase 2 (P2-A2, P2-A2b): the dentists stage. peach-250 = the water before it is drawn; sun-pale and sun-dot = the sun; tangerine = its
+  /* Phase 2 (P2-A2, P2-A2b): first the dentists stage, now the braces model and the play corner. peach-250 = the wall of the play corner; sun-pale and sun-dot = the sun; tangerine = its
      cut-paper edge and round buttons (white sign on it 3.17:1). Pink = first visit cards only. Never a text colour. */
   --pink-100:#FCCFE0; --pink-400:#F58FB6; --tangerine-600:#EC6A1C; --peach-250:#FFCFA3; --sun-pale:#FFE9A6; --sun-dot:#FFC94F;
+
+  /* Phase 2 (P2-A6): the dentists page in the soft look: ground (pale) and shape behind the person, a pair for each. Text on the pale ones only. */
+  --blossom-50:#FFE4EA; --blossom-150:#FDBFD3; --blossom-200:#F9BCD2;
+  --butter-100:#FFEFC4; --butter-300:#FFDF80; --shell-100:#FFE0D6; --shell-300:#FFB9A3;
+  --wheat-100:#FFE9CC; --wheat-300:#FFD08A; --linen-100:#FCE6DA; --linen-300:#F9C9AE;
 
   /* Phase 2 (P2-A5): the booking button turns green. go-700 is darker than the green of LINE: white text on it 5.0:1. */
   --tangerine-300:#FF9D5C;   /* the promotion card: brown-900 on it 7.0:1 */

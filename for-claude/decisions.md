@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-31 — P2-A6: dentists page in the soft look
+- **Pao (brief):** the prototype is approved: soft shapes, water and petals instead of sun and torn paper. One dentist is shown as a drawing only; no photo of this dentist may reach the site. The drawing may be exchanged later under the same name.
+- **Pao, Part 0:** LINE booking checked on a real phone, leaning button on the home page, promotions as bands, questions in coloured panels are approved.
+- **Claude (build), a dentist keeps the colours of the own number,** also when another one is not shown.
+- **Claude (build), both names on one line** up to a window height of 760px, from 1100px width up to 840px, so that the stage fits the first screen of common laptops.
+- **Claude (build), petals behind heading and name need 3:1, not 4.5:1:** both are large bold text (32px and more); the darkest petal gives 4.07. On the grounds themselves all text has at least 4.5.
+- **Claude (build), a missing picture of the pair stops the build** and is named; the older files are never a substitute.
+
 ## 2026-12-29 — P2-A5 changed: no wave over the hero, no tearing paper
 - **Pao, after seeing it on the page:** both pieces are removed completely, code included: the wave that rises over the hero while scrolling, and all paper animation in "ที่เดนเต้มีอะไรบ้าง" (tear, curl, strips that unroll, swinging print, sentence that writes itself). No section of the home page may stay in place or be covered while scrolling, unless Pao asks.
 - **Pao, what stays:** the water at the lower edge of the hero as it is at rest, the still look of the paper, the stripes in the dentists button, the ticket, the two hero buttons, the orange promotions, the questions, the hidden badges. The section has its height from before P2-A5.
