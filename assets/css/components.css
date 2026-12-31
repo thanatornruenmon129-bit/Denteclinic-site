@@ -1609,77 +1609,8 @@
   }
 }
 /* ---------- Promotions page /promotions/ (Task 5, MASTER §14.3.2 C) ---------- */
-/* One open block per promotion on the page colour, not a card: photo, then title, terms and the LINE button. From 1024px
-   the photo stands left of the text. */
-.promo-blocks {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
-}
-.promo-block {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5) var(--space-7);
-  align-items: start;
-  container: promo-block / inline-size;
-}
-.promo-block + .promo-block {
-  padding-block-start: var(--space-8);
-  border-block-start: 1px solid var(--color-border-subtle);
-}
-/* P2-A2: the picture fills the free side of the page and lies on a paper shape of its own, a little to one side. */
-.promo-block__img { margin-block-end: var(--space-2); box-shadow: -0.625rem 0.625rem 0 var(--color-accent-spot); }
-.promo-block__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
-}
-.promo-facts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-  margin: 0;
-}
-.promo-facts__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-1) var(--space-5);
-}
-.promo-facts dt { color: var(--color-text-muted); }
-.promo-facts dd { margin: 0; }
-.promo-facts__price {
-  color: var(--color-text-accent);
-  font-family: var(--font-heading);
-  font-size: var(--text-price);
-  font-weight: 600;
-  line-height: var(--leading-price);
-  font-variant-numeric: tabular-nums;
-}
+/* Its styles are the page's own: promotions.css. */
 .promo-empty { gap: var(--space-4); }
-@container promo-block (width >= 34em) {         /* label left of its text: from 768px (39em), never at large text */
-  .promo-facts__row {
-    grid-template-columns: 11rem minmax(0, 1fr); /* 176px: "เลขที่อนุมัติโฆษณา" */
-    align-items: baseline;
-  }
-}
-@media (min-width: 1024px) {
-  .promo-block:has(> .promo-block__img) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
-  .promo-block:has(> .promo-block__img) .promo-facts__row { grid-template-columns: 8.5rem minmax(0, 1fr); }   /* 136px */
-  .promo-block__img + .promo-block__body { container: promo-body / inline-size; }
-  @container promo-body (width < 20em) {         /* large text: the label above its value */
-    .promo-block:has(> .promo-block__img) .promo-facts__row { grid-template-columns: minmax(0, 1fr); }
-  }
-  .promo-block__img { box-shadow: -1rem 1rem 0 var(--color-accent-spot); }
-}
-/* Task 7b: no photo: the title left of its terms from 1024px (51em), as the rows of the service pages (.info-row). */
-@container promo-block (width >= 48em) {
-  .promo-block__body:only-child {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    column-gap: var(--space-6);
-    align-items: baseline;
-  }
-  .promo-block__body:only-child > :not(h2) { grid-column: 2; }
-}
 
 /* Task 8E (Pao 2026-12-01, MASTER v1.17 §6.2.8 rule 9): at ≥ 1024 the Promotions scrollbar stays visible but thin
    (6px) and warm: --color-border-strong thumb (stone-500) on a --color-surface-soft track (peach-100), 3.83:1 (≥ 3).

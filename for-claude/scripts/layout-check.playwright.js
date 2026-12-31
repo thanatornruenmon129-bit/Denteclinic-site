@@ -3605,7 +3605,7 @@ async (realPage) => {
       if (!t.textContent.trim()) continue;
       const el = t.parentElement; if (!shown(el)) continue;
       textNodes++;
-      const s = getComputedStyle(el), strip = el.closest('.promo-card__price'), paper = strip && getComputedStyle(strip, '::before').backgroundColor /* P2-A5: the price stands on its own strip of paper */, bg = paper && rgb(paper).length === 3 ? paper : bgOf(el), fs = parseFloat(s.fontSize), bold = +s.fontWeight >= 700;
+      const s = getComputedStyle(el), strip = el.closest('.promo-card__price, .promo-facts__price'), paper = strip && getComputedStyle(strip, '::before').backgroundColor /* P2-A5: the price stands on its own strip of paper; 31 Dec: on /promotions/ too */, bg = paper && rgb(paper).length === 3 ? paper : bgOf(el), fs = parseFloat(s.fontSize), bold = +s.fontWeight >= 700;
       if (!bg) { lowC.push(`"${t.textContent.trim().slice(0, 14)}" on a translucent fill`); continue; }
       const need = fs >= 24 || (bold && fs >= 18.66) ? 3 : 4.5, r = ratio(s.color, bg);
       if (r < need) lowC.push(`"${t.textContent.trim().slice(0, 14)}" ${r.toFixed(2)}:1 < ${need}`);
@@ -4101,9 +4101,10 @@ async (realPage) => {
         check(base.targets.length === 0, `${label} targets: under 44 × 44: ${base.targets.join(', ') || 'none'}`);
         check(base.h1s === 1 && base.h1First && base.skips === 0 && base.h1 === 'โปรโมชัน', `${label} headings: ${base.h1s} h1 "${base.h1}", first in main ${base.h1First}, ${base.skips} level skips`);
         check(base.textNodes > 0 && base.lowC.length === 0, `${label} contrast: ${base.textNodes} text nodes in main, below the limit: ${base.lowC.join('; ') || 'none'}`);
-        // P2-A2: the site data has its (AI) picture again, with the badge; from 1024px it fills the free side: ≥ 52 % of the block
-        if (name === 'site data') check(m.blocks.length === 1 && !m.empty && picOk(m.blocks[0].pic, w >= 1024) && Math.abs(m.blocks[0].pic.ratio - 16 / 9) < 0.02 && m.blocks[0].share >= (w >= 1024 ? 0.52 : 0.99) && m.blocks[0].badge && m.blocks[0].order && m.blocks[0].minFs >= 15 && /X,XXX บาท ตัวอย่าง/.test(m.blocks[0].text), `${label} blocks: ${m.blocks.length}, picture ${w >= 1024 ? 'beside' : 'above'} its text, ${(m.blocks[0].share * 100).toFixed(0)} % of the width, badge ${m.blocks[0].badge}, LINE after the terms, text ≥ 15px, "X,XXX บาท ตัวอย่าง" in "${m.blocks[0].text.slice(0, 60)}"`);
-        else check(m.blocks.length === n && m.empty === (n === 0) && m.blocks.every((b) => picOk(b.pic, w >= 1024) && Math.abs(b.pic.ratio - 16 / 9) < 0.02 && b.order && b.minFs >= 15), `${label} blocks: ${m.blocks.length} (want ${n}), empty state ${m.empty}, photo ${w >= 1024 ? 'beside' : 'above'} its text at 16:9, LINE after the terms, text ≥ 15px: ${m.blocks.every((b) => picOk(b.pic, w >= 1024) && b.order && b.minFs >= 15)}`);
+        // Pao, 31 Dec: a promotion is a band over the whole width: from 768px the photo is its left half, as high as the band; below it lies above the text, 16:9
+        const side = w >= 768, band = (b) => picOk(b.pic, side) && (side || Math.abs(b.pic.ratio - 16 / 9) < 0.03) && b.share >= (side ? 0.48 : 0.99) && b.order && b.minFs >= 15;
+        if (name === 'site data') check(m.blocks.length === 1 && !m.empty && band(m.blocks[0]) && m.blocks[0].badge && /X,XXX บาท ตัวอย่าง/.test(m.blocks[0].text), `${label} blocks: ${m.blocks.length}, picture ${side ? 'beside' : 'above'} its text, ${(m.blocks[0].share * 100).toFixed(0)} % of the width, badge ${m.blocks[0].badge}, LINE after the terms, text ≥ 15px, "X,XXX บาท ตัวอย่าง" in "${m.blocks[0].text.slice(0, 60)}"`);
+        else check(m.blocks.length === n && m.empty === (n === 0) && m.blocks.every(band), `${label} blocks: ${m.blocks.length} (want ${n}), empty state ${m.empty}, photo ${side ? 'beside its text, half the band' : 'above its text at 16:9'}, LINE after the terms, text ≥ 15px: ${m.blocks.every(band)}`);
       }
     }
     // the home section

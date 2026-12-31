@@ -1,0 +1,162 @@
+/* The page /promotions/ (Task 5, MASTER §14.3.2 C; Pao, 31 Dec: too plain before). A promotion is a band of colour over the whole width: the
+   photo runs to the edge of the page, water in the colour of the band lies along it, the price stands on torn paper as on the home. */
+@layer components {
+  .promo-page {
+    /* one wave of 360px, repeated; the same two drawings as in home.css (the pages do not load each other's styles) */
+    --ripple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 24' preserveAspectRatio='none'%3E%3Cpath d='M0 24L0 11.9L12 13.6L24 14.4L36 14.3L48 13.5L60 12.4L72 11.4L84 10.8L96 10.7L108 11.3L120 12.1L132 12.9L144 13.3L156 13.1L168 12.3L180 11.1L192 9.5L204 8L216 6.5L228 5.3L240 4.3L252 3.4L264 2.6L276 2.1L288 1.9L300 2.2L312 3.2L324 5L336 7.2L348 9.7L360 11.9L360 24Z'/%3E%3C/svg%3E");
+    --ripple-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 360' preserveAspectRatio='none'%3E%3Cpath d='M24 0L11.9 0L13.6 12L14.4 24L14.3 36L13.5 48L12.4 60L11.4 72L10.8 84L10.7 96L11.3 108L12.1 120L12.9 132L13.3 144L13.1 156L12.3 168L11.1 180L9.5 192L8 204L6.5 216L5.3 228L4.3 240L3.4 252L2.6 264L2.1 276L1.9 288L2.2 300L3.2 312L5 324L7.2 336L9.7 348L11.9 360L24 360Z'/%3E%3C/svg%3E");
+    overflow-x: clip;
+    padding-block-end: var(--space-8);
+  }
+  .promo-page > .promo-empty { padding-block-start: var(--space-8); }
+  .promo-block {
+    --ground: var(--color-promo); --light: var(--color-promo-light); --spot: var(--color-accent-spot);
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background-color: var(--ground);
+    color: var(--color-text);
+    &:nth-child(even) { --ground: var(--color-accent-spot); --light: var(--color-service-tint-2); --spot: var(--color-promo); }
+  }
+  /* water along the edges: the page's own colours wash over the first and the last band; between two bands the lower one washes over the upper */
+  .promo-blocks > .promo-block {
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      inset: -1.4375rem auto auto 0;
+      inline-size: calc(100% + 22.5rem);
+      block-size: 1.5rem;
+      background-color: var(--ground);
+      mask: var(--ripple) 0 0 / 22.5rem 100% repeat-x;
+      clip-path: inset(1px 0 0);                   /* the first row of a repeated mask can show as a hairline */
+      pointer-events: none;
+    }
+    &:first-child::before { inset: -2px auto auto -22.5rem; background-color: var(--color-surface-tint); rotate: 180deg; }
+    &::after { content: none; }
+    &:last-child::after { content: ""; inset: auto auto -1px 0; background-color: var(--color-bg); }
+  }
+  .promo-blocks { overflow-x: clip; }
+  .promo-block__shapes {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    &::before,
+    &::after { content: ""; position: absolute; border-radius: 47% 53% 61% 39% / 44% 57% 43% 56%; }
+    &::before { inset: auto -8rem -9rem auto; inline-size: max(20rem, 46%); aspect-ratio: 1.5; background-color: var(--light); }
+    &::after { inset: 2.5rem -3rem auto auto; inline-size: clamp(8rem, 17vw, 19rem); aspect-ratio: 1.08; background-color: var(--spot); }
+  }
+  .promo-block__img {
+    isolation: isolate;
+    background-color: var(--ground);
+    overflow: clip;
+    border-radius: 0;
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: auto auto -1px 0;
+      inline-size: calc(100% + 22.5rem);
+      block-size: 1.5rem;
+      background-color: var(--ground);
+      mask: var(--ripple) 0 0 / 22.5rem 100% repeat-x;
+      clip-path: inset(1px 0 0);
+    }
+    > img:not(.decor-accent) { block-size: calc(100% - 1px); }          /* ends under the water: no line of the photo at the edge of the band */
+    &::before { block-size: 2.25rem; background-color: var(--light); opacity: 0.85; mask-position: 9rem 0; }
+    > .photo__badge { z-index: 2; }
+  }
+  .promo-block__body {
+    container: promo-body / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: var(--space-5);
+    padding: var(--space-5) max(1rem, 50% - 37.5rem) var(--space-7);
+    > h2 { font-size: clamp(2rem, 4.2vw, 3.75rem); line-height: 1.25; text-wrap: balance; }   /* 32 to 60px */
+  }
+  .promo-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; }
+  .promo-facts__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1) var(--space-5);
+    > dt { font-family: var(--font-heading); font-weight: 600; }
+    > dd { margin: 0; }
+  }
+  @container promo-body (width >= 22em) {          /* label left of its text; never at large text */
+    .promo-facts__row { grid-template-columns: 8.5rem minmax(0, 1fr); align-items: baseline; }
+    .promo-facts__row--price { align-items: center; }
+  }
+  /* the price on a torn strip */
+  .promo-facts__price {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    padding: 0.4rem 1.75rem 0.45rem 1rem;
+    color: var(--color-paper-number);
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 3.4vw, 3rem);        /* 28 to 48px */
+    font-weight: 600;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    filter: drop-shadow(3px 4px 0 color-mix(in srgb, var(--color-promo-button) 30%, transparent));
+    rotate: -2deg;
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-color: var(--color-surface);
+      clip-path: polygon(0.8% 5%, 14% 2%, 31% 5%, 52% 1%, 73% 4%, 91% 0%, 98.6% 2%, 99.8% 12%, 96.8% 21%, 98.4% 31%, 96.9% 42%, 99% 53%, 97% 64%, 98% 74%, 96.6% 85%, 99.3% 97%, 84% 99%, 61% 96.5%, 40% 100%, 19% 97%, 0% 99%, 0.6% 52%);
+    }
+  }
+  .promo-block .btn-primary { background-color: var(--color-promo-button); border-color: var(--color-promo-button); color: var(--color-surface); &:active { background-color: var(--color-text); } }
+  @media (hover: hover) { .promo-block .btn-primary:hover { background-color: var(--color-text); } }
+  .promo-block .service-cta__call a { color: inherit; }
+  .promo-facts .dot-list > li::before { background-color: currentColor; }   /* the apricot dab does not show on the band */
+  @media (min-width: 768px) {
+    .promo-block__body:only-of-type { padding: var(--space-8) max(2rem, 50% - 37.5rem); }   /* no photo: the side margins of the page */
+    .promo-block:has(> .promo-block__img) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-block-size: clamp(26rem, 38vw, 40rem);
+      > .promo-block__img { block-size: 100%; aspect-ratio: auto; }
+      > .promo-block__body { padding: 5rem max(2rem, 100% - 37.5rem) 5rem clamp(1.5rem, 4vw, 4.5rem); }
+      > .promo-block__img {
+        &::before,
+        &::after {
+          inset: 0 -1px auto auto;
+          inline-size: 3.25rem;
+          block-size: calc(100% + 22.5rem);
+          mask: var(--ripple-up) 0 0 / 100% 22.5rem repeat-y;
+          clip-path: inset(0 0 0 1px);
+        }
+        > img:not(.decor-accent) { inline-size: calc(100% - 1px); block-size: 100%; }
+        &::before { inline-size: 5.25rem; mask-position: 0 9rem; }
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes promo-along { to { transform: translateX(-22.5rem); } }
+    @keyframes promo-up { to { transform: translateY(-22.5rem); } }
+    @keyframes promo-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.06, 0.95) rotate(7deg); } }
+    @keyframes promo-turn { to { transform: rotate(1turn); } }
+    .promo-blocks > .promo-block { &::before { animation: promo-along 26s linear infinite; } &::after { animation: promo-along 34s linear infinite; } }
+    .promo-block__shapes { &::before { animation: promo-breathe 12s ease-in-out infinite; } &::after { animation: promo-turn 40s linear infinite; } }
+    .promo-block__img { &::after { animation: promo-along 24s linear infinite; } &::before { animation: promo-along 33s linear infinite reverse; } }
+    @media (min-width: 768px) { .promo-block__img { &::before, &::after { animation-name: promo-up; } } }
+    .promo-blocks > .promo-block.is-away {         /* off the screen (promotions.js) */
+      &, & > .promo-block__shapes, & > .promo-block__img { &::before, &::after { animation-play-state: paused; } }
+    }
+  }
+  @media (forced-colors: active), print {
+    .promo-block__shapes { display: none; }
+    .promo-blocks > .promo-block, .promo-block__img { &::before, &::after { display: none; } }
+    .promo-block { border-block: 1px solid; }
+    .promo-facts__price { filter: none; rotate: none; &::before { display: none; } }
+  }
+}

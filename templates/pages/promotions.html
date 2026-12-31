@@ -7,15 +7,16 @@
         <h1 class="page-header__title">{{page.title}}</h1>
       </div>
     </div>
-    <div class="section page-body">
-      <div class="container">
+    <!-- Pao, 31 Dec: each promotion is a band of colour over the whole width, the photo runs to its edge and moving water lies along it (promotions.css) -->
+    <div class="promo-page">
 {{#if promotions}}        <div class="promo-blocks" data-promo-list>
 {{#each promotions}}          <article class="promo-block" id="{{this.id}}" aria-labelledby="{{this.id}}-title" data-promo{{#if this.end}} data-promo-end="{{this.end}}"{{/if}}{{#if this.preview}} data-ph="sample"{{/if}}>
+            <span class="promo-block__shapes" aria-hidden="true"></span>
 {{#if this.image}}            <div class="photo promo-block__img" style="--ph-ratio: 16 / 9"{{#if this.image.sample}} data-ph="image"{{/if}}>{{> promo-image}}</div>
 {{/if}}            <div class="promo-block__body">
               <h2 id="{{this.id}}-title">{{this.title}}</h2>
               <dl class="promo-facts">
-                <div class="promo-facts__row">
+                <div class="promo-facts__row promo-facts__row--price">
                   <dt>{{ui.promotions.price}}</dt>
                   <dd>{{#if this.price}}<span class="promo-facts__price">{{this.price}}</span>{{else}}<span class="promo-facts__price">X,XXX บาท</span>{{/if}}{{#if this.preview}} <span class="sample-badge">ตัวอย่าง</span>{{/if}}</dd>
                 </div>
@@ -51,10 +52,9 @@
             </div>
           </article>
 {{/each}}        </div>
-{{/if}}        <div class="promo-empty service-cta" data-promo-empty{{#if promotions}} hidden{{/if}}>
+{{/if}}        <div class="promo-empty container service-cta" data-promo-empty{{#if promotions}} hidden{{/if}}>
           <p class="info-row__lead">{{ui.promotions.empty}}</p>
 {{#if u.services_page}}          <a class="btn btn-pill-link" href="{{u.services_page}}">{{ui.promotions.empty_services}}</a>
 {{/if}}{{> line-cta}}        </div>
-      </div>
     </div>
   </main>
