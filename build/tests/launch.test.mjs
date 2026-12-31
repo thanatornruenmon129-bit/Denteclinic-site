@@ -41,7 +41,7 @@ test('data: everything new is off, and the hero photo is still the AI picture', 
   assert.equal(c.interior_photo_approved, false);
   assert.equal(c.line_icon_official, false);
   assert.equal(c.site_url, null);
-  assert.equal(c.line_verified, false);
+  assert.equal(c.line_verified, true);   // Pao pressed the booking button on a phone (31 Dec)
   assert.deepEqual([c.hero_photo.image, c.hero_photo.shape, c.hero_photo.approved], ['hero', 'cutout', false]);
   assert.equal(c.hero_photo.alt.th, 'เด็กผู้หญิงยิ้มกว้าง เท้าคางด้วยสองมือ');
   assert.equal('photo_alt' in TH.home.hero, false, 'the alt belongs to the photo, so it changes with it');

@@ -112,20 +112,22 @@ test('preview: an approved service page has no sample badge; the others keep the
   assert.match(main(read(outDir, 'services/whitening/index.html')), /sample-badge/);
 });
 
-test('service page CTA: LINE primary with "สนใจนัดหมาย: <name>" prefilled, LINE marker while unverified, phone link as secondary', () => {
+test('service page CTA: LINE primary with "สนใจนัดหมาย: <name>" prefilled, no LINE marker (verified), phone link as secondary', () => {
   const html = main(read(seedPreview().outDir, 'services/braces/index.html'));
   const want = `https://line.me/R/oaMessage/%40dente/?${encodeURIComponent('สนใจนัดหมาย: จัดฟัน')}`;
-  assert.ok(html.includes(`<a class="btn btn-primary" href="${want}" data-ph="line-id">`), html);
+  assert.ok(html.includes(`<a class="btn btn-primary" href="${want}">`), html);
   assert.match(html, /<p class="service-cta__call">หรือโทร <a class="nowrap" href="tel:\+66918242256">091 824 2256<\/a><\/p>/);
   const general = main(read(seedPreview().outDir, 'services/general-dentistry/index.html'));
   assert.ok(general.includes(encodeURIComponent('สนใจนัดหมาย: ทันตกรรมทั่วไป (ขูดหินปูน อุดฟัน ถอนฟัน)')));
 });
 
-test('service page: line_verified true removes the LINE marker on the CTA', () => {
-  const outDir = join(tmp('lineok'), 'dist');
-  const r = build({ mode: 'preview', outDir, now: NOW, contentDir: contentWith(() => {}, (c) => { c.line_verified = true; }) });
-  assert.equal(r.exitCode, 0, r.report.join('\n'));
-  assert.doesNotMatch(read(outDir, 'services/braces/index.html'), /data-ph="line-id"/);
+test('service page: the LINE marker on the CTA follows line_verified', () => {
+  for (const verified of [true, false]) {
+    const outDir = join(tmp(`line-${verified}`), 'dist');
+    const r = build({ mode: 'preview', outDir, now: NOW, contentDir: contentWith(() => {}, (c) => { c.line_verified = verified; }) });
+    assert.equal(r.exitCode, 0, r.report.join('\n'));
+    assert.equal(/data-ph="line-id"/.test(read(outDir, 'services/braces/index.html')), !verified);
+  }
 });
 
 test('service page ends its content with the MASTER §8.2 disclaimer (plus the footer one)', () => {

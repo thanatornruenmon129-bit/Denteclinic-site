@@ -248,9 +248,10 @@ if (header) {
   else if (!toggle.attrs['aria-controls'] || !all((e) => e.attrs.id === toggle.attrs['aria-controls']).length) {
     r.fail('menu button aria-controls does not point to an existing id');
   }
+  const lineVerified = JSON.parse(read(join(ROOT, 'content', 'clinic.json')) ?? '{}').line_verified === true;
   const line = within(header, (e) => e.attrs['aria-label'] === 'แชท LINE @dente')[0];
   if (!line) r.fail('header has no LINE button with aria-label="แชท LINE @dente"');
-  else if (!('data-ph' in line.attrs)) r.fail('header LINE button lacks data-ph');
+  else if (('data-ph' in line.attrs) === lineVerified) r.fail(`header LINE button must carry data-ph exactly while line_verified is not true (${lineVerified})`);
 }
 
 // Logo: pre-resized PNGs, chosen by the width it is shown at (Task 10; before: 1x/2x), never the 1932px original.
@@ -719,8 +720,9 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
 
 // ---------- Task 7A-fix: LINE ID @dente is CONFIRMED (confirmed-facts.md, Pao 2026-11-25) ----------
 // The displayed ID in the contact block and footer is a fact: no ตัวอย่าง badge, no data-ph="sample" around it.
-// Links that use oaMessage stay placeholders (behaviour unverified): they keep data-ph="line-id".
+// Links that use oaMessage carry data-ph="line-id" exactly while clinic.json line_verified is not true (Pao checked them on a phone, 31 Dec 2026).
 {
+  const lineVerified = JSON.parse(read(join(ROOT, 'content', 'clinic.json')) ?? '{}').line_verified === true;
   const idLinks = all((e) => e.tag === 'a' && text(e).trim() === '@dente');
   if (idLinks.length < 2) r.fail(`expected the confirmed "@dente" shown in the contact block and footer, found ${idLinks.length}`);
   for (const a of idLinks) {
@@ -730,7 +732,7 @@ for (const ph of all((e) => hasClass(e, 'ph-img'))) {
     if (row && byClass(row, 'sample-badge').length) r.fail('confirmed LINE ID "@dente" must not carry a ตัวอย่าง badge');
   }
   for (const a of all((e) => e.tag === 'a' && /oaMessage/.test(e.attrs.href ?? ''))) {
-    if (a.attrs['data-ph'] !== 'line-id') r.fail(`oaMessage link "${text(a).trim().slice(0, 20)}" must keep data-ph="line-id" (behaviour unverified)`);
+    if ((a.attrs['data-ph'] === 'line-id') === lineVerified) r.fail(`oaMessage link "${text(a).trim().slice(0, 20)}" must carry data-ph="line-id" exactly while line_verified is not true (${lineVerified})`);
   }
 }
 

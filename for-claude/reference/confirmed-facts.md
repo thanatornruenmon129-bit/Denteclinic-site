@@ -13,7 +13,7 @@ Rule: where this file and MASTER disagree on a FACT, this file wins. On design r
 - Facebook page: https://www.facebook.com/denteclinic.khon (URL confirmed by the client 2026-11-29; shown in the footer since Task 7K). Page name, used as the link text on Thai pages: คลินิกทันตกรรมเดนเต้ (Pao, Task 8b brief, 2026-12-25)
 - Questions: the client's 52 questions and answers are in `content/faq.json` (Task 8b, 2026-12-25), word for word, not approved yet
 - Dentists: 7, listed in "Dentists" below
-- LINE Official Account ID: @dente (stated by Pao 2026-11-25). Still unverified: whether the OA accepts prefilled `oaMessage` links and staff see them; the official LINE icon/QR.
+- LINE Official Account ID: @dente (stated by Pao 2026-11-25). The booking button opens the chat of @dente on a real phone (checked by Pao, stated 2026-12-31; `line_verified` is true). Still open: the official LINE icon/QR.
 - Opening hours: จันทร์–ศุกร์ 17.00–20.00 น.; เสาร์–อาทิตย์ และวันหยุดนักขัตฤกษ์ 09.00–17.00 น. (first read on the Facebook page 2026-11-30; confirmed by Pao 2026-12-11, as already shown on the page)
 - Clinic operating licence (ใบอนุญาตประกอบกิจการสถานพยาบาล): 80103008462 (source: Pao, staff info file, 2026-12-11)
 - Licensee (ผู้รับอนุญาต): ทพญ.จิราภรณ์ พัฒนธรรมรัตน์ (source: Pao, staff info file, 2026-12-11). Not shown on the page: the footer keeps no operator/licensee line (Task 7K owner decision, kept by Pao 2026-12-11). Note: "ดำเนินการโดย" would name the ผู้ดำเนินการ (operator), a different legal role.
@@ -55,7 +55,7 @@ Phase 0 (`index.html`) still shows the 7-item mockup list marked `[PH - confirm 
 - Main audience: working adults, mainly women (Pao's estimate 2026-12-11; the client has not confirmed it yet).
 
 ## Still unknown — never invent
-LINE oaMessage support (the ID @dente is confirmed), prices (total prices, what "เริ่มต้น 6,000" includes), promotion details and terms, approved reviews and texts, the date the reviewer checked the questions (`reviewed` in `content/faq.json`) and the clinic's approval of them, English spellings of the dentists' names.
+Prices (total prices, what "เริ่มต้น 6,000" includes), promotion details and terms, approved reviews and texts, the date the reviewer checked the questions (`reviewed` in `content/faq.json`) and the clinic's approval of them, English spellings of the dentists' names.
 
 ## Do not confuse
 "หมอแพรว", "แม่เมย์", "พริม" are fictional characters from the clinic's video ads. Never use them as dentists or patients on the website.

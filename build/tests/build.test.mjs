@@ -242,11 +242,10 @@ test('LINE id from data: a fixture id changes the hero button, the contact link 
   assert.equal(count(html, '%40dente'), 0, 'no hard-coded LINE URL left');
 });
 
-test('seed: the LINE markers stay as in Phase 0; the verified Maps link has none, on any page', () => {
+test('seed: the LINE links (checked by Pao on a phone, 31 Dec) and the verified Maps link have no marker, on any page', () => {
   const { outDir, result } = seedPreview();
   const html = read(outDir, 'index.html');
-  assert.equal(count(html, 'data-ph="line-id"'), 7);
-  for (const p of result.written) assert.equal(count(read(outDir, p), 'data-ph="map-link"'), 0, p);
+  for (const p of result.written) for (const mark of ['line-id', 'map-link']) assert.equal(count(read(outDir, p), `data-ph="${mark}"`), 0, `${p}: ${mark}`);
   assert.equal(count(html, 'https://line.me/R/ti/p/%40dente'), 3);
 });
 

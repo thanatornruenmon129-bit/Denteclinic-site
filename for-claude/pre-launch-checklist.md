@@ -15,7 +15,7 @@ What is still open in the data, always up to date: `node build.mjs --status`.
 
 ## Only a person can do: before the first release
 
-- [ ] **LINE:** on a real phone, tap the booking button: it must open the clinic's own LINE @dente with the prepared message, and the staff must see it. Then `line_verified` in `content/clinic.json`.
+- [ ] **LINE** (31 Dec 2026: Pao pressed the booking button on a real phone, `line_verified` is true; still to see: that the prepared message reaches the staff)**:** on a real phone, tap the booking button: it must open the clinic's own LINE @dente with the prepared message, and the staff must see it. Then `line_verified` in `content/clinic.json`.
 - [ ] **Licence:** compare 80103008462 with the clinic's certificate. Then `licence.verified`.
 - [ ] **Review sheet:** the clinic fills in `for-claude/review-sheets/th-review.html` (the ten questions on page 1 first). English can follow later: `th-en-review.html`.
 - [ ] **Hero photo:** `for-claude/hero-swap-checklist.md`.

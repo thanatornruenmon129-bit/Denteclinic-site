@@ -299,13 +299,13 @@ test('validateContent: verified flags may be true, false or missing; anything el
   }
 });
 
-test('seed: line_verified is false; the LINE profile URL is not stored (built from line_id)', () => {
+test('seed: line_verified is true (Pao, 31 Dec); the LINE profile URL is not stored (built from line_id)', () => {
   const c = seed.content.clinic;
   assert.equal(c.line_id, '@dente');
-  assert.equal(c.line_verified, false);
+  assert.equal(c.line_verified, true);
   assert.equal(c.address_verified, true);   // the client gave it herself 2026-11-28 (Task 7)
   assert.equal('line_url' in c, false);
-  assert.ok(has(seedCheck.warnings, 'clinic.line_id', 'not verified'), seedCheck.warnings.join('\n'));
+  assert.ok(!has(seedCheck.warnings, 'clinic.line_id', 'not verified'), seedCheck.warnings.join('\n'));
 });
 
 test('seed: th.json and en.json carry ui.hero.call_or', () => {
