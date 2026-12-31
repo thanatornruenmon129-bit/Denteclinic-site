@@ -187,6 +187,8 @@ const photoFile = (photo, width) => `${photo}-${width}.webp`;
 const STAGE_FILES = { cutout: '-cutout.webp', face: '-face.webp', outline: '-outline.json' };
 // P2-A2: the small drawings of the first visit, in the order of the steps (templates/partials/icons/<name>.svg).
 const STEP_DRAWINGS = { home: ['step-calendar', 'step-exam', 'step-bill'], about: ['step-calendar', 'step-card', 'step-exam', 'step-decide'] };
+// The drawing beside each category of /faq/ (Pao, 31 Dec): the one of its service, or one of its own.
+const FAQ_DRAWINGS = { visit: 'step-card', general: 'general', kids: 'pediatric', braces: 'braces', extraction: 'faq-extraction', 'root-canal': 'root-canal', 'crowns-dentures': 'crowns', implants: 'implants', cosmetic: 'whitening', emergency: 'faq-emergency' };
 // "ทพญ.ก ข" → title, first name, family name; a name written in another way stands whole on the first strip.
 function nameParts(name) {
   const m = /^((?:ทพญ|ทพ)\.)?\s*(\S+)(?:\s+(.+))?$/.exec(String(name).trim());
@@ -511,6 +513,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     groups: pickLang(content.faq.categories, lang, () => {}).map((c) => ({
       id: c.id,
       title: c.title,
+      art_html: icons?.get(FAQ_DRAWINGS[c.id]) ?? null,
       phone: c.id === 'emergency',               // the phone above its questions
       questions: questions.filter((q) => q.category === c.id).map(questionView),
     })).filter((c) => c.questions.length > 0),

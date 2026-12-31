@@ -67,7 +67,8 @@
     }
 
     /* Questions (P2-A5): the sign turns while the answer slides (main.js) */
-    .faq-item__sign { transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.4, 1); }
+    .faq-item { transition: border-color 0.25s; }
+    .faq-item__sign { transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.4, 1), background-color 0.25s, stroke 0.25s; }
     .faq-item[open]:not(.is-closing) .faq-item__sign { transform: rotate(180deg); }
     .faq-item__plus { transition: transform 0.35s ease; }
 

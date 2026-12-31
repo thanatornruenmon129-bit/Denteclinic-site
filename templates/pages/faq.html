@@ -1,5 +1,6 @@
   <main id="main">
     <!-- Task 8b: /faq/ (Thai only): every published question of content/faq.json by category, word for word, all closed at first.
+         Each category is one coloured panel with its drawing, each question a card of its own (faq.css; Pao, 31 Dec: easier to tell apart).
          Each question has its own address, /faq/#<id>: main.js opens it; without JS the browser goes to the closed question.
          The reviewer is an id in the data; the name comes from content-private/ only. No search box (the client struck it out). -->
     <div class="page-header">
@@ -17,7 +18,10 @@
         </nav>
         <div class="faq-groups"{{#if faq_page.preview}} data-ph="sample"{{/if}}>
 {{#each faq_page.groups}}          <section id="{{this.id}}" class="faq-group faq__grid" aria-labelledby="{{this.id}}-title">
-            <h2 id="{{this.id}}-title">{{this.title}}</h2>
+            <div class="faq-group__head">
+{{#if this.art_html}}              <span class="faq-group__art" aria-hidden="true">{{{this.art_html}}}</span>
+{{/if}}              <h2 id="{{this.id}}-title">{{this.title}}</h2>
+            </div>
             <div class="faq__body">
 {{#if this.phone}}            {{> phone-button}}
 {{/if}}              <div class="faq-list">

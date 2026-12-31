@@ -42,7 +42,7 @@ async (page) => {
     const v = await p.evaluate(async () => {
       const bands = [...document.querySelectorAll('main > *:not(.tide, link), .site-footer')], place = () => bands.map((e) => Math.round((e.getBoundingClientRect().top + scrollY) * 2) / 2).concat(document.documentElement.scrollHeight).join(' ');
       const end = document.documentElement.scrollHeight - innerHeight, first = place(), bad = [];
-      const go = async (y) => { scrollTo({ top: y, behavior: 'instant' }); await new Promise((d) => setTimeout(d, 30)); if (Math.abs(scrollY - y) > 1) bad.push('stuck at ' + y); if (place() !== first) bad.push('places at ' + Math.round(y) + ': ' + place() + ' | ' + first); };
+      const go = async (y) => { scrollTo({ top: y, behavior: 'instant' }); await new Promise((d) => setTimeout(d, 30)); if (Math.abs(scrollY - y) > 1) bad.push('stuck at ' + y); const now = place().split(' '); if (first.split(' ').some((v, i) => Math.abs(v - now[i]) >= 1) /* half a pixel is rounding */) bad.push('places at ' + Math.round(y) + ': ' + place() + ' | ' + first); };
       for (let y = 0; y < end; y += 110) await go(y);
       for (let y = end; y > 0; y -= 160) await go(Math.floor(y));
       const boxes = bands.map((e) => e.getBoundingClientRect()), gaps = boxes.slice(1).map((b, i) => b.top - boxes[i].bottom).filter((g) => Math.abs(g) > 0.6);

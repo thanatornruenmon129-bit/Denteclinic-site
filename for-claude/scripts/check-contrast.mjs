@@ -120,6 +120,10 @@ pairs.push({ fg: '--color-surface', bg: '--color-go', min: 4.5, option: 'B' });
 for (const bg of ['--color-promo', '--color-promo-light', '--color-accent-spot']) for (const fg of ['--color-text', '--color-focus']) pairs.push({ fg, bg, min: 4.5, option: 'B' });
 pairs.push({ fg: '--color-promo-button', bg: '--color-promo', min: 3.0, option: 'B' });
 pairs.push({ fg: '--color-surface', bg: '--color-promo-button', min: 4.5, option: 'B' });
+// Pao, 31 Dec: /faq/: titles, topic buttons and focus ring on the coloured panels; the open sign; the second light shape of /promotions/ is tint 2
+for (let i = 1; i <= 7; i++) for (const fg of ['--color-text', '--color-focus']) pairs.push({ fg, bg: `--color-service-tint-${i}`, min: 4.5, option: 'B' });
+pairs.push({ fg: '--color-promo-button', bg: '--color-accent-spot', min: 3.0, option: 'B' });
+pairs.push({ fg: '--color-promo-button', bg: '--color-service-tint-2', min: 3.0, option: 'B' });
 // (The 8D "โปรเด่น" ribbon, brown-900 on --color-accent-spot, is already covered by the 8B-2 pair above.)
 
 let lowest = null;
