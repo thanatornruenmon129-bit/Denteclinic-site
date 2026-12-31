@@ -186,20 +186,37 @@
   .inside .btn-pill-link { padding-block: 0.1875rem; }   /* large text keeps clear of the border */
   .fact--dentists,
   .inside__close { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1.25rem; margin-block-start: 1.625rem; }
-  .fact--dentists { column-gap: 0.75rem; }
-  /* "see our dentists": three stripes wait at its left end and run through it. Small enough to stand beside its heading: one line, as before P2-A5 */
+  .fact--dentists { column-gap: 1.25rem; }         /* the button leans 9px out of its box */
+  /* "see our dentists": a leaning four-sided shape (Pao, 31 Dec); three stripes with the same lean wait at its left end and run through it.
+     The shape is drawn by ::before, so the words stay upright and the whole box takes the press. Small enough to stand beside its heading: one line, as before P2-A5 */
   .inside .btn-run {
     --lip-run: 5px;
+    --lean: -22deg;
     position: relative;
     isolation: isolate;
     gap: 0.375rem;
     min-block-size: 2.75rem;                       /* 44px */
     padding: 0.1875rem 0.875rem 0.1875rem 2.375rem;
     border: 0;
-    box-shadow: 0 0 0 2.5px var(--color-action), 0 var(--lip-run) 0 2.5px var(--color-action);
+    border-radius: 0;
+    background: none;
     color: var(--color-text);
     font-size: 1rem;
     font-weight: 600;
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      background-color: var(--color-surface);
+      box-shadow: 0 0 0 2.5px var(--color-action), 0 var(--lip-run) 0 2.5px var(--color-action);
+      transform: skewX(var(--lean));
+    }
+    /* the focus ring leans too, so it stands clear of every corner; forced colours draw the plain one again */
+    &:focus-visible {
+      outline-color: transparent;
+      &::before { outline: 3px solid var(--color-focus); outline-offset: 0.5625rem; }
+    }
     > span:not([class]), > svg { transform: translateX(var(--shift, 0)); }
   }
   .btn-run__arrow { flex: none; inline-size: 1.125rem; block-size: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -208,13 +225,13 @@
     z-index: -1;
     inset: -1.5px;                                 /* under the ring, so no light line shows between them */
     overflow: clip;
-    border-radius: inherit;
+    transform: skewX(var(--lean));
     > i {
       position: absolute;
       inset: -2px auto -2px -20%;
       inline-size: 120%;
       background-color: var(--color-accent-spot);
-      transform: translateX(calc(-83.33% + var(--rest))) skewX(-18deg);
+      transform: translateX(calc(-83.33% + var(--rest)));
       --rest: 31px; --run: 20px;
       + i { --rest: 24px; --run: -7px; background-color: var(--color-step-mark-2); }
       + i + i { --rest: 16px; --run: -16px; background-color: var(--color-action); }
@@ -223,14 +240,14 @@
   .btn-run:is(.is-on, :focus-visible, :active) {
     --shift: -0.75rem;
     color: var(--color-on-action);
-    i { transform: translateX(var(--run)) skewX(-18deg); }
+    i { transform: translateX(var(--run)); }
     .btn-run__arrow { transform: translateX(calc(var(--shift) + 4px)); }
   }
   @media (hover: hover) {
     .btn-run:hover {
       --shift: -0.75rem;
       color: var(--color-on-action);
-      i { transform: translateX(var(--run)) skewX(-18deg); }
+      i { transform: translateX(var(--run)); }
       .btn-run__arrow { transform: translateX(calc(var(--shift) + 4px)); }
     }
   }
@@ -407,7 +424,7 @@
     }
     .print { transition: transform 0.35s cubic-bezier(0.2, 1.5, 0.35, 1); }
     .btn-run__stripes > i { transition: transform 0.5s cubic-bezier(0.22, 0.9, 0.28, 1); + i { transition-delay: 0.07s; } + i + i { transition-delay: 0.14s; } }
-    .inside .btn-run { transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.35, 1), color 0.12s 0.2s, box-shadow 0.2s; > span:not([class]), > svg { transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.35, 1); } }
+    .inside .btn-run { transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.35, 1), color 0.12s 0.2s; &::before { transition: box-shadow 0.2s; } > span:not([class]), > svg { transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.35, 1); } }
     .inside .btn-run:is(.is-on, :hover) { transform: translateY(-2px); }
     .inside .btn-run:active { --lip-run: 2px; transform: translateY(3px); }
     .inside .btn-pill-link { transition: transform 0.25s cubic-bezier(0.2, 1.5, 0.35, 1); }
@@ -424,7 +441,7 @@
     .print::before,
     .btn-run__stripes,
     .promotions__shapes { display: none; }
-    .inside .btn-run { border: 1px solid; box-shadow: none; }
+    .inside .btn-run { border: 1px solid; &::before { display: none; } }
     :is(.promo-card__shapes, .promo-card__img, .promo-card__price) { &::before, &::after { display: none; } }
     .inside__photo,
     .slip__paper { clip-path: none !important; }   /* over the shape home.js writes */
