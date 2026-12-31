@@ -1910,3 +1910,20 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Pictures: only the watercolour for dentist no. 2; the ink drawings of the approved sample file are old and used nowhere (Pao). No `-soft` file in `dist/`. Screenshots only in `for-claude/scratch/p2-a7/`.
 - Open: the yellow star (Pao); a look on a real iPhone and a slow Android phone; the clinic's approval of each entry and of the drawing; `site_url`.
 - Next: Pao decides. Skill conflicts: none.
+
+## Task P2-A8 — Phase 2: the page of the children's dentistry (2026-12-31)
+
+- First, in its own commit (`a913394`): the small yellow star at the top of the tear on /dentists/ is back, as in `a8580b7`.
+- Done: /services/pediatric-dentistry/, Thai and English, after the sample Pao approved. At the top the girl with the striped shirt from the kids corner in an arch: a press gives the next of six poses (jump, brush teeth, turn and wink, sit, shy, wave) with hearts and stars; she looks at the mouse, eyes first, and at a finger for a moment. Below: children on paper labels, the way with dots, speech bubble, note paper, price tag, box for hygiene (appears with its text), questions.
+- Files: see CLAUDE.md, "Children's dentistry". Shared file changed: `assets/js/kids-model.js` only (a mouth with teeth, a width for the open mouth, three more names in what it returns).
+- No other page changed: all other files of the built site are byte for byte the same; the 8 children of the kids corner have every point, colour and stroke as before (`p2-a4-corner-same.mjs`); pictures of /about/ and of the article with the toothpaste game are the same point by point (`p2-a8-shots`).
+- Found while looking and corrected, among others: the brush was held the wrong way round and dipped into the shirt; the head turned too far to the side; the hand's guard was off on its way to the mouth and back; the drawings had no height of their own and pushed the headings; 200 % text on phones (words cut, a cloud on a heading, headings broken letter by letter); the first view came 0.2 s later than before (what lies below is now laid out right after the first paint).
+- Body through body, 4,441 moments (three sides of the mouse, every change, quick presses): in 9 of them one of 32 measured points of an arm grazes the body for a moment; no foot under the floor (0.0007 of her height).
+- First view, phone, slow 4G, processor 4x slower, median of 5, before → after: first paint 2260 → 2172 ms, shift 0. Largest: before a text at 2260 ms, now the picture of the girl at 2488 ms (there was no picture before).
+- Pictures a second, processor 4x slower: 70 to 87 at 390, 59 to 75 at 1522 (the graphics chip is not slowed down).
+- Checks on the final code: unit tests 587/587; check.mjs 6 of 6 PASS; layout groups 9D 193 and 9M 393 rows, 0 FAIL; `p2-a8-moves` 27 of 27; contrast of every text at least 5.00:1; opened as file:// too. Sizes looked at: 320, 390, 820, 1024, 1366x650, 1522x860, 1920, 844x390, both languages, five rounds; 2, 4 and 5 entries, long lines, missing texts; 200 % text.
+- Check rules, old → new: `check-tokens` lets `@font-face` lines of `pediatric-dentistry.css` name their family; `site-claims.mjs` knows the four scripts of this page and the one picture it changes, and reads `data-stills`; service, English and FAQ tests know the page's own markup; the sheet for the clinic asks for the two missing English texts.
+- Screenshots: `screenshots/p2-a8-*.png`.
+- Open: the wording "กดหนูดูสิ" and "เปลี่ยนท่า" (drafts); the English for both (until then the English page shows a hand sign, and the button's name is Thai, marked as Thai); the hygiene text; the clinic's approval of the texts of this service; the widths of the stand-in letters on Android and Apple are calculated, not measured; a look on a real iPhone and a slow Android phone.
+- Next: Pao decides. Skill conflicts: none.
+- Decisions made: see decisions.md 2026-12-31 (P2-A8).

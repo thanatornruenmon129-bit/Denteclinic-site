@@ -76,6 +76,7 @@ export function sheetGroups(content) {
         both('ชื่อบริการ', s.name), both('ใต้ชื่อ และในผลค้นหา', s.subtitle),
         row('ข้อความ LINE ที่พิมพ์ไว้ให้', `${th.service.line_prefill_prefix}${s.name.th}`, `${en.service.line_prefill_prefix}${s.name.en}`),
         ...list('เหมาะกับใคร', s.suits), ...list('ขั้นตอน', s.steps), both('ความรู้สึก', s.feel), ...list('การดูแลหลังทำ', s.aftercare),
+        ...(s.id === 'pediatric-dentistry' ? [ui('ป้ายข้างน้องผู้หญิง', 'service.kid_press'), ui('ชื่อปุ่ม (เสียงอ่าน)', 'service.kid_next')] : []),   // P2-A8
       ],
     })),
     { path: '/en/contact/', title: 'ติดต่อและเส้นทาง', rows: [title(th.contact.title, en.contact.title), found('contact'), ui('หัวข้อใหญ่', 'contact.title'), ui('ใต้ปุ่มจอง', 'contact.note'), ...place] },

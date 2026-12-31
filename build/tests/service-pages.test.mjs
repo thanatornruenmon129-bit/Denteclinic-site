@@ -38,7 +38,7 @@ function buildWith(over = {}, { mode = 'preview', more = {}, clinic = {} } = {})
   edit('clinic', (c) => ({ ...c, ...clinic }));
   const outDir = join(tmp('out'), 'dist');
   const result = build({ mode, outDir, now: NOW, contentDir });
-  return { result, outDir, page: (id) => /<main id="main">([\s\S]*?)<\/main>/.exec(plainWords(readFileSync(join(outDir, 'services', id, 'index.html'), 'utf8')))[1] };
+  return { result, outDir, page: (id) => /<main id="main"(?: class="care")?>([\s\S]*?)<\/main>/.exec(plainWords(readFileSync(join(outDir, 'services', id, 'index.html'), 'utf8')))[1] };
 }
 let cached;
 const preview = () => (cached ??= buildWith());
@@ -127,7 +127,7 @@ test('page copy: every service shows its own texts, whole and in order: lists fo
     const steps = listItems(sectionOf(html, H.steps), 'ol');
     assert.deepEqual(steps.map((li) => /<span class="step__num" aria-hidden="true">(\d+)<\/span>/.exec(li)?.[1]), s.steps.th.map((_, i) => String(i + 1)), s.id);
     assert.deepEqual(steps.map((li) => strip(li.replace(/<span class="step__num"[\s\S]*?<\/span>/, ''))), s.steps.th, s.id);
-    assert.ok(sectionOf(html, H.feel).includes(`>${s.feel.th}</p>`), s.id);
+    assert.ok([...sectionOf(html, H.feel).matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].some((m) => strip(m[1]) === s.feel.th), s.id);
   }
 });
 

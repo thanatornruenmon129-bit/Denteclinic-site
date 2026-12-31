@@ -9,14 +9,17 @@ import { createHash } from 'node:crypto';
 // P2-A1 (braces model): three things that keep the text true, each allowed exactly as it is and no wider.
 //   a slider: <input type="range"> with no name and no form, so its value cannot be sent;
 //   the one library, this very file (checksum): its fetch() stands in file loaders that no script of the site uses (teeth.test.mjs);
-//   braces.js puts in <script> tags for these four files of the site itself; P2-A3: about.js for these five; P2-A4: game.js for the
+//   braces.js puts in <script> tags for these four files of the site itself; P2-A3: about.js for these five; P2-A8: pediatric-dentistry.js for these
+//   four, and it changes the one picture of the page to another one named in the page (data-stills, checked in inHtml); P2-A4: game.js for the
 //   files of the one game that stands on the page, one list for each of the three games and no other list.
 const SLIDER = (tag) => /^<input\b/i.test(tag) && attr(tag, 'type') === 'range' && attr(tag, 'name') === null && attr(tag, 'form') === null;
 const LIBRARY = { path: 'assets/vendor/three.min.js', sha256: 'd9067616f76d24efbb872620ce6f05a621e0cdbe710e8d58dfe1c9317d768a3d' };
 const LATER = {
   'assets/js/braces.js': "['../vendor/three.min.js', 'teeth.js', 'teeth-fit.js', 'teeth-scene.js'].map(script)",
   'assets/js/about.js': "['../vendor/three.min.js', 'toon.js', 'kids-model.js', 'kids-room.js', 'kids-play.js'].map(script)",
+  'assets/js/pediatric-dentistry.js': "['../vendor/three.min.js', 'toon.js', 'kids-model.js', 'kids-friend.js'].map(script)",
 };
+const PICTURE = { 'assets/js/pediatric-dentistry.js': 'picture.src = stills[shown];' };
 const GAME_LISTS = [
   "brushing: () => ['../vendor/three.min.js', 'toon.js', 'teeth.js', 'teeth-fit.js', 'game-kit.js', 'game-world.js', 'game-brush.js', 'game-mouth.js', 'game-brushing.js'].map(script)",
   "whitening: () => ['../vendor/three.min.js', 'toon.js', 'teeth.js', 'teeth-fit.js', 'game-kit.js', 'game-world.js', 'game-mouth.js', 'game-whitening.js'].map(script)",
@@ -44,6 +47,7 @@ function inHtml(html) {
       if (url && OUTSIDE.test(url)) out.push(`contacts another host: ${url}`);
     }
   }
+  for (const [, list] of src.matchAll(/\sdata-stills="([^"]*)"/g)) for (const url of list.split(' ')) if (OUTSIDE.test(url)) out.push(`contacts another host: ${url}`);
   return out;
 }
 
@@ -52,7 +56,7 @@ function inJs(js, path) {
   const found = src.match(/document\.cookie|cookieStore|sendBeacon|XMLHttpRequest|\bfetch\s*\(|\bimport\s*\(|new\s+(?:Image|WebSocket|EventSource)\b|createElement\(\s*['"](?:script|img|iframe|form)['"]|\bgtag\b|\bfbq\b|dataLayer|https?:\/\/(?!www\.w3\.org\/)[^\s'"]*/g) ?? [];
   const own = path === LIBRARY.path && createHash('sha256').update(js).digest('hex') === LIBRARY.sha256;
   const games = path === 'assets/js/game.js' && GAME_LISTS.every((list) => js.includes(list)) && js.split('.map(script)').length === GAME_LISTS.length + 1 && !js.includes('script(') && js.split('.src =').length === 2;
-  const later = games || Object.hasOwn(LATER, path) && js.includes(LATER[path]) && js.split('script(').length === 2 && js.split('.src =').length === 2;
+  const later = games || Object.hasOwn(LATER, path) && js.includes(LATER[path]) && js.split('script(').length === 2 && js.replace(PICTURE[path] ?? '\0', '').split('.src =').length === 2;
   return found.filter((what) => !(own && /^fetch/.test(what)) && !(later && what === "createElement('script'")).map((what) => `script uses ${what}`);
 }
 

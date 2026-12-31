@@ -47,8 +47,10 @@ test('complete: every text, picture text, label, title and description of the bu
   for (const p of written.filter((x) => x.startsWith('en/'))) {
     const html = readFileSync(join(outDir, p), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
     const group = groups.find((g) => g.path === `/${p.replace(/index\.html$/, '')}`);
+    // P2-A8: a Thai name marked as Thai stands in for one the sheet asks the clinic for
+    const lent = group.rows.filter((r) => r.en === null).map((r) => `aria-label="${r.th}" lang="th"`), own = lent.reduce((h, l) => h.replace(l, ''), html);
     const known = norm([...shared, ...group.rows.map((r) => r.en)].filter(Boolean).join(' | '));
-    const found = [...html.matchAll(/>([^<]+)</g)].map((m) => m[1]).concat([...html.matchAll(/\s(?:alt|aria-label|content)="([^"]+)"/g)].map((m) => m[1]).filter((t) => !/width=device|^(?:noindex|website|en_US|summary_large_image)$/.test(t)));   // Task 10: words for machines
+    const found = [...own.matchAll(/>([^<]+)</g)].map((m) => m[1]).concat([...own.matchAll(/\s(?:alt|aria-label|content)="([^"]+)"/g)].map((m) => m[1]).filter((t) => !/width=device|^(?:noindex|website|en_US|summary_large_image)$/.test(t)));   // Task 10: words for machines
     for (const raw of found) {
       let t = norm(unesc(raw));
       if (!t || /^\d$/.test(t) || FACTS.includes(t)) continue;

@@ -21,6 +21,7 @@ import { phoneHtml, phrasesHtml, keepTogether, keepWords, timeRangeHtml, timeRan
 import { pages as registeredPages, pageInstances, NOT_FOUND_PATH } from './pages.mjs';
 import { bundleCss, minifyCss, minifyJs } from './bundle.mjs';
 import { sitemapXml, robotsTxt, dentistData, breadcrumbData, faqData, jsonLdHtml } from './search.mjs';
+import { kidsCare } from './kids-care.mjs';
 import { AI_HERO_IMAGES, AI_PROMO_IMAGES, heroPhotoReady, leftOut, statusReport } from './open-items.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,6 +31,11 @@ const LANG_NAME = { th: 'Thai', en: 'English' };
 const PRELOAD_FONTS = {
   th: ['kanit-thai-600', 'kanit-thai-500', 'noto-sans-thai-looped-thai-400', 'noto-sans-thai-looped-latin-400', 'kanit-latin-600', 'kanit-latin-500'],
   en: ['kanit-latin-600', 'kanit-latin-500', 'noto-sans-thai-looped-latin-400'],
+};
+// P2-A8: the title of the children's dentistry is written in Mali; its other two weights belong to that page alone (its own stylesheet).
+const CARE_FONTS = {
+  th: ['mali-thai-700', ...PRELOAD_FONTS.th.filter((f) => !f.endsWith('-600'))],
+  en: ['mali-latin-700', ...PRELOAD_FONTS.en.filter((f) => !f.endsWith('-600'))],
 };
 const OTHER = { th: 'en', en: 'th' };
 const LISTS = ['services', 'dentists', 'promotions', 'reviews', 'articles', 'faq', 'about'];   // about (Task 4b): one object, counted as a list of one
@@ -305,14 +311,16 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     .map((s) => view(s, true));
   // Task 3b: the texts of a service page; a null one leaves its section out. cost_lines: the known facts about price and
   // time, each the clinic's own full sentence; none known = the neutral line in the template.
+  const costLines = (s) => [s.price, ...(s.packages ?? []), s.duration, s.visits].filter((line) => !isBlank(line));
   const servicePage = (s) => ({
     ...view(s),
     name_html: nameHtml(s.name),
-    model: hasPiece(s, lang),
+    model: s.id !== CARE && hasPiece(s, lang),
     line_book_url: lineBookUrl(clinic, { line_prefill: ui.service ? `${ui.service.line_prefill_prefix}${s.name}` : null }),
     ...Object.fromEntries(['subtitle', 'suits', 'feel', 'hygiene', 'aftercare'].map((f) => [f, s[f] ?? null])),
     steps: s.steps?.map((text, i) => ({ n: i + 1, text })) ?? null,
-    cost_lines: [s.price, ...(s.packages ?? []), s.duration, s.visits].filter((line) => !isBlank(line)),
+    cost_lines: costLines(s),
+    care: s.id === CARE ? kidsCare(s, { icons, asset, ui, thai: content.th, cost: costLines(s) }) : null,   // P2-A8: this page has a body of its own
     meaning_unverified: s.meaning_verified === false,
   });
   const service = page.item && page.collection === 'services' ? servicePage(page.item) : null;
@@ -625,7 +633,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
     section_css: pageFiles[page.template]?.css && page.template === 'home' ? asset('css/home.css') : null,
     page_js: pageFiles[ownName]?.js ? asset(`js/${ownName}.js`) : null,
     preload_image: page.id === 'dentists' ? dentists[0]?.stage?.cutout ?? null : null,
-    preload_fonts: PRELOAD_FONTS[lang].map((f) => asset(`fonts/${f}.woff2`)),
+    preload_fonts: (service?.care ? CARE_FONTS : PRELOAD_FONTS)[lang].map((f) => asset(`fonts/${f}.woff2`)),
     u: {
       home: urlOn(here, sitePath({ path: '/' }, lang), mode),
       services: urlOn(here, sitePath({ path: servicesPath }, lang), mode),
@@ -736,7 +744,9 @@ const servicesProblem = (services) => (services.some((s) => s.approved.th === tr
 // P2-A1: a service page with a 3D piece of its own: templates/partials/<id>-stage.html instead of the circle, css/<id>.css and js/<id>.js for
 // that page alone, and the scripts <id>.js asks for later (with the library in assets/vendor/).
 // Its labels and its note are Thai: an English page keeps the circle until the clinic gives the English words (MASTER §1.2.1 rule 6).
-const SERVICE_PIECES = { braces: ['teeth', 'teeth-fit', 'teeth-scene'] };
+// P2-A8: the page of the children's dentistry has a whole body of its own (templates/pages/service/<id>.html, kids-care.mjs), in both languages.
+const CARE = 'pediatric-dentistry';
+const SERVICE_PIECES = { braces: ['teeth', 'teeth-fit', 'teeth-scene'], [CARE]: ['toon', 'kids-model', 'kids-friend'] };
 // P2-A3: the same for a page of its own (its css and js go by the name of its template).
 const PAGE_PIECES = { about: ['toon', 'kids-model', 'kids-room', 'kids-play'] };
 // P2-A4: the articles with a game (articles.json "game"): css/game.css and js/game.js for those pages, and what game.js asks for when the
@@ -746,7 +756,7 @@ const GAME_PIECES = {
   whitening: ['toon', 'teeth', 'teeth-fit', 'game-kit', 'game-world', 'game-mouth', 'game-whitening'],
   toothpaste: ['toon', 'kids-model', 'game-kit', 'game-world', 'game-brush', 'game-children', 'game-toothpaste'],
 };
-const hasPiece = (service, lang) => lang === 'th' && Object.hasOwn(SERVICE_PIECES, service.id);
+const hasPiece = (service, lang) => (lang === 'th' || service.id === CARE) && Object.hasOwn(SERVICE_PIECES, service.id);
 
 // Windows (a virus scanner, the search index) may hold a folder that was just written for a moment and refuse the move: P2-A4, seen three
 // times. Tried again for up to three seconds; any other error, and a hold that stays, stops the build as before.

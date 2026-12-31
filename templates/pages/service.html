@@ -1,4 +1,4 @@
-  <main id="main">
+{{#if service.care}}{{> service/pediatric-dentistry}}{{else}}  <main id="main">
     <!-- Service page (MASTER §1.2.3), Task 3b. Every text comes from services.json; a null text leaves its section out. -->
 {{#if service.meaning_unverified}}    <!-- [PH] the client has not confirmed the meaning of this service (services.json "meaning_verified"): the whole page may be rewritten. -->
 {{/if}}    <div class="page-header">
@@ -72,3 +72,4 @@
       </div>
     </div>
   </main>
+{{/if}}

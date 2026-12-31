@@ -84,6 +84,8 @@
   },
   "service": {
     "book_line": "จองคิวผ่าน LINE",
+    "kid_press": "กดหนูดูสิ",
+    "kid_next": "เปลี่ยนท่า",
     "line_prefill_prefix": "สนใจนัดหมาย: ",
     "suits": "เหมาะกับใคร",
     "steps": "ขั้นตอน",

@@ -72,7 +72,7 @@ test('the real styles: no comment, no import, all sources in it, fonts found, cl
   assert.doesNotMatch(out, /\/\*|@import/);
   // P2-A2: a page's own file (dentists.css, home.css) stays out of the shared one; P2-A2b: so does what only the frozen Phase 0 page uses
   const frozen = ['phase0.css', 'why-edge-data.css'];
-  const shared = readdirSync(CSS).filter((x) => !frozen.includes(x) && !['braces.css' /* P2-A1: one service page */, 'game.css', 'game-play.css' /* P2-A4: the articles with a game */].includes(x) && !existsSync(join(ROOT, 'templates/pages', x.replace(/\.css$/, '.html'))));
+  const shared = readdirSync(CSS).filter((x) => !frozen.includes(x) && !['braces.css' /* P2-A1: one service page */, 'pediatric-dentistry.css' /* P2-A8: another */, 'game.css', 'game-play.css' /* P2-A4: the articles with a game */].includes(x) && !existsSync(join(ROOT, 'templates/pages', x.replace(/\.css$/, '.html'))));
   for (const f of shared.filter((x) => x !== 'main.css')) assert.ok(bare(out).includes(bare(readFileSync(join(CSS, f), 'utf8'))), f);
   const count = (s, c) => s.split(c).length;
   assert.equal(count(out, '{'), count(out, '}'));
@@ -89,13 +89,16 @@ test('built site: one shared stylesheet and script, linked once, no sources besi
     // P2-A1: the braces page has files of its own too, and scripts it asks for later; they come and go with that page. P2-A3: so does /about/.
     const braces = s.result.written.includes('services/braces/index.html'), piece = ['braces', 'teeth', 'teeth-fit', 'teeth-scene'];
     const about = s.result.written.includes('about/index.html'), corner = ['about', 'toon', 'kids-model', 'kids-room', 'kids-play'];
+    // P2-A8: and the page of the children's dentistry, with the girl.
+    const care = s.result.written.includes('services/pediatric-dentistry/index.html'), girl = ['pediatric-dentistry', 'kids-friend', 'toon', 'kids-model'];
     // P2-A4: and the articles with a game. toon, teeth and kids-model belong to two pieces, so they are here as long as one of them is.
     const games = s.result.written.some((p) => /^articles\/[^/]+\/index\.html$/.test(p) && s.read(p).includes('data-game=')), play = ['game', 'game-play', 'toon', 'teeth', 'teeth-fit', 'kids-model', 'game-kit', 'game-world', 'game-brush', 'game-mouth', 'game-children', 'game-brushing', 'game-whitening', 'game-toothpaste'];
-    for (const name of [...own('assets/css'), ...own('assets/js')]) assert.ok(existsSync(join(ROOT, 'templates/pages', `${name}.html`)) || (braces && piece.includes(name)) || (about && corner.includes(name)) || (games && play.includes(name)), name);
+    for (const name of [...own('assets/css'), ...own('assets/js')]) assert.ok(existsSync(join(ROOT, 'templates/pages', `${name}.html`)) || (braces && piece.includes(name)) || (about && corner.includes(name)) || (games && play.includes(name)) || (care && girl.includes(name)), name);
     assert.deepEqual([...piece.map((n) => `js/${n}.js`), 'css/braces.css'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== (braces || (games && play.some((n) => f === `js/${n}.js`)))), []);
-    assert.deepEqual([...corner.map((n) => `js/${n}.js`), 'css/about.css'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== (about || (games && play.some((n) => f === `js/${n}.js`)))), []);
+    assert.deepEqual([...corner.map((n) => `js/${n}.js`), 'css/about.css'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== (about || (games && play.some((n) => f === `js/${n}.js`)) || (care && girl.some((n) => f === `js/${n}.js`)))), []);
+    assert.deepEqual(['css/pediatric-dentistry.css', 'js/pediatric-dentistry.js', 'js/kids-friend.js'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== care), []);
     assert.deepEqual(['css/game.css', 'css/game-play.css', 'js/game.js', 'js/game-kit.js', 'js/game-world.js'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== games), []);
-    assert.deepEqual(['vendor/three.min.js', 'vendor/LICENSE-three.txt'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== (braces || about || games)), []);
+    assert.deepEqual(['vendor/three.min.js', 'vendor/LICENSE-three.txt'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== (braces || about || games || care)), []);
     assert.equal(s.read('assets/css/main.css'), bundleCss(CSS));
     assert.equal(s.read('assets/js/main.js'), minifyJs(readFileSync(join(ROOT, 'assets/js/main.js'), 'utf8')));
     for (const p of s.result.written) {
@@ -106,6 +109,7 @@ test('built site: one shared stylesheet and script, linked once, no sources besi
       for (const x of [...css.slice(1), ...js.slice(1)]) assert.equal(x, own1, p);
       if (own1 === 'game') assert.deepEqual([css.slice(1), js.slice(1)], [['game'], ['game']], p);
       if (page === 'braces') assert.deepEqual([css.slice(1), js.slice(1)], p.startsWith('en/') ? [[], []] : [['braces'], ['braces']], p);
+      if (page === 'pediatric-dentistry') assert.deepEqual([css.slice(1), js.slice(1)], [['pediatric-dentistry'], ['pediatric-dentistry']], p);
       assert.doesNotMatch(s.read(p), /three\.min|(?:teeth[\w-]*|toon|kids-\w+|game-\w+)\.js/, `${p}: the model is asked for by its script, later, never by the page`);
       assert.ok(s.read(p).indexOf('<link rel="stylesheet"') < s.read(p).indexOf('<link rel="preload"'), `${p}: the styles are asked for before the fonts (measured: 0.5 s earlier first paint)`);
     }

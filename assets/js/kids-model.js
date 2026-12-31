@@ -74,7 +74,8 @@
   const { skull, lock, cap, faceSheet } = headOf();
 
   // ---------- face ----------
-  // eyes: 0 shut … 1 open, or 'happy' (two arcs), 'wink'; mouth: smile, open, o; look: where the eyes go, -1 … 1
+  // eyes: 0 shut … 1 open, or 'happy' (two arcs), 'wink'; mouth: smile, open, o, teeth (a grin for the brush); wide: how far 'open' and 'teeth'
+  // are open, 0 … 1; look: where the eyes go, -1 … 1
   function drawFace(c, size, look, f) {
     const k = size / FACE, X = (x) => (x + FACE / 2) * k, Y = (y) => (FACE / 2 - (y - MIDDLE)) * k;
     c.clearRect(0, 0, size, size);
@@ -112,8 +113,15 @@
     c.save();
     c.strokeStyle = '#8E4334'; c.lineWidth = 0.0068 * k;
     c.beginPath();
-    if (f.mouth === 'open') {
-      c.moveTo(X(mx - 0.027), Y(my + 0.006)); c.quadraticCurveTo(X(mx), Y(my + 0.0005), X(mx + 0.027), Y(my + 0.006)); c.bezierCurveTo(X(mx + 0.024), Y(my - 0.044), X(mx - 0.024), Y(my - 0.044), X(mx - 0.027), Y(my + 0.006)); c.closePath();
+    if (f.mouth === 'teeth') {
+      const deep = 0.04 * f.wide, w = 0.03 + 0.008 * f.wide;
+      c.moveTo(X(mx - w), Y(my + 0.009)); c.quadraticCurveTo(X(mx), Y(my + 0.004), X(mx + w), Y(my + 0.009)); c.bezierCurveTo(X(mx + w), Y(my + 0.004 - deep * 1.25), X(mx - w), Y(my + 0.004 - deep * 1.25), X(mx - w), Y(my + 0.009)); c.closePath();
+      c.fillStyle = '#FFFFFF'; c.fill();
+      c.save(); c.clip(); c.lineWidth = 0.003 * k; c.strokeStyle = '#E3B7A8'; c.beginPath(); c.moveTo(X(mx - w), Y(my + 0.002 - deep * 0.42)); c.quadraticCurveTo(X(mx), Y(my - 0.004 - deep * 0.42), X(mx + w), Y(my + 0.002 - deep * 0.42));
+      [-0.6, -0.2, 0.2, 0.6].forEach((q) => { c.moveTo(X(mx + q * w), Y(my + 0.012)); c.lineTo(X(mx + q * w * 0.94), Y(my - 0.04)); }); c.stroke(); c.restore();
+      c.beginPath(); c.moveTo(X(mx - w), Y(my + 0.009)); c.quadraticCurveTo(X(mx), Y(my + 0.004), X(mx + w), Y(my + 0.009)); c.bezierCurveTo(X(mx + w), Y(my + 0.004 - deep * 1.25), X(mx - w), Y(my + 0.004 - deep * 1.25), X(mx - w), Y(my + 0.009)); c.closePath(); c.stroke();
+    } else if (f.mouth === 'open') {
+      c.moveTo(X(mx - 0.027), Y(my + 0.006)); c.quadraticCurveTo(X(mx), Y(my + 0.0005), X(mx + 0.027), Y(my + 0.006)); c.bezierCurveTo(X(mx + 0.024), Y(my - 0.044 * f.wide), X(mx - 0.024), Y(my - 0.044 * f.wide), X(mx - 0.027), Y(my + 0.006)); c.closePath();
       c.fillStyle = '#A94A42'; c.fill(); c.stroke();
       c.clip(); c.fillStyle = '#FF9C93'; c.beginPath(); c.ellipse(X(mx), Y(my - 0.036), 0.017 * k, 0.013 * k, 0, 0, 7); c.fill();
     } else if (f.mouth === 'o') { c.ellipse(X(mx), Y(my - 0.006), 0.0095 * k, 0.012 * k, 0, 0, 7); c.fillStyle = '#A94A42'; c.fill(); c.stroke(); } else { c.moveTo(X(mx - 0.016), Y(my + 0.003)); c.quadraticCurveTo(X(mx), Y(my - 0.0135), X(mx + 0.016), Y(my + 0.003)); c.stroke(); }
@@ -325,10 +333,10 @@
     });
 
     // ---------- pose ----------
-    const drawn = {}, now = { eyes: 1, mouth: 'smile', x: 0, y: 0 };
+    const drawn = {}, now = { eyes: 1, mouth: 'smile', x: 0, y: 0, wide: 1 };
     function express(f) {
       Object.assign(now, f);
-      const q = { eyes: typeof now.eyes === 'number' ? Math.round(clamp(now.eyes, 0, 1) * 5) / 5 : now.eyes, mouth: now.mouth, x: Math.round(now.x * 5) / 5, y: Math.round(now.y * 5) / 5 };
+      const q = { eyes: typeof now.eyes === 'number' ? Math.round(clamp(now.eyes, 0, 1) * 5) / 5 : now.eyes, mouth: now.mouth, x: Math.round(now.x * 5) / 5, y: Math.round(now.y * 5) / 5, wide: Math.round(now.wide * 8) / 8 };
       if (Object.keys(q).every((k) => q[k] === drawn[k])) return;
       Object.assign(drawn, q);
       drawFace(ink, size, L, q);
@@ -348,7 +356,7 @@
     }
     pose(rest);
     express({});
-    return { name: name, root: root, pose: pose, express: express, rest: rest, face: now, head: headTurn, tails: tails };
+    return { name: name, root: root, pose: pose, express: express, rest: rest, face: now, head: headTurn, tails: tails, hip: hip, arms: arms, legs: legs };   // arms, legs: [right, left], as in pose()
   }
 
   window.DenteKids = { child: child, NAMES: Object.keys(LOOKS), headOf: headOf, dirOf: dirOf, FACE: FACE, MIDDLE: MIDDLE };

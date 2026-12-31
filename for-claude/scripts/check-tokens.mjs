@@ -25,8 +25,9 @@ for (const file of files) {
     if (!colorExempt && (HEX.test(line) || FUNC_COLOR.test(line))) {
       r.fail(`${where} raw color literal: ${line.trim()}`);
     }
-    // P1-A18 (Task 10): the @font-face rules of fonts.css name the families; everywhere else only the tokens do.
-    if (file !== 'semantic.css' && !(file === 'fonts.css' && line.startsWith('@font-face {'))) {
+    // P1-A18 (Task 10): the @font-face rules of fonts.css name the families; everywhere else only the tokens do. P2-A8: the page of the
+    // children's dentistry brings two weights of its own.
+    if (file !== 'semantic.css' && !(['fonts.css', 'pediatric-dentistry.css'].includes(file) && line.startsWith('@font-face {'))) {
       for (const m of line.matchAll(FONT_FAMILY)) {
         const value = m[1].trim();
         if (!/^(var\(|inherit\b|initial\b|unset\b|revert\b)/.test(value)) {

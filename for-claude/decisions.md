@@ -2,6 +2,13 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2026-12-31 (P2-A8: children's dentistry)
+
+- Pao approved the sample in `for-claude/scratch/phase2-kids-page/`: composition, colours, boxes and lettering are kept; only this page changes, in Thai and English.
+- Chosen by Claude: the page has a body of its own (`templates/pages/service/`), the other services keep theirs. Mali 500 and 700 are loaded by this page only. The child beside an entry follows its words (pain: the aching one; parents: the one who brushes), otherwise the next free one.
+- Chosen by Claude: a phone draws what lies below the first view right after the first paint, so the engine and the drawings do not delay it.
+- Missing English words are not invented: a hand sign instead of the label, the Thai button name marked as Thai. Both stand on the sheet for the clinic.
+
 ## 2026-12-31 (P2-A6 changed)
 
 - /dentists/ is back in the P2-A2 look with the layout of 29 Dec; the soft look is withdrawn (Pao).

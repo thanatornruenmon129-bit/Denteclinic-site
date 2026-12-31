@@ -17,15 +17,18 @@ const site = once(() => {
 });
 const css = once(() => readFileSync(join(ROOT, 'assets/css/fonts.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
 // every @font-face as { family, weight, src, range, ... }
-const faces = once(() => [...css().matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, body]) => Object.fromEntries(
-  body.split(';').map((d) => /^\s*([\w-]+)\s*:\s*([\s\S]*?)\s*$/.exec(d)).filter(Boolean).map((m) => [m[1], m[2].replace(/^"(.*)"$/, '$1')]))));
+const facesOf = (text) => [...text.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, body]) => Object.fromEntries(
+  body.split(';').map((d) => /^\s*([\w-]+)\s*:\s*([\s\S]*?)\s*$/.exec(d)).filter(Boolean).map((m) => [m[1], m[2].replace(/^"(.*)"$/, '$1')])));
+// P2-A8: Mali 500 and 700 stand in the stylesheet of the children's dentistry, for that page alone
+const CARE = 'services/pediatric-dentistry/index.html';
+const faces = once(() => [...facesOf(css()), ...facesOf(readFileSync(join(ROOT, 'assets/css/pediatric-dentistry.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))]);
 const web = () => faces().filter((f) => f.src.includes('url('));
 const fallback = () => faces().filter((f) => !f.src.includes('url('));
-const FILES = [['Kanit', 500, 'kanit'], ['Kanit', 600, 'kanit'], ['Noto Sans Thai Looped', 400, 'noto-sans-thai-looped'], ['Noto Sans Thai Looped', 500, 'noto-sans-thai-looped'], ['Mali', 400, 'mali']];
+const FILES = [['Kanit', 500, 'kanit'], ['Kanit', 600, 'kanit'], ['Noto Sans Thai Looped', 400, 'noto-sans-thai-looped'], ['Noto Sans Thai Looped', 500, 'noto-sans-thai-looped'], ['Mali', 400, 'mali'], ['Mali', 500, 'mali'], ['Mali', 700, 'mali']];
 const semantic = readFileSync(join(ROOT, 'assets/css/semantic.css'), 'utf8');
 const stack = (token) => [...new RegExp(`${token}:([^;]*);`).exec(semantic)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 
-test('files: the ten fonts and a licence for each family are in the built site', () => {
+test('files: the fourteen fonts and a licence for each family are in the built site', () => {
   const have = readdirSync(join(site().outDir, 'assets/fonts')).sort();
   const want = [...FILES.flatMap(([, wt, file]) => [`${file}-thai-${wt}.woff2`, `${file}-latin-${wt}.woff2`]), 'OFL-Kanit.txt', 'OFL-Mali.txt', 'OFL-NotoSansThaiLooped.txt'];
   assert.deepEqual(have, want.sort());
@@ -59,6 +62,11 @@ test('fallback faces: for every weight, on Windows, Android and Apple, Thai and 
   }
 });
 
+test('Mali 500 and 700 are named by one page only, the shared stylesheet has the light weight alone', () => {
+  assert.deepEqual(facesOf(css()).filter((f) => f['font-family'].startsWith('Mali') && f['font-weight'] !== '400'), []);
+  for (const p of site().result.written) assert.equal(/mali-|css\/pediatric-dentistry\.css/.test(site().read(p)), p.endsWith(CARE), p);
+});
+
 test('tokens: each stack has the real font first, then its three fallback faces', () => {
   for (const [token, fam] of [['--font-heading', 'Kanit'], ['--font-body', 'Noto Sans Thai Looped'], ['--font-accent', 'Mali']]) {
     assert.deepEqual(stack(token).slice(0, 4), [fam, `${fam} Windows`, `${fam} Android`, `${fam} Apple`]);
@@ -76,6 +84,7 @@ test('preload: only fonts of the first screen, each one a file that a rule uses,
       const path = href.startsWith('/') ? href.slice(1) : posix.join(dirname(p), href);
       assert.ok(existsSync(join(site().outDir, path)), `${p}: ${href}`);
       assert.ok(web().some((f) => f.src.includes(`/${file}"`)), file);
+      if (p.endsWith(CARE) && file === `mali-${en ? 'latin' : 'thai'}-700.woff2`) continue;     // its title
       assert.match(file, /^(?:kanit-(?:thai|latin)-(?:500|600)|noto-sans-thai-looped-(?:thai|latin)-400)\.woff2$/, `${p}: ${file} is not on the first screen`);
       if (en) assert.doesNotMatch(file, /-thai-\d/, p);
     }

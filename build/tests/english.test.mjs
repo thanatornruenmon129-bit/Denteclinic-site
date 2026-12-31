@@ -31,7 +31,7 @@ const ESC = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
 const unesc = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, k) => ESC[k]);
 const strip = (html) => unesc(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 const tagless = (s) => s.replace(/<[^>]+>/g, '');
-const main = (html) => /<main id="main">([\s\S]*?)<\/main>/.exec(html)[1];
+const main = (html) => /<main id="main"(?: class="care")?>([\s\S]*?)<\/main>/.exec(html)[1];
 const section = (html, id) => new RegExp(`<section id="${id}"[\\s\\S]*?</section>`).exec(html)?.[0] ?? null;
 const HEADER = /<nav id="site-nav"[^>]*>([\s\S]*?)<\/nav>/;
 const FOOTER = /<nav class="site-footer__nav"[^>]*>([\s\S]*?)<\/nav>/;

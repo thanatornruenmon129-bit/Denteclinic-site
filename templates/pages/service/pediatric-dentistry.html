@@ -1,0 +1,109 @@
+  <main id="main" class="care">
+    <!-- P2-A8: the page of the children's dentistry, in Thai and English. Every text comes from services.json and th.json / en.json; a missing one
+         leaves its part out. Drawn boxes: pediatric-dentistry.css; the girl: pediatric-dentistry.js and the scripts it asks for later. -->
+    <svg class="care-drawings" aria-hidden="true" focusable="false">
+      <symbol id="care-tooth" viewBox="0 0 48 52"><path d="M24 10C18 4 6 3 4 13c-1.5 7 2 11 3 18 1 8 2 17 7 17 5 0 4-14 10-14s5 14 10 14c5 0 6-9 7-17 1-7 4.5-11 3-18C42 3 30 4 24 10z"/></symbol>
+      <symbol id="care-star" viewBox="0 0 40 40"><path d="M20 3c2 6 4 10 6 11s7 1 11 2c-4 3-8 6-8.5 9s1 8 2 12c-4-2-8-5-10.5-5s-7 3-11 5c1-4 2.5-9 2-12S6 19 3 16c4-1 9-1 11-2s4-5 6-11z"/></symbol>
+      <symbol id="care-heart" viewBox="0 0 40 36"><path d="M20 33C9 25 3 19 3 12 3 6 7 3 11.5 3S18 6 20 10c2-4 5-7 9-7s8 3 8 9c0 7-7 13-17 21z"/></symbol>
+      <symbol id="care-bubbles" viewBox="0 0 60 60"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M43 32a19 19 0 1 1-38 0a19 19 0 1 1 38 0zM13 28c1-5 4-8 8-9M56 12a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0z"/></symbol>
+      <symbol id="care-brush" viewBox="0 0 120 34"><path d="M4 23c0-3 2-5 5-5h100c4 0 7 2 7 5s-3 5-7 5H9c-3 0-5-2-5-5z"/><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M84 17l1-12M91 17V4M98 17l1-13M105 17l1-12"/></symbol>
+      <symbol id="care-swirl" viewBox="0 0 90 40"><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M4 26c10-18 22-18 24-6s-12 12-10 0S44 4 50 18s-10 12-8 0S70 2 86 20"/></symbol>
+      <symbol id="care-cloud" viewBox="0 0 110 56"><path d="M22 52C8 52 3 43 4 36s8-12 15-11c1-13 12-21 24-20 9 1 15 6 18 12 6-4 16-3 21 4 3 4 3 7 3 9 12-1 21 5 21 12s-6 10-14 10z"/></symbol>
+    </svg>
+    <div class="page-header care-hero">
+      <div class="container care-hero__in">
+        <div class="care-hero__text">
+          <div class="care-hero__sky" aria-hidden="true"><svg class="care-bit care-bit--white" viewBox="0 0 110 56"><use href="#care-cloud"/></svg><svg class="care-bit care-bit--sun" viewBox="0 0 40 40"><use href="#care-star"/></svg><svg class="care-bit care-bit--pink" viewBox="0 0 40 36"><use href="#care-heart"/></svg></div>
+          <h1 class="page-header__title">{{{service.name_html}}}</h1>
+{{#if service.preview}}          <span class="sample-badge"{{{thai_lang}}}>ตัวอย่าง</span>
+{{/if}}{{#if service.subtitle}}          <p class="page-header__sub"{{#if service.preview}} data-ph="service-copy"{{/if}}>{{service.subtitle}}</p>
+{{/if}}          <!-- Handoff (MASTER §8.3): LINE primary with the service prefilled, phone as the text link; in the first view on a phone. -->
+          <div class="service-cta">
+{{> line-cta}}          </div>
+          <div class="care-hero__ground" aria-hidden="true"><svg class="care-bit care-bit--apricot" viewBox="0 0 90 40"><use href="#care-swirl"/></svg><svg class="care-bit care-bit--apricot" viewBox="0 0 60 60"><use href="#care-bubbles"/></svg></div>
+        </div>
+        <!-- The girl of the kids corner. This picture is the page without a script, without WebGL, with reduced motion and on paper; the script
+             puts the model in its place, in the same pose, once the page has loaded. A phone takes the small picture (sizes), and it waits for the
+             styles and letters (low priority): otherwise the first view comes later on a slow phone (measured). data-stills: the picture of every pose, for reduced motion. -->
+        <div class="kid" data-kid data-stills="{{service.care.poses}}">
+          <svg class="care-bit care-bit--white kid__cloud" aria-hidden="true" viewBox="0 0 110 56"><use href="#care-cloud"/></svg>
+          <div class="kid__arch" aria-hidden="true"></div>
+          <img class="kid__still" src="{{service.care.still.src}}" srcset="{{service.care.still.srcset}}" sizes="(min-width: 768px) 34vw, 213px" fetchpriority="low" width="1140" height="1042" alt="" decoding="async">
+          <button type="button" class="kid__press" aria-label="{{service.care.next}}"{{{service.care.next_lang}}} data-press></button>
+          <span class="kid__say" aria-hidden="true" data-say>{{#if service.care.press}}{{service.care.press}}{{else}}<svg viewBox="0 0 40 40" focusable="false"><path d="M15 21V9.500a2.8 2.8 0 0 1 5.6 0V18l8.4 2c2.3.6 3.5 2 3.2 4.400l-1.2 7c-.4 2.6-2 4.1-4.6 4.100h-5.200c-2 0-3.5-.8-4.6-2.5L11 25.500c-1.4-2.3 1.4-4.7 4-4.5zM11.5 13a7 7 0 1 1 12.6 0"/></svg>{{/if}}</span>
+        </div>
+      </div>
+    </div>
+    <div class="care-body"{{#if service.preview}} data-ph="service-copy"{{/if}}>
+{{#if service.suits}}      <section class="container care-part care-suits" aria-labelledby="suits-title">
+        <div class="care-side care-side--start" aria-hidden="true"><svg class="care-bit care-bit--sun" viewBox="0 0 40 40"><use href="#care-star"/></svg><svg class="care-bit care-bit--shell" viewBox="0 0 48 52"><use href="#care-tooth"/></svg></div>
+        <div class="care-side care-side--end" aria-hidden="true"><svg class="care-bit care-bit--apricot" viewBox="0 0 60 60"><use href="#care-bubbles"/></svg><svg class="care-bit care-bit--pink" viewBox="0 0 40 36"><use href="#care-heart"/></svg></div>
+        <div class="care-head"><h2 id="suits-title" class="care-title">{{ui.service.suits}}</h2><svg class="care-bit care-bit--sun" aria-hidden="true" viewBox="0 0 40 40"><use href="#care-star"/></svg></div>
+        <ul class="care-who care-who--{{service.care.suits_n}}" role="list">
+{{#each service.care.suits}}          <li><span class="care-who__arch" aria-hidden="true"><img src="{{this.picture}}" width="600" height="600" alt="" loading="lazy" decoding="async"></span><span class="care-who__name"><span>{{{this.text_html}}}</span></span></li>
+{{/each}}        </ul>
+      </section>
+{{/if}}{{#if service.steps}}      <section class="care-way" aria-labelledby="steps-title">
+        <div class="container care-part">
+          <div class="care-side care-side--start" aria-hidden="true"><svg class="care-bit care-bit--white" viewBox="0 0 48 52"><use href="#care-tooth"/></svg></div>
+          <div class="care-side care-side--end" aria-hidden="true"><svg class="care-bit care-bit--sun" viewBox="0 0 40 40"><use href="#care-star"/></svg><svg class="care-bit care-bit--white" viewBox="0 0 110 56"><use href="#care-cloud"/></svg></div>
+          <div class="care-head"><h2 id="steps-title" class="care-title">{{ui.service.steps}}</h2><svg class="care-bit care-bit--white" aria-hidden="true" viewBox="0 0 110 56"><use href="#care-cloud"/></svg></div>
+          <ol class="care-road care-road--{{service.care.steps_n}}" role="list">
+{{#each service.care.steps}}            <li>{{#if this.road}}<svg class="care-road__dots" viewBox="0 0 100 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path vector-effect="non-scaling-stroke" d="M0 16C34 -4 62 76 100 56"/></svg>{{/if}}<span class="care-road__art" aria-hidden="true">{{{this.art_html}}}</span><span class="step__num" aria-hidden="true">{{this.n}}</span><span class="care-road__text">{{{this.text_html}}}</span></li>
+{{/each}}          </ol>
+        </div>
+      </section>
+{{/if}}      <div class="container care-boxes">
+{{#if service.feel}}        <section class="care-part care-feel" aria-labelledby="feel-title">
+          <div class="care-side care-side--start" aria-hidden="true"><svg class="care-bit care-bit--pink" viewBox="0 0 90 40"><use href="#care-swirl"/></svg></div>
+          <div class="care-side care-side--end" aria-hidden="true"><svg class="care-bit care-bit--apricot" viewBox="0 0 120 34"><use href="#care-brush"/></svg></div>
+          <div class="care-feel__say">
+            <h2 id="feel-title" class="care-title">{{ui.service.feel}}</h2>
+            <p>{{{service.care.feel_html}}}</p>
+            <svg class="care-feel__tail" viewBox="0 0 56 60" aria-hidden="true" focusable="false"><path class="care-feel__shade" d="M46 40C36 47 24 50 8 50C10 54 9 56 6 58C24 59 38 56 46 50z"/><path class="care-feel__paper" d="M55 4H51C47 22 31 40 4 49C22 51 41 48 51 40H55z"/><path class="care-feel__line" d="M51 4C47 22 31 40 4 49C22 51 41 48 51 40"/></svg>
+          </div>
+          <div class="care-feel__kid" aria-hidden="true"><img src="{{service.care.shy}}" width="760" height="760" alt="" loading="lazy" decoding="async"></div>
+        </section>
+{{/if}}{{#if service.hygiene}}        <section class="care-part care-clean" aria-labelledby="hygiene-title">
+          <svg class="care-bit care-bit--apricot" aria-hidden="true" viewBox="0 0 60 60"><use href="#care-bubbles"/></svg>
+          <div>
+            <h2 id="hygiene-title" class="care-title">{{ui.service.hygiene}}</h2>
+            <p>{{{service.care.hygiene_html}}}</p>
+          </div>
+        </section>
+{{/if}}        <div class="care-part care-pair">
+          <div class="care-side care-side--start" aria-hidden="true"><svg class="care-bit care-bit--sun" viewBox="0 0 40 40"><use href="#care-star"/></svg></div>
+          <div class="care-side care-side--end" aria-hidden="true"><svg class="care-bit care-bit--shell" viewBox="0 0 48 52"><use href="#care-tooth"/></svg></div>
+{{#if service.aftercare}}          <section class="care-note" aria-labelledby="aftercare-title">
+            <h2 id="aftercare-title" class="care-title">{{ui.service.aftercare}}</h2>
+            <ul class="care-note__list" role="list">
+{{#each service.care.aftercare}}              <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 13.5c2 1.5 4 4 5.5 6.500C11 13 15 7 21 3.5"/></svg><span>{{{this}}}</span></li>
+{{/each}}            </ul>
+          </section>
+{{/if}}          <!-- Cost and time: only facts the clinic has approved; none yet = one neutral line, never a number (MASTER §8.1). -->
+          <section class="care-tag" aria-labelledby="cost-title">
+            <h2 id="cost-title" class="care-title">{{ui.service.cost}}</h2>
+            <div class="care-tag__lines">
+{{#each service.care.cost}}              <p>{{{this}}}</p>
+{{/each}}            </div>
+          </section>
+        </div>
+{{#if service_faq}}        <!-- The first questions about this service in content/faq.json, as on the other service pages. -->
+        <section class="care-part care-faq" aria-labelledby="faq-title"{{#if service_faq.badge}} data-ph="sample"{{/if}}>
+          <div class="care-side care-side--start" aria-hidden="true"><svg class="care-bit care-bit--apricot" viewBox="0 0 60 60"><use href="#care-bubbles"/></svg></div>
+          <div class="care-side care-side--end" aria-hidden="true"><svg class="care-bit care-bit--pink" viewBox="0 0 40 36"><use href="#care-heart"/></svg></div>
+          <div class="care-faq__head">
+            <h2 id="faq-title" class="care-title">{{ui.nav.faq}}</h2>
+{{#if service_faq.badge}}            <span class="sample-badge">ตัวอย่าง</span>
+{{/if}}          </div>
+          <div class="care-faq__body">
+            <div class="faq-list">
+{{#each service_faq.questions}}{{> faq-item}}{{/each}}            </div>
+            <a class="btn btn-pill-link" href="{{service_faq.href}}">{{ui.faq.category}}{{service_faq.category}}</a>
+          </div>
+        </section>
+{{/if}}        <!-- MASTER §8.2 disclaimer at the end of each service page (and in the footer). Final wording [TBD - owner/legal review]. -->
+        <p class="service-disclaimer">{{ui.disclaimer}}</p>
+      </div>
+    </div>
+  </main>

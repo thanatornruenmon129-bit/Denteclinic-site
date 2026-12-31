@@ -32,7 +32,7 @@ const nine = once(() => run(faqFile(NINE), { privateDir: privateWithReviewer() }
 const PAGE = 'faq/index.html';
 const mainOf = (html) => /<main id="main">[\s\S]*?<\/main>/.exec(html)[0];
 const homeFaq = (site) => /<section id="faq"[\s\S]*?<\/section>/.exec(site.read('index.html'))?.[0] ?? null;
-const serviceFaq = (site, id) => /<section class="info-row info-row--faq"[\s\S]*?<\/section>/.exec(site.read(`services/${id}/index.html`))?.[0] ?? null;
+const serviceFaq = (site, id) => /<section class="(?:info-row info-row--faq|care-part care-faq)"[\s\S]*?<\/section>/.exec(site.read(`services/${id}/index.html`))?.[0] ?? null;
 const items = (html) => html.match(/<details[\s\S]*?<\/details>/g) ?? [];
 const unesc = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const plain = (html) => unesc(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();

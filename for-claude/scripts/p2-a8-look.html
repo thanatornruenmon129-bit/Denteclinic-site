@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- P2-A8: looks at the girl of /services/pediatric-dentistry/ from the sources, in any pose at any moment.
+     Server: node for-claude/scripts/serve.mjs 8126 .   Page: http://127.0.0.1:8126/for-claude/scripts/p2-a8-look.html
+     sheet([{ name, pose, from, at, look: [x, y], turn }], width, cols) → a data URL with one picture each; used by the p2-a8 scripts too. -->
+<html lang="en"><meta charset="utf-8"><title>P2-A8 look</title><body style="margin:0;background:#FFE0BF">
+<script src="/assets/vendor/three.min.js"></script><script src="/assets/js/toon.js"></script><script src="/assets/js/kids-model.js"></script><script src="/assets/js/kids-friend.js"></script>
+<script>
+  const friends = {};
+  function friend(name, w, h, o) {
+    const key = name + JSON.stringify(o || {});
+    if (!friends[key]) friends[key] = DenteKidsFriend.create(THREE, document.createElement('canvas'), Object.assign({ name: name, keep: true }, o));
+    friends[key].size(w, h, 2);
+    return friends[key];
+  }
+  // plays: from = the pose before (1.6 s of it), then `pose` for `at` seconds
+  function play(f, q) {
+    const go = (n, s) => { f.to(n); for (let i = 0; i < Math.round(s * 120); i += 1) { if (q.look) f.watch(q.look[0] * 420, q.look[1] * 384, 1, 1 / 120); else { f.watch(0, 0, 0, 1); f.parts.look.x = f.parts.look.y = 0; f.parts.look.t = 9; } f.step(1 / 120); if (q.each) q.each(f); } };
+    if (q.from !== null) go(q.from || 'stand', q.before || 1.6);
+    go(q.pose, q.at);
+    if (q.turn) f.scene.children.find((c) => c.type === 'Group').rotation.y += q.turn * Math.PI / 180;
+  }
+  function sheet(list, w, cols, o) {
+    const h = Math.round(w / 1.094), c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = cols * w; c.height = Math.ceil(list.length / cols) * h; x.fillStyle = '#FFE0BF'; x.fillRect(0, 0, c.width, c.height);
+    list.forEach((q, i) => {
+      const f = friend(q.name || 'stripes', w, h, o);
+      play(f, q); f.draw();
+      const X = i % cols * w, Y = Math.floor(i / cols) * h, z = q.zoom || 1, cw = f.paper.domElement.width, ch = f.paper.domElement.height;
+      x.drawImage(f.paper.domElement, cw * (0.5 - 0.5 / z), ch * ((q.y === undefined ? 0.5 : q.y) - 0.5 / z), cw / z, ch / z, X, Y, w, h);
+      x.fillStyle = '#3B2314'; x.font = '14px sans-serif'; x.fillText((q.from ? q.from + ' > ' : '') + q.pose + ' ' + q.at + (q.look ? ' look ' + q.look : ''), X + 8, Y + 16);
+    });
+    return c.toDataURL('image/png');
+  }
+</script></body></html>
