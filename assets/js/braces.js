@@ -12,6 +12,7 @@
   const looks = Array.prototype.slice.call(root.querySelectorAll('[data-look]'));
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)'), saving = !!(navigator.connection && navigator.connection.saveData);
   const folder = here.slice(0, here.lastIndexOf('/') + 1);
+  const colours = Array.prototype.slice.call(root.querySelectorAll('[data-colour]'));   // P2-A10: none while "elastics" in services.json is false
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), RAD = Math.PI / 180;
 
   // The first position is the one of the still picture (for-claude/scripts/p2-a1-still.playwright.js draws it with ?still).
@@ -23,11 +24,14 @@
     lower: { pitch: 56, open: 0, up: 1, down: 0 },
   };
 
+  // The colours of the elastics, two for each choice: every second tooth has the second one. 0 = orange and yellow in turn, the colours of teeth-scene.js.
+  const ELASTICS = [null, ['#F2701F', '#F2701F'], ['#FFC83D', '#FFC83D'], ['#0E9C8C', '#0E9C8C'], ['#F4578F', '#F4578F']];
+
   function setFill() { root.style.setProperty('--at', range.value + '%'); }
   setFill();
 
   let state = 'still', model = null;                 // still > loading > live | failed
-  const wants = { look: 'free' };
+  const wants = { look: 'free', colour: 0 };
 
   function script(src) {
     return new Promise((done, fail) => {
@@ -152,6 +156,10 @@
       touch();
       wake();
     }
+    function dye(n) {
+      (ELASTICS[n] || window.DenteTeethScene.COLOURS.elastic).forEach((c, i) => m.rubber[i].color.set(c));
+      wake();
+    }
     let x = 0, y = 0, when = 0;
     view.addEventListener('pointerdown', (e) => {
       if (e.button) return;
@@ -191,7 +199,7 @@
     });
     root.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) touch(); });
     range.addEventListener('input', () => { touch(); wake(); });
-    model = { show: show, wake: wake };
+    model = { show: show, wake: wake, dye: dye };
 
     // ---------- on the page ----------
     view.appendChild(canvas);
@@ -204,6 +212,7 @@
     calm.addEventListener('change', wake);
     canvas.addEventListener('webglcontextlost', () => { root.classList.remove('is-live'); });
     canvas.addEventListener('webglcontextrestored', () => { root.classList.add('is-live'); wake(); });
+    dye(wants.colour);
     place();
     size();
     if (pen.compileAsync) await pen.compileAsync(m.scene, camera);
@@ -230,6 +239,12 @@
     wants.look = next;
     looks.forEach((o) => o.setAttribute('aria-pressed', String(o === b && next !== 'free')));
     start();
+  }));
+  colours.forEach((b) => b.addEventListener('click', () => {
+    wants.colour = Number(b.dataset.colour);
+    colours.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    root.dispatchEvent(new CustomEvent('braces:elastics', { detail: wants.colour }));   // braces-lower.js: the teeth below
+    if (model) model.dye(wants.colour); else start();
   }));
   view.addEventListener('click', start);
   if (calm.matches || saving) return;

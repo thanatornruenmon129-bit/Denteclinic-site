@@ -22,6 +22,11 @@
                 <svg viewBox="0 0 44 28" aria-hidden="true" focusable="false"><path d="M4 7c3-3 10-3 11 1 0 6-2 14-4 14s-1-6-2-6-1 6-3 6S1 11 4 7zM17 7c3-3 10-3 11 1 0 6-2 14-4 14s-1-6-2-6-1 6-3 6-5-11-2-15zM30 7c3-3 10-3 11 1 0 6-2 14-4 14s-1-6-2-6-1 6-3 6-5-11-2-15z"/></svg>
               </div>
             </div>
-            <p class="braces__note">ภาพจำลอง ไม่ใช่ผลการรักษาจริง</p>
+{{#if service.lower.elastics}}            <!-- P2-A10: the colour of the elastics, here and on the four teeth below. One switch: services.json "elastics" -->
+            <div class="braces__elastics" role="group" aria-labelledby="elastics-title">
+              <p id="elastics-title">{{service.lower.elastics.title}}</p>
+              <div>{{#each service.lower.elastics.buttons}}<button type="button" class="elastic-{{this.n}}" data-colour="{{this.n}}" aria-label="{{this.label}}" aria-pressed="{{this.pressed}}"><i></i></button>{{/each}}</div>
+            </div>
+{{/if}}            <p class="braces__note">ภาพจำลอง ไม่ใช่ผลการรักษาจริง</p>
           </div>
         </div>

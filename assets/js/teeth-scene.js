@@ -189,6 +189,7 @@
     const state = { t: -1 };
     return {
       scene: scene, tilt: tilt, spin: spin, hinge: hinge, low: low, shade: shade, key: key, upper: upper, lower: lower,
+      rubber: rubber,                                // the two materials of the elastics, in turn round each jaw (braces.js gives them their colour)
       // t: slider 0-1 | open: degrees the jaw is open
       set: (t, open) => {
         if (t !== state.t) { upper.set(t); lower.set(t); state.t = t; }

@@ -34,6 +34,10 @@
   --game-orange:#F26A1B; --game-sun:#FFD24A; --game-track:#FBE9A8; --game-red:#E5483B;
   --game-gum:#FF9B9F; --game-pink:#FF5F8F; --game-steel:#9AA5B6; --game-tooth:#F3D98F; --game-skin:#FFD8B5; --game-water:#7CC8EE; --game-basin:#DFF5F2;
 
+  /* Phase 2 (P2-A10): the service pages in the toy-model style. teal and pink = elastics, as on the models and pictures; mint and coral = paper and
+     spots behind them. Never a text colour. */
+  --teal-600:#0E9C8C; --pink-500:#F4578F; --mint-100:#D8EFE9; --coral-150:#FFDCCB;
+
   /* Decision 2 (Pao, 2026-11-24): hex literals that MASTER §7.3 writes inside the semantic
      block, moved here with unchanged values so semantic.css stays hex-free. */
   --white:#FFFFFF;

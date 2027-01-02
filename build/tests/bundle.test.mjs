@@ -96,7 +96,7 @@ test('built site: one shared stylesheet and script, linked once, no sources besi
     for (const name of [...own('assets/css'), ...own('assets/js')]) assert.ok(existsSync(join(ROOT, 'templates/pages', `${name}.html`)) || (braces && piece.includes(name)) || (about && corner.includes(name)) || (games && play.includes(name)) || (care && girl.includes(name)), name);
     assert.deepEqual([...piece.map((n) => `js/${n}.js`), 'css/braces.css'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== (braces || (games && play.some((n) => f === `js/${n}.js`)))), []);
     // P2-A9: the lower part of the braces page asks for no file of its own: styles in the page, script joined to braces.js (the model would come later)
-    if (braces) assert.equal(s.read('assets/js/braces.js'), ['braces', 'braces-lower'].map((n) => minifyJs(readFileSync(join(ROOT, `assets/js/${n}.js`), 'utf8'))).join('\n'));
+    if (braces) assert.equal(s.read('assets/js/braces.js'), ['braces', 'service-waits', 'braces-lower'].map((n) => minifyJs(readFileSync(join(ROOT, `assets/js/${n}.js`), 'utf8'))).join('\n'));
     assert.deepEqual([...corner.map((n) => `js/${n}.js`), 'css/about.css'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== (about || (games && play.some((n) => f === `js/${n}.js`)) || (care && girl.some((n) => f === `js/${n}.js`)))), []);
     assert.deepEqual(['css/pediatric-dentistry.css', 'js/pediatric-dentistry.js', 'js/kids-friend.js'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== care), []);
     assert.deepEqual(['css/game.css', 'css/game-play.css', 'js/game.js', 'js/game-kit.js', 'js/game-world.js'].filter((f) => existsSync(join(s.outDir, 'assets', f)) !== games), []);

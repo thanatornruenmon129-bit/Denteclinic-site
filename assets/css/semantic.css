@@ -47,6 +47,7 @@
   --color-game-ink: var(--game-ink); --color-game-sign: var(--game-orange); --color-game-button: var(--game-sun); --color-game-done: var(--game-teal-600); --color-game-track: var(--game-track); --color-game-warn: var(--game-red);   /* P2-A4: the frame of the article games */
   --color-go: var(--go-700); --color-go-mid: var(--go-500); --color-go-light: var(--go-300);   /* P2-A5: the booking button when it is touched; the lighter ones only sweep past */
   --color-promo: var(--tangerine-300); --color-promo-light: var(--apricot-300); --color-promo-button: var(--flame-800);   /* P2-A5: the promotion card, the shapes in it (text may stand on both), its button */
+  --color-elastic-3: var(--teal-600); --color-elastic-4: var(--pink-500); --color-toy-mint: var(--mint-100); --color-toy-coral: var(--coral-150);   /* P2-A10: rings of the colour buttons; spots and paper on the service pages */
   --color-focus: var(--brown-900);
   --color-rating: var(--gold-700);
   --color-line-brand: var(--line-green);       /* LINE brand only, never text (MASTER §3.2.6) */

@@ -1,8 +1,8 @@
 async (page) => {
-  // P2-A9: the first view of /services/braces/ before and after, on a phone (slow 4G as in p1-a18-perf, processor 4x slower), in turn, 5 runs each,
-  // one after the other so they do not slow each other; the header and the other pages, point by point: p2-a9-same.playwright.js. Server: p1-a18-serve.mjs on 8130, with the site
-  // before in for-claude/scratch/p2-a9/before/ and after in for-claude/scratch/p2-a9/after/.
-  const browser = page.context().browser(), out = [], med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)], got = {}, B = 'http://127.0.0.1:8130/p2-a9/';
+  // P2-A10: the first view of /services/braces/ before and after, on a phone (slow 4G as in p1-a18-perf, processor 4x slower), in turn, 5 runs each,
+  // one after the other so they do not slow each other; the header and the other pages, point by point: p2-a10-same.playwright.js. Server: p1-a18-serve.mjs on 8130, with the site
+  // before in for-claude/scratch/p2-a10/before/ and after in for-claude/scratch/p2-a10/after/.
+  const browser = page.context().browser(), out = [], med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)], got = {}, B = 'http://127.0.0.1:8130/p2-a10/';
   const NAMES = ['before', 'after'];
   for (let i = 0; i < 5; i += 1) for (const name of NAMES) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }), p = await ctx.newPage(), c = await ctx.newCDPSession(p);

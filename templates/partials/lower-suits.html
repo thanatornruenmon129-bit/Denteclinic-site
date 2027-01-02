@@ -1,0 +1,8 @@
+      <!-- P2-A10: who it is for: a sheet of paper for each entry, with the picture that shows it (service-paper.css, .suits) -->
+{{#if service.suits}}      <section class="container paper-part suits" aria-labelledby="suits-title">
+        <h2 id="suits-title" class="paper-title">{{ui.service.suits}}</h2>
+        <ul class="suits__list suits__list--{{service.lower.suits_n}}" role="list">
+{{#each service.lower.suits}}          <li class="paper-sheet paper-sheet--{{this.tear}}"><div class="paper-sheet__face">{{#if this.picture}}<div class="suits__spot suits__spot--{{this.picture.spot}}"><img src="{{this.picture.src}}" width="{{this.picture.width}}" height="{{this.picture.height}}" alt="" loading="lazy" fetchpriority="low" decoding="async"></div>{{/if}}<p>{{{this.text_html}}}</p></div></li>
+{{/each}}        </ul>
+      </section>
+{{/if}}

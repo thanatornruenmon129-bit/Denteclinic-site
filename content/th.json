@@ -86,7 +86,7 @@
     "book_line": "จองคิวผ่าน LINE",
     "kid_press": "กดหนูดูสิ",
     "kid_next": "เปลี่ยนท่า",
-    "elastics_press": "ลองกดเปลี่ยนสียาง",
+    "elastics": { "title": "เลือกสียาง", "mix": "ส้มสลับเหลือง", "orange": "ส้ม", "yellow": "เหลือง", "green": "เขียว", "pink": "ชมพู" },
     "line_prefill_prefix": "สนใจนัดหมาย: ",
     "suits": "เหมาะกับใคร",
     "steps": "ขั้นตอน",

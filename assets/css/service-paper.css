@@ -1,5 +1,5 @@
-/* Paper parts for the pages of the services for adults (Phase 2, P2-A9): torn sheet, note, slip, rows with a drawing, band with torn edges.
-   First used by /services/braces/; what belongs to teeth and wire only is in braces-lower.css. The same hand as the panel under the braces model.
+/* Paper parts for the pages of the services for adults (Phase 2, P2-A9): torn sheet, note, slip, rows with a drawing, band with torn edges, who it is
+   for, how it feels. First used by /services/braces/; what belongs to teeth and wire only is in braces-lower.css, to the other pages in toy.css. The same hand as the panel under the braces model.
 
    .paper-body                       round the whole lower part of a page; data-waits: only on a page whose script takes it away again
    .paper-part                       one part of it: room above and below;  .paper-title  its heading
@@ -8,6 +8,8 @@
    .paper-slip                       a small sheet, slightly tilted, its lines between dashes
    .icon-rows                        a list with dashes between; --drawn: with a column for the drawings (.drawing-round)
    .paper-pair                       two parts side by side, the second one narrower
+   .suits, .suits__spot              who it is for: a sheet for each entry, its picture on a dotted spot (lower-suits.html); --spot: colour of the spot
+   .feel                             a sheet with the text on one side and .feel__pic on the other
    .paper-band                       a coloured band with fading dots; its torn edges: paper-tears.html (once on a page), paper-band-top.html, paper-band-end.html */
 @layer components {
   .paper-body {
@@ -16,7 +18,10 @@
     overflow-x: clip;                              /* a tilted sheet may pass the edge of a phone by a pixel */
   }
   /* until the page has loaded (its script then takes data-waits away): what is below the first view waits with its layout and its pictures */
-  @media screen { .js .paper-body[data-waits] > * { content-visibility: auto; contain-intrinsic-size: auto 40rem; } }
+  @media screen {
+    .js .paper-body[data-waits=""] > * { content-visibility: auto; contain-intrinsic-size: auto 40rem; }
+    .js .paper-body[data-waits] img { display: none; }   /* a little longer: the picture and the model at the top go first (service-waits.js) */
+  }
   .paper-part { padding-block: clamp(1.5rem, 1rem + 1.8vw, 2.5rem); }
   .paper-body > .paper-part:first-of-type { padding-block-start: clamp(3rem, 5vw, 4.5rem); }
   .paper-title, .paper-end .info-row__title { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.375rem); line-height: 1.35; }   /* 28 -> 38px */
@@ -47,6 +52,33 @@
     clip-path: var(--tear);
   }
   .paper-sheet__face { min-inline-size: 0; background-color: var(--paper); clip-path: var(--tear); }
+
+  /* ---------- who it is for ---------- */
+  .suits { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .suits__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.25rem; }
+  .suits__list > li { flex: 0 0 100%; rotate: -1.2deg; }
+  .suits__list > li:nth-child(even) { rotate: 1deg; }
+  .suits__list .paper-sheet__face { display: grid; grid-template: 1fr auto / minmax(0, 1fr); padding: 1.25rem 1.75rem 1.75rem; }
+  .suits__list p { align-self: center; max-inline-size: none; font: 500 clamp(1.125rem, 1rem + 0.5vw, 1.3125rem) / 1.55 var(--font-heading); text-align: center; text-wrap: balance; }
+  .suits__list p:only-child { grid-row: 1 / -1; padding-block: 1.25rem; }
+  .suits__spot { position: relative; display: grid; place-items: center; align-self: center; aspect-ratio: 16 / 10; margin-block-end: 0.75rem; }
+  .suits__spot::before {                           /* a dotted spot */
+    content: "";
+    position: absolute;
+    inset: 14% 4%;
+    border-radius: 47% 53% 44% 56% / 56% 48% 52% 44%;
+    background: radial-gradient(circle at center, var(--color-decor-apricot) 0 26%, transparent 29%) center / 1rem 1rem var(--spot, var(--color-highlight));
+  }
+  .suits__spot--tall { --spot: var(--color-service-tint-3); }
+  .suits__spot--tall::before { inset: 5% 11%; }
+  .suits__spot img { position: relative; inline-size: 88%; block-size: auto; }
+  .suits__spot--tall img { inline-size: 61%; }
+
+  /* ---------- how it feels ---------- */
+  .feel { display: grid; grid-template-columns: minmax(0, 1fr); overflow: clip; }
+  .feel__text { padding: 2.25rem 1.75rem 1.25rem; }
+  .feel__text p { max-inline-size: 33rem; margin-block-start: 0.75rem; font-size: clamp(1.125rem, 1rem + 0.55vw, 1.375rem); line-height: 1.75; text-wrap: pretty; }
+  .feel__pic { inline-size: min(100% - 1.5rem, 31rem); justify-self: center; margin-block-end: 1.5rem; }
 
   /* ---------- a drawing and a text on a sheet ---------- */
   .paper-note { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: center; padding: clamp(1.5rem, 1rem + 1.6vw, 2.25rem) clamp(1.25rem, 0.5rem + 2.4vw, 2.5rem) clamp(2.25rem, 2rem + 1.2vw, 2.75rem); }
@@ -95,6 +127,13 @@
   @container paper-body (width < 40em) { .paper-band::before { inset-block-end: auto; block-size: 17rem; } }   /* on phones the dots end above the text */
   /* room decides, in em of the page text: at 200 % text a wide screen gets the order of a phone */
   @container paper-body (width >= 40em) {
+    .suits__list { gap: 2.5rem 1.75rem; }
+    .suits__list > li { flex-basis: calc(50% - 0.875rem); }
+    .suits__list--1 > li { flex-basis: 34rem; }
+    .suits__list--3 > li, .suits__list--5 > li { flex-basis: calc((100% - 3.5rem) / 3); }
+    .feel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+    .feel__text { padding: 2.75rem 0 2.75rem clamp(2rem, 4vw, 3rem); }
+    .feel__pic { inline-size: min(100% - 2rem, 31rem); margin: 1rem 0; }
     .icon-rows--drawn { --drawn: 4.5rem; }
     .paper-note { gap: 2rem; }
     .paper-note .drawing-round { --drawn: 6rem; }
@@ -102,7 +141,13 @@
     .paper-pair > .paper-slip:not(:only-child) { margin-block-start: 2.5rem; }
     .paper-pair > .paper-slip:only-child { grid-column: 1 / -1; justify-self: start; }
   }
+  @container paper-body (width >= 60em) {
+    .suits { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); }
+    .suits__list--2 > li:nth-child(2) { margin-block-start: 2rem; }
+  }
   @container paper-body (width < 17em) {           /* large text on a phone */
+    .suits__list .paper-sheet__face { padding-inline: 1rem 1.125rem; }
+    .feel__text { padding-inline: 1rem 1.125rem; }
     .paper-note, .icon-rows--drawn > li { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
     .icon-rows--drawn > li > span { grid-column: auto; }
     .drawing-round { --drawn: min(3.75rem, 22vw); }
@@ -113,12 +158,20 @@
   @media (forced-colors: active) {
     .paper-sheet::before, .paper-band__edge, .paper-band::before { display: none; }
     .paper-sheet__face { clip-path: none; border: 2px solid CanvasText; }
+    .suits__spot, .feel__pic { forced-color-adjust: none; }
+    .suits__spot::before { background: none; }
     .drawing-round { forced-color-adjust: none; }   /* the drawing keeps its colours, on its own round spot */
   }
   @media print {
     .paper-sheet, .icon-rows > li { break-inside: avoid; }
     .paper-sheet::before, .paper-band__edge, .paper-band::before { display: none; }
     .paper-sheet__face { clip-path: none; border: 1px solid var(--color-border-strong); }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @layer components {
+    .suits__list > li { transition: rotate 0.35s cubic-bezier(0.2, 1.6, 0.35, 1); }
+    @media (hover: hover) { .suits__list > li:hover { rotate: 0deg; } }
   }
 }
 /* A phrase stays whole while it fits its line and turns only when it is wider than the line (outside the layer: .nobreak stands in a later one). */

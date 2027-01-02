@@ -1,0 +1,33 @@
+      <!-- P2-A10: the end of a service page: hygiene, aftercare beside cost and time, questions, notice -->
+{{#if service.hygiene}}      <section class="container paper-part" aria-labelledby="hygiene-title">
+        <div class="paper-sheet paper-sheet--end"><div class="paper-sheet__face paper-note">
+          {{{service.lower.hygiene_icon_html}}}
+          <div>
+            <h2 id="hygiene-title" class="paper-title">{{ui.service.hygiene}}</h2>
+            <p>{{{service.lower.hygiene_html}}}</p>
+          </div>
+        </div></div>
+      </section>
+{{/if}}      <div class="container paper-part paper-pair">
+{{#if service.aftercare}}        <section aria-labelledby="aftercare-title">
+          <h2 id="aftercare-title" class="paper-title">{{ui.service.aftercare}}</h2>
+          <ul class="icon-rows{{#if service.lower.aftercare_icons}} icon-rows--drawn{{/if}}" role="list">
+{{#each service.lower.aftercare}}            <li>{{{this.icon_html}}}<span>{{{this.text_html}}}</span></li>
+{{/each}}          </ul>
+        </section>
+{{/if}}        <!-- Cost and time: only facts the clinic has approved; none yet = one neutral line, never a number (MASTER §8.1). -->
+        <section class="paper-sheet paper-sheet--end paper-slip" aria-labelledby="cost-title">
+          <div class="paper-sheet__face">
+            <h2 id="cost-title" class="paper-title">{{{service.lower.cost_title_html}}}</h2>
+            <div class="paper-slip__lines">
+{{#each service.lower.cost}}              <p>{{{this}}}</p>
+{{/each}}            </div>
+          </div>
+        </section>
+      </div>
+      <div class="container paper-end">
+{{#if service_faq}}        <div class="service-info">
+{{> service-faq}}        </div>
+{{/if}}        <!-- MASTER §8.2 disclaimer at the end of each service page (and in the footer). Final wording [TBD - owner/legal review]. -->
+        <p class="service-disclaimer">{{{service.lower.disclaimer_html}}}</p>
+      </div>

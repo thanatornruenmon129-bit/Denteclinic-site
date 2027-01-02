@@ -1,8 +1,8 @@
-// P2-A9: the lower part of /services/braces/: the clinic's texts, unchanged; a drawing only beside the entry it shows; one switch for the colours of
+// P2-A9, P2-A10: the lower part of /services/braces/: the clinic's texts, unchanged; a drawing only beside the entry it shows; one switch for the colours of
 // the elastics; a missing text leaves its part out; nothing of it reaches another page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,31 +40,36 @@ test('whole: only the line breaks change, never a letter, and a text cannot brin
 
 test('drawings: only beside the entry whose meaning they show, each once, in both languages', () => {
   for (const lang of ['th', 'en']) {
-    assert.deepEqual(make({ suits: real.suits[lang] }).suits.map((s) => s.picture.src), ['img/braces-crowded.svg', 'img/braces-bite.svg'], lang);
+    assert.deepEqual(make({ suits: real.suits[lang] }).suits.map((s) => s.picture.src), ['img/braces-crowded.webp', 'img/braces-bite.webp'], lang);
     assert.deepEqual(make({ aftercare: real.aftercare[lang] }).aftercare.map((a) => a.icon_html), ['brush', 'sweet', 'wire'], lang);
   }
-  assert.deepEqual(make({ suits: ['x', real.suits.th[1], real.suits.th[1]] }).suits.map((s) => s.picture?.src ?? null), [null, 'img/braces-bite.svg', null]);
+  assert.deepEqual(make({ suits: ['x', real.suits.th[1], real.suits.th[1]] }).suits.map((s) => s.picture?.src ?? null), [null, 'img/braces-bite.webp', null]);
   assert.deepEqual(make({ aftercare: [real.aftercare.th[2], 'x'] }).aftercare.map((a) => a.icon_html), ['wire', '']);
   assert.equal(make({ aftercare: ['x', 'y'] }).aftercare_icons, false);
 });
 
-test('the switch: on = label and one named button for each tooth; off = the same teeth as pictures, no label, no button, no script', () => {
-  const on = lower(now()(TH)), label = json('content/th.json').service.elastics_press;
-  assert.equal(label, 'ลองกดเปลี่ยนสียาง');
-  assert.deepEqual([...on.matchAll(/<button type="button" class="tooth__press" aria-label="([^"]+)"><\/button>/g)].map((m) => m[1]), real.steps.th.map((_, i) => `${label} ${i + 1}`));
-  assert.ok(on.includes('wire-band__hint') && on.includes('data-elastics'));
-  const still = lower(off()(TH));
-  assert.doesNotMatch(still, /<button|wire-band__hint|data-elastics|<script|สียาง/);
-  const teeth = (h) => [...h.matchAll(/<div class="tooth (elastic-\d)">/g)].map((m) => m[1]);
-  assert.deepEqual(teeth(still), ['elastic-1', 'elastic-2', 'elastic-1', 'elastic-2']);
-  assert.deepEqual(teeth(on), teeth(still));
+test('the switch: on = five named buttons under the model, the first one pressed, and teeth that can follow; off = the same teeth as pictures, no button, no script', () => {
+  const words = json('content/th.json').service.elastics, on = now()(TH), still = off()(TH);
+  const buttons = (h) => [...h.matchAll(/<button[^>]*data-colour="(\d)"[^>]*>/g)].map((m) => [m[1], m[0].match(/aria-label="([^"]+)"/)[1], m[0].match(/aria-pressed="(\w+)"/)[1]]);
+  assert.deepEqual(buttons(on), ['mix', 'orange', 'yellow', 'green', 'pink'].map((c, n) => [String(n), words[c], String(n === 0)]));
+  assert.ok(on.indexOf('data-colour') < on.indexOf('class="paper-defs"'), 'the buttons stand in the header, not below it');
+  assert.match(on, new RegExp(`id="elastics-title"[^>]*>${words.title}<`)); assert.match(lower(on), /data-elastics/);
+  assert.doesNotMatch(still, /data-colour|data-elastics|elastics-title|สียาง/); assert.doesNotMatch(lower(still), /<button|<script| hidden/);
+  const teeth = (h) => [...lower(h).matchAll(/data-elastic="(\d)" data-own src="[^"]*braces-tooth-(\d)\.webp"/g)].map((m) => m[1] + m[2]);
+  assert.deepEqual(teeth(still), ['11', '22', '11', '22']); assert.deepEqual(teeth(on), teeth(still));
+  for (const li of lower(on).match(/<div class="tooth">[\s\S]*?<\/div>/g)) assert.deepEqual([...li.matchAll(/data-elastic="(\d)"/g)].map((m) => m[1]).sort(), ['1', '2', '3', '4']);
 });
 
-test('English: the same parts in English, no Thai word and no toy while its label has no English text', () => {
+test('the press on the teeth of the steps and its label are gone', () => {
+  assert.equal(json('content/th.json').service.elastics_press, undefined);
+  for (const p of [TH, EN]) assert.doesNotMatch(now()(p), /tooth__press|wire-band__hint|ลองกดเปลี่ยนสียาง/);
+});
+
+test('English: the same parts in English, no Thai word and no buttons while their labels have no English text', () => {
   const html = lower(now()(EN));
-  assert.equal(json('content/en.json').service.elastics_press, undefined);
-  assert.doesNotMatch(html, /<button|wire-band__hint|<script|[\u0e00-\u0e7f]/);
-  assert.equal(html.match(/class="tooth elastic/g).length, real.steps.en.length);
+  assert.equal(json('content/en.json').service.elastics, undefined);
+  assert.doesNotMatch(html, /<button|data-elastics|<script|[\u0e00-\u0e7f]/); assert.doesNotMatch(now()(EN), /data-colour/);
+  assert.equal(html.match(/class="tooth"/g).length, real.steps.en.length);
 });
 
 test('the switch must be true or false', () => {
@@ -86,7 +91,7 @@ test('decoration is silent, ids are unique, no realistic model below the header'
     for (const s of html.match(/<svg\b[^>]*>/g)) assert.match(s, /aria-hidden="true" focusable="false"/);
     const ids = [...whole1.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]); assert.equal(new Set(ids).size, ids.length, p);
     for (const [, u] of html.matchAll(/(?:href|mask|clip-path)="(?:url\()?#([\w-]+)/g)) assert.ok(ids.includes(u), `${p}: #${u}`);
-    assert.doesNotMatch(html, /<canvas|braces-still|\.webp/);
+    assert.doesNotMatch(html, /<canvas|braces-still/);
   }
 });
 
@@ -95,10 +100,12 @@ test('the styles stand in the page, on this page only', () => {
   assert.doesNotMatch(now()('services/general-dentistry/index.html'), /<style>|paper-sheet|braces-tooth/);
 });
 
-test('the drawings are small and ask for nothing; the script is a classic one and shakes only when the visitor allows it', () => {
-  for (const f of ['braces-crowded', 'braces-bite']) { const s = file(`assets/img/${f}.svg`); assert.ok(s.length < 14000); assert.doesNotMatch(s, /<script|<image|https?:\/\/(?!www\.w3\.org\/2000\/svg)/); }
+test('the pictures are small; the script is a classic one; movement only when the visitor allows it', () => {
+  const size = (f) => statSync(join(ROOT, `assets/img/${f}.webp`)).size;
+  for (const f of ['braces-crowded', 'braces-bite', 'braces-pulled', 'braces-tooth-1', 'braces-tooth-2', 'braces-tooth-3', 'braces-tooth-4']) assert.ok(size(f) < 70000, f);
+  for (const f of ['braces-wire', 'braces-pulled-wire']) assert.ok(size(f) < 1500, f);
   const js = file('assets/js/braces-lower.js'); new vm.Script(js);
-  assert.match(js, /prefers-reduced-motion: reduce/); assert.doesNotMatch(js, /https?:|\bimport\b|\bfetch\b|innerHTML/);
+  assert.doesNotMatch(js, /https?:|\bimport\b|\bfetch\b|innerHTML/);
   const css = file('assets/css/braces-lower.css') + file('assets/css/service-paper.css'), outside = css.split('@media (prefers-reduced-motion: no-preference)')[0];
   assert.doesNotMatch(outside, /\btransition\s*:|\banimation\s*:/); assert.doesNotMatch(css, /transition:\s*all|#[0-9a-f]{3,8}\b/i);
 });

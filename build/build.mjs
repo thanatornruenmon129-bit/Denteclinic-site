@@ -949,7 +949,7 @@ export function build(opts) {
     const built = Object.values(builtPaths).some((paths) => [...paths].some((path) => path.endsWith(`/services/${id}/`)));
     if (built && existsSync(join(assetsDir, 'js', `${id}.js`))) pageFiles[id] = { css: true, js: true, later };
   }
-  if (pageFiles[LOWER] && existsSync(join(assetsDir, 'js', 'braces-lower.js'))) pageFiles[LOWER].joined = ['braces-lower'];
+  if (pageFiles[LOWER] && existsSync(join(assetsDir, 'js', 'braces-lower.js'))) pageFiles[LOWER].joined = ['service-waits', 'braces-lower'];
   const lowerCss = ['service-paper', 'braces-lower'].map((n) => join(assetsDir, 'css', `${n}.css`)).filter((f) => existsSync(f)).map((f) => minifyCss(readFileSync(f, 'utf8'))).join('');
   const games = builtLangs.flatMap((lang) => plans[lang].instances.filter((p) => p.collection === 'articles' && p.item?.game).map((p) => p.item.game.kind));
   if (games.length && existsSync(join(assetsDir, 'js', 'game.js'))) pageFiles.game = { css: true, js: true, laterCss: ['game-play'], later: [...new Set(games.flatMap((kind) => GAME_PIECES[kind]))] };

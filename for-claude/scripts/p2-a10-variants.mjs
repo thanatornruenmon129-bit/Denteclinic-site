@@ -1,10 +1,10 @@
-// P2-A9: builds test sites into for-claude/scratch/p2-a9/variants/<name>/ with other numbers and lengths of entries on /services/braces/, and with
+// P2-A10: builds test sites into for-claude/scratch/p2-a10/variants/<name>/ with other numbers and lengths of entries on /services/braces/, and with
 // the switch "elastics" off. The words are those of the page itself, repeated; nothing here reaches content/ or dist/.
-// Then: node for-claude/scripts/serve.mjs 8128 for-claude/scratch/p2-a9/variants, and p2-a9-variants.playwright.js
+// Then: node for-claude/scripts/serve.mjs 8128 for-claude/scratch/p2-a10/variants, and p2-a10-variants.playwright.js
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { build } from '../../build/build.mjs';
-const root = resolve(import.meta.dirname, '../..'), base = join(root, 'for-claude/scratch/p2-a9/variants');
+const root = resolve(import.meta.dirname, '../..'), base = join(root, 'for-claude/scratch/p2-a10/variants');
 const real = JSON.parse(readFileSync(join(root, 'content/services.json'), 'utf8')).find((s) => s.id === 'braces');
 const each = (f, fn) => ({ th: fn(real[f].th), en: fn(real[f].en) }), long = (l) => l.map((t) => `${t} ${l[0]} ${l[1] ?? ''}`.trim()), n = (k) => (l) => Array.from({ length: k }, (_, i) => l[i % l.length]);
 const box = { th: `${real.aftercare.th.join(' ')} ${real.feel.th}`, en: `${real.aftercare.en.join(' ')} ${real.feel.en}` };
