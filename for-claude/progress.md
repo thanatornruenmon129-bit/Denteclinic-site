@@ -1959,3 +1959,19 @@ Pao's P1-A6 prompt (Task 2b only; Task 3 not started). Inline, no subagents, mas
 - Open: the clinic's answer about the colours; English for the label, if the English page is to have the toy; the hygiene text; the clinic's approval of the texts of this service; a look on a real iPhone and a slow Android phone.
 - Next: Pao decides. Skill conflicts: none.
 - Decisions made: see decisions.md 2026-12-31 (P2-A9).
+
+## Task P2-A10 — Phase 2: braces with toy pictures, crowns with a toy model (2027-01-02)
+
+- Done, part 1 (a67bedf): /services/braces/ with pictures from the toy model in place of the flat drawings; five buttons "เลือกสียาง" under the model colour the model and the four teeth on the wire at once; the press on a tooth and "ลองกดเปลี่ยนสียาง" are gone.
+- Done, part 2: /services/crowns/: a toy tooth on a round stand. Tap: broken, prepared with the crown in the air, the crown drops on, bounces once, lines flash; tap again from the start. Turns by mouse, finger and arrow keys with run-on, leans to a near mouse; a label under it says what the next tap does. Below: six new pictures from the same shapes, two new icons (floss, loose crown). English page: the same pictures, no model (no English words).
+- Shared for A11 to A13: see CLAUDE.md, "Toy pages".
+- New wording, drafts for Pao, all in `content/th.json`: "เลือกสียาง" with "ส้มสลับเหลือง", "ส้ม", "เหลือง", "เขียว", "ชมพู"; "แตะเพื่อเตรียมฟัน", "แตะเพื่อสวมครอบฟัน", "แตะเพื่อเริ่มใหม่", "ลากเพื่อหมุน". The line "ภาพจำลอง ไม่ใช่ผลการรักษาจริง" comes from the plan.
+- Found while looking and corrected, among others: ragged edge and too large face of the break; dark dashes in its valleys; a disc above the roots of the prepared tooth; gleam invisible on the live tooth; label on two lines on a turned phone; subtitles of both pages and five phrases cut in two.
+- No other page changed: HTML of the 35 other pages identical; 68 of 70 pictures the same point by point, two differ exactly as much as the old page differs from itself; title, button and model of the braces page stand where they stood at 7 sizes.
+- First view, phone, slow 4G, processor 4x slower, median of 5, before → after: braces first paint 2164 → 2164 ms, still picture 3666 → 3691 ms; crowns first paint 2256 → 2244 ms, loaded 2399 → 2411 ms, still picture 2954 ms (new); shift 0 on both.
+- Checks on the final code: unit tests 610/610; check.mjs 6 of 6 PASS; layout groups 9D, 9E, 9F, 9J, 9L, 9M: 1,930 rows, 0 FAIL (after a last change of the crown label's styles for very large letters: 9E once more, 202 rows, 0 FAIL); `p2-a10-look` both pages at 320, 390, 820, 1024, 1366, 1920, 844x390, English, 200 % text: 0 FAIL; `p2-a10-braces` 0 FAIL; `p2-a10-crowns` 0 FAIL (mouse, finger, keys, 31 quick taps, a drag is no tap, crown against prepared tooth measured in 386 moments: never closer than 0.12 of 11 units of width, phone turned over while the crown drops, reduced motion, no JavaScript, no WebGL, print, file://, nothing drawn at rest or off the screen; over 140 pictures a second at 390 with the processor 4x slower); `p2-a10-lines` 0 FAIL at 320 to 1024; `p2-a10-variants` braces 36 and crowns 30 of 30. Looked at in more than three rounds beside the sample.
+- Check rules, old → new: 9E also reads the crowns page (round spots instead of a wire, its model, labels after three taps); the bundle, service and claims tests know the toy scripts; new `toy.test.mjs`.
+- Screenshots: `screenshots/p2-a10-*.png`.
+- Open: the clinic's answer about the colours of the elastics; Pao's word on the drafts; English words for the labels and the line under the crown; the hygiene text; the clinic's approval of the texts of both services; a look on a real iPhone and a slow Android phone (the graphics chip is not slowed down in the check).
+- Next: A11 when Pao says so. Skill conflicts: none.
+- Decisions made: see decisions.md 2027-01-02 (P2-A10).

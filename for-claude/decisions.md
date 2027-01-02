@@ -2,6 +2,14 @@
 
 Newest first. Each entry: what was decided, by whom, why. Facts still come from `reference/confirmed-facts.md`; design rules from MASTER.
 
+## 2027-01-02 (P2-A10: braces with toy pictures, crowns with a toy model)
+
+- Pao approved the samples in `for-claude/scratch/phase2-service-models/`: one toy style for the service pages, one live model at the top, still pictures of the same toys below. Order of work: A10 braces and crowns, A11 to A13 later, each on Pao's word.
+- Pao: on /services/braces/ five buttons under the model colour the model and the four teeth together; the press on a tooth and its label are gone. The switch `elastics` and the open question to the clinic stay.
+- Chosen by Claude: the shapes are formulas the browser turns into models; page, pictures and tests use the same ones, so top and bottom always show the same tooth, and the test can measure that the crown never goes through the prepared tooth.
+- Chosen by Claude: what lies below the first view, with its pictures, waits until the page has loaded (`service-waits.js`); otherwise the picture at the top came 0.4 s later on a slow phone.
+- Chosen by Claude: the English crowns page gets the new pictures but no model, because its labels and the line "ภาพจำลอง ไม่ใช่ผลการรักษาจริง" have no English words yet.
+
 ## 2026-12-31 (P2-A9: braces, below the header)
 
 - Pao approved the sample in `for-claude/scratch/phase2-braces-page/`: composition, colours, boxes and cartoon teeth are kept; the header with the turning model is not touched. No gums and no realistic teeth below it: Pao found them frightening.

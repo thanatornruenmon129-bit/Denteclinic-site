@@ -8,7 +8,7 @@ async (page) => {
   const one = async (path, w, h, scale, name, css) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: w < 500, hasTouch: w < 900 }), p = await ctx.newPage(); p.on('pageerror', (e) => out.push(`FAIL ${name} ${e.message}`)); p.on('console', (m) => { if (/error|warning/.test(m.type()) && !/GPU stall|GL Driver/.test(m.text())) out.push(`FAIL ${name} console: ${m.text().slice(0, 160)}`); });
     await p.goto(BASE + path); if (css) await p.addStyleTag({ content: css });
-    await p.waitForSelector('.is-live', { timeout: 20000 }).catch(() => { if (!path.startsWith('en/services/braces')) out.push(`FAIL ${name}: no model`); });
+    await p.waitForSelector('.is-live', { timeout: path.startsWith('en/') ? 1500 : 20000 }).catch(() => { if (!path.startsWith('en/') /* no English words for the models yet */) out.push(`FAIL ${name}: no model`); });
     await p.evaluate(async () => { window.dispatchEvent(new Event('scroll')); document.querySelectorAll('.paper-body img').forEach((i) => { i.loading = 'eager'; }); await document.fonts.ready; await Promise.all([...document.images].filter((i) => !i.hidden).map((i) => i.decode().catch(() => 0))); await new Promise((r) => setTimeout(r, 900)); });
     await p.screenshot({ path: `${DIR}${name}-first.png` });
     const m = await p.evaluate(() => {

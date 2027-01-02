@@ -1,0 +1,22 @@
+    <!-- P2-A10: the lower part of a service page with a toy model, in Thai and English; the header above it is that of service.html. Every text comes from
+         services.json and th.json / en.json; a missing one leaves its part out. Pictures and colours of each page: build/toy-pages.mjs, toy.css. -->
+    <style>{{{service.lower.css}}}</style>
+{{> paper-tears}}    <div class="paper-body toy-page toy-page--{{service.lower.id}}"{{#if service.model}} data-waits{{/if}}{{#if service.preview}} data-ph="service-copy"{{/if}}>
+{{> lower-suits}}{{#if service.steps}}      <section class="paper-band" aria-labelledby="steps-title">
+        {{> paper-band-top}}        <div class="container">
+          <h2 id="steps-title" class="paper-title">{{ui.service.steps}}</h2>
+          <ol class="spots spots--{{service.lower.steps_n}}" role="list">
+{{#each service.lower.steps}}            <li><div class="spots__pic{{#if this.picture}}{{else}} spots__pic--none{{/if}}">{{#if this.picture}}<img src="{{this.picture.src}}" width="{{this.picture.width}}" height="{{this.picture.height}}" alt="" loading="lazy" fetchpriority="low" decoding="async">{{/if}}<span class="step__num" aria-hidden="true">{{this.n}}</span></div><p>{{{this.text_html}}}</p></li>
+{{/each}}          </ol>
+        </div>
+        {{> paper-band-end}}      </section>
+{{/if}}{{#if service.feel}}      <section class="container paper-part" aria-labelledby="feel-title">
+        <div class="paper-sheet paper-sheet--side toy-feel"><div class="paper-sheet__face feel">
+          <div class="feel__text">
+            <h2 id="feel-title" class="paper-title">{{ui.service.feel}}</h2>
+            <p>{{{service.lower.feel_html}}}</p>
+          </div>
+{{#if service.lower.feel}}          <div class="feel__pic toy-feel__pic"><img src="{{service.lower.feel.src}}" width="{{service.lower.feel.width}}" height="{{service.lower.feel.height}}" alt="" loading="lazy" fetchpriority="low" decoding="async"><svg viewBox="0 0 {{service.lower.feel.width}} {{service.lower.feel.height}}" aria-hidden="true" focusable="false"><path d="{{service.lower.feel.lines}}"/></svg></div>
+{{/if}}        </div></div>
+      </section>
+{{/if}}{{> lower-end}}    </div>

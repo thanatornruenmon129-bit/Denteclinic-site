@@ -25,6 +25,7 @@ export function serviceLower(s, look, { icons, asset, ui, cost, css = '' }) {
   const suitPictures = drawn(look.suits, suits), careDrawings = drawn(look.aftercare, care);
   return {
     css,
+    subtitle_html: whole(s.subtitle),               // stands in the header
     suits_n: suits.length,
     suits: suits.map((text, i) => { const d = suitPictures[i]; return { text_html: whole(text), tear: i % 2 ? 'end' : 'side', picture: d && { src: asset(`img/${d.file}.webp`), width: d.width, height: d.height, spot: d.spot ?? 'wide' } }; }),
     steps_n: steps.length,

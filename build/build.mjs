@@ -23,6 +23,7 @@ import { bundleCss, minifyCss, minifyJs } from './bundle.mjs';
 import { sitemapXml, robotsTxt, dentistData, breadcrumbData, faqData, jsonLdHtml } from './search.mjs';
 import { kidsCare, wholeHtml } from './kids-care.mjs';
 import { bracesLower, wholeHtml as wholeBraces } from './braces-lower.mjs';
+import { TOYS, toyLower, toyWords, wholeToyHtml } from './toy-pages.mjs';
 import { AI_HERO_IMAGES, AI_PROMO_IMAGES, heroPhotoReady, leftOut, statusReport } from './open-items.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -257,7 +258,7 @@ function navFor(content, ui, page, lang, langPages, here, mode, idsByPage, thaiU
   return { nav: visible.filter((item) => item.footer_only !== true).map(link), footer_nav: footer.map(link) };
 }
 
-function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, stage = new Map(), pageFiles = {}, lowerCss = '', idsByPage = {} }) {
+function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, mode, published, icons, pageList, stage = new Map(), pageFiles = {}, lowerCss = {}, idsByPage = {} }) {
   const here = sitePath(page, lang);
   const ui = content[lang];
   // Task 9: an English name or title breaks at any space; only the Thai ones need the phrase units.
@@ -316,13 +317,16 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   const servicePage = (s) => ({
     ...view(s),
     name_html: nameHtml(s.name),
-    model: s.id !== CARE && hasPiece(s, lang),
+    model: s.id !== CARE && (hasPiece(s, lang) || hasToy(s, ui)),
     line_book_url: lineBookUrl(clinic, { line_prefill: ui.service ? `${ui.service.line_prefill_prefix}${s.name}` : null }),
     ...Object.fromEntries(['subtitle', 'suits', 'feel', 'hygiene', 'aftercare'].map((f) => [f, s[f] ?? null])),
     steps: s.steps?.map((text, i) => ({ n: i + 1, text })) ?? null,
     cost_lines: costLines(s),
     care: s.id === CARE ? kidsCare(s, { icons, asset, ui, thai: content.th, cost: costLines(s) }) : null,   // P2-A8: this page has a body of its own
-    lower: s.id === LOWER ? bracesLower(s, { icons, asset, ui, cost: costLines(s), css: lowerCss }) : null,   // P2-A9: this page has its own lower part, in both languages
+    toy: hasToy(s, ui) ? toyWords(s.id, ui) : null,   // P2-A10: a toy model at the top
+    toy_page: Object.hasOwn(TOYS, s.id),              // P2-A10: and pictures of it below, in both languages
+    lower: s.id === LOWER ? bracesLower(s, { icons, asset, ui, cost: costLines(s), css: lowerCss[s.id] })   // P2-A9: this page has its own lower part, in both languages
+      : Object.hasOwn(TOYS, s.id) ? toyLower(s, { icons, asset, ui, cost: costLines(s), css: lowerCss[s.id] }) : null,
     meaning_unverified: s.meaning_verified === false,
   });
   const service = page.item && page.collection === 'services' ? servicePage(page.item) : null;
@@ -534,7 +538,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   } : null;
   const aboutService = service && lang === 'th' ? questions.filter((q) => q.service === service.id).slice(0, SERVICE_QUESTIONS) : [];
   const serviceFaq = aboutService.length > 0 ? {
-    questions: aboutService.map(questionView).map((q) => { const keep = { [CARE]: wholeHtml, [LOWER]: wholeBraces }[service.id]; return keep ? { ...q, question_html: keep(q.question_html), answer_html: keep(q.answer_html) } : q; }),   // P2-A8, P2-A9: whole phrases
+    questions: aboutService.map(questionView).map((q) => { const keep = Object.hasOwn(TOYS, service.id) ? wholeToyHtml(service.id) : { [CARE]: wholeHtml, [LOWER]: wholeBraces }[service.id]; return keep ? { ...q, question_html: keep(q.question_html), answer_html: keep(q.answer_html) } : q; }),   // P2-A8, P2-A9: whole phrases
     badge: !service.preview && aboutService.some((q) => q._preview === true),   // one badge on the page (Task 3b)
     // the category of the first one: a service's questions may stand in two (general dentistry: also extraction)
     href: `${urlOn(here, sitePath({ path: '/faq/' }, lang), mode)}#${aboutService[0].category}`,
@@ -590,7 +594,7 @@ function pageContext({ content, page, lang, langPages, builtLangs, builtPaths, m
   if (faqPage) head.json_ld.push(faqData(faqPage.groups.flatMap((g) => questions.filter((q) => q.category === g.id))));
   head.json_ld = head.json_ld.map(jsonLdHtml);
 
-  const ownName = service && hasPiece(service, lang) ? service.id : article?.game ? 'game' : page.template;   // P2-A1, P2-A4
+  const ownName = service && hasToy(service, ui) ? 'toy' : service && hasPiece(service, lang) ? service.id : article?.game ? 'game' : page.template;   // P2-A1, P2-A4
   return {
     lang,
     head,
@@ -762,6 +766,9 @@ const GAME_PIECES = {
   whitening: ['toon', 'teeth', 'teeth-fit', 'game-kit', 'game-world', 'game-mouth', 'game-whitening'],
   toothpaste: ['toon', 'kids-model', 'game-kit', 'game-world', 'game-brush', 'game-children', 'game-toothpaste'],
 };
+// P2-A10: the service pages with a toy model (toy-pages.mjs): js/toy.js, and what it asks for later; their styles stand in the page. Only where the words of
+// the model exist in the page's language.
+const hasToy = (service, ui) => Object.hasOwn(TOYS, service.id) && toyWords(service.id, ui) !== null;
 const hasPiece = (service, lang) => (lang === 'th' || service.id === CARE) && Object.hasOwn(SERVICE_PIECES, service.id);
 
 // Windows (a virus scanner, the search index) may hold a folder that was just written for a moment and refuse the move: P2-A4, seen three
@@ -950,7 +957,10 @@ export function build(opts) {
     if (built && existsSync(join(assetsDir, 'js', `${id}.js`))) pageFiles[id] = { css: true, js: true, later };
   }
   if (pageFiles[LOWER] && existsSync(join(assetsDir, 'js', 'braces-lower.js'))) pageFiles[LOWER].joined = ['service-waits', 'braces-lower'];
-  const lowerCss = ['service-paper', 'braces-lower'].map((n) => join(assetsDir, 'css', `${n}.css`)).filter((f) => existsSync(f)).map((f) => minifyCss(readFileSync(f, 'utf8'))).join('');
+  const toys = Object.keys(TOYS).filter((id) => Object.values(builtPaths).some((paths) => [...paths].some((path) => path.endsWith(`/services/${id}/`))));
+  if (toys.length && existsSync(join(assetsDir, 'js', 'toy.js'))) pageFiles.toy = { css: false, js: true, later: [...new Set(toys.flatMap((id) => TOYS[id].later))], joined: ['service-waits'] };
+  const stylesOf = (names) => names.map((n) => join(assetsDir, 'css', `${n}.css`)).filter((f) => existsSync(f)).map((f) => minifyCss(readFileSync(f, 'utf8'))).join('');
+  const lowerCss = { [LOWER]: stylesOf(['service-paper', 'braces-lower']), ...Object.fromEntries(toys.map((id) => [id, stylesOf(TOYS[id].css)])) };
   const games = builtLangs.flatMap((lang) => plans[lang].instances.filter((p) => p.collection === 'articles' && p.item?.game).map((p) => p.item.game.kind));
   if (games.length && existsSync(join(assetsDir, 'js', 'game.js'))) pageFiles.game = { css: true, js: true, laterCss: ['game-play'], later: [...new Set(games.flatMap((kind) => GAME_PIECES[kind]))] };
 

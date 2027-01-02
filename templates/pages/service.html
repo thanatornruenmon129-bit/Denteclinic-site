@@ -1,22 +1,22 @@
 {{#if service.care}}{{> service/pediatric-dentistry}}{{else}}  <main id="main">
     <!-- Service page (MASTER §1.2.3), Task 3b. Every text comes from services.json; a null text leaves its section out. -->
 {{#if service.meaning_unverified}}    <!-- [PH] the client has not confirmed the meaning of this service (services.json "meaning_verified"): the whole page may be rewritten. -->
-{{/if}}    <div class="page-header">
+{{/if}}    <div class="page-header{{#if service.toy}} toy-head{{/if}}">
       <div class="container service-head">
         <div class="service-head__text">
           <h1 class="page-header__title">{{{service.name_html}}}</h1>
 {{#if service.preview}}          <span class="sample-badge"{{{thai_lang}}}>ตัวอย่าง</span>
-{{/if}}{{#if service.subtitle}}          <p class="page-header__sub"{{#if service.preview}} data-ph="service-copy"{{/if}}>{{service.subtitle}}</p>
+{{/if}}{{#if service.subtitle}}          <p class="page-header__sub"{{#if service.preview}} data-ph="service-copy"{{/if}}>{{#if service.lower}}{{{service.lower.subtitle_html}}}{{else}}{{service.subtitle}}{{/if}}</p>
 {{/if}}          <!-- Handoff (MASTER §8.3): LINE primary with "สนใจนัดหมาย: <service>" prefilled (MASTER §6.2), phone as the text link.
                In the header, so it stays in the first view on a phone (MASTER §1.2.5). -->
           <div class="service-cta">
 {{> line-cta}}          </div>
         </div>
-{{#if service.model}}{{> braces-stage}}{{else}}        <!-- Place for the Phase 2 visual (≥ 768px); until then the service's own circle icon. -->
+{{#if service.toy}}{{> toy-stage}}{{else}}{{#if service.model}}{{> braces-stage}}{{else}}        <!-- Place for the Phase 2 visual (≥ 768px); until then the service's own circle icon. -->
         <div class="service-head__visual" aria-hidden="true"><span class="service-item__circle">{{{service.icon_html}}}</span></div>
-{{/if}}      </div>
+{{/if}}{{/if}}      </div>
 {{#if service.model}}{{> paper-seam}}{{/if}}    </div>
-{{#if service.lower}}{{> service/braces}}{{else}}    <div class="section page-body">
+{{#if service.toy_page}}{{> service/toy}}{{else}}{{#if service.lower}}{{> service/braces}}{{else}}    <div class="section page-body">
       <div class="container">
         <div class="service-info"{{#if service.preview}} data-ph="service-copy"{{/if}}>
 {{#if service.suits}}          <section class="info-row" aria-labelledby="suits-title">
@@ -58,5 +58,5 @@
         <p class="service-disclaimer">{{ui.disclaimer}}</p>
       </div>
     </div>
-{{/if}}  </main>
+{{/if}}{{/if}}  </main>
 {{/if}}

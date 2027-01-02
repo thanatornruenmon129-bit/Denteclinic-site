@@ -18,6 +18,7 @@ const LATER = {
   'assets/js/braces.js': "['../vendor/three.min.js', 'teeth.js', 'teeth-fit.js', 'teeth-scene.js'].map(script)",
   'assets/js/about.js': "['../vendor/three.min.js', 'toon.js', 'kids-model.js', 'kids-room.js', 'kids-play.js'].map(script)",
   'assets/js/pediatric-dentistry.js': "['../vendor/three.min.js', 'toon.js', 'kids-model.js', 'kids-friend.js'].map(script)",
+  'assets/js/toy.js': "['../vendor/three.min.js', 'toy-shapes.js', 'toy-look.js', 'toy-stage.js', PAGES[root.dataset.toy]].map(script)",
 };
 const PICTURE = { 'assets/js/pediatric-dentistry.js': 'picture.src = stills[shown];' };
 const GAME_LISTS = [

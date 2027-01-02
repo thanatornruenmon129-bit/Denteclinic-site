@@ -90,11 +90,13 @@ test('a service page: one h1 = the full Thai name inside its own page header wra
     // a name of several phrases breaks only between them (each phrase one .nowrap unit); a one-phrase name is plain text
     const parts = s.name.th.split(' ');
     const inner = parts.length === 1 ? s.name.th : parts.map((x) => `<span class="nowrap">${x}</span>`).join(' ');
+    const toy = s.id === 'crowns';                    // P2-A10: a toy model beside the title
     const care = s.id === 'pediatric-dentistry';      // P2-A8: this page has a header of its own, with the girl
-    const h1 = (care ? /<div class="page-header care-hero">[\s\S]*?<h1[^>]*>([\s\S]*?)<\/h1>/ : /<div class="page-header">\s*<div class="container service-head">\s*<div class="service-head__text">\s*<h1[^>]*>([\s\S]*?)<\/h1>/).exec(html);
+    const h1 = (care ? /<div class="page-header care-hero">[\s\S]*?<h1[^>]*>([\s\S]*?)<\/h1>/ : /<div class="page-header(?: toy-head)?">\s*(?:<svg[\s\S]*?<\/svg>\s*)*<div class="container service-head">\s*<div class="service-head__text">\s*<h1[^>]*>([\s\S]*?)<\/h1>/).exec(html);
     assert.equal(h1?.[1], inner, s.id);
     // P2-A1: braces has its model there instead of the circle
-    assert.equal(/<div class="service-head__visual" aria-hidden="true">/.test(html), s.id !== 'braces' && !care, s.id);
+    assert.equal(/<div class="service-head__visual" aria-hidden="true">/.test(html), s.id !== 'braces' && !care && !toy, s.id);
+    assert.equal(/<div class="toy toy--crowns" data-toy="crowns"/.test(html), toy, s.id);
     assert.equal(/<div class="kid" data-kid /.test(html), care, s.id);
     assert.equal(/<div class="braces" data-braces>/.test(html), s.id === 'braces', s.id);
     assert.match(html, new RegExp(`<title>${esc} \\| Dente Clinic นครศรีธรรมราช</title>`), s.id);

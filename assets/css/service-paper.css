@@ -107,7 +107,7 @@
   .paper-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.75rem; }
 
   /* ---------- a band across the screen ---------- */
-  .paper-band { position: relative; isolation: isolate; overflow: clip; margin-block: clamp(1.5rem, 1rem + 1.8vw, 2.5rem); padding-block: clamp(4.5rem, 7vw, 6rem) clamp(5rem, 8vw, 7rem); background: linear-gradient(var(--color-stage-sheet) 0 0) center / 100% calc(100% - 2rem) no-repeat; }   /* the colour stops under the torn edges, so no line of it shows where the band ends */
+  .paper-band { position: relative; isolation: isolate; overflow: clip; margin-block: clamp(1.5rem, 1rem + 1.8vw, 2.5rem); padding-block: clamp(4.5rem, 7vw, 6rem) clamp(5rem, 8vw, 7rem); background: linear-gradient(var(--band, var(--color-stage-sheet)) 0 0) center / 100% calc(100% - 2rem) no-repeat; }   /* the colour stops under the torn edges, so no line of it shows where the band ends */
   .paper-band::before {                            /* printed dots, fading out from the upper right */
     content: "";
     position: absolute;

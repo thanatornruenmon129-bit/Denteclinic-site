@@ -3710,7 +3710,7 @@ async (realPage) => {
   // First view (MASTER §1.2.5): at 360 × 640 mobile the h1, subtitle and the whole LINE button are above the action bar, on all 11 pages.
   const H2_9E = ['เหมาะกับใคร', 'ขั้นตอน', 'รู้สึกอย่างไร', 'การดูแลหลังทำ', 'ค่าใช้จ่ายและเวลา'];
   const ready9e = async (p) => { await p.evaluate(() => document.fonts.ready); await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); };
-  for (const id of ['braces', 'general-dentistry', 'flexible-dentures']) {
+  for (const id of ['braces', 'crowns' /* P2-A10 */, 'general-dentistry', 'flexible-dentures']) {
     for (const [w, mobile] of [[320, true], [360, true], [390, true], [768, false], [1024, false], [1440, false], [1920, false]]) {
       const label = `${w}${mobile ? ' mobile' : ''} 9E ${id}`;
       const ctx = await hCtx(w, mobile); const p = await ctx.newPage(); await p.goto(`${BASE}services/${id}/index.html`); await ready9e(p);
@@ -3724,12 +3724,12 @@ async (realPage) => {
         const rows = $$('.info-row, .paper-body section').map((s) => { const h = s.querySelector('h2'), c = paper && !s.matches('.info-row') ? s.querySelector('ul, ol, .paper-slip__lines, p') : s.children[1], first = c.matches('p') ? c : c.querySelector('summary > span') /* P1-A16: the questions row */ || c.querySelector('.care-steps__text') || c.querySelector('li, p');
           return { h: h.textContent.trim(), s: R(s), hb: R(h), cb: R(c), dy: baseline(first) - baseline(h.querySelector('span') || h) }; });
         const steps = $$('.care-steps > li').map((li) => { const n = li.querySelector('.step__num'), t = li.querySelector('.care-steps__text'), nb = R(n), l = lineRects(t)[0]; return { n: n.textContent.trim(), x: nb.l, dy: (l.t + l.b) / 2 - (nb.t + nb.b) / 2, gap: l.l - nb.r }; });
-        if (paper) for (const li of $$('.wire-teeth > li')) { const n = li.querySelector('.step__num'), q = li.querySelector('.tooth').getBoundingClientRect(), b = R(n), t = lineRects(li.querySelector('p'))[0]; steps.push({ n: n.textContent.trim(), x: b.l - q.left, dy: 0, gap: t.t - Math.max(b.b, q.bottom) }); }
-        const vis = $('.service-head__visual') || $('.braces') /* P2-A1 */, vs = getComputedStyle(vis).display !== 'none';
+        if (paper) for (const li of $$('.wire-teeth > li, .spots > li' /* P2-A10: the crowns page */)) { const n = li.querySelector('.step__num'), q = li.querySelector('.tooth, .spots__pic').getBoundingClientRect(), b = R(n), t = lineRects(li.querySelector('p'))[0]; steps.push({ n: n.textContent.trim(), x: b.l - q.left, dy: 0, gap: t.t - Math.max(b.b, q.bottom) }); }
+        const vis = $('.service-head__visual') || $('.braces, .toy') /* P2-A1, P2-A10 */, vs = getComputedStyle(vis).display !== 'none';
         const small = [], wide = [];
         for (const e of $$('p, li, h1, h2, span')) {
           if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
-          const fs = parseFloat(getComputedStyle(e).fontSize), body = e.closest('.service-info, .page-header__sub, .service-disclaimer, .paper-body') && !e.closest('.wire-band__hint, .wire-teeth .step__num') /* P2-A9: a label and a number, not body text */;
+          const fs = parseFloat(getComputedStyle(e).fontSize), body = e.closest('.service-info, .page-header__sub, .service-disclaimer, .paper-body') && !e.closest('.wire-teeth .step__num, .spots .step__num') /* P2-A9: a number, not body text */;
           if (fs < 15 || (body && fs < 17)) small.push(`${e.textContent.trim().slice(0, 12)} ${fs}`);
           const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;width:68ch'; e.append(probe); const max = probe.getBoundingClientRect().width; probe.remove();
           if (body && lineRects(e).some((l) => l.r - l.l > max + 1)) wide.push(e.textContent.trim().slice(0, 12));
@@ -3744,7 +3744,7 @@ async (realPage) => {
       check(JSON.stringify(m.rows.map((r) => r.h)) === JSON.stringify(want9e) && below, `${label} order: ${m.rows.map((r) => r.h).join(' > ')}; one under the other, disclaimer ≥ 32px under the last: ${below}`);
       const headOk = m.badges === 1 && Math.abs(m.sub.l - m.h1.l) <= 1 && m.sub.t >= m.h1.b - 0.5 && (m.badge.b <= m.sub.t + 1) && m.cta.t >= m.sub.b && m.call.t >= m.cta.b;
       // P2-A1: the braces model shows at every width: under the phone line below 1024, right of the text from there
-      const visOk = id === 'braces' ? !!m.vis && m.vis.r <= w + 1 && (w < 1024 ? m.vis.t >= m.call.b : m.vis.l >= m.text.r - 0.5)
+      const visOk = id === 'braces' || id === 'crowns' ? !!m.vis && m.vis.r <= w + 1 && (w < 1024 ? m.vis.t >= m.call.b : m.vis.l >= m.text.r - 0.5)
         : w < 768 ? m.vis === null : !!m.vis && m.vis.l >= m.text.r - 0.5 && m.vis.r <= w;
       check(headOk && visOk, `${label} header: ${m.badges} badge; subtitle x ${m.sub.l.toFixed(1)} (h1 ${m.h1.l.toFixed(1)}), badge bottom ${m.badge.b.toFixed(1)} ≤ subtitle top ${m.sub.t.toFixed(1)}; LINE then phone under it; visual ${m.vis ? `${m.vis.l.toFixed(0)}–${m.vis.r.toFixed(0)}, text to ${m.text.r.toFixed(0)}` : 'hidden'}`);
       check(m.h1Word === 1, `${label} h1-words: "ขูดหินปูน" on ${m.h1Word} line(s)`);
@@ -3783,6 +3783,12 @@ async (realPage) => {
       const nc = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }), n = await nc.newPage(); await n.goto(`${BASE}services/braces/index.html`);
       const still = [await n.locator('.braces__still:visible').count(), await n.locator('.braces__note:visible').count(), await n.locator('.braces button:visible, .braces input:visible').count()]; await nc.close();
       check(still.join() === '1,1,0', `9E braces model without JavaScript: picture ${still[0]}, note ${still[1]}, dead controls ${still[2]}`);
+      {   // P2-A10: the crown model; all its hands: p2-a10-crowns.playwright.js
+        const tc = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), t = await tc.newPage(); await t.goto(`${BASE}services/crowns/index.html`); await t.waitForSelector('.toy.is-live', { timeout: 20000 });
+        const r = await t.evaluate(() => { const l = performance.getEntriesByType('navigation')[0].loadEventStart, e = performance.getEntriesByType('resource'); return { hosts: [...new Set(e.map((x) => new URL(x.name).host))], model: e.filter((x) => /three|toy-|crowns\.js/.test(x.name)).map((x) => x.startTime >= l) }; }), says = [];
+        for (let i = 0; i < 3; i += 1) { await t.locator('.toy__press').tap(); await t.waitForTimeout(400); says.push(await t.locator('[data-say]').textContent()); } await tc.close();
+        check(r.hosts.length === 1 && r.model.length === 5 && r.model.every(Boolean) && new Set(says).size === 3, `9E crown model: hosts ${r.hosts.join(', ')}; ${r.model.length} model scripts after the page had loaded: ${r.model.every(Boolean)}; three taps, labels ${says.join(' > ')}`);
+      }
     }
     check(all.length === 11 && bad.length === 0, `360x640 mobile 9E first view: ${all.length} pages, lowest LINE button edge ${low.toFixed(0)}px; under the action bar on: ${bad.join('; ') || 'none'}`);
   }

@@ -1,0 +1,12 @@
+        <!-- P2-A10: the toy model. This picture is the page without JavaScript, without WebGL and with reduced motion; toy.js puts the model in its place,
+             seen from the same side, once the page has loaded and the picture is near the screen. The button over it says what the next tap does. The picture
+             is lazy on purpose: otherwise it takes the line from the letters, and the first view comes later on a slow phone. -->
+        <div class="toy toy--{{service.toy.id}}" data-toy="{{service.toy.id}}" data-says="{{service.toy.says}}">
+          <div class="toy__view" data-view>
+            <svg class="toy__back" viewBox="0 0 640 480" aria-hidden="true" focusable="false"><path class="toy__spot" d="M40 240C40 80 152 50 320 50S600 111 600 240S477 430 300 430S40 392 40 240Z"/><path class="toy__flash" d="M514 262L642 270L640 281ZM498 313L594 339L589 349ZM468 358L561 409L553 417ZM426 392L482 447L472 453ZM375 414L418 501L405 504ZM320 422L326 501L314 501ZM265 414L243 485L231 482ZM214 392L154 469L143 463ZM172 358L97 411L88 403ZM142 313L28 357L23 346ZM126 262L31 278L29 267ZM126 210L-2 202L0 191ZM142 159L46 133L51 123ZM172 114L79 63L87 55ZM214 80L158 25L168 19ZM265 58L222 -29L235 -32ZM320 50L314 -29L326 -29ZM375 58L397 -13L409 -10ZM426 80L486 3L497 9ZM468 114L543 61L552 69ZM498 159L612 115L617 126ZM514 210L609 194L611 205Z"/><g class="toy__stars"><path d="M150 102c5 20 11 26 31 31c-20 5-26 11-31 31c-5-20-11-26-31-31c20-5 26-11 31-31z"/><path d="M500 86c4 16 9 21 25 25c-16 4-21 9-25 25c-4-16-9-21-25-25c16-4 21-9 25-25z"/><path d="M520 214c3 11 6 14 17 17c-11 3-14 6-17 17c-3-11-6-14-17-17c11-3 14-6 17-17z"/></g></svg>
+            <img class="toy__still" loading="lazy" src="{{u.img}}/{{service.toy.id}}-model-780.webp" srcset="{{u.img}}/{{service.toy.id}}-model-780.webp 780w, {{u.img}}/{{service.toy.id}}-model-1360.webp 1360w" sizes="(min-width: 1024px) 640px, (min-width: 720px) 620px, 100vw" width="1360" height="1020" alt="" decoding="async">
+            <button type="button" class="toy__press" data-press aria-labelledby="toy-say"></button>
+          </div>
+          <p class="toy__hint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/></svg><span><span id="toy-say" data-say aria-live="polite">{{service.toy.first}}</span> <span class="nobreak">· {{ui.service.toy.turn}}</span></span></p>
+          <p class="toy__note">{{ui.service.toy.note}}</p>
+        </div>

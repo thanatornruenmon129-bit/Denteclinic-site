@@ -1,0 +1,111 @@
+/* A service page with a toy model (Phase 2, P2-A10): the stage at the top and the parts below that only these pages have. Written into the page by the build
+   (toy-pages.mjs), after service-paper.css. The model itself: toy.js and the files it asks for. Each page sets its colours at the end. */
+@layer components {
+  /* ---------- the top ---------- */
+  .toy-head { --seam-next: var(--color-bg); position: relative; isolation: isolate; overflow: clip; padding-block: var(--space-5) 5rem; background-color: var(--stage, var(--color-stage-sheet)); }
+  .toy-head::before {                              /* light printed dots, stronger to the lower right */
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(circle at center, color-mix(in srgb, var(--color-surface) 62%, transparent) 0 27%, transparent 30%) 0 0 / 1rem 1rem;
+    mask-image: linear-gradient(to top left, black, transparent 42%);
+  }
+  .toy-head.page-header > .service-head { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: center; }
+  .toy-head > .paper-seam { position: absolute; z-index: 0; inset: auto 0 -1px; inline-size: 100%; block-size: 4rem; pointer-events: none; }
+  .toy-head .paper-seam__shadow { fill: var(--flame-800); opacity: 0.16; }
+  .toy-head .paper-seam__white { fill: var(--color-surface); }
+  .toy-head .paper-seam__next { fill: var(--seam-next); }
+
+  /* ---------- the model ---------- */
+  .toy { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; inline-size: min(100%, 40rem); min-inline-size: 0; margin-inline: auto; }
+  .toy__view { position: relative; inline-size: 100%; aspect-ratio: 4 / 3; }
+  .toy__back, .toy__still, .toy__canvas, .toy__press { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+  .toy__back { overflow: visible; }
+  .toy__spot { fill: var(--spot-back, var(--color-highlight)); }
+  .toy__flash { fill: var(--color-surface); opacity: 0; }
+  .toy__stars { fill: var(--color-surface); stroke: var(--color-toy-ink); stroke-width: 4; stroke-linejoin: round; opacity: 0; }
+  .toy.is-on .toy__stars { opacity: 1; }
+  .toy__canvas { opacity: 0; pointer-events: none; }
+  .toy.is-live .toy__canvas { opacity: 1; }
+  .toy.is-live .toy__still { visibility: hidden; }
+  .toy__press { display: none; padding: 0; border: 0; border-radius: 2rem; background: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  .toy.is-live .toy__press { cursor: grab; }
+  .toy.is-live .toy__press:active { cursor: grabbing; }
+  .toy__press:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
+  .toy__hint { display: none; gap: 0.5rem; align-items: center; max-inline-size: none; padding: 0.1875rem 1.125rem 0.25rem; border-radius: 1.5rem; background-color: var(--color-surface); font: 500 1.0625rem / 1.6 var(--font-heading); text-align: center; }
+  .toy__hint > svg { flex: none; inline-size: 1rem; block-size: 1rem; fill: none; stroke: var(--color-stage-accent); stroke-width: 6; }
+  .js .toy:not(.is-failed) .toy__press { display: block; }
+  .js .toy:not(.is-failed) .toy__hint { display: flex; }
+  .toy__note { max-inline-size: none; margin-block-start: 0.5rem; color: var(--color-text-secondary); font-size: var(--text-sm); line-height: var(--leading-sm); text-align: center; text-wrap: balance; }
+
+  /* very large letters on a phone: the label gives its room to the words */
+  .toy { container: toy / inline-size; }
+  @container toy (width < 14rem) { .toy__hint { padding-inline: 0.25rem; } .toy__hint > svg { display: none; } }
+  @container toy (width < 10rem) { .toy__hint { font-size: 0.9375rem; } }
+
+  @media (min-width: 720px) and (max-height: 520px) {   /* a phone on its side */
+    .toy-head.page-header > .service-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .toy-head { padding-block-start: 0.5rem; }
+    .toy { inline-size: min(100%, max(17rem, 68vh)); }   /* model and label over the booking bar */
+    .toy__hint { margin-inline: -1.5rem; padding-inline: 0.875rem; }
+  }
+  @media (min-width: 1024px) {
+    .toy-head { padding-block: 1.5rem 5rem; }
+    .toy-head.page-header > .service-head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; }
+    .toy { inline-size: min(100%, 38rem, max(26rem, 80vh)); margin-inline: auto 0; }   /* the label stays in the first view */
+  }
+
+  /* ---------- the steps: a round spot each ---------- */
+  .paper-band { --band: var(--color-stage-sun); }
+  .spots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 0.75rem; margin-block-start: 2.25rem; }
+  .spots > li { max-inline-size: none; text-align: center; }
+  .spots > li > p { max-inline-size: none; padding: 0.875rem 0.25rem 0; font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem); line-height: 1.65; text-wrap: balance; }
+  .spots__pic { position: relative; isolation: isolate; display: grid; place-items: center; inline-size: min(100%, 16rem); margin-inline: auto; aspect-ratio: 8 / 7; }
+  .spots__pic::before { content: ""; position: absolute; z-index: -1; inset: 0 1%; border-radius: 52% 48% 46% 54% / 50% 54% 46% 50%; background-color: color-mix(in srgb, var(--color-surface) 74%, transparent); }
+  .spots__pic img { inline-size: 92%; block-size: auto; }
+  .spots__pic > .step__num { position: absolute; inset: 0 auto auto 0; inline-size: clamp(1.875rem, 17%, 2.5rem); background-color: var(--color-action-hover); color: var(--color-on-action); font-size: clamp(1.0625rem, 0.9rem + 0.5vw, 1.375rem); line-height: 1; }
+  .spots__pic--none { aspect-ratio: auto; min-block-size: 3rem; }
+  .spots__pic--none::before { display: none; }
+  .spots__pic--none > .step__num { position: static; }
+
+  /* ---------- who it is for, how it feels ---------- */
+  .toy-page .suits__spot::before { inset: 6% 2%; }
+  .toy-page .suits__spot img { inline-size: 80%; }
+  .suits__spot--coral { --spot: var(--color-service-tint-3); }
+  .suits__spot--mint { --spot: var(--color-toy-mint); }
+  .toy-feel { --paper: var(--feel, var(--color-toy-coral)); }
+  .toy-feel__pic { position: relative; }
+  .toy-feel__pic > img { display: block; inline-size: 100%; block-size: auto; }
+  .toy-feel__pic > svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; fill: none; stroke: var(--color-stage-accent); stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; }
+
+  @container paper-body (width < 40em) { .spots > li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+  @container paper-body (width >= 40em) {
+    .spots { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem 1rem; }
+    .spots--1 { grid-template-columns: minmax(0, 1fr); }
+    .spots--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .spots--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .spots--5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }   /* three, and two in the middle below them */
+    .spots--5 > li { grid-column: span 2; }
+    .spots--5 > li:nth-child(4) { grid-column: 2 / span 2; }
+  }
+  @container paper-body (width < 17em) { .spots { grid-template-columns: minmax(0, 1fr); } }   /* large text on a phone */
+
+  @media (forced-colors: active) {
+    .toy__view, .spots__pic, .toy-feel__pic { forced-color-adjust: none; }
+    .toy-head::before, .toy-head > .paper-seam { display: none; }
+    .toy__hint { border: 1px solid CanvasText; }
+  }
+  @media print { .js .toy .toy__hint.toy__hint, .js .toy .toy__press.toy__press { display: none; } .spots > li { break-inside: avoid; } }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @layer components {
+    .toy__canvas { transition: opacity 0.3s ease-out; }
+    .toy__still { transition: visibility 0s 0.3s; }
+    .toy__stars { transition: opacity 0.3s ease-out; }
+    .toy.is-flash .toy__flash { transform-origin: 320px 236px; animation: toy-flash 0.6s ease-out; }
+  }
+  @keyframes toy-flash { 0% { opacity: 0; transform: scale(0.72); } 22% { opacity: 1; } 60% { opacity: 0.9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.05); } }
+}
+/* A phrase of the subtitle stays whole while it fits its line (outside the layer: .nobreak stands in a later one). */
+.toy-head .page-header__sub .nobreak { display: inline-block; max-inline-size: 100%; white-space: normal; }

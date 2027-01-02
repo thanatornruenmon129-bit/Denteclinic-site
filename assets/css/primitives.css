@@ -36,7 +36,7 @@
 
   /* Phase 2 (P2-A10): the service pages in the toy-model style. teal and pink = elastics, as on the models and pictures; mint and coral = paper and
      spots behind them. Never a text colour. */
-  --teal-600:#0E9C8C; --pink-500:#F4578F; --mint-100:#D8EFE9; --coral-150:#FFDCCB;
+  --teal-600:#0E9C8C; --pink-500:#F4578F; --mint-100:#D8EFE9; --coral-150:#FFDCCB; --toy-ink:#5B3420;
 
   /* Decision 2 (Pao, 2026-11-24): hex literals that MASTER §7.3 writes inside the semantic
      block, moved here with unchanged values so semantic.css stays hex-free. */
